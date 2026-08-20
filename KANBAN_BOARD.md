@@ -5,8 +5,17 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- CTO draft rev 3: opinionate pivot — new-repo seeding, rename sweep, migration — [task 53](tasks/53-multiharness-cto-draft.md)
-- CMO draft: opinionate positioning & messaging (unprimed vs rev 3) — [task 54](tasks/54-opinionate-positioning.md)
+- Rename sweep: promode → opinionate on living surfaces (T-0b) — [task 55](tasks/55-rename-sweep.md)
+
+## Ratified 2026-08-20 (owner: "just go") — §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
+- Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
+- Register formats + integrity checker (T-2a) — after 55
+- ⚙-block migration to analysis registers, word-labels (T-2b) — after T-2a
+- Goals extraction (T-2) — after T-2b
+- CC enablement probe (T-4a) · Codex gap probes (T-5a) — after 55
+- CC + Codex playbooks (T-4b/5b) — after gates
+- README rewrite from ratified positioning (T-0c) — after 55
+- Dogfood reconcile (T-7) · corpus sync + decision node (T-8) — tail
 
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
