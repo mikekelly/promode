@@ -16,7 +16,7 @@ The strategic facts that separate this discipline from SEO priors (durable in sh
 - **AI engines cite where you *appear* more than what you *publish*** — Wikipedia, Reddit, review sites, industry roundups. Brands are far more likely to be cited via third-party sources than their own domains (repo: ~6.5×). This **reallocates content budget away from the own-blog-first instinct** — participate authentically; fabricated/bulk mentions are both dishonest and policy-fatal.
 
 ## What earns citations
-- **The GEO evidence stack, ranked** (Princeton GEO study, per the repo): cite sources > add statistics > expert quotes > authoritative tone. **Keyword stuffing actively hurts** AI visibility. Fluency + statistics is the best combination, and low-ranking sites gain the most. *(⌛ boost figures +40%/+37%/+30% are the repo's, unverified; re-verify on replication/engine drift.)*
+- **The GEO evidence stack, ranked** (Princeton GEO study, per the repo): cite sources > add statistics > expert quotes > authoritative tone. **Keyword stuffing actively hurts** AI visibility. Fluency + statistics is the best combination, and low-ranking sites gain the most. *(market-pinned boost figures +40%/+37%/+30% are the repo's, unverified; re-verify on replication/engine drift.)*
 - **Honesty is now mechanically enforced.** AI engines cross-reference: biased comparisons get penalized, misrepresenting competitor features gets de-ranked, and duplicate descriptions across surfaces get down-weighted. Honesty and *variation* are self-interest, not just ethics.
 - **Fan out to topical clusters.** Google's AI generates concurrent related queries under the hood, so single-page-per-keyword targeting is fading — brainstorm the 5–10 fan-out queries and cover the full cluster so you're retrievable for the variants.
 - **Content is a decaying asset.** Schedule per-type refresh cadences (pricing quarterly, comparisons 3–6 months, evergreen annually), refresh-vs-rewrite by signal, and *show* freshness — undated content loses to dated content in AI-weighted retrieval.
@@ -24,7 +24,7 @@ The strategic facts that separate this discipline from SEO priors (durable in sh
 ## Machine readable for agents
 AI agents are becoming *buyers* — a concrete structural bet on agentic commerce:
 - **Opaque pricing gets filtered out** of AI-mediated buying journeys (JS-rendered prices, "contact sales"). Ship `/pricing.md`, `llms.txt`, semantic HTML, and visible specs so an agent can parse and recommend you — but **stale pricing files are worse than none.**
-- **Allow the search-and-cite bots** (GPTBot, PerplexityBot, ClaudeBot, Google-Extended) — blocking them means those platforms literally *cannot* cite you. Block training-only crawlers (CCBot) if you must. *(⌛ bot names/roles drift — verify current bot identities before writing robots rules; see engine-mechanics.)*
+- **Allow the search-and-cite bots** (GPTBot, PerplexityBot, ClaudeBot, Google-Extended) — blocking them means those platforms literally *cannot* cite you. Block training-only crawlers (CCBot) if you must. *(market-pinned bot names/roles drift — verify current bot identities before writing robots rules; see engine-mechanics.)*
 
 ## Engine mechanics
 **Time-pinned — not vendored here.** Per-engine ranking factors, backend indexes, bot identities, and the tactical checklists decay as engines change and postdate model training. Fetch the current upstream file *and* web-verify against the live engine before acting. Verified-as-of = repo state at mining, 2026-07-15 (claims are the repo's, unverified).

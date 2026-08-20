@@ -80,11 +80,18 @@ and landed by ratification.
 | slug | class | claim | citation | verified-as-of | verdict |
 |---|---|---|---|---|---|
 | haiku-no-effort-control | mechanism | Haiku exposes no reasoning-effort control; an effort level set on a Haiku-pinned def is silently ignored. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#51-manual-haiku-no-effort-control` | claude-haiku-4-5-20251001 | manual-only |
+| cc-sonnet-and-haiku-ids-live | mechanism | Live model self-report confirms the current session-model id strings claude-sonnet-5 and claude-haiku-4-5-20251001 are what a running subagent actually reports. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#10-agent-frontmatter-model-and-effort` | claude-code 2.1.237 | confirmed |
+| cc-per-model-context-windows-manual | docs-read | The pinned models' context windows and effort levels (Fable 5 / Opus 4.8 / Sonnet 5, each 1M-token, effort low/med/high/xhigh/max) match what the context-monitor advisory's band arithmetic assumes. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#55-manual-per-model-context-windows` | claude-code 2.1.237 catalogue check | manual-only |
 <!-- REGISTER-ROWS:END -->
 
-Seed set only (T-2a) — a single mechanism row where the citation is mechanical. No `performance`-
-class row is seeded here: `docs/model-performance-sources.md` carries no ready-to-cite figure this
-task can point at without mining one, and mining a performance fact is explicitly out of this
-task's scope (NOT new probing, NOT self-run benchmarks). The full `⚙`-block migration — including
-the O13 model-reference table rows and the per-model context-window facts — is T-2b, not this
-task. See `docs/design/2026-08-20-multiharness-architecture.md` §2a and §9.
+Seeded T-2a row plus the T-2b `⚙`-block migration (`tasks/60-decay-axis-migration.md`, 2026-08-20):
+`cc-sonnet-and-haiku-ids-live` and `cc-per-model-context-windows-manual` are the model-fact
+residue the opinion register's old Harness-pinned block used to inventory inline (O13's
+model-reference table ids that are actually resolvable, and O43(f)'s per-model context-window
+facts). **Not migrated:** O13's Fable 5 / Opus 5 model ids have no committed findings-record or
+dated-source file behind them (only a "live session preamble" hand-wave in the brief) — flagged,
+not invented, per the migration's own-existing-citation-only rule; see the opinion register's
+Harness-pinned block. No `performance`-class row is seeded here: `docs/model-performance-sources.md`
+carries no ready-to-cite figure this task can point at without mining one, and mining a
+performance fact is out of scope for both T-2a and T-2b (NOT new probing, NOT self-run benchmarks).
+See `docs/design/2026-08-20-multiharness-architecture.md` §2a and §9.

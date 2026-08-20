@@ -4,10 +4,10 @@
 
 ## The provenance rule this doc serves
 
-Owner's decision, **2026-08-20**: this project **tracks model performance via high-profile external eval organisations, and does not run its own evaluations.** A home-grown eval would be primitive next to these orgs' harnesses and expensive to keep current, and it would decay the moment we stopped paying attention to it — the same silent-decay failure the register's ⚙/⌛ pins exist to catch. The consequences are binding on every agent and every doc in this repo:
+Owner's decision, **2026-08-20**: this project **tracks model performance via high-profile external eval organisations, and does not run its own evaluations.** A home-grown eval would be primitive next to these orgs' harnesses and expensive to keep current, and it would decay the moment we stopped paying attention to it — the same silent-decay failure the register's harness-pinned/model-pinned/market-pinned axes exist to catch. The consequences are binding on every agent and every doc in this repo:
 
 - **Cite, never vendor.** A performance fact enters an opinionate doc as a **dated upstream link** to one of the sources below, never as a number copied into our prose. Copied numbers rot invisibly; a dated link declares its own age.
-- **Every number is the source's claim, unverified by us.** We did not run the eval, we did not audit the harness, we do not stand behind the figure. Report it as theirs, with its date. (Same stance as the register's ⌛ marketing items: mined ≠ verified.)
+- **Every number is the source's claim, unverified by us.** We did not run the eval, we did not audit the harness, we do not stand behind the figure. Report it as theirs, with its date. (Same stance as the register's market-pinned marketing items: mined ≠ verified.)
 - **Primary sources only.** Cite the eval org's own page. Aggregator blogs, "leaderboard 2026" SEO pages, and LLM-written roundups are not sources — see the aggregator finding under [Known biases](#known-biases-of-this-source-class).
 - **A prior, not a verdict.** These evals measure single agents on scoped tasks. Opinionate's rungs do orchestrated, multi-turn, long-context work inside a specific harness. External numbers narrow the candidate set; the project's own experience decides the pin.
 

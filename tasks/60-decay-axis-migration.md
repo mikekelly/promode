@@ -1,4 +1,4 @@
-# Task 60 — ⚙-block migration + decay-axis word-labels (T-2b)
+# Task 60 — Harness-pinned/Market-pinned block migration + decay-axis word-labels (T-2b)
 
 ## Brief
 
@@ -16,4 +16,114 @@
 
 ## Outcome
 
-(filled by the agent on completion)
+Done. `check-hooks.sh` green end to end (incl. `check-register-integrity.sh`: **35/35** rows
+index-integral, and `check-shared-principle-checksums.sh` untouched/green). No `§`/`#`-anchor
+citations into the two blocks existed anywhere in the corpus (verified by grep, not assumed) —
+so the M7 heading renames (`## Harness-pinned (⚙) — …` → `## Harness-pinned — …`, same for
+Market-pinned) needed no citation sweep.
+
+**Register rows added** — `plugins/opinionate/docs/harness-register.md`: 23 new rows (04/08/09/13/17
+were already seeded by task 56 — not duplicated), all citing
+`scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md` by probe id except the
+subtree row, which cites the stronger n=10 companion file: `cc-claude-md-reaches-subagent`(01),
+`cc-import-transcluded-into-subagent`(02), `cc-import-silent-drop-missing-target`(03),
+`cc-stop-main-agent-only`(05), `cc-stop-injection-forces-continuation`(06),
+`cc-hook-output-10k-truncation`(07), `cc-frontmatter-model-and-effort-live`(10),
+`cc-plugin-root-expands-in-agent-def`(11), `cc-plugin-commands-args-and-root`(12),
+`cc-dispatch-defaults-to-background`(14), `cc-subtree-claude-md-transclusion`(15, n=10 file),
+`cc-verify-skill-bundling-inconclusive`(16, inconclusive), `cc-env-override-outranks-frontmatter`(18),
+`cc-workflow-percall-effort-manual`(50), `cc-stop-injection-attachment-type-manual`(52),
+`cc-compact-boundary-entry-manual`(53), `cc-genuine-prompt-discriminator-manual`(54),
+`cc-worktree-baseref-head-manual`(56), `cc-reference-venue-manual`(57),
+`cc-peer-cli-codex-manual`(58), `cc-fanout-notification-bubbling-manual`(59),
+`cc-commands-model-invocable-manual`(60), `cc-import-labelled-block-placement-manual`(61).
+`model-register.md`: 2 new rows — `cc-sonnet-and-haiku-ids-live` (mechanism, confirmed, cites
+probe 10 — the Sonnet 5/Haiku 4.5 id strings) and `cc-per-model-context-windows-manual`
+(docs-read, manual-only, cites probe 55 — O43(f)'s per-model context-window/effort-level table).
+`haiku-no-effort-control` (O45(f), probe 51) was already seeded by task 56 — deduped, not
+recreated; the opinion register's effort-dispatch paragraph now cites that existing row instead
+of re-stating the fact.
+
+**Opinion register (`opinion-register.md`)** — the two block headings dropped their glyphs
+(`## Harness-pinned — re-verify on any Claude Code change`, `## Market-pinned — re-verify
+against the live platform/upstream, NOT on a Claude Code change`); the Harness-pinned block's
+body was rewritten from a per-fact inventory (six dense paragraphs quoting probe observations
+verbatim) down to citation lists pointing at the new register rows, keeping only the genuine
+opinion/decision narrative (the brief-isolation mechanism-amendment rationale, the "why this
+migrated" framing) — nothing observational survives inline there now. The Market-pinned block's
+body was left substantively unchanged per the draft ("already clean") — only `⌛`→`market-pinned`
+word swaps, all its per-item re-verify triggers were already spelled out inline and are
+untouched. Nine opinion rows had their trailing `⚙`/`⌛` slug-glyph replaced with the bare
+word-label (O4, O6, O13, O14, O39, O43, O44, O45, K6, T23, V6, plus 30 `mk-*` marketing rows'
+`⌛`); the Markers legend (line 6) was rewritten to define the three word-labels directly
+(dropping the "glyph needs a legend" framing that made point 3 of the spec self-evidently true).
+
+**Flagged, not migrated (migration-only rule honoured)** — O13's model-reference table Fable 5 /
+Opus 5 model ids (`claude-fable-5`, `claude-opus-5`, cited from
+`plugins/opinionate/OPINIONATE_MAIN_AGENT.md` §model-tiers) rest on a "2026-07-29 vs Claude Code
+2.1.217, live session preamble" observation with **no committed findings-record or dated-source
+file** behind it anywhere in the repo (grepped for `2.1.217`, `2026-07-29`, `claude-fable`,
+`claude-opus-5` — nothing resolvable). Per the brief's "a fact lacking an existing evidence
+citation stays put and gets flagged, never invented" rule, this fact was left in place (now in
+the opinion register's Harness-pinned block, under a new "Not migrated — flagged" bullet, and
+echoed in the brief's Model reference line) rather than given an invented citation. The sibling
+Sonnet 5/Haiku 4.5 ids in the same table WERE resolvable (probes 09/10/18 observe the live id
+strings) and did migrate to `cc-sonnet-and-haiku-ids-live`.
+
+**Word-labels on other living surfaces** (brief point 3, "any other living-surface glyph found
+by grep") — full-repo grep for `⚙`/`⌛` across every `*.md` file, then per-file triage:
+`plugins/opinionate/OPINIONATE_MAIN_AGENT.md` (the hook-delivered brief: "Informed tier consent",
+"Never pass effort per-dispatch", "Context-pressure advisory", "Model reference" — 4 glyphs →
+word-labels; hook-output-limits re-checked green after, chunk 1 grew but stayed under the 10k
+cap at 9718 chars), `docs/model-performance-sources.md` (2), `plugins/opinionate/docs/agent-
+knowledge-wiki.md` (1, the subtree-CLAUDE.md K6 mechanism note), `plugins/opinionate/docs/
+reference-conformance.md` (1, the T23 venue line), `runbooks/re-probe-the-harness.md` (1),
+`scripts/probes/README.md` (2), `RUNBOOKS.md` (1), and six marketing routed docs (`marketing-
+creative-and-copy.md`, `-planning.md`, `-ai-search.md`, `-outbound.md`, `-distribution.md`,
+`-council.md` — the `⌛` inline annotations on dated platform-behaviour claims). `KANBAN_BOARD.md`
+had already been updated externally (mid-session, by the orchestrating session) to drop its
+`⚙-block migration` line — verified clean, no edit needed from this task.
+
+**Kept-list (dated historical records, glyphs untouched per the kept-rule)** — every `tasks/*.md`
+task doc, every `docs/decisions/*.md` decision node, every `docs/audits/*.md` audit snapshot,
+`docs/design/2026-08-20-multiharness-architecture.md` (the architecture draft itself), every
+`scripts/probes/*/findings/*.md` findings record, and `DONE.md` (append-only dated changelog).
+Also deliberately kept: a handful of backtick-quoted *lineage references* that explain the
+retired glyphs by name inside otherwise-migrated living docs — `opinion-register.md`'s Markers
+legend ("replace the old `⚙`/`⌛` glyphs"), `harness-register.md`/`model-register.md`'s own
+"replaces the overloaded `⚙` marker" prose, and `OPINIONATE_MAIN_AGENT.md`'s "shipped ten routed
+docs with the wrong `⌛` glyph" historical-incident sentence — these quote the retired symbol as
+a named past artifact, not as a live undecoded marker, so they satisfy rather than violate the
+self-describing rule.
+
+**O16 cut-inventory** — every fact the Harness-pinned block's old inline paragraphs carried now
+has a named surviving home: the "Re-verified live on 2.1.237" bullet's facts → the 16 confirmed
+harness-register rows listed above; the "NOT re-verified" bullet's facts → the corresponding
+`-manual` rows + `haiku-no-effort-control`/`cc-per-model-context-windows-manual` in
+model-register; the "Diverged" bullet → `cc-brief-gating-not-on-agent-id` (pre-existing) +
+the retained brief-isolation decision paragraph; the "Inconclusive" bullet →
+`cc-verify-skill-bundling-inconclusive`; the effort-dispatch (a)–(f) inventory →
+`cc-effort-param-silently-discarded`/`cc-frontmatter-model-and-effort-live`/`cc-model-override-
+honoured`/`cc-workflow-percall-effort-manual`/`haiku-no-effort-control`; the O43 (a)–(f)
+inventory → `cc-stop-main-agent-only`/`cc-stop-injection-forces-continuation`/`cc-stop-injection-
+attachment-type-manual`/`cc-compact-boundary-entry-manual`/`cc-genuine-prompt-discriminator-
+manual`/`cc-per-model-context-windows-manual`; the O39 preamble/inherit/env-override facts →
+`cc-model-override-honoured`/`cc-frontmatter-model-and-effort-live`/`cc-env-override-outranks-
+frontmatter`; the T23/T30 DesignSync record → `cc-reference-venue-manual`; the subtree n=10
+re-run → `cc-subtree-claude-md-transclusion`; the five M5 probe facts (P1–P5) →
+`cc-nested-fanout-works`/`cc-fanout-notification-bubbling-manual`/`cc-plugin-commands-args-and-
+root`/`cc-commands-model-invocable-manual`/`cc-plugin-root-expands-in-agent-def`; O13's model
+ids → `cc-sonnet-and-haiku-ids-live` (Sonnet/Haiku) + flagged-unmigrated (Fable/Opus, no
+citation exists). Every item is accounted for in a named row or an explicit flag — none was
+silently dropped.
+
+**Not verified / assumptions** — did not independently re-run any of the underlying probes;
+trusted the committed findings records as ground truth (same posture task 56 took) and verified
+only that citations *resolve* (the checker's actual contract) plus that claim wording fairly
+paraphrases each probe's recorded claim (read every probe's own `**claim:**` line before writing
+the corresponding row/citation text). Assumed the marketing `⌛` occurrences I bulk-swapped read
+grammatically after the swap — spot-checked a sample by eye, did not proofread all 30 individually.
+Concurrent tasks 57/58 were touching `scripts/probes/{claude-code,codex}/` in the same checkout
+during this run; staged and committed only this task's own paths (explicit `git add <path>...`,
+no `-A`/`-u`), confirmed via `git status --porcelain` immediately before commit that no foreign
+path was staged.

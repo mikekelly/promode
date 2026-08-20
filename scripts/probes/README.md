@@ -2,7 +2,7 @@
 
 Opinionate's overriding design goal is to **optimise for the *current* harness** — its techniques
 target the latest agent-CLI behaviour and decay silently as those CLIs evolve. The opinion
-register marks the facts that decay with **⚙ (harness-pinned)** and instructs an agent to
+register marks the facts that decay with **harness-pinned** and instructs an agent to
 "re-verify on any Claude Code change". Until now, re-verification meant a human or an agent
 re-deriving one-off manual probes from scratch, at which point the probes evaporated again.
 
@@ -150,7 +150,7 @@ folders, no transcripts (persistence is off), no settings touched. Delete them f
 
 ## Completeness beats tidiness
 
-A ⚙ fact that cannot be driven headlessly is recorded as a `manual-only` probe naming the
+A harness-pinned fact that cannot be driven headlessly is recorded as a `manual-only` probe naming the
 manual procedure — never dropped. Dropping it would quietly shrink the inventory to whatever
 happened to be easy to automate, and the next reader would have no way to tell the difference
 between "checked and fine" and "never checked". The `50-`+ files in the Claude Code suite are

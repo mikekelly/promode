@@ -1,7 +1,7 @@
 # Re-probe the harness after an upgrade
 
 **When:** the installed agent CLI changed version, or you are about to build a technique on a
-harness behaviour the register marks **⚙ harness-pinned**. Opinionate's overriding design goal
+harness behaviour the register marks **harness-pinned**. Opinionate's overriding design goal
 is to optimise for the *current* harness, and those facts decay silently — nothing fails, the
 technique just stops doing what its rationale says it does.
 
