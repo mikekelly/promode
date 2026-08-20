@@ -104,6 +104,11 @@ max_chunk="${max_chunk:-0}"
 ev="$proj/evidence.txt"
 { printf 'shipped pairing (read from %s): %s\n' "${mktman#$repo/}" "$PAIR"
   printf 'plugin dir: %s\n' "$plugdir"
+  # Every expected count here is read out of the working tree, so a later reader needs to
+  # know WHICH tree — the same probe against a different revision is a different assertion.
+  printf 'checkout: rev %s%s\n' \
+    "$(git -C "$repo" rev-parse --short HEAD 2>/dev/null || printf '<not a git checkout>')" \
+    "$(git -C "$repo" diff --quiet HEAD -- "$plugdir" 2>/dev/null || printf ' (plugin dir dirty vs HEAD)')"
   printf 'loaded plugins reported by the harness: [%s]\n' "${got_source% }"
   printf '  path=%s version=%s\n' "${got_path:-<none>}" "${got_version:-<none>}"
   printf 'brief chunks: expected %s (%s <!-- CHUNK --> marker(s) in %s), arrived %s, longest %s chars\n' \

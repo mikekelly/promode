@@ -108,7 +108,14 @@ cc_plugin() {
 # then a property of the helper, not of every call site, and it keeps the CLI's config out
 # of the project directory the same run is scanning for memory and settings.
 cc_config_dir() {
-  local d="$PROBE_WORKDIR/${1:-claude-config}"
+  local name="${1:-claude-config}"
+  # Checked BEFORE mkdir: a `..` in the name would otherwise create a directory outside the
+  # workdir and only be refused later, at cc_isolated — leaving litter on the user's machine
+  # from a call that was always going to be rejected.
+  case "$name" in
+    */*|*..*|"") probe_abort "config dir name '$name' must be a plain name inside the probe workdir, not a path" ;;
+  esac
+  local d="$PROBE_WORKDIR/$name"
   mkdir -p "$d"
   printf '%s' "$d"
 }
@@ -138,6 +145,13 @@ _cc_config_dir_is_scratch() {
 # substitution would swallow the exit and let the probe carry on past a refused run.
 cc_isolated() {
   local proj="$1"; shift
+  # SET-BUT-EMPTY IS REFUSED, not read as "no redirect". A probe that meant to isolate and
+  # mis-assigned the variable would otherwise run against the user's REAL config with no
+  # complaint at all — silently losing the containment instead of refusing to proceed
+  # without it, which is the one failure mode this helper exists to make impossible.
+  if [ -n "${CC_CONFIG_DIR+set}" ] && [ -z "$CC_CONFIG_DIR" ]; then
+    probe_abort "CC_CONFIG_DIR is set but empty — that would silently run against the real Claude Code config instead of the probe's scratch"
+  fi
   if [ -n "${CC_CONFIG_DIR:-}" ]; then
     _cc_config_dir_is_scratch "$CC_CONFIG_DIR" || probe_abort \
       "CC_CONFIG_DIR '$CC_CONFIG_DIR' is not inside the probe workdir — running would let the CLI write the real Claude Code config (marketplaces, installed plugins, trust records)"
@@ -152,12 +166,17 @@ cc_isolated() {
 # config's `.claude.json`, and echo that file's path.
 #
 # WHY A PROBE NEEDS THIS: a project's own `.claude/settings.json` only registers a
-# marketplace once the directory is trusted (observed 2026-08-20 on 2.1.237 — an untrusted
+# marketplace once the directory is trusted (probe 19, 2026-08-20 on 2.1.237 — an untrusted
 # project's `extraKnownMarketplaces` is dropped and nothing is written to
 # `<config>/plugins/known_marketplaces.json`). Trust is normally granted by the interactive
 # trust dialog, so a headless probe of settings-driven enablement has to supply the record
 # that dialog would have written — and a probe that could not would be unable to tell "the
 # harness reserves enablement for a human" from "the harness reserves TRUST for a human".
+#
+# That trust claim is isolated, not inferred from a before/after: probe 19 runs TWO untrusted
+# sessions before granting trust, because settings also take effect a session late and a
+# single untrusted session would have let the session lag masquerade as a trust gate. Do not
+# restate the claim from a two-stage run.
 #
 # It MERGES: `.claude.json` also holds account and cache state the CLI wrote at startup, so
 # replacing it wholesale would leave the next run of the same probe starting from a config

@@ -188,6 +188,26 @@ expect_eq "isolated: a config dir outside the workdir aborts without running the
   "inconclusive ran=no" "$(escape_result "$tmproot/elsewhere")"
 expect_eq "isolated: HOME/.claude is refused like any other outside path" \
   "inconclusive ran=no" "$(escape_result "$HOME/.claude")"
+# Set-but-empty is the dangerous middle case: a probe that meant to isolate and mis-assigned
+# the variable would otherwise run with the REAL config and no complaint, which is the exact
+# outcome the guard exists to prevent. Refuse it rather than reading it as "no redirect".
+expect_eq "isolated: an empty-but-set config dir is refused, never read as 'no redirect'" \
+  "inconclusive ran=no" "$(escape_result "")"
+
+# cc_config_dir builds the path itself, so the only way out of the workdir is through the
+# name it is handed.
+namecheck() { # <name> -> the emitted verdict, or "" if none
+  local rf="$tmproot/name-result.$RANDOM.json"
+  ( PROBE_RESULT_FILE="$rf" PROBE_ID=cctest PROBE_WORKDIR="$PROBE_WORKDIR" \
+    bash -c ". '$LIB'; . '$CC'; cc_config_dir \"\$1\"" _ "$1" ) >/dev/null 2>&1
+  jq -r '.verdict // ""' "$rf" 2>/dev/null
+}
+expect_eq "config_dir: refuses a name that climbs out of the workdir" \
+  "inconclusive" "$(namecheck "../escaped")"
+expect_eq "config_dir: refuses a nested path" "inconclusive" "$(namecheck "a/b")"
+expect_eq "config_dir: accepts a plain name" "" "$(namecheck "fine")"
+[ -d "$PROBE_WORKDIR/../escaped" ] && bad "config_dir: created the escaping directory before refusing it" \
+  || ok "config_dir: refuses before creating anything"
 
 # ---------------------------------------------------------------- trust record
 #
@@ -217,6 +237,13 @@ trust_escape() { # <config-dir> -> the emitted verdict
 }
 expect_eq "trust: refuses a config dir outside the workdir" \
   "inconclusive" "$(trust_escape "$tmproot/elsewhere")"
+# A path that does not exist is refused by accident (it cannot be resolved). The case that
+# matters is a real directory that simply is not ours — the shape a genuine mistake takes.
+mkdir -p "$tmproot/real-but-foreign"
+expect_eq "trust: refuses an existing directory outside the workdir" \
+  "inconclusive" "$(trust_escape "$tmproot/real-but-foreign")"
+expect_eq "trust: leaves a foreign config dir untouched" \
+  "no" "$(if [ -e "$tmproot/real-but-foreign/.claude.json" ]; then echo yes; else echo no; fi)"
 
 # ---------------------------------------------------------------- abort placement
 #
@@ -233,16 +260,71 @@ expect_eq "trust: refuses a config dir outside the workdir" \
 # `inconclusive` either way — so it costs a misleading `observed` line, never a false pass.
 # Widening the guard to cover it means reworking eighteen call sites; it is flagged, not
 # quietly folded in here.
+# IT MUST SEE THROUGH WRAPPERS. The first version of this guard matched only a direct
+# `$(cc_run …)` and passed probe 19 clean while probe 19 was doing exactly the forbidden
+# thing one level down — `a="$(stage untrusted)"`, where `stage` called cc_run. A guard that
+# only catches the obvious spelling of a bug is worse than none, because it is quoted as
+# evidence the bug is absent. So the helper set is closed transitively over the functions a
+# probe defines, and the fixture below is the real pre-fix shape.
 substitution_violation() { # <probe-file> -> "" when clean, else the offending line numbers
-  grep -nE '[$`][({]?[[:space:]]*(cc_isolated|cc_run|cc_cli|cc_trust_project)[[:space:]]' "$1" \
+  local f="$1" carriers="cc_isolated cc_run cc_cli cc_trust_project" added=1 fn body
+  # Close over locally-defined wrappers: any function whose body reaches a carrier is one.
+  while [ "$added" -eq 1 ]; do
+    added=0
+    for fn in $(grep -oE '^[a-zA-Z_][a-zA-Z0-9_]*\(\)' "$f" | tr -d '()'); do
+      case " $carriers " in *" $fn "*) continue ;; esac
+      # From the definition line to the first line that is just `}` — the style this suite
+      # writes. A one-liner closes on its own line and MUST stop there: letting it run to EOF
+      # swept the whole rest of the probe into its "body" and made every trailing helper call
+      # look like the one-liner's, which classified `line() { cat …; }` as a carrier.
+      body="$(awk -v want="$fn" '
+        $0 ~ "^" want "\\(\\)" { print; if ($0 ~ /\}[[:space:]]*$/) exit; inside = 1; next }
+        inside { print; if ($0 ~ /^\}[[:space:]]*$/) exit }
+      ' "$f")"
+      for c in $carriers; do
+        if printf '%s' "$body" | grep -qE "(^|[^[:alnum:]_])$c([[:space:]]|\$)"; then
+          carriers="$carriers $fn"; added=1; break
+        fi
+      done
+    done
+  done
+  local alt; alt="$(printf '%s' "$carriers" | tr ' ' '|')"
+  grep -nE "[\$\`][({]?[[:space:]]*($alt)([[:space:]]|\)|\`)" "$f" \
     | grep -vE '^[0-9]+:[[:space:]]*#' | cut -d: -f1 | paste -sd, -
 }
+
+# Red-capability control: the exact shape probe 19 shipped with, which the first guard
+# missed. Without this the guard's green says nothing about the case it exists for.
+wrapped="$tmproot/wrapper-probe.sh"
+cat > "$wrapped" <<'SH'
+stage() { # <label>
+  local label="$1"
+  cc_run "$proj" 'Reply with exactly OK' >/dev/null
+  printf '%s ok\n' "$label"
+}
+a="$(stage untrusted)"
+SH
+expect_eq "abort placement: the guard resolves a wrapper (probe 19's pre-fix shape)" \
+  "6" "$(substitution_violation "$wrapped")"
+
+clean="$tmproot/clean-probe.sh"
+cat > "$clean" <<'SH'
+stage() { # <label>
+  cc_run "$proj" 'Reply with exactly OK' >/dev/null
+  printf 'ok\n'
+}
+stage untrusted > "$proj/stage-a.txt"
+a="$(cat "$proj/stage-a.txt")"
+SH
+expect_eq "abort placement: redirection-captured stages are not flagged" \
+  "" "$(substitution_violation "$clean")"
+
 sub_bad=0
 for pf in "$DIR"/probes/*.sh; do
   v="$(substitution_violation "$pf")"
-  [ -z "$v" ] || { bad "abort placement: $(basename "$pf") calls an isolation helper inside a command substitution (line $v)"; sub_bad=1; }
+  [ -z "$v" ] || { bad "abort placement: $(basename "$pf") reaches an isolation helper inside a command substitution (line $v)"; sub_bad=1; }
 done
-[ "$sub_bad" -eq 0 ] && ok "abort placement: no probe hides an isolation refusal inside a subshell"
+[ "$sub_bad" -eq 0 ] && ok "abort placement: no probe reaches an isolation helper — directly or through a wrapper — from inside a command substitution"
 
 echo
 if [ "$fail" -ne 0 ]; then

@@ -16,7 +16,7 @@
 
 ## Outcome
 
-**Done. Both probes committed and green; both verdicts `confirmed`.** Record:
+**Done, reworked once.** Both probes committed and green; both verdicts `confirmed`. Record:
 `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237-plugin-enablement.md`
 (targeted two-probe run on `claude 2.1.237`, re-stamped at run time; the full
 `2026-08-20-claude-code-2.1.237.md` record predates these probes and is not superseded).
@@ -26,13 +26,14 @@
 - **`19-settings-declared-plugin-enablement` — confirmed.** A `directory`-source marketplace
   in `.claude/settings.json` plus an `enabledPlugins` entry, **written as files only**, does
   make Claude Code load a plugin and run its hooks. Two conditions travel with it, both
-  observed from a staged untrusted → trusted → trusted-again run:
-  1. the project must carry `hasTrustDialogAccepted` in the config dir's `.claude.json` —
-     while untrusted, project-settings `extraKnownMarketplaces` is dropped and nothing is
-     registered at all;
-  2. it takes effect **from the next session**: the first trusted session registers the
-     marketplace (writes `known_marketplaces.json`), the second loads the plugin, with no
-     further writes in between.
+  observed across a four-stage run (untrusted, untrusted-again, trusted, trusted-again):
+  1. **the project must be trusted** — `hasTrustDialogAccepted` in the config dir's
+     `.claude.json`. **This is isolated, not inferred:** TWO untrusted sessions registered
+     nothing, and the first session after the trust record was written registered
+     immediately. The earlier three-stage version could not tell this from the session lag
+     below, and said so as fact — that was the review's blocker 1;
+  2. **it lands a session late** — the marketplace registers in one session and the plugin's
+     hook first actually runs in the next, with nothing written in between.
 - **`20-shipped-plugin-marketplace-load` — confirmed.** A real session loaded
   `opinionate@opinionate` v3.2.0 **from this checkout in place**, delivered **all 5** brief
   chunks (longest 9797 chars, under the 10k cap) and exposed **all 19** agent definitions,
@@ -41,26 +42,72 @@
 
 ### Constraints this records for whoever writes the CC playbook (T-4b)
 
-- **C1's stronger reading survives, relocated.** Enablement itself is *not* a reserved act;
-  **trust** is. A cross-harness installer can write every enablement file, but the last file
+- **C1's caveat survives, relocated.** Enablement itself is *not* a reserved act; **trust**
+  is. A cross-harness installer can write every enablement file, but the last one
   (`hasTrustDialogAccepted`) answers a dialog the harness shows the human. Treat "write the
-  trust record on the user's behalf" as a decision the playbook must make explicitly, not a
-  detail — the probe labels it `INFERRED` and does not settle it.
-- **Enablement is never same-session.** Any playbook step that writes settings and then
-  verifies in the same session will report a false failure. Verify in a fresh session.
+  trust record on the user's behalf" as a decision the playbook makes explicitly. The probe
+  labels it `INFERRED` and does not settle it.
+- **Never verify an install in the session that wrote it**, and **never verify by listing.**
+  The four-stage run caught the plugin appearing in the session's plugin inventory a session
+  *before* any of its hooks ran. An install step that checks "is the plugin listed?" can
+  report success while the plugin is inert. Verify on a component actually firing, in a
+  fresh session.
+  - **Caveat (rule 7):** the listing-vs-hook ordering **differed between two runs of this
+    probe** — the first trusted session listed the plugin in one run and not the other. The
+    probe therefore keys its verdict off the hook sentinel (stable across both) and reports
+    the gap as a hazard to design against, not a pinned fact. A playbook should be robust to
+    either ordering rather than depending on one.
 - **`--setting-sources` governs reads only.** It is no protection against the CLI writing its
   own global state; `cc_config_dir` (new, in the CC lib) is.
 
+### TDD record (RED→GREEN)
+
+Following `tasks/49-harness-probe-scaffold.md`'s precedent. The lib changes are code and were
+test-driven; the probes are crystallised discovery, established by running them live and
+reading the raw artifacts (which is how two probe bugs below were caught).
+
+| behaviour | RED | GREEN |
+|---|---|---|
+| `cc_config_dir` | `cc_config_dir: command not found` | helper added |
+| `cc_isolated` env contract (`CLAUDE_CONFIG_DIR` set, `CLAUDE_SECURESTORAGE_CONFIG_DIR` set-but-**empty**, cwd) | asserted against an env-dumping fake binary; failed with the helper missing | helper added |
+| escape guard (config dir outside `$PROBE_WORKDIR`, incl. `$HOME/.claude`) | `' ran=no'` — no verdict emitted | guard + `probe_abort` |
+| `cc_trust_project` merge semantics (right key, unrelated keys and other projects preserved) | `cc_trust_project: command not found` | helper added |
+| abort-placement guard | `command not found`, then a synthetic violating fixture matched at the expected line | guard added |
+| **guard resolves wrappers** (review blocker 2) | the committed fixture `wrapper-probe.sh` — probe 19's *actual* pre-fix shape, `a="$(stage untrusted)"` — went unflagged by the direct-match regex | transitive closure over locally-defined functions; fixture now flags line 6, and a redirection-captured twin stays clean |
+| set-but-empty `CC_CONFIG_DIR` refused | `' ran=yes'` — isolation silently dropped, the CLI ran against the real config | `${VAR+set}` check before the emptiness test |
+| `cc_config_dir` rejects escaping names before `mkdir` | escaping name accepted **and** the directory created outside the workdir | name validated first |
+| `cc_trust_project` refuses an *existing* foreign dir | already passed — assertion added to document the case, not to fix it | — |
+
+Two bugs the RED steps did **not** catch, both found by reading raw artifacts after a live run
+(the reason probes are validated against the harness rather than mocked):
+
+- probe 20 counted brief chunks by lines of raw hook output, so a multi-line chunk counted as
+  many — it reported `0 of 5` and would have reported a plausible wrong number in other
+  shapes. Fixed to one JSON-escaped line per chunk, re-verified offline against the saved
+  stream before spending another turn.
+- the wrapper-resolving guard's first awk let a **one-liner** function definition run to EOF,
+  sweeping the rest of the probe into its "body" and misclassifying `line() { cat …; }` as an
+  isolation carrier.
+
 ### Follow-ups outside this task's staging surface (flagged, not done)
 
-- `scripts/probes/README.md` still says "roughly $0.02 a probe"; probe 19 stages three paid
-  sessions. The same note is now corrected in `claude-code/run.sh`, which is in surface.
-- `runbooks/verify-hook-delivery.md` §"Live probe" describes by hand what probe 20 now does;
-  it should link the probe (its `--output-format json` returns a single object on 2.1.237,
-  not the array the runbook's `jq '.[-1].result'` assumes).
-- `cc_settings` aborts from inside `$(...)` in probes 01–18, where the abort is swallowed.
-  It degrades to `inconclusive`, so it costs a misleading `observed` line, never a false
-  pass — the new placement guard covers only the isolation helpers and says so.
+- **`scripts/probes/README.md` rule 8** still describes CC isolation as `--setting-sources
+  project` + `--no-session-persistence` and never mentions `cc_config_dir` — the larger
+  omission, since rule 8 is where a new probe author looks. Same file's cost line still says
+  "roughly $0.02 a probe"; probe 19 stages four paid sessions. The cost note *is* corrected in
+  `claude-code/run.sh`, which is in surface.
+- **Crystallise the isolation claim** (review's non-blocking): have `run.sh` checksum the real
+  `~/.claude` config either side of a run and fail on a change, so "nothing was written"
+  stops being operator testimony. Noted in the record's preamble too.
+- `runbooks/verify-hook-delivery.md` §"Live probe" describes by hand what probe 20 now
+  automates; its `jq '.[-1].result'` assumes an array, but `-p --output-format json` returns a
+  **single object** on 2.1.237.
+- `cc_settings` aborts from inside `$(...)` in probes 01–18, where the abort is swallowed. It
+  degrades to `inconclusive`, so it costs a misleading `observed` line, never a false pass —
+  the placement guard covers only the isolation helpers and says so in-line.
+- Probe 20's `exp_other` counts every non-`SessionStart` hook registered, whether or not it
+  can fire headlessly; adding e.g. a `PreToolUse` entry to `hooks.json` would pin the probe at
+  `inconclusive`. Safe direction (never a false pass), left as-is with this note.
 
 ## Review — REWORK (2026-08-20, code-reviewer)
 
