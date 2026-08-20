@@ -172,3 +172,57 @@ exact surface is `tasks/49-harness-probe-scaffold.md` §"TDD record (RED→GREEN
   the staged-session evidence line for line.
 - Provenance: the content landed in `f3034d3` under an unrelated commit message, with `ea351d5`
   recording why. Accepted given the concurrent siblings; noted so an AAR is not surprised by the log.
+
+## Review pass 2 — APPROVED (2026-08-20, code-reviewer, on `a8ce712`)
+
+All three blockers closed on evidence, not narration.
+
+**B1 closed — the confound is genuinely excluded.** The record carries a real re-run (new runs
+dir, new timestamps, re-ordered chunk arrivals), and its four stage lines are the discriminator:
+`untrusted-first` and `untrusted-second` both register nothing, `trusted-first` registers
+immediately. The session-lag alternative predicted registration by the second session with trust
+playing no part — it is falsified, so the trust sentence is now earned rather than assumed. `cond`
+is assembled four-way off `reg_stage` (including an explicit "TRUST GATES NOTHING HERE" branch that
+would have fired had the second untrusted session registered), and `implication` is derived from the
+same answer instead of being asserted once and reused. `cc_trust_project`'s header no longer restates
+the claim from a two-stage run.
+
+**The new n=2 listing finding is rule-7-honest.** The verdict keys off the hook sentinel (stable
+across both runs); the listing/hook gap is reported as "in this run", explicitly flagged as one
+sample whose ordering has differed, and pinned nowhere — not in the register, not as a fact in the
+Outcome. That is the right handling for a stochastic observation that nothing downstream depends on.
+
+**B2 closed — verified by executing the shipped guard, not by reading it.** Extracted
+`substitution_violation` and ran it against fixtures: probe 19's pre-fix shape flags (line 6), a
+two-level wrapper-of-a-wrapper flags (the fixpoint closure works, not just one hop), a non-carrier
+one-liner (`line() { cat …; }`) followed by a carrier does **not** false-flag, and all 20 shipped
+probes are clean in their current working-tree state. The awk one-liner fix is load-bearing, not
+decorative: removing the `if ($0 ~ /\}[[:space:]]*$/) exit` makes `line`'s "body" swallow the next
+function definition and misclassify it as a carrier — reproduced directly. The closing assertion now
+matches what the guard checks.
+
+**B3 closed.** RED→GREEN table per the task-49 precedent, and it records the two bugs the RED steps
+did *not* catch — including probe 20's `0 of 5` line-counting bug — which is the more useful half.
+
+Cheap items all taken: set-but-empty `CC_CONFIG_DIR` refused, `cc_config_dir` validates before
+`mkdir` (with an assertion that nothing is created), `trust_escape` gains the existing-foreign-dir
+case, probe 20 stamps the checkout rev with a dirty flag, the record discloses the manual
+`results.jsonl` merge and marks the `~/.claude` checksum as operator testimony with the
+crystallisation carried as a follow-up.
+
+### Two non-blocking notes for whoever touches this next (not rework)
+
+- **The confirmed branch still requires the unstable signal.** `elif [ "$c_load" = yes ] && [ "$c_sent" = yes ]`
+  gates `confirmed` on the plugin *listing* as well as the hook sentinel, while the code's own comment
+  says the verdict keys off the sentinel because the listing has moved between runs. A run with
+  `sentinel=yes, loaded=no` at the final stage would fall through to the `reg_stage` branch and emit
+  `diverged` with "no session ever loaded the plugin" — false, and never retried. Both observed runs
+  had the listing appearing *earlier* than the hook, so the path is unlikely; gating `confirmed` on
+  `c_sent` alone (with the listing reported in the evidence) would close it.
+- **`cc_config_dir` is now an abort site called in substitution form** (`CC_CONFIG_DIR="$(cc_config_dir)"`,
+  probes 19 and 20) and is not in the guard's carrier list. It is saved by the new set-but-empty
+  refusal — a swallowed abort yields an empty `CC_CONFIG_DIR`, which `cc_isolated` then refuses as a
+  plain command — so the composition is safe today. Adding `cc_config_dir` to the carrier set would
+  make that structural rather than incidental.
+- If the listing-vs-hook ordering ever becomes load-bearing for the T-4b playbook, characterise it
+  the way `2026-08-20-claude-code-2.1.237-probe15-n10.md` did rather than promoting the n=2 note.
