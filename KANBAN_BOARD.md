@@ -5,10 +5,9 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Register formats + integrity checker (T-2a) — [task 56](tasks/56-register-formats.md)
-- CC enablement probe + renamed-plugin load verify (T-4a) — [task 57](tasks/57-cc-enablement-probe.md)
-- Codex gap probes: hook-trust, Stop injection, skills (T-5a) — [task 58](tasks/58-codex-gap-probes.md)
-- README rewrite from ratified positioning (T-0c) — [task 59](tasks/59-readme-rewrite.md)
+- CC enablement probe + renamed-plugin load verify (T-4a) — rework: trust-discriminator arm — [task 57](tasks/57-cc-enablement-probe.md)
+- README rewrite (T-0c) — owner-refinement pass pending — [task 59](tasks/59-readme-rewrite.md)
+- Decay-axis migration (T-2b) — rework: currency dates, model row, sweep scope — [task 60](tasks/60-decay-axis-migration.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
