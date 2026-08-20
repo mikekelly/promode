@@ -312,3 +312,65 @@ set as the extension-scoped searches, which is the practical ceiling of what "fo
 can mean here. Staged only this pass's explicit paths (`git add <path>...`), confirmed via
 `git status --porcelain` before commit that nothing from tasks 57/58's concurrent work in
 `scripts/probes/{claude-code,codex}/` was swept in.
+
+## Review — closure verification (code-reviewer, 2026-08-20) — **APPROVED**
+
+Re-read `6e53728` against the three blockers and the six non-blocking items. All closed;
+verified by reading the diff and the resulting file state, not the commit message (R3).
+
+**B1 — closed, and every re-dated row matches the reconstructed map.** Row-by-row against the
+pre-migration block's per-fact currency map: `cc-workflow-percall-effort-manual` 2.1.202
+2026-07-10 ✓ · `cc-stop-injection-attachment-type-manual` / `-compact-boundary-entry-` /
+`-genuine-prompt-discriminator-` 2.1.202 2026-07-08 ✓ · `cc-worktree-baseref-head-manual`,
+`cc-fanout-notification-bubbling-manual` (P2), `cc-commands-model-invocable-manual` (P4),
+`cc-import-labelled-block-placement-manual`, `cc-verify-skill-bundling-inconclusive` (V6) all
+2.1.201 2026-07-07 ✓ · `cc-reference-venue-manual` `2026-07-10 designsync-probe-no-cc-version`
+✓ (honest that no CC version applies). **No row left laundered.** The single row still stamped
+2.1.237, `cc-peer-cli-codex-manual`, is correct — no older date ever existed for it and the
+Codex suite ran 2026-08-20; considered, not a finding. The labelled-block-placement citation
+now resolves to `tasks/10-opinion-register.md`'s ratified-architecture paragraph, precondition
+(3) — "imported content is appended as a labelled `Contents of <path>…` block after the
+CLAUDE.md body", probed live on 2.1.201, 2026-07-07 — i.e. the exact evidence, at the exact
+date the row claims. The added footer paragraph stating what `verified-as-of` means (evidence
+date, not filing date) closes the doctrinal ambiguity the old text left open, and the opinion
+register's "standing on the dated evidence named on the row itself" bullet is now true.
+
+**B2 — closed.** `per-model-context-windows-manual` (deprefixed) cites
+`docs/decisions/2026-07-context-monitor.md#Per-model windows + effort levels` — the home that
+actually holds the specifics, permitted by §2a's "or the dated source" — stamped 2026-07-08
+(the node's own date, not a harness version). Opus 4.8 is no longer asserted as current: the
+claim states the durable part (1M window, effort ladder) and flags the on-file label set as
+predating the corpus's Opus 5 naming with a re-check instruction. Checker resolves the
+prose fragment (verified literally present).
+
+**B3 — closed, and the generator is fixed.** Zero `⚙`/`⌛` remain in any `*.sh` in the repo.
+The shipped hook now reads `# HARNESS-SERIALIZATION ASSUMPTION (harness-pinned — re-verify on
+any Claude Code change)`; `replay-context-monitor.sh` both lines swapped. All five probe
+`REGISTER` strings emit word-labels a future findings record will carry correctly (`02` relies
+on its pre-existing "(register: Harness-pinned)" instead of a prefix — self-describing, fine).
+Remaining glyphs are exactly the kept-list (`tasks/`, `docs/decisions/`, `docs/audits/`,
+`docs/design/`, findings records, `DONE.md`) plus the four backtick-quoted lineage references.
+
+**Non-blocking 4–8 — all addressed.** DONE.md now named as changelog-not-probe-grade (heading
+also corrected to "no probe-grade citation found"); V6's row states the claim under test;
+subtree row states 10/10 with the 13/13 aggregate explained; model rows deprefixed with the
+axis rationale recorded; `runbooks/re-probe-the-harness.md` gained step 4 — and it crystallises
+the B1 rule as a durable instruction ("a `manual-only` row whose procedure was *not* actually
+re-run this pass keeps its older `verified-as-of`"), which is the right home for it (P7).
+
+**Guards re-run:** `check-register-integrity.sh` 35/35 index-integral; its fixture suite still
+non-vacuous (flags missing citation file and absent probe id); `check-shared-principle-
+checksums.sh` green; `check-hook-output-limits.sh` green, all 6 outputs under the cap. No stale
+references to the two renamed model-register slugs anywhere outside this dated task doc.
+
+**Observations, deliberately not blocking** — (i) the labelled-block-placement citation uses a
+prose substring as its fragment rather than an anchor: it satisfies the checker and points at
+immutable dated-record text, but it will not navigate as a link and would break on a reword;
+(ii) `per-model-context-windows-manual`'s claim is at the long end of the register's one-line /
+no-observation-prose rule — justified here by the staleness warning it has to carry;
+(iii) probe 15's `REGISTER` still reads "Assumed-unprobed", now stale (it is probed, 13/13) —
+pre-existing wording, not this task's.
+
+**Not verified** — no probe re-run; findings records and dated task/decision docs treated as
+ground truth. Verified that each re-dated row's date matches the evidence its citation points
+at, for all 13 changed rows.
