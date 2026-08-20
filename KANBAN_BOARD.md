@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - README rewrite (T-0c) — owner-refinement pass pending — [task 59](tasks/59-readme-rewrite.md)
-- Decay-axis migration (T-2b) — closure verification — [task 60](tasks/60-decay-axis-migration.md)
+- Root-goal restatement (M0) + coherence sweep — [task 61](tasks/61-root-goal-coherence.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
