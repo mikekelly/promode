@@ -5,16 +5,17 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Rename sweep: promode → opinionate on living surfaces (T-0b) — [task 55](tasks/55-rename-sweep.md)
+- Register formats + integrity checker (T-2a) — [task 56](tasks/56-register-formats.md)
+- CC enablement probe + renamed-plugin load verify (T-4a) — [task 57](tasks/57-cc-enablement-probe.md)
+- Codex gap probes: hook-trust, Stop injection, skills (T-5a) — [task 58](tasks/58-codex-gap-probes.md)
+- README rewrite from ratified positioning (T-0c) — [task 59](tasks/59-readme-rewrite.md)
 
-## Ratified 2026-08-20 (owner: "just go") — §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
+## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
-- Register formats + integrity checker (T-2a) — after 55
-- ⚙-block migration to analysis registers, word-labels (T-2b) — after T-2a
+- ⚙-block migration to analysis registers, word-labels (T-2b) — after 56
 - Goals extraction (T-2) — after T-2b
-- CC enablement probe (T-4a) · Codex gap probes (T-5a) — after 55
-- CC + Codex playbooks (T-4b/5b) — after gates
-- README rewrite from ratified positioning (T-0c) — after 55
+- CC + Codex playbooks (T-4b/5b) — after 57/58 + T-2
+- Promode archive pointer (T-0d) — after 59 + repo seeded
 - Dogfood reconcile (T-7) · corpus sync + decision node (T-8) — tail
 
 ## Ready
