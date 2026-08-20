@@ -1,20 +1,36 @@
 # Runbook: Add a new subagent
 
 What this is: the complete checklist of files to touch when adding a phase-specific subagent to
-opinionate. A subagent is listed in **two** places besides its own definition; miss one and it is
-either undiscoverable or undelegated.
+opinionate. A subagent is listed in **three** places besides its own definition; miss one and it is
+either unjustified, undiscoverable, or undelegated.
 
 ## Why these places
 
-A subagent is real only when (a) its definition exists, (b) the **main agent's brief** routes work
+**Start from the opinion, not the file.** A subagent is itself an opinion — the claim that this
+need is real and earns a dedicated component — so it needs an `AG-` row in the
+[opinion register](../plugins/opinionate/docs/opinion-register.md) §Components saying why it exists
+and how it coordinates, exactly as every clause in a def must serve a register item (root
+`CLAUDE.md`). Without the row the component is dead weight a fork can't evaluate when it modifies
+the opinions and re-applies them (M0). Add the row first: it is the thing being decided; the files
+are how the decision is carried.
+
+A subagent is then real only when (a) its definition exists, (b) the **main agent's brief** routes work
 to it, and (c) the human-facing `README.md` table describes it. The brief is the load-bearing one —
-it reaches the main agent via the SessionStart hook, and the main agent delegates from it. The
+it reaches the main agent via the binding's delivery (the SessionStart hook under Claude Code), and
+the main agent delegates from it. The
 `README.md` table is a descriptive mirror. (There is no agent table in `CLAUDE.md` — the brief's
 §delegation-map is the canonical routing, as `CLAUDE.md` itself states.)
 
 ## Checklist (touch all of these)
 
-1. **Create the definition** — `plugins/opinionate/agents/<name>.md`.
+1. **Opinion register — an `AG-` row** — `plugins/opinionate/docs/opinion-register.md` §Components →
+   Agents. Two columns: *why it exists* (the need it claims is real, citing the register items it
+   serves) and *coordination* (who dispatches it, what it returns, where it escalates). Cite, never
+   duplicate — the brief's §delegation-map stays canonical for routing, the def for mechanics. Do
+   this **first**: if you cannot write the why-column without restating the def, the component
+   probably has not earned its existence, and that is the cheapest moment to find out.
+
+2. **Create the definition** — `plugins/opinionate/agents/<name>.md`.
    - YAML frontmatter: `name`, `description`, `model` (e.g. `sonnet` for routine work; `inherit` for hard/judgement-heavy work — never name the top-tier model, it goes stale), and `effort`
      (`low|medium|high|xhigh|max` or an integer; omit for Haiku models, which have no effort control).
    - **`effort` MUST be pinned here, in the frontmatter — it is the *only* lever that works.** The
@@ -33,7 +49,7 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
      the existing agents for the section shape: §reporting, §your-role, principles, etc.).
    - Match an existing sibling in `plugins/opinionate/agents/` for structure.
 
-2. **Brief — §delegation-map** — `plugins/opinionate/OPINIONATE_MAIN_AGENT.md`.
+3. **Brief — §delegation-map** — `plugins/opinionate/OPINIONATE_MAIN_AGENT.md`.
    - Add a routing line under §delegation-map. This is the load-bearing one — it is how the main
      agent learns to delegate to the agent. Without it the agent is defined but never dispatched.
      (The brief carries no agent *table*; routing is the map. The descriptive mirrors live in
@@ -42,7 +58,7 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
      under the 10k cap; add/move a `<!-- CHUNK -->` marker if a chunk goes red, and register the new
      chunk count in `hooks.json`). See [verify-hook-delivery.md](verify-hook-delivery.md).
 
-3. **`README.md` agent table** — the human-facing doc.
+4. **`README.md` agent table** — the human-facing doc.
    - Add a row to the `| Agent | Job |` table, plain register, no `opinionate:` prefix (README omits it).
 
 ## Verify
@@ -50,6 +66,8 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
 - `./scripts/check-hooks.sh` is green (if you edited the brief/hooks).
 - `./scripts/check-shared-principle-checksums.sh` is green (if the new def joined a byte-identical family).
 - The brief's §delegation-map actually routes work to the new agent (not just a table mention).
+- The register's §Components → Agents carries the new `AG-` row, and its why-column names a real
+  need rather than paraphrasing the def.
 
 ## See also
 

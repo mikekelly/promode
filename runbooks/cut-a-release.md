@@ -1,7 +1,12 @@
 # Runbook: Cut a release / bump the version
 
-What this is: how to ship a new version of the opinionate plugin. Read this when a change is
-ready to publish and the version number needs to move.
+What this is: how to ship a new version of opinionate. Read this when a change is ready to publish
+and the version number needs to move.
+
+What is being versioned is the **opinion corpus** — the register and the brief, defs and routed docs
+that carry it. The Claude Code plugin is the binding that ships it today, which is why the version
+number currently lives in that binding's manifest (below); as further harness bindings land, the
+number stays the corpus's, not any one binding's.
 
 ## Where the version lives
 

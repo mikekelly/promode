@@ -1,6 +1,6 @@
 {
   "name": "opinionate",
-  "description": "Opinionate enhances Claude Code so it builds software more intelligently",
+  "description": "Make your coding agents opinionated. Ship your methodology as an enforced, forkable opinion pack — batteries included.",
   "version": "3.2.0",
   "author": {
     "name": "Mike Kelly <mikekelly321@gmail.com>"

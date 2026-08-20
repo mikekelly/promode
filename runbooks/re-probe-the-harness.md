@@ -1,9 +1,11 @@
 # Re-probe the harness after an upgrade
 
 **When:** the installed agent CLI changed version, or you are about to build a technique on a
-harness behaviour the register marks **harness-pinned**. Opinionate's overriding design goal
-is to optimise for the *current* harness, and those facts decay silently — nothing fails, the
-technique just stops doing what its rationale says it does.
+harness behaviour the register marks **harness-pinned**. Opinionate's overriding design goal is to
+optimise for *each supported harness and model, at its current version* (root `CLAUDE.md`), and
+those facts decay silently — nothing fails, the technique just stops doing what its rationale says
+it does. Re-probing is how that currency is maintained; it serves M0 (opinions applied in accord
+with the register, whichever harness and model runs), it is not a goal of its own.
 
 **What it replaces:** re-deriving one-off manual probes from scratch, then losing them again.
 The suite is the crystallised form (P7); this runbook is the two-command version.

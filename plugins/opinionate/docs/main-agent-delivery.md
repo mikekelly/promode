@@ -1,5 +1,7 @@
 # Why the main-agent brief is delivered by a hook
 
+**Scope.** This doc explains the **Claude Code binding's** delivery mechanism. The *split* it implements — brief to the main agent only, subagents carrying their own methodology, `CLAUDE.md` left as the project's own file — is cross-harness doctrine that every supported harness must realise; the SessionStart hook is how Claude Code realises it, and another harness's playbook will use its own primitive. Read the reasoning below as "why a hook, given Claude Code's primitives", not as "why opinionate can only work this way".
+
 Opinionate keeps its **main-agent orchestration brief out of `CLAUDE.md`** and delivers it via a SessionStart hook instead. The split:
 
 - **`CLAUDE.md`** is the project's own file and the **root of the agent-knowledge graph** — auto-loaded into the main agent *and* every subagent, and maintained by agents over time. It holds project knowledge, not opinionate's methodology.

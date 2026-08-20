@@ -3,8 +3,10 @@
 #
 # Shipped by the opinionate plugin (registered in plugins/opinionate/hooks/hooks.json as a
 # SessionStart hook), so it fires in every session where opinionate is enabled — no
-# per-project install, and a plugin update delivers the new brief automatically (read
-# from the plugin's own install dir, never copied into the project).
+# per-project install of delivery machinery, and a plugin update delivers the new brief
+# automatically (read from the plugin's own install dir, never copied into the project).
+# This is the CLAUDE CODE binding's delivery mechanism; the main-agent-only split it
+# implements is cross-harness doctrine, realised elsewhere by that harness's playbook.
 #
 # Injects OPINIONATE_MAIN_AGENT.md as additionalContext for the MAIN agent only. That
 # isolation is STRUCTURAL as of Claude Code 2.1.237 (probe 04, 2026-08-20): SessionStart
