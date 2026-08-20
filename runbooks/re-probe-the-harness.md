@@ -32,7 +32,18 @@ record.
    Bring the finding to the main agent with the record's quoted evidence.
 3. **Work the `manual-only` list.** Each names the procedure it needs. They are in the record
    precisely so the inventory does not quietly shrink to whatever was easy to automate.
-4. **Re-audit for tier effects.** A harness upgrade often lands with a model upgrade; O34 says
+4. **Update the harness/model register rows the currency lane covers.** A re-probe that
+   *re-confirms* an existing claim is the currency lane (architecture spec §2a) — mechanical,
+   no ratification needed: find the row in `plugins/opinionate/docs/harness-register.md` (or
+   `model-register.md`) by its slug, point its citation at the new findings file, and update
+   only `verified-as-of` + `verdict` — the slug and claim text must stay byte-unchanged, or it's
+   the semantic lane instead (a wording change or a verdict flip like `confirmed`→`diverged`
+   drags playbooks/goal-bindings with it and needs ratification, same as step 2). Run
+   `scripts/check-register-integrity.sh` after — a citation into a superseded or renamed
+   findings file is exactly the index-drift the checker exists to catch (§8-C6). A `manual-only`
+   row whose procedure was *not* actually re-run this pass keeps its older `verified-as-of` —
+   do not stamp the new run's date onto a fact nothing in this pass re-verified.
+5. **Re-audit for tier effects.** A harness upgrade often lands with a model upgrade; O34 says
    audit in reverse — guardrails tuned for a weaker model can degrade a stronger one.
 
 ## Adding facts, and other harnesses

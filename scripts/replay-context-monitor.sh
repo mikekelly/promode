@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# replay-context-monitor.sh — ⚙ backtest / re-verify tool for the context monitor.
+# replay-context-monitor.sh — harness-pinned backtest / re-verify tool for the context monitor.
 # =============================================================================
 # Replays the PRODUCTION plugins/opinionate/hooks/context-monitor.sh against real
 # historical transcript JSONL(s). At every genuine turn-ending (the last
@@ -24,7 +24,7 @@
 # %s, ranks, and inject decisions (no transcript text).
 #
 # Usage: scripts/replay-context-monitor.sh <transcript.jsonl> [<transcript.jsonl> ...]
-# Linked from docs/decisions/2026-07-context-monitor.md as the ⚙ re-verify tool.
+# Linked from docs/decisions/2026-07-context-monitor.md as the harness-pinned re-verify tool.
 # =============================================================================
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

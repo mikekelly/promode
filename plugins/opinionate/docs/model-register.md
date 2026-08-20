@@ -80,18 +80,30 @@ and landed by ratification.
 | slug | class | claim | citation | verified-as-of | verdict |
 |---|---|---|---|---|---|
 | haiku-no-effort-control | mechanism | Haiku exposes no reasoning-effort control; an effort level set on a Haiku-pinned def is silently ignored. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#51-manual-haiku-no-effort-control` | claude-haiku-4-5-20251001 | manual-only |
-| cc-sonnet-and-haiku-ids-live | mechanism | Live model self-report confirms the current session-model id strings claude-sonnet-5 and claude-haiku-4-5-20251001 are what a running subagent actually reports. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#10-agent-frontmatter-model-and-effort` | claude-code 2.1.237 | confirmed |
-| cc-per-model-context-windows-manual | docs-read | The pinned models' context windows and effort levels (Fable 5 / Opus 4.8 / Sonnet 5, each 1M-token, effort low/med/high/xhigh/max) match what the context-monitor advisory's band arithmetic assumes. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#55-manual-per-model-context-windows` | claude-code 2.1.237 catalogue check | manual-only |
+| sonnet-and-haiku-ids-live | mechanism | Live model self-report confirms the current session-model id strings claude-sonnet-5 and claude-haiku-4-5-20251001 are what a running subagent actually reports. | `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md#10-agent-frontmatter-model-and-effort` | claude-sonnet-5 claude-haiku-4-5-20251001 | confirmed |
+| per-model-context-windows-manual | docs-read | Every currently pinned model has a 1M-token context window and effort levels low/med/high(default)/xhigh/max, docs-confirmed rather than probe-observed; the on-file per-model label set (Fable 5 / Opus 4.8 / Sonnet 5) predates the corpus's current Opus 5 naming, so re-check current labels before citing this row. | `docs/decisions/2026-07-context-monitor.md#Per-model windows + effort levels` | 2026-07-08 | manual-only |
 <!-- REGISTER-ROWS:END -->
 
 Seeded T-2a row plus the T-2b `⚙`-block migration (`tasks/60-decay-axis-migration.md`, 2026-08-20):
-`cc-sonnet-and-haiku-ids-live` and `cc-per-model-context-windows-manual` are the model-fact
+`sonnet-and-haiku-ids-live` and `per-model-context-windows-manual` are the model-fact
 residue the opinion register's old Harness-pinned block used to inventory inline (O13's
 model-reference table ids that are actually resolvable, and O43(f)'s per-model context-window
-facts). **Not migrated:** O13's Fable 5 / Opus 5 model ids have no committed findings-record or
-dated-source file behind them (only a "live session preamble" hand-wave in the brief) — flagged,
-not invented, per the migration's own-existing-citation-only rule; see the opinion register's
-Harness-pinned block. No `performance`-class row is seeded here: `docs/model-performance-sources.md`
+facts). Neither `cc-`-prefixes its slug, unlike the harness-register rows this task minted —
+these are model-axis facts, not harness-axis ones, even though the evidence for
+`sonnet-and-haiku-ids-live` happened to come out of a Claude Code probe run; the seeded row
+(`haiku-no-effort-control`) set that precedent first. `per-model-context-windows-manual` cites
+`docs/decisions/2026-07-context-monitor.md` directly rather than probe 55 — probe 55's own claim
+line is generic ("verified against documentation rather than by observation") and carries none
+of the per-model specifics, while the decision node's fact (f) does; its `verified-as-of` is the
+decision node's own date (2026-07-08), not a harness version, and its claim declines to restate
+the decision node's now-stale model-label set (Opus 4.8, superseded by Opus 5 in this corpus) —
+a model-axis row that copies a label the corpus has since renamed launders exactly the kind of
+staleness this register exists to catch. **Not migrated:** O13's Fable 5 / Opus 5 model ids have
+no committed findings-record or dated-source file behind them — only a "live session preamble"
+hand-wave in the brief, and a `DONE.md` changelog line that names the ids but is not probe-grade
+evidence (R3) — flagged, not invented, per the migration's own-existing-citation-only rule; see
+the opinion register's Harness-pinned block. No `performance`-class row is seeded here:
+`docs/model-performance-sources.md`
 carries no ready-to-cite figure this task can point at without mining one, and mining a
 performance fact is out of scope for both T-2a and T-2b (NOT new probing, NOT self-run benchmarks).
 See `docs/design/2026-08-20-multiharness-architecture.md` §2a and §9.

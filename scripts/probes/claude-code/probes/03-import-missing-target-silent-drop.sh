@@ -11,7 +11,7 @@
 set -uo pipefail
 . "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
-REGISTER="⚙ @-import semantics — silent drop on missing target"
+REGISTER="harness-pinned @-import semantics — silent drop on missing target"
 CLAIM="A missing @-import target is dropped silently: the session starts normally and sibling imports still land."
 
 S="$(probe_sentinel PRESENT)"

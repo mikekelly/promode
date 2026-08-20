@@ -20,7 +20,7 @@
 set -uo pipefail
 . "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
-REGISTER="⚙ @-import semantics — in-repo targets only"
+REGISTER="harness-pinned @-import semantics — in-repo targets only"
 CLAIM="@-import targets resolve only inside the project; an out-of-repo target does not load."
 
 IN="$(probe_sentinel RELINREPO)"; ABS="$(probe_sentinel ABSINREPO)"; OUT="$(probe_sentinel ABSOUTREPO)"

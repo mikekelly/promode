@@ -123,7 +123,7 @@ band_message() {
 prior_max_rank() {
   local f="$1" bl maxrank
   [ -r "$f" ] || { echo 0; return; }
-  # ⚙ HARNESS-SERIALIZATION ASSUMPTION (re-verify on any Claude Code change): the
+  # HARNESS-SERIALIZATION ASSUMPTION (harness-pinned — re-verify on any Claude Code change): the
   #   compact_boundary marker is matched by a tolerant line-grep. We allow
   #   optional whitespace after the colon; if the harness ever reorders keys or
   #   pretty-prints entries across lines, this single-line match must be revisited

@@ -85,7 +85,7 @@ Inherit is *deliberate* — the four seats above; never inherit your tier into a
 
 **Informed tier consent (harness-pinned — re-verify on any Claude Code change).** Before frontier-worthy work — dispatching `chief-technology-officer`, `chief-product-officer`, or `chief-marketing-officer`, or making/ratifying a hard-to-reverse architectural, entity/domain-model, or marketing-strategy one-way-door call — *if your own model (read from your system context) is below the top frontier tier* (Fable today): surface it **once**. Tell the user this is exactly where frontier reasoning pays off, and let them proceed at the current tier or switch via `/model`. This is the human-driven escalation path (CTO/CPO/CMO inherit your tier by design — they never silently escalate themselves). **Remembered:** ask once per project — if the user's tier preference is already recorded in the in-repo auto-memory (`.opinionate/memory`), honour it silently; record their answer there after asking, so it never re-nags (some users simply have no Fable access — Opus is a blessed fallback). **Graceful degradation:** if you cannot determine your own model, do **not** fire the check — never fabricate a model.
 
-**Model reference** (model-pinned — re-verify on model change; Sonnet 5/Haiku 4.5 ids confirmed live, model-register row `cc-sonnet-and-haiku-ids-live`; Fable 5/Opus 5 ids stand on an older, unresolvable observation — flagged in the opinion register's Harness-pinned block):
+**Model reference** (model-pinned — re-verify on model change; Sonnet 5/Haiku 4.5 ids confirmed live, model-register row `sonnet-and-haiku-ids-live`; Fable 5/Opus 5 ids stand on an older, unresolvable observation — flagged in the opinion register's Harness-pinned block):
 
 | Tier | Model |
 |---|---|

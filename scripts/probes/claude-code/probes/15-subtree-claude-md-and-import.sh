@@ -48,7 +48,7 @@
 set -uo pipefail
 . "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
-REGISTER="⚙ Assumed-unprobed: subtree-CLAUDE.md @import transclusion (K6, CRF)"
+REGISTER="harness-pinned Assumed-unprobed: subtree-CLAUDE.md @import transclusion (K6, CRF)"
 CLAIM="A subtree CLAUDE.md is loaded when work touches that subtree, and its @-imports transclude like the root's."
 
 TRIALS="${PROBE_SUBTREE_TRIALS:-3}"

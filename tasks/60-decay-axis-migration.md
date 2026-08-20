@@ -220,3 +220,95 @@ a glyph decoder.
 **Not verified / assumptions** — did not re-run any probe; treated the committed findings
 records as ground truth. Claim-fidelity spot-checked on ~12 rows (all manual-only rows, 16, 15,
 and the confirmed 01/02/03/05/10/18) against each record's own `**claim:**` line, not all 25.
+
+## REWORK fixes (commit follows 3ae5c20)
+
+Addressed all three blockers plus the six non-blocking items.
+
+**B1 — currency laundering fixed.** Every `manual-only` harness-register row now carries the
+date its evidence actually has, not 2.1.237: `cc-workflow-percall-effort-manual` → `claude-code
+2.1.202 2026-07-10`; `cc-stop-injection-attachment-type-manual` / `cc-compact-boundary-entry-
+manual` / `cc-genuine-prompt-discriminator-manual` → `claude-code 2.1.202 2026-07-08`;
+`cc-worktree-baseref-head-manual` / `cc-fanout-notification-bubbling-manual` /
+`cc-commands-model-invocable-manual` / `cc-import-labelled-block-placement-manual` → `claude-code
+2.1.201 2026-07-07`; `cc-reference-venue-manual` → `2026-07-10` (no CC version was ever recorded
+for the DesignSync probe, so none is invented); `cc-verify-skill-bundling-inconclusive` (V6) →
+`claude-code 2.1.201 2026-07-07`. `cc-peer-cli-codex-manual` (O14) correctly kept `claude-code
+2.1.237` — the currency map the review supplied deliberately excludes it, since "deferred,
+untested" was first established during this run, not carried forward from an older one. (Dates
+use space-separated `version date` rather than parens/commas — the checker's `verified-as-of`
+regex forbids both.) `cc-import-labelled-block-placement-manual`'s dropped-only citation is
+restored: it now cites `tasks/10-opinion-register.md#appended as a labelled`, the dated record
+(2026-07-07) that first established the fact, verified present via `grep -qF`. The V6 row's
+claim was also fixed as part of this pass (see non-blocking 5, same edit). Harness-register.md's
+trailing note now states the `verified-as-of` discipline explicitly (fresh probe-run date only
+when the run actually re-verified the fact) so the next migrator doesn't relaunder it.
+
+**B2 — `per-model-context-windows-manual` rewritten on all four counts.** Citation moved from
+probe 55 (generic, no specifics) to `docs/decisions/2026-07-context-monitor.md#Per-model windows
++ effort levels` (fact (f), which actually holds the specifics). `verified-as-of` is now the
+decision node's own date, `2026-07-08` — no invented "catalogue check" and no harness version on
+a model-axis row. The claim no longer asserts a specific stale model-label set as current; it
+states the durable structure (1M-token window, five effort levels) as docs-confirmed rather than
+probe-observed, and explicitly flags that the on-file label set (Opus 4.8) predates the corpus's
+current Opus 5 naming — honest about what's stale rather than silently shipping it. The
+explanatory paragraph below the table spells out the reasoning so a future reader doesn't have
+to reverse-engineer why this row cites a decision node instead of a probe.
+
+**B3 — glyph sweep widened past `*.md`.** Fixed the retired glyph as a live marker in
+`plugins/opinionate/hooks/context-monitor.sh:126` (a shipped plugin file — comment header only,
+no behaviour change), `scripts/replay-context-monitor.sh:3,27`, and the five probe scripts whose
+`REGISTER=`/`--register` strings were baking `⚙` into every future findings record:
+`02-claude-md-import-reaches-subagent.sh`, `03-import-missing-target-silent-drop.sh`,
+`15-subtree-claude-md-and-import.sh`, `17-import-targets-in-repo-only.sh`,
+`61-manual-import-labelled-block-placement.sh`. Re-confirmed via
+`grep -rlP '\x{2699}|\x{231B}' .` restricted to non-`*.sh` AND non-`*.md` files too — nothing
+else in the repo carries either glyph as a live marker; the full corpus-wide sweep (all
+extensions) now shows only dated historical records (`tasks/`, `docs/decisions/`,
+`docs/audits/`, the architecture draft, probe findings records, `DONE.md`) plus the same four
+deliberate backtick-quoted lineage references already noted below. **Scope correction:** the
+original Outcome's "word-labels replace glyphs on all living surfaces... found by grep" claim
+was true only for the `*.md`-scoped grep actually run — the sentence is corrected here to state
+that scope explicitly and record that this pass extended the sweep to `*.sh` and closed the gap;
+no other file extensions in this repo carry the glyph.
+
+**Non-blocking items, all taken:**
+- (4) The Fable/Opus flag in the opinion register now says a `DONE.md` changelog line names the
+  ids and *would* resolve under the checker's rule, but is declined as evidence because it is
+  not probe-grade (R3) — rather than the earlier, inaccurate "nothing resolvable."
+- (5) `cc-verify-skill-bundling-inconclusive`'s claim now states probe 16's own claim under test
+  ("The harness ships a built-in 'verify' skill...") instead of restating the verdict.
+- (6) `cc-subtree-claude-md-transclusion`'s claim now asserts 10/10 (what its own n=10 citation
+  supports) with a parenthetical naming the 3/3 suite-run + 13/13 two-record aggregate; the
+  opinion register's retained paragraph (and the K6 row) still states the composed 13/13, which
+  is fine since they explain the composition rather than citing a single record for it.
+- (7) Model-register rows no longer carry the `cc-` prefix (`cc-sonnet-and-haiku-ids-live` →
+  `sonnet-and-haiku-ids-live`, `cc-per-model-context-windows-manual` →
+  `per-model-context-windows-manual`), matching the un-prefixed precedent the seeded
+  `haiku-no-effort-control` row already set — model facts are model-axis, not harness-axis, even
+  when the evidence happened to come out of a Claude Code probe run. All citing homes
+  (opinion-register.md, OPINIONATE_MAIN_AGENT.md, model-register.md's own cross-references)
+  renamed together. Reason stated in model-register.md's trailing paragraph.
+- (8) `runbooks/re-probe-the-harness.md`'s "Then" list gained a step 4 giving the currency lane
+  an explicit operator instruction: find the row by slug, update citation + `verified-as-of` +
+  `verdict` only (byte-unchanged slug/claim = currency lane; anything else = semantic lane, same
+  as the existing divergence step), run the integrity checker after, and never stamp a fresh
+  run's date onto a fact that specific run didn't actually re-verify.
+
+**Verification after fixes:** `scripts/check-register-integrity.sh` → 35/35 rows index-integral
+(unchanged count — this pass corrected existing rows, minted none, renamed two slugs
+consistently everywhere). `scripts/check-hooks.sh` → green end to end, including the checksum
+guards (untouched) and hook-output-limits (brief edits from B3 were comment-only, no chunk-size
+regression). Re-ran the corpus-wide glyph grep after all fixes — kept-list unchanged from the
+original Outcome, now demonstrably correct for `*.sh` files too.
+
+**Not verified / assumptions (this pass)** — did not re-derive the currency-map dates myself;
+took the review's dated map (O45(e)(f)/O43(c)–(f)/O6/P2/P4/`@`-import-placement/T23/T30/V6) as
+given and cross-checked each against the decision node or task doc it names, rather than
+re-deriving from raw probe history. Did not verify whether any other repo file (beyond `*.md`
+and `*.sh`) could carry the glyph in a format grep -P wouldn't render legibly (e.g. binary
+config) — a full `grep -rlP` across `.` with no extension filter came back with the same file
+set as the extension-scoped searches, which is the practical ceiling of what "found by grep"
+can mean here. Staged only this pass's explicit paths (`git add <path>...`), confirmed via
+`git status --porcelain` before commit that nothing from tasks 57/58's concurrent work in
+`scripts/probes/{claude-code,codex}/` was swept in.

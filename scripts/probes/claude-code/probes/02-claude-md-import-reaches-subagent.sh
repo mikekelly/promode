@@ -12,7 +12,7 @@
 set -uo pipefail
 . "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
-REGISTER="⚙ @-import semantics (register: Harness-pinned)"
+REGISTER="@-import semantics (register: Harness-pinned)"
 CLAIM="An @-imported file's content is transcluded into every agent's context, subagents included."
 
 S="$(probe_sentinel IMPORTED)"
