@@ -24,6 +24,14 @@
 #
 # Green means "every probe produced a verdict", NOT "every fact confirmed". A `diverged`
 # verdict is the suite doing its job. See ../README.md for the convention.
+#
+# KNOWN RESIDUE, so nobody mistakes it for a leak: none in `~/.grok` or `~/.claude`. Every
+# probe's sessions, config, trust records and hook logs are written inside its own scratch
+# GROK_HOME under the runs directory, which also means the persisted session transcripts a
+# divergence needs are still there afterwards — read them before deleting the runs directory.
+# The one thing copied OUT of the real home is `~/.grok/auth.json` (read-only, into a 0600
+# file in the scratch home); it is the only credential a scratch home cannot invent, and it
+# never travels anywhere else.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"

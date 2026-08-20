@@ -15,6 +15,11 @@
 # differently", the other means "handle an error" — so the evidence records which of the two
 # happened instead of collapsing both into "nesting is blocked".
 #
+# The mechanism is read from a RECORDED channel, not from the child's story about itself: each
+# session's rendered `system_prompt.txt` names the spawn tool when the session has it, so the
+# probe compares the parent's (which must contain it — that is what makes the needle the right
+# one) against the child's. The child's own words are kept as corroboration only.
+#
 # CONTROL: the PARENT's own spawn must be recorded. That proves the spawn tool exists at
 # depth 0 and that PreToolUse recording spans sessions, which is what makes the absence of a
 # spawn call from the CHILD's session id meaningful rather than a recorder that was never
@@ -54,6 +59,14 @@ spawn_from_primary="$(grok_hook_payloads "$proj" PreToolUse 2>/dev/null \
   | jq -r --arg i "$primary_id" 'select(.toolName=="spawn_subagent") | select(.sessionId==$i) | .sessionId' | grep -c . || true)"
 child_msg="$(grok_subagent_messages "$proj" | head -c 800)"
 
+# The recorded half of the mechanism question: does each session's rendered system prompt name
+# the spawn tool at all?
+primary_dir="$(grok_session_dirs "$proj" primary | head -1)"
+child_dir="$(grok_session_dirs "$proj" subagent | head -1)"
+spawn_in_primary=0; spawn_in_child=0
+[ -n "$primary_dir" ] && spawn_in_primary="$(grok_in_system_prompt "$primary_dir" 'spawn_subagent')"
+[ -n "$child_dir" ]   && spawn_in_child="$(grok_in_system_prompt "$child_dir" 'spawn_subagent')"
+
 ev="$proj/evidence.txt"
 { printf 'primary sessionId: %s\n' "${primary_id:-<none>}"
   printf 'child sessionId(s): %s\n' "$(printf '%s' "$child_ids" | tr '\n' ' ')"
@@ -61,14 +74,22 @@ ev="$proj/evidence.txt"
   printf 'spawn_subagent calls by session [CONTROL: the parent must appear here]: %s\n' "${spawn_sessions:-<none>}"
   printf '  from the primary: %s · from a child: %s\n' "${spawn_from_primary:-0}" "$spawn_from_child"
   printf 'all recorded tool calls: %s\n' "$(grok_hook_payloads "$proj" PreToolUse 2>/dev/null | jq -r '.toolName' | tr '\n' ' ')"
-  printf "child's own account of what happened (testimony — used only to name the mechanism):\n  %s\n" "$child_msg"
+  printf 'spawn tool named in the rendered system prompt — primary [CONTROL]: %s · child: %s\n' \
+    "$spawn_in_primary" "$spawn_in_child"
+  printf "child's own account of what happened (testimony — corroboration only):\n  %s\n" "$child_msg"
   printf 'stderr: %s\n' "$(head -c 300 "$proj/err.txt" 2>/dev/null)"
 } > "$ev"
 
-# Which mechanism the child ran into, named from its own account rather than assumed.
-mechanism="unclear from the child's account"
-printf '%s' "$child_msg" | grep -qiE 'no .?task.? tool|not available|no subagent tool|is not a valid' && mechanism="the spawn tool was ABSENT from the child's tool set (not a call that ran and was refused)"
-printf '%s' "$child_msg" | grep -qiE 'depth' && mechanism="a depth-limit error on a call that did run"
+# Which mechanism blocked it — from the recorded system prompts first, the child's words only
+# where the recording is ambiguous.
+if [ "$spawn_in_primary" != "0" ] && [ "$spawn_in_child" = "0" ]; then
+  mechanism="the spawn tool is ABSENT from the child's rendered system prompt while present in the parent's — enforcement is by withholding the tool, not by refusing a call (recorded, not reported)"
+elif [ "$spawn_in_child" != "0" ]; then
+  mechanism="the child DID have the spawn tool in its rendered system prompt, so whatever blocked it happened at call time"
+else
+  mechanism="not determined from the recorded system prompts (the parent's did not name the tool either, so the needle may be wrong on this version)"
+fi
+printf '%s' "$child_msg" | grep -qiE 'depth' && mechanism="$mechanism; the child also reports a depth-limit error, i.e. a call that did run"
 
 if grok_blocked "$proj"; then
   # An account refusal is not an observation about the harness. Named separately so a reader
@@ -92,7 +113,7 @@ elif [ -z "$(printf '%s' "$child_msg" | tr -d '[:space:]')" ]; then
     --evidence-file "$ev"
 elif [ "$spawn_from_child" -eq 0 ] && [ "${n_children:-0}" -le 1 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "nesting is capped at one: the primary's spawn was recorded (control), exactly one subagent session exists, and no spawn_subagent call was ever recorded from the child's session id. The child's own account says $mechanism. An auditor-style agent that fans out from INSIDE a subagent — promode's AUD design on Claude Code — cannot be ported to Grok unchanged; the fan-out has to sit with the orchestrator" \
+    --observed "nesting is capped at one: the primary's spawn was recorded (control), exactly one subagent session exists, and no spawn_subagent call was ever recorded from the child's session id. The blocking mechanism: $mechanism. An auditor-style agent that fans out from INSIDE a subagent — promode's AUD design on Claude Code — cannot be ported to Grok unchanged; the fan-out has to sit with the orchestrator" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \

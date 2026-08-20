@@ -105,7 +105,7 @@ elif [ -z "$primary_dir" ] || ! printf '%s' "$p_brief" | grep -q 'prompt_body'; 
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
     --observed "the fixture failed before the question: the agent definition's body is not in the PRIMARY session's prompt_body (fields carrying it: ${p_brief:-none}), so --agent never selected the definition and its absence downstream means nothing" \
     --evidence-file "$ev"
-elif [ -n "$(printf '%s' "$p_brief" | tr -d '[:space:] ' | sed 's/prompt_body//')" ] && printf '%s' "$p_brief" | grep -q 'agents_md_files'; then
+elif printf '%s' "$p_brief" | grep -q 'agents_md_files'; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
     --observed "discarded: the agent definition was ALSO loaded as an orientation file (its sentinel appears in agents_md_files), so the definition file is sitting somewhere the orientation matcher picks up and the two channels cannot be told apart in this run" \
     --evidence-file "$ev"

@@ -63,10 +63,14 @@ _grok_fakehome_for() { printf '%s' "$1.fakehome"; }
 
 # grok_project <name> — a scratch git project plus its private GROK_HOME and HOME, echoed as
 # the project path. A git repo, not a bare directory: Grok's orientation discovery walks
-# repo-root→cwd inside a repo and reads only cwd outside one, and project trust is
-# repo-scoped (observed: a non-repo scratch dir reports `projectTrusted: true` while a fresh
-# repo reports false), so a non-repo fixture would measure a different code path than any
-# real project.
+# repo-root→cwd inside a repo and reads only cwd outside one, so a non-repo fixture would
+# measure a different code path than any real project.
+#
+# A note on reading `projectTrusted` from `grok inspect`, because it is easy to misread as a
+# stored decision: a project carrying nothing that needs trust reports `true` (there is
+# nothing to gate), and the same project reports `false` as soon as it carries `.grok/hooks/`
+# without a matching trusted_folders entry. Treat it as "is anything currently being gated",
+# not as "has the user approved this directory".
 grok_project() {
   local proj home fake
   proj="$(probe_scratch "$1")"
@@ -233,7 +237,7 @@ grok_run() {
       --max-turns "${GROK_MAX_TURNS:-6}" \
       --permission-mode bypassPermissions \
       "$@" ) > "$proj/out.json" 2> "$proj/err.txt"
-  if [ -n "$marker" ] && grok_blocked "$proj"; then cp "$proj/err.txt" "$marker" 2>/dev/null; fi
+  if [ -n "$marker" ] && grok_blocked "$proj"; then grok_block_reason "$proj" > "$marker" 2>/dev/null; fi
   printf '%s' "$proj/out.json"
 }
 
@@ -278,13 +282,23 @@ grok_failed() {
 # other a fact about the fact. Probes say which in the observed line, so a record can never
 # quietly degrade into "we could not afford to look" (observed live: `You've reached your
 # free Grok Build usage limit for now`).
+#
+# BOTH STREAMS ARE SEARCHED. The same refusal arrives on stderr in one shape ("Error: You've
+# reached your free Grok Build usage limit…") and on stdout as a JSON error object in another
+# ({"type":"error","message":"You've reached…"}), depending on where the refusal happens
+# relative to the session starting. A check that watched only stderr classified the second
+# shape as "the run produced no answer" — a harness-shaped verdict for a wallet-shaped event.
 grok_blocked() {
-  grep -qiE 'usage limit|rate limit|quota|not authenticated|unauthorized|please sign in|please log in' \
-    "$1/err.txt" 2>/dev/null
+  cat "$1/err.txt" "$1/out.json" 2>/dev/null \
+    | grep -qiE 'usage limit|rate limit|quota|not authenticated|unauthorized|please sign in|please log in'
 }
 
 # grok_block_reason <project> — the CLI's own words for the refusal, for the evidence file.
-grok_block_reason() { head -c 300 "$1/err.txt" 2>/dev/null | tr '\n' ' '; }
+grok_block_reason() {
+  { grep -hoiE '[^"]*(usage limit|rate limit|quota|not authenticated|unauthorized)[^"]*' \
+      "$1/err.txt" "$1/out.json" 2>/dev/null | head -1
+  } | head -c 300 | tr '\n' ' '
+}
 
 # ------------------------------------------------------------------ persisted session context
 
