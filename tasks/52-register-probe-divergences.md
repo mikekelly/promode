@@ -14,9 +14,9 @@
 ## State (Active-State Index)
 
 - **Unresolved errors** — none
-- **Open constraints** — item 2 (V6/verifier) requires user ratification before execution; item 1 can proceed on dispatch
-- **Established facts** — findings record committed in 494c079; gate stays (belt-and-braces decision recorded above)
-- **Pending goals / next step** — dispatch after task 49's review verdict + user ratification of item 2
+- **Open constraints** — **ON HOLD (2026-08-20): task 49 got a REWORK whose blocking findings hit both divergences' evidence** — probe 16's `diverged` verdict overreaches its evidence (mechanism claim was inference) and probe 04 established only "no SessionStart on the four registered source matchers", not "none at all". This brief's divergence statements must be re-checked against the CORRECTED findings record before dispatch; amend the brief if the rework changes either claim. Item 2 (V6/verifier) additionally requires user ratification before execution
+- **Established facts** — gate stays (belt-and-braces decision recorded above); original findings record (494c079) is superseded by the rework's regenerated record
+- **Pending goals / next step** — blocked on task 49 rework + re-review; then re-check brief against corrected record; then dispatch (item 2 only after ratification)
 
 ## Outcome
 
