@@ -163,8 +163,8 @@ expect_eq "abort: the check does not fire when nothing aborted" \
 # break feeding a verdict.
 #
 # INVARIANT: in every probe that sources the harness lib, the LAST line calling an
-# abort-capable helper (codex_home / codex_project / codex_hooks) must come BEFORE the LAST
-# codex_abort_check. Stated on last-of-each rather than pairwise because probe 09 defines its
+# abort-capable helper (codex_home / codex_project / codex_hooks / codex_hook_trust_write)
+# must come BEFORE the LAST codex_abort_check. Stated on last-of-each rather than pairwise because probe 09 defines its
 # scaffolding inside a function near the top and calls it much lower down; what matters is that
 # no abort-capable call is left with no guard after it.
 #
@@ -176,7 +176,7 @@ expect_eq "abort: the check does not fire when nothing aborted" \
 guard_violations() { # <probe-file> -> "" if ordered correctly, else a diagnosis
   local f="$1" scaffold check
   grep -q 'PROBE_HARNESS_LIB' "$f" || { printf ''; return 0; }
-  scaffold="$(grep -nE '(^|[^#[:alnum:]_])codex_(home|project|hooks)[[:space:]]' "$f" \
+  scaffold="$(grep -nE '(^|[^#[:alnum:]_])codex_(home|project|hooks|hook_trust_write)[[:space:]]' "$f" \
               | grep -vE '^[0-9]+:[[:space:]]*#' | tail -1 | cut -d: -f1)"
   [ -n "$scaffold" ] || { printf ''; return 0; }
   check="$(grep -nE '^[[:space:]]*codex_abort_check[[:space:]]*$' "$f" | tail -1 | cut -d: -f1)"
@@ -296,6 +296,96 @@ if grep -qF "[projects.\"$proj\"]" "$home/config.toml" && grep -q 'trust_level =
   ok "trust: writes the project trust key with an absolute quoted path"
 else
   bad "trust: did not write a usable projects trust entry"
+fi
+
+# ---------------------------------------------------------------- the app-server channel
+#
+# The DRIVE half needs a live CLI and is not exercised here (this file is offline by contract).
+# The two properties that can be pinned offline are the two that would silently corrupt a
+# record, and both are:
+#
+#   * THE PARSE. `codex_parse_response` is what turns a JSON-RPC reply into hook/skill facts.
+#     If the response envelope ever moves (`.data` → something else), a parser that returned
+#     empty rather than failing would hand probe 13 "no hook is configured" and probe 15 "no
+#     skill registered" — findings about the harness manufactured by a shape change.
+#   * NOT HANGING. codex_app_server opens its FIFO read-write precisely so a server that never
+#     starts cannot block the probe forever. A write-only `exec 8>fifo` would hang here, so
+#     pointing CODEX_BIN at a nonexistent binary is the red-capable version of that claim.
+resp="$tmproot/appserver-resp.jsonl"
+{ printf '{"id":1,"result":{"codexHome":"/x"}}\n'
+  printf '{"method":"remoteControl/status/changed","params":{}}\n'
+  printf '{"id":2,"result":{"data":[{"cwd":"/p","hooks":[{"key":"K1","currentHash":"sha256:abc","trustStatus":"untrusted"}],"warnings":[],"errors":[]}]}}\n'
+} > "$resp"
+expect_eq "app-server parse: reads the hook entry out of the id-2 result" \
+  "K1" "$(codex_parse_response "$resp" '.data[]? | .hooks[]?' | jq -r '.key')"
+expect_eq "app-server parse: does not mistake the handshake reply for data" \
+  "1" "$(codex_parse_response "$resp" '.data[]? | .hooks[]?' | grep -c .)"
+
+empty_resp="$tmproot/appserver-empty.jsonl"
+printf '{"id":1,"result":{}}\n' > "$empty_resp"
+codex_parse_response "$empty_resp" '.data[]? | .hooks[]?' >/dev/null 2>&1
+expect_eq "app-server parse: an unanswered request FAILS rather than reading as 'nothing configured'" \
+  "1" "$?"
+codex_parse_response "$tmproot/does-not-exist.jsonl" '.data[]? | .hooks[]?' >/dev/null 2>&1
+expect_eq "app-server parse: a missing responses file FAILS" "1" "$?"
+
+moved="$tmproot/appserver-moved.jsonl"
+printf '{"id":2,"result":{"entries":[{"hooks":[{"key":"K1"}]}]}}\n' > "$moved"
+codex_parse_response "$moved" '.data[]? | .hooks[]?' >/dev/null 2>&1
+expect_eq "app-server parse: a MOVED response envelope FAILS instead of returning empty" "1" "$?"
+
+ashome="$tmproot/as-home"; mkdir -p "$ashome"
+started="$(date +%s)"
+CODEX_BIN="$tmproot/no-such-codex" CODEX_APPSERVER_TIMEOUT_SECS=3 \
+  codex_app_server "$ashome" nobin 2 '{"id":2,"method":"hooks/list","params":{}}' >/dev/null 2>&1
+elapsed=$(( $(date +%s) - started ))
+if [ "$elapsed" -le 20 ]; then
+  ok "app-server: a missing binary returns promptly instead of blocking on the FIFO (${elapsed}s)"
+else
+  bad "app-server: took ${elapsed}s with no server — the FIFO is blocking, so a failed start hangs a probe"
+fi
+
+# ---------------------------------------------------------------- persisted hook trust
+#
+# The key and hash are Codex's, read back from hooks/list, never computed here — so the only
+# thing this helper can get wrong is the TOML it writes, and a malformed or empty entry would
+# leave probe 13 measuring a trust act that never landed and reporting the gate as unbeatable.
+thome="$tmproot/trust-home"; mkdir -p "$thome"
+codex_hook_trust_write "$thome" '/h/hooks.json:session_start:0:0' 'sha256:deadbeef'
+if grep -qF '[hooks.state."/h/hooks.json:session_start:0:0"]' "$thome/config.toml" \
+   && grep -qF 'trusted_hash = "sha256:deadbeef"' "$thome/config.toml"; then
+  ok "hook trust: writes the hooks.state key with the harness's own hook key and hash"
+else
+  bad "hook trust: did not write a usable hooks.state entry"
+fi
+# The written file must be parseable TOML, or Codex reads NO config at all and the probe's
+# other arms measure a home whose settings silently vanished.
+if command -v python3 >/dev/null 2>&1; then
+  if python3 -c 'import tomllib,sys; tomllib.load(open(sys.argv[1],"rb"))' "$thome/config.toml" 2>/dev/null; then
+    ok "hook trust: the appended entry is valid TOML"
+  else
+    bad "hook trust: the appended entry is not valid TOML, so the whole config.toml would be ignored"
+  fi
+fi
+
+qhome="$tmproot/trust-quote"; mkdir -p "$qhome"
+( PROBE_WORKDIR="$tmproot/trust-quote-w"; mkdir -p "$PROBE_WORKDIR"
+  PROBE_RESULT_FILE="$PROBE_WORKDIR/r.json"
+  codex_hook_trust_write "$qhome" 'bad"key' 'sha256:x' ) >/dev/null 2>&1
+if [ -s "$qhome/config.toml" ]; then
+  bad "hook trust: wrote a key containing a quote, producing invalid TOML"
+else
+  ok "hook trust: refuses a key that would produce invalid TOML"
+fi
+
+ehome="$tmproot/trust-empty"; mkdir -p "$ehome"
+( PROBE_WORKDIR="$tmproot/trust-empty-w"; mkdir -p "$PROBE_WORKDIR"
+  PROBE_RESULT_FILE="$PROBE_WORKDIR/r.json"
+  codex_hook_trust_write "$ehome" '' 'sha256:x' ) >/dev/null 2>&1
+if [ -s "$ehome/config.toml" ]; then
+  bad "hook trust: wrote an entry with an empty key — a trust act Codex would never match"
+else
+  ok "hook trust: refuses an empty key or hash rather than writing a no-op trust act"
 fi
 
 # ---------------------------------------------------------------- rollout readers

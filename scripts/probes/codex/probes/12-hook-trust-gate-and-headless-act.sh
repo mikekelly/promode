@@ -64,7 +64,7 @@ elif [ "$n_bypass" -eq 0 ]; then
 elif [ "$n_plain" -eq 0 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
     --observed "OBSERVED: the same hooks.json in the same scratch CODEX_HOME produced no payload without the flag and $n_bypass payload(s) with it — hook trust gates even the user's OWN hook file on a home that has reviewed nothing. An install that writes hooks.json is therefore not finished: on Codex, unlike Claude Code, writing the hook and enabling the hook are two separate acts, and the only headless lever found here is a per-invocation bypass flag rather than persisted trust" \
-    --procedure "The persisted (non-flag) trust act was NOT identified — find where an interactive review stores its decision, since a per-invocation flag is not a viable install outcome for a user who runs plain \`codex\`." \
+    --procedure "The per-invocation flag is not an install outcome for a user who then runs plain \`codex\`; the PERSISTED act is probe 13's finding — [hooks.state.\"<hook key>\"] trusted_hash = \"<currentHash>\" in \$CODEX_HOME/config.toml, with both values read back from \`codex app-server\` → hooks/list." \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
