@@ -17,6 +17,15 @@
 # retries cost nothing. Re-run the affected ids with PROBES_FILTER once the allowance resets —
 # and read a record full of account-blocked inconclusives as "not measured", never as "fine".
 #
+# THE BREAKER'S SCOPE IS ONE SUITE RUN, AND IT IS CLEARED HERE. Its marker lives in the runs
+# directory, which is date-stamped and therefore SHARED by every run on the same day: left
+# behind, a re-run after the allowance reset would emit "refused by the ACCOUNT" for every
+# probe without invoking anything — a fabricated observation, which is the exact lie-class this
+# suite exists to prevent. So the marker is deleted at suite start, below, and a stale one can
+# never speak for a run it did not witness. (The committed 2026-08-20 record was NOT a
+# breaker-protected pass: the breaker landed after it, and each probe in it made its own
+# refused call — see the run notes beside the record.)
+#
 # Probes never touch this repo, `~/.grok` or `~/.claude`: each builds a throwaway project
 # under $TMPDIR with its OWN scratch `GROK_HOME` (auth copied in read-only) and its own
 # scratch `HOME` (because Grok scans `~/.claude` and `~/.cursor` by default). The reasoning
@@ -29,9 +38,12 @@
 # probe's sessions, config, trust records and hook logs are written inside its own scratch
 # GROK_HOME under the runs directory, which also means the persisted session transcripts a
 # divergence needs are still there afterwards — read them before deleting the runs directory.
-# The one thing copied OUT of the real home is `~/.grok/auth.json` (read-only, into a 0600
-# file in the scratch home); it is the only credential a scratch home cannot invent, and it
-# never travels anywhere else.
+#
+# The one thing copied OUT of the real home is `~/.grok/auth.json` (read-only, into a 0600 file
+# in each probe's scratch home); it is the only credential a scratch home cannot invent. It is
+# a REAL credential, so this runner deletes every staged copy at the end of the run rather than
+# leaving them under $TMPDIR indefinitely — nothing about a finished run needs them, and the
+# evidence a divergence is read from is untouched. Delete the runs directory when done with it.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
@@ -63,6 +75,11 @@ runs="${PROBES_RUNS_DIR:-${TMPDIR:-/tmp}/grok-probe-runs-$DATE}"
 results="$runs/results.jsonl"
 mkdir -p "$runs"
 
+# Clear the circuit-breaker marker: its scope is ONE suite run, and the runs directory is
+# date-stamped, so a marker left by an earlier run today would short-circuit every probe in
+# this one and report an account refusal nothing in this run witnessed. See the header.
+rm -f "$runs/account-blocked.txt"
+
 echo "grok $VERSION ($REAL_BIN)"
 echo "probe runs: $runs"
 echo
@@ -75,6 +92,12 @@ GROK_BIN="$BIN" PROBE_RETRIES="${PROBE_RETRIES:-1}" \
 
 record="${PROBES_RECORD:-$HERE/findings/$DATE-grok-$VERSION.md}"
 runner_write_record "$results" "$record" "grok" "$VERSION" "$REAL_BIN" "$DATE"
+
+# Delete the staged credential copies now the run is over (see the residue note in the header).
+# Sourced only for this: probes get the lib through $PROBE_HARNESS_LIB.
+# shellcheck source=grok/lib/grok.sh
+. "$HERE/lib/grok.sh"
+grok_scrub_auth "$runs"
 
 echo
 jq -r '"  " + (.verdict | .[0:12]) + "\t" + .id' < "$results" | sort

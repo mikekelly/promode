@@ -80,7 +80,7 @@ if grok_blocked "$proj"; then
   # An account refusal is not an observation about the harness. Named separately so a reader
   # of the record can tell "we could not afford to look" from "we looked and saw nothing".
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
-    --observed "a run was refused by the ACCOUNT, not the harness: $(grok_block_reason "$proj") — nothing was observed; re-run when the allowance resets rather than working around it" \
+    --observed "the verdict branch could not complete: a run was refused by the ACCOUNT, not the harness ($(grok_block_reason "$proj")). Whatever this run DID record before the refusal is in the evidence block below — read it as partial measurement, not as a finding. Re-run when the allowance resets rather than working around it" \
     --evidence-file "$ev"
 elif [ -z "$(printf '%s' "$b_answer" | tr -d '[:space:]')" ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \

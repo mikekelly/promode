@@ -231,6 +231,68 @@ expect_eq "circuit breaker: the CLI runs once, then not at all once the marker e
 expect_eq "circuit breaker: the short-circuited run still reports the recorded refusal" \
   "0" "$(grok_blocked "$cbproj"; echo $?)"
 
+# THE WRITE PATH, which is the half that has to work unaided: a real refusal must CREATE the
+# marker. The test above only proves the short-circuit once a marker exists — planted by hand,
+# which is exactly the step a live run does not get. Both refusal shapes are exercised, because
+# grok_run has to recognise the one it is actually handed.
+refuse_bin() { # <stream> -> a fake grok that refuses on that stream
+  local f="$tmproot/refuse-$1"
+  if [ "$1" = stdout ]; then
+    printf '#!/usr/bin/env bash\nprintf %s\n' \
+      "'{\"type\":\"error\",\"message\":\"You have reached your free Grok Build usage limit for now.\"}\\n'" > "$f"
+  else
+    printf '#!/usr/bin/env bash\nprintf %s >&2\n' \
+      "'Error: You have reached your free Grok Build usage limit for now.\\n'" > "$f"
+  fi
+  chmod +x "$f"; printf '%s' "$f"
+}
+for stream in stdout stderr; do
+  wdir="$tmproot/wr-$stream"; mkdir -p "$wdir/probe"
+  wproj="$tmproot/wrproj-$stream"; mkdir -p "$wproj" "$wproj.home" "$wproj.fakehome"
+  ( PROBE_WORKDIR="$wdir/probe" GROK_BIN="$(refuse_bin "$stream")"
+    . "$LIB"; . "$GK"; grok_run "$wproj" 'hello' >/dev/null )
+  expect_eq "circuit breaker: a refusal on $stream WRITES the marker for the probes after it" \
+    "1" "$([ -f "$wdir/account-blocked.txt" ] && echo 1 || echo 0)"
+  case "$(cat "$wdir/account-blocked.txt" 2>/dev/null)" in
+    *"usage limit"*) ok "circuit breaker: the marker carries the CLI's own refusal text ($stream)" ;;
+    *) bad "circuit breaker: marker written without the refusal text ($stream)" ;;
+  esac
+done
+
+# A successful run must NOT write one — a breaker that trips on healthy runs would silently
+# convert a whole suite into fabricated refusals.
+okdir="$tmproot/wr-ok"; mkdir -p "$okdir/probe"
+okproj="$tmproot/wrproj-ok"; mkdir -p "$okproj" "$okproj.home" "$okproj.fakehome"
+( PROBE_WORKDIR="$okdir/probe" GROK_BIN="$fakebin" FAKE_GROK_LOG="$tmproot/ok.log"
+  . "$LIB"; . "$GK"; grok_run "$okproj" 'hello' >/dev/null )
+expect_eq "circuit breaker: a healthy run leaves no marker behind" \
+  "0" "$([ -f "$okdir/account-blocked.txt" ] && echo 1 || echo 0)"
+
+# STALE MARKERS ARE THE DANGEROUS CASE. The runs directory is date-stamped and therefore shared
+# by every run on the same day, so a marker left by an earlier run would make a later one
+# report "refused by the ACCOUNT" for every probe WITHOUT invoking anything — an observation
+# nothing witnessed. run.sh must clear it at suite start. Driven for real here, with a fake
+# binary and only the manual probes selected, so no CLI call and no cost.
+verbin="$tmproot/fake-version-grok"
+printf '#!/usr/bin/env bash\nprintf "grok 1.0.5 (test)\\n"\n' > "$verbin"; chmod +x "$verbin"
+staleruns="$tmproot/stale-runs"; mkdir -p "$staleruns"
+printf 'a refusal from an EARLIER run today\n' > "$staleruns/account-blocked.txt"
+( GROK_BIN="$verbin" PROBES_FILTER='5*-manual-*.sh' PROBES_RUNS_DIR="$staleruns" \
+  PROBES_RECORD="$tmproot/stale-record.md" "$DIR/run.sh" ) >/dev/null 2>&1
+expect_eq "run.sh: clears a stale breaker marker at suite start, so it cannot speak for a run it never witnessed" \
+  "0" "$([ -f "$staleruns/account-blocked.txt" ] && echo 1 || echo 0)"
+
+# ---------------------------------------------------------------- credential residue
+scrubroot="$tmproot/scrub"; mkdir -p "$scrubroot/probe-a/proj.home" "$scrubroot/probe-b/proj.home"
+printf '{"tokens":"fake"}' > "$scrubroot/probe-a/proj.home/auth.json"
+printf '{"tokens":"fake"}' > "$scrubroot/probe-b/proj.home/auth.json"
+printf 'evidence that must survive\n' > "$scrubroot/probe-a/evidence.txt"
+grok_scrub_auth "$scrubroot"
+expect_eq "scrub_auth: removes every staged credential copy under the runs tree" \
+  "0" "$(find "$scrubroot" -name auth.json | grep -c . || true)"
+expect_eq "scrub_auth: leaves the evidence a divergence is read from" \
+  "1" "$([ -f "$scrubroot/probe-a/evidence.txt" ] && echo 1 || echo 0)"
+
 # ---------------------------------------------------------------- aborting across a subshell
 #
 # THE BUG THIS PINS. probe_abort's `exit 0` exits only the subshell when the aborting helper

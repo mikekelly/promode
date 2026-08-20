@@ -117,7 +117,7 @@ if grok_blocked "$proj"; then
   # An account refusal is not an observation about the harness. Named separately so a reader
   # of the record can tell "we could not afford to look" from "we looked and saw nothing".
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
-    --observed "the run was refused by the ACCOUNT, not the harness: $(grok_block_reason "$proj") — nothing was observed; re-run when the allowance resets rather than working around it" \
+    --observed "the verdict branch could not complete: a run was refused by the ACCOUNT, not the harness ($(grok_block_reason "$proj")). Whatever this run DID record before the refusal is in the evidence block below — read it as partial measurement, not as a finding. Re-run when the allowance resets rather than working around it" \
     --evidence-file "$ev"
 elif grok_failed "$proj"; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
@@ -136,7 +136,7 @@ elif [ "$snake" = "no" ] && [ "$camel" = "yes" ] && [ "$bogus_loaded" -eq 1 ]; t
     --evidence-file "$ev"
 elif [ "$camel" = "no" ] && [ "$camel_true" = "yes" ] && [ "$snake" = "yes" ]; then
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: the CAMELCASE spelling is the one that takes effect. agentsMd:false emptied that child's agents_md_files while agentsMd:true kept it (so the VALUE is read, not merely an unknown key breaking the definition), and agents_md:false — the spelling the SHIPPED bundled definitions use — changed nothing: its child kept the orientation file exactly like the no-key control. Unknown fields and an invalid enum value both load without a warning. INFERRED, and worth confirming before a playbook leans on it: the frontmatter struct is camelCase generally, which would make the 'agents_md: true' line in Grok's own bundled agent definitions a no-op key that happens to match the default" \
+    --observed "OBSERVED: the CAMELCASE spelling is the one that takes effect. agentsMd:false emptied that child's agents_md_files while agentsMd:true kept it (so the VALUE is read, not merely an unknown key breaking the definition), and agents_md:false — the spelling the SHIPPED bundled definitions use — changed nothing: its child kept the orientation file exactly like the no-key control. The unknown-field and invalid-enum definitions $( [ "$bogus_loaded" -eq 1 ] && printf 'both loaded without a warning, so a mis-spelled key fails SILENTLY' || printf 'did NOT both load, so nothing is claimed here about validation' ). INFERRED, and worth confirming before a playbook leans on it: the frontmatter struct is camelCase generally, which would make the 'agents_md: true' line in Grok's own bundled agent definitions a no-op key that happens to match the default" \
     --procedure "Test the remaining candidate keys one at a time in BOTH spellings against an observable effect (tools against a denied tool call; model/permission_mode against the child's persisted context), rather than assuming the whole struct follows the one key measured here. \$GROK_HOME/bundled/agents/*.md shows what the vendor writes; this probe shows what the parser reads." \
     --evidence-file "$ev"
 else

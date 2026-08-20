@@ -325,6 +325,19 @@ grok_blocked() {
     | grep -qiE 'usage limit|rate limit|quota|not authenticated|unauthorized|please sign in|please log in'
 }
 
+# grok_scrub_auth <dir> — delete every staged credential copy under a directory tree.
+#
+# The staged `auth.json` is a real credential. It is copied 0600 into each probe's scratch home
+# because a scratch home cannot invent one, but nothing about a finished run needs it to
+# survive, and the runs directory otherwise keeps it around indefinitely under $TMPDIR. run.sh
+# calls this at the end of every suite run; the probe artifacts a divergence needs — sessions,
+# hook payloads, evidence files — are untouched.
+grok_scrub_auth() {
+  [ -n "${1:-}" ] && [ -d "$1" ] || return 0
+  find "$1" -name auth.json -type f -delete 2>/dev/null
+  return 0
+}
+
 # grok_block_reason <project> — the CLI's own words for the refusal, for the evidence file.
 grok_block_reason() {
   { grep -hoiE '[^"]*(usage limit|rate limit|quota|not authenticated|unauthorized)[^"]*' \

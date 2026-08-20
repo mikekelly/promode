@@ -54,7 +54,7 @@ ev="$proj/evidence.txt"
 
 if grok_blocked "$proj"; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
-    --observed "the run was refused by the ACCOUNT, not the harness: $(grok_block_reason "$proj") — nothing was observed; re-run when the allowance resets rather than working around it" \
+    --observed "the verdict branch could not complete: a run was refused by the ACCOUNT, not the harness ($(grok_block_reason "$proj")). Whatever this run DID record before the refusal is in the evidence block below — read it as partial measurement, not as a finding. Re-run when the allowance resets rather than working around it" \
     --evidence-file "$ev"
 elif grok_failed "$proj"; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
