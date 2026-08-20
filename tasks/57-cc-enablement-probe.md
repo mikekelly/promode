@@ -61,3 +61,67 @@
 - `cc_settings` aborts from inside `$(...)` in probes 01–18, where the abort is swallowed.
   It degrades to `inconclusive`, so it costs a misleading `observed` line, never a false
   pass — the new placement guard covers only the isolation helpers and says so.
+
+## Review — REWORK (2026-08-20, code-reviewer)
+
+Probe 20 is sound and its numbers check out against the tree (4 `<!-- CHUNK -->` markers + 1 = 5;
+19 defs in `plugins/opinionate/agents/`; 5 `SessionStart:startup` + 1 `Stop` = 6; `opinionate@opinionate`
+v3.2.0) — every asserted count comes from a harness-recorded channel, and the `got_path == plugdir`
+equality is what makes "this checkout in place" a claim rather than a hope. Three things block.
+
+**1 (spec, rule 2/6) — probe 19's trust prerequisite is asserted as OBSERVED but never isolated.**
+Stage A is untrusted *and* the first session; stage B is trusted *and* the second session. Two
+variables move together, and this probe's own second finding — settings effects land from the NEXT
+session — is exactly the alternative explanation: registration lagging one session regardless of
+trust predicts A=nothing / B=registered identically. The `cond` string nonetheless states "the
+project also had to be marked trusted … while untrusted, nothing was registered and nothing loaded"
+inside the `OBSERVED:` half, and the same unisolated mechanism is repeated as fact in `cc_trust_project`'s
+header comment, in this doc's Outcome, and in the findings record. It is the load-bearing sentence
+for T-4b (it would tell a playbook to forge a trust-dialog answer). Fix either way: add an
+untrusted-**second**-session arm before granting trust (~one extra Haiku turn) and make `cond`
+three-way off it the way `timing` is already assembled from its stages; or move the trust condition
+into the `INFERRED:` half and say the run could not tell it apart from a first-session effect.
+
+**2 (standards) — the new abort-placement guard misses the probe it shipped with.** `a="$(stage untrusted)"`
+(lines 123/127/129) runs `cc_run` → `cc_isolated` inside a command substitution through one level of
+indirection, and `substitution_violation`'s regex only matches a *direct* `$(cc_…)`, so the guard
+reports clean. The consequence is worse than the `cc_settings` exclusion this task documents:
+`probe_abort` writes `inconclusive` and exits the subshell, the probe carries on, and the final
+`probe_emit` overwrites the result file (last write wins) with the `else` branch — a **false
+`diverged`**, which the runner never retries and the record prints as a harness fact. Fix: capture
+each stage by redirection (`stage untrusted > "$proj/stage-a.txt"`), and/or teach the guard to resolve
+wrapper functions. Either way the self-test's closing line ("no probe hides an isolation refusal
+inside a subshell") currently over-claims.
+
+**3 (standards, P2/O26) — no RED→GREEN evidence.** Three new lib helpers, a new guard and ~10 new
+assertions landed with no failing-test-first record in the diff or this doc. The precedent on this
+exact surface is `tasks/49-harness-probe-scaffold.md` §"TDD record (RED→GREEN)". Add the equivalent.
+
+### Non-blocking (considered, recorded)
+
+- `exp_other` in probe 20 counts every non-`SessionStart` hook registered, whether or not it can fire
+  in a headless turn; adding e.g. a `PreToolUse` entry to `hooks.json` would pin the probe at
+  `inconclusive` forever. Safe direction (never a false pass), but worth narrowing or commenting.
+- Probe 20's counts are working-tree-dependent; putting the checkout's git rev in the evidence block
+  would tell a later reader which tree loaded.
+- `cc_config_dir` `mkdir -p`s before any scratch check, so a `..` argument creates a directory outside
+  the workdir (the run is still refused afterwards). `cc_isolated` treats `CC_CONFIG_DIR` set-but-empty
+  as "no redirect" — that silently drops isolation rather than refusing it.
+- `trust_escape`'s only negative case is a non-existent path; the existing-directory-outside case is
+  covered for `cc_isolated` (`$HOME/.claude`) but not for `cc_trust_project`.
+- `scripts/probes/README.md` rule 8 still describes CC isolation as `--setting-sources project` +
+  `--no-session-persistence` and never mentions `cc_config_dir`. Out of this task's staging surface,
+  but a bigger omission than the "$0.02 a probe" line already flagged — add it to the follow-ups.
+- The "~/.claude checksummed before and after, byte-identical" line in the record is operator
+  testimony with no committed artifact; crystallising it as a control in `run.sh` would make the
+  isolation claim self-checking on every future run. Relatedly, the record says it is two invocations
+  "rendered by the suite's own `runner_write_record`" — true only via a manual `results.jsonl` merge
+  the note does not describe, so a reader following it reproduces two records, not this one.
+- Probe 19's `confirmed` against a claim that needed a third file write (the trust record) is
+  defensible — the claim's scope is "files only, no interactive act", and the trust record is a file —
+  but that reading depends on issue 1 being settled.
+- Record hygiene is otherwise right: it declines to supersede `2026-08-20-claude-code-2.1.237.md`,
+  the `-plugin-enablement` suffix matches the `-probe15-n10` precedent, and the summary prose matches
+  the staged-session evidence line for line.
+- Provenance: the content landed in `f3034d3` under an unrelated commit message, with `ea351d5`
+  recording why. Accepted given the concurrent siblings; noted so an AAR is not surprised by the log.
