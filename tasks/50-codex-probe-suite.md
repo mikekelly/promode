@@ -26,8 +26,17 @@ Blocker 1: `probe_abort`'s `exit 0` exits only the subshell when a helper is cal
 `$( … )`, so a scaffolding failure in probe 09 fell through to the closing `else` and emitted
 `diverged`, overwriting the honest `inconclusive` — rule 1 inverted. Fixed in the lib
 (`codex_abort` marks the filesystem, `codex_abort_check` re-exits at top level) so all twelve
-probes inherit it, not just 09; pinned by `test-codex-lib.sh`. Blocker 2: probe 07 downgraded
-from `diverged` to `inconclusive` (below).
+probes inherit it, not just 09. Blocker 2: probe 07 downgraded from `diverged` to
+`inconclusive` (below).
+
+Second review pass found the guard MISPLACED in probe 08 — above the only aborting
+substitutions, so it protected nothing while three prose homes asserted the invariant held.
+The failure path mattered: with empty paths, `cd ""` succeeds and `CODEX_HOME=""` would point a
+real `codex` run at the user's own `~/.codex`, a rule-8 isolation break feeding a verdict.
+Guard moved, and the ordering invariant is now **asserted per probe file** in
+`test-codex-lib.sh` rather than living in prose — verified red-capable against the actual
+pre-fix probe 08, which it flags at exactly the offending lines. P7: prose is what failed, so
+the rule became a check.
 
 ### Constraints the next agent must honour
 
@@ -51,14 +60,16 @@ from `diverged` to `inconclusive` (below).
   reproduce), and a role's `model` + `model_reasoning_effort` both take effect. This is
   materially better than Claude Code, where per-dispatch `effort` is silently discarded (O45)
   and the ladder must be pre-baked as definitions.
-- **Nesting is UNRESOLVED, leaning unavailable** (probe 07, `inconclusive`). Every trial has
-  the child failing to delegate and returning the NOSPAWN word, while the orchestration prompt
-  the main agent receives promises the opposite. But the only signal separating "blocked" from
-  "declined" is child testimony — the channel this suite has already caught being wrong in this
-  same direction — on a single trial. README rule 2 makes that `inconclusive` however strongly
-  it leans. **Do not build the playbook on the lean**: settle it first by reading a child
-  session's tool list directly, or with the N-trial companion the probe's procedure names. If
-  it holds, in-subagent fan-out (the auditor pattern) does not port to Codex.
+- **Nesting is UNRESOLVED, leaning unavailable** (probe 07, `inconclusive`). No trial has
+  produced a nested spawn, but the trials disagree on why: some had the child return the NOSPAWN
+  word it was given for "no spawn tool available", another had it simply answer the innermost
+  question itself without attempting to delegate — which is what a model that merely DECLINED
+  looks like. The orchestration prompt the main agent receives promises the opposite of the
+  lean, and the only signal separating blocked from declined is child testimony, through the
+  channel this suite has already caught being wrong in this same direction. README rule 2 makes
+  that `inconclusive`. **Do not build the playbook on the lean**: settle it first by reading a
+  child session's tool list directly, or with the N-trial companion the probe's procedure names.
+  If it holds, in-subagent fan-out (the auditor pattern) does not port to Codex.
 - **Hook-injected context truncates in the MIDDLE, and `additionalContextLimit: 0` lifts it**
   (probe 09). M4's chunking rule ports, but its failure mode is quieter: an oversized brief
   loses its middle sections while still opening and closing correctly.
@@ -79,6 +90,44 @@ from `diverged` to `inconclusive` (below).
 - **Every absence probe runs a reachability control first.** Hook firing was observed to be
   intermittent, and subagent hooks do not fire at all for a custom `agent_type` — so probes
   locate children from the rollout directory when hooks do not name them.
+
+### Review of the rework commit (2c8d671) — REWORK
+
+Blocker 2 (probe 07 downgrade) is **closed**: verdict, header prose, record row, run notes and
+the constraints block above all agree, the lean survives labelled INFERRED, and every
+non-`nested` branch is now `inconclusive`. Blocker 1 (abort across command substitution) is
+**closed in the lib but not in probe 08**:
+
+1. **BLOCKER — `codex_abort_check` is a no-op in probe 08.** Its guard sits at line 65, *above*
+   `home="$(codex_home home)"` / `proj_a=`/`proj_b=` at lines 69–71 — the only aborting
+   substitutions in that file. The three `probe_abort` calls above the guard are top-level, where
+   `exit` already works, so the inline comment ("probe_abort inside a `$( … )` assignment above")
+   describes a construct that is not there. The invariant asserted in `lib/codex.sh`, the run
+   notes and the commit message ("every probe calls codex_abort_check at TOP LEVEL once its
+   scaffolding is built") is therefore false for 1 of 12. Today the empty-path fallout is caught
+   by `codex_failed` (the `> "$proj/stream.jsonl"` redirection to `/stream.jsonl` fails, so no
+   stream exists) — but that safety depends on `/` being unwritable. Where it is writable (root
+   in a container), `cd "" && CODEX_HOME="" codex exec -C ""` runs against the **real** `~/.codex`,
+   breaking README rule 8 and producing a verdict from a contaminated run. Fix: move the guard
+   below line 71 and correct the comment.
+2. **SHOULD-FIX — probe 07's `denied` branch prose can contradict its own number.** Line 146 says
+   "its own rollout records no spawn_agent call at all (any_spawn=$any_spawn)" on a branch
+   reachable with `any_spawn=1` (child called spawn_agent, receiver never started, child then
+   reported no tool). Gate the clause on `any_spawn`.
+3. **SHOULD-FIX — "every trial … returning the NOSPAWN word" overstates.** Stated in the
+   constraints block below and in the run notes' closing section, but probe 07's own header
+   (lines 53–56) and the run notes' cost section record a trial that answered DEEP itself and
+   returned no NOSPAWN. Say "every trial failed to delegate; the recorded trial returned NOSPAWN".
+4. **RECOMMENDED (P7) — pin the guard-placement invariant.** A line-order assertion in
+   `test-codex-lib.sh` (every `codex_home`/`codex_project`/top-level `codex_hooks` precedes a
+   `codex_abort_check`) would have caught finding 1 and keeps the invariant true for probe 13.
+5. **Non-blocking, stated reasons.** (a) The watchdog's `kill -9 "$pid"` targets the subshell, so
+   reaching `codex` relies on bash eliding the fork for the last command — pre-existing, not a
+   regression, and the orphaned-`sleep` fix is a real improvement. (b) The 11 merged rows predate
+   the lib changes; not a provenance defect because both changes are inert on a successful run
+   (the watchdog only fires on timeout, the marker only on scaffolding failure) — one sentence in
+   the run notes would close it. (c) Record totals verified by count: 11 confirmed · 1
+   inconclusive · 1 manual-only across 13 rows; rows 07 and 09 match the probes as now written.
 
 ### Not verified / assumptions
 

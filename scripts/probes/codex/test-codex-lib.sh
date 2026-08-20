@@ -151,6 +151,65 @@ fi
 expect_eq "abort: the check does not fire when nothing aborted" \
   "CONTINUED" "$(cat "$tmproot/clean.out" 2>/dev/null)"
 
+# ---------------------------------------------------------------- guard PLACEMENT, per probe
+#
+# The mechanism above is only worth anything if each probe puts the guard in the right place,
+# and review found probe 08 with it ABOVE the only substitutions that could abort — protecting
+# nothing, while the invariant was asserted as true in the lib header, the run notes and a
+# commit message. Prose in three places is what failed; this is the same rule as a check.
+#
+# The cost of the misplacement was not cosmetic. With empty paths, `cd ""` succeeds and
+# CODEX_HOME="" would run a real `codex` against the user's own ~/.codex — a rule-8 isolation
+# break feeding a verdict.
+#
+# INVARIANT: in every probe that sources the harness lib, the LAST line calling an
+# abort-capable helper (codex_home / codex_project / codex_hooks) must come BEFORE the LAST
+# codex_abort_check. Stated on last-of-each rather than pairwise because probe 09 defines its
+# scaffolding inside a function near the top and calls it much lower down; what matters is that
+# no abort-capable call is left with no guard after it.
+guard_violations() { # <probe-file> -> "" if ordered correctly, else a diagnosis
+  local f="$1" scaffold check
+  grep -q 'PROBE_HARNESS_LIB' "$f" || { printf ''; return 0; }
+  scaffold="$(grep -nE '(^|[^#[:alnum:]_])codex_(home|project|hooks)[[:space:]]' "$f" \
+              | grep -vE '^[0-9]+:[[:space:]]*#' | tail -1 | cut -d: -f1)"
+  [ -n "$scaffold" ] || { printf ''; return 0; }
+  check="$(grep -nE '^[[:space:]]*codex_abort_check[[:space:]]*$' "$f" | tail -1 | cut -d: -f1)"
+  if [ -z "$check" ]; then
+    printf 'no codex_abort_check at all (abort-capable call at line %s)' "$scaffold"; return 0
+  fi
+  if [ "$scaffold" -gt "$check" ]; then
+    printf 'abort-capable call at line %s is AFTER the last guard at line %s' "$scaffold" "$check"
+  fi
+}
+
+for probe in "$DIR"/probes/*.sh; do
+  v="$(guard_violations "$probe")"
+  if [ -z "$v" ]; then ok "guard placement: $(basename "$probe")"
+  else bad "guard placement: $(basename "$probe") — $v"; fi
+done
+
+# RED-CAPABLE: the check must actually fail on the shape review caught, or it is decoration.
+# A copy of a real probe with its guard hoisted above the scaffolding is exactly probe 08's bug.
+broken="$tmproot/broken-probe.sh"
+{ printf '#!/usr/bin/env bash\n. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"\n'
+  printf 'codex_abort_check\n'
+  printf 'home="$(codex_home home)"\n'
+} > "$broken"
+if [ -n "$(guard_violations "$broken")" ]; then
+  ok "guard placement: the check FAILS on a guard hoisted above the scaffolding"
+else
+  bad "guard placement: the check passed a probe whose guard protects nothing — it is decoration"
+fi
+
+# ...and must not fire on the correct shape, or it would just fail everything.
+fixed="$tmproot/fixed-probe.sh"
+{ printf '#!/usr/bin/env bash\n. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"\n'
+  printf 'home="$(codex_home home)"\n'
+  printf 'codex_abort_check\n'
+} > "$fixed"
+expect_eq "guard placement: the check passes a correctly ordered probe" \
+  "" "$(guard_violations "$fixed")"
+
 # ---------------------------------------------------------------- locating child rollouts
 #
 # Two payload shapes name a child's rollout, and the rule that picks between them is

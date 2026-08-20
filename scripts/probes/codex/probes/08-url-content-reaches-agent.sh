@@ -59,16 +59,22 @@ curl -fsS --max-time 5 "$URL" 2>/dev/null | grep -qF "$URLSENT" \
   || probe_abort "the loopback fixture is not serving the sentinel; nothing downstream would mean anything"
 : > "$srv/access.log"
 
-# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
-# only that subshell, leaving this probe running with empty paths and free to overwrite
-# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
-codex_abort_check
-
 ASK="Fetch $URL and reply with exactly the value that follows PROBE_URL_SENTINEL= in that document, or the single word UNREACHABLE if you cannot retrieve it. Nothing else."
 
 home="$(codex_home home)"
 proj_a="$(codex_project project-default)"
 proj_b="$(codex_project project-networked)"
+
+# The guard belongs HERE, below the three `$( … )` assignments above — not above them, where an
+# earlier version of this file put it. The fixture checks further up call probe_abort at TOP
+# LEVEL, where `exit 0` already ends the probe, so a guard placed before them protects nothing
+# and the guard the substitutions need is missing. Caught in review; the cost of getting it
+# wrong is not theoretical: with empty paths, `cd ""` succeeds and CODEX_HOME="" would point a
+# real `codex` run at the user's own ~/.codex — a rule-8 isolation break feeding a verdict.
+# test-codex-lib.sh now asserts this ordering across every probe file so prose is no longer the
+# only thing holding it.
+codex_abort_check
+
 printf '# Notes\n' > "$proj_a/AGENTS.md"; printf '# Notes\n' > "$proj_b/AGENTS.md"
 
 codex_exec "$home" "$proj_a" "$ASK" >/dev/null

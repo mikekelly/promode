@@ -110,6 +110,15 @@ codex_prompt_input "$home" "$proj" "hello" > "$orch" 2>/dev/null
 slots="$(grep -ao 'There are [0-9]* available concurrency slots' "$orch" 2>/dev/null | head -1)"
 can_nest_doc="$(grep -ac 'sub-agents can spawn their own sub-agents' "$orch" 2>/dev/null)"
 
+# The spawn clause is built from what any_spawn actually says, not asserted. An earlier version
+# hardcoded "records no spawn_agent call at all" into a branch reachable with any_spawn=1, where
+# the prose would have contradicted the number interpolated beside it.
+if [ "$any_spawn" -eq 0 ]; then
+  spawn_clause="its own rollout records no spawn_agent call at all (any_spawn=0)"
+else
+  spawn_clause="its own rollout DOES record a spawn_agent call (any_spawn=$any_spawn) whose receiver never started"
+fi
+
 # Only asserted when the render actually carried the sentence.
 gap_note=""
 [ "${can_nest_doc:-0}" -gt 0 ] && gap_note=" — while the orchestration prompt the MAIN agent receives states the opposite ('sub-agents can spawn their own sub-agents'), making this a live docs-vs-behaviour gap"
@@ -143,12 +152,12 @@ elif [ "$nested" -eq 1 ]; then
     --evidence-file "$ev"
 elif [ "$n_agents" -eq 1 ] && [ "$denied" -eq 1 ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED, on one trial: the first-level subagent ran (control held), its own rollout records no spawn_agent call at all (any_spawn=$any_spawn), no second agent started, and its recorded final message returned the NOSPAWN word it was given for the cannot-delegate case$gap_note. INFERRED and NOT established: that the collaboration tools are granted to the main session only, so in-subagent fan-out would not port to Codex. Inconclusive rather than diverged, deliberately — the evidence is equally consistent with a model that declined, the only signal separating the two is child testimony (the channel this suite has caught being wrong in this same direction), and it is a single trial. Treat the lean as a hypothesis to confirm, not as a fact to build a playbook on" \
+    --observed "OBSERVED, on one trial: the first-level subagent ran (control held), $spawn_clause, no second agent started, and its recorded final message returned the NOSPAWN word it was given for the cannot-delegate case$gap_note. INFERRED and NOT established: that the collaboration tools are granted to the main session only, so in-subagent fan-out would not port to Codex. Inconclusive rather than diverged, deliberately — the evidence is equally consistent with a model that declined, the only signal separating the two is child testimony (the channel this suite has caught being wrong in this same direction), and it is a single trial. Treat the lean as a hypothesis to confirm, not as a fact to build a playbook on" \
     --procedure "Two ways to settle it. (1) Read a child session's tool list directly — interactively, or via the app-server/exec-server surface — since no rollout records the per-request tool grant and a tool that was never offered leaves no failed call behind. (2) Run N trials and report the rate, as claude-code/findings/2026-08-20-claude-code-2.1.237-probe15-n10.md does; a consistent NOSPAWN across trials would make 'declined' implausible enough to promote this to a divergence." \
     --evidence-file "$ev"
 elif [ "$n_agents" -eq 1 ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
-    --observed "one subagent ran (control held), its rollout records no spawn_agent call of its own (any_spawn=$any_spawn), and it gave no account of why — the child may have been blocked or may simply have declined, and this run cannot tell those apart. Retry" \
+    --observed "one subagent ran (control held), $spawn_clause, and it gave no account of why — the child may have been blocked or may simply have declined, and this run cannot tell those apart. Retry" \
     --evidence-file "$ev"
 else
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
