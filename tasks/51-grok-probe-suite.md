@@ -12,8 +12,8 @@
 
 - **Unresolved errors** — the xAI account hits a free-tier usage limit after roughly a full suite pass and was still refusing 40+ min later, so the committed record carries nine account-refused rows and two probes (12, 13) have never completed. Probes report a refusal as `inconclusive` naming the account; the circuit breaker (added after that pass) now spares the rest of the run. **The re-run is user-gated** — it spends real money: `scripts/probes/grok/run.sh`, or `PROBES_FILTER='1[23]-*'` for the two never-passed probes.
 - **Open constraints** — the suite must keep the shared `scripts/probes/lib/` untouched; every probe stays inside a scratch `GROK_HOME` **and** a scratch `HOME` (Grok scans `~/.claude`/`~/.cursor` by default, so the user's real Claude Code hooks load otherwise); `~/.grok` is read for `auth.json` only and never written.
-- **Established facts** — grok 1.0.5 (`5115b46bc909`); the per-session persisted context (`prompt_context.json` / `system_prompt.txt` / `chat_history.jsonl`, child sessions included) is the suite's primary evidence channel; a **primary-session agent definition is a main-agent-only carrier** while **orientation files broadcast to every subagent**; agent-definition frontmatter parses camelCase and validates nothing.
-- **Pending goals / next step** — done; the playbook (a separate task) binds on probe 04 + probe 05, and should carry the `AGENT.md`-in-repo-root hazard from the Outcome.
+- **Established facts** — grok 1.0.5 (`5115b46bc909`) `[RECORD]`; the per-session persisted context (`prompt_context.json` / `system_prompt.txt` / `chat_history.jsonl`, child sessions included) is the suite's primary evidence channel `[RECORD]`; a **primary-session agent definition is a main-agent-only carrier** `[DEV-RUN]` while **orientation files broadcast to every subagent** `[DEV-RUN]`; agent-definition frontmatter parses camelCase and validates nothing `[DEV-RUN]`. The Outcome's binding rule governs these tags: nothing downstream binds on `[DEV-RUN]`/`[NO PASS]` until the re-run lands them in the record.
+- **Pending goals / next step** — suite done; **the user-gated re-run (`scripts/probes/grok/run.sh` after the account allowance resets) must land probes 04/05 in the record before the playbook (a separate task) binds on them**; the playbook should also carry the `AGENT.md`-in-repo-root hazard from the Outcome.
 
 ## Outcome
 
@@ -28,7 +28,7 @@
 1. **[DEV-RUN]** **Orientation files reach subagents — YES** (probe 03, dev-run confirmed). The child's own `prompt_context.agents_md_files` carries the sentinel; the primary's copy is the control and the recorded spawn prompt is the contamination check. Orientation files are a **broadcast surface**: nothing main-agent-only can live in one.
 2. **[DEV-RUN]** **A primary-session agent definition IS a main-agent-only carrier — YES** (probe 04, dev-run confirmed). The definition body is the primary's `prompt_body` and appears nowhere in the child (system prompt, structured context, chat history), while the orientation sentinel reaches the child as positive control. **This is the intended playbook binding — and it must be re-run into the record before the playbook binds on it.** Paired with probe 05 (**[DEV-RUN]** confirmed: `SessionStart` stdout is dropped in *both* plain and `hookSpecificOutput.additionalContext` forms, with the hook demonstrably invoked) and probe 06 (**[DEV-RUN]** confirmed: `SessionStart` never fires for a child, while `SubagentStop` fires *with the child's own sessionId* — the reachability control), the agent definition is not one option among several, it is the only one.
 3. **[DEV-RUN]** **Frontmatter schema — the parsed spelling is camelCase, and the vendor's own is a no-op** (probe 07, dev-run diverged). `agentsMd: false` emptied that child's orientation files, `agentsMd: true` kept them (the discriminator: the value is read, the definition did not simply fail to parse), and `agents_md: false` — the spelling in Grok's **bundled** agent definitions — changed nothing. Unknown fields and invalid enum values load with **no warning**: a mis-spelled key fails silently, so any promode agent contract here must be pinned behaviourally.
-4. **[RECORD]** **Claude-compat bleed — real, and narrower than recorded** (probe 02, diverged; free, so the account limit never touched it). Picked up by default: project `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/`, `.claude/agents/` (listed by `grok inspect` under Agents, i.e. discovered as subagent types — that they are spawnable was not itself measured), `.claude/skills/`, `.claude/commands/` (both listed under Skills), user `~/.claude/CLAUDE.md`, `~/.claude/rules/`, `~/.claude/agents/`, `~/.claude/skills/`, and **`~/.claude/settings.json` hooks**. **and project `.claude/settings.json` hooks** (measured with the project trusted, so this is compat and not the trust gate). The ONLY Claude-shaped surface in the fixture that is not picked up is **`~/.claude/hooks.json`** — the one the survey named. **[NO PASS]** probe 13 would extend this to `@`-imports (a shared root `CLAUDE.md` whose imported half Grok may never fetch, so the file reads as complete while its most important part is absent); read-only `grok inspect` on this checkout is suggestive — one project-instruction file, no entry for the import target — but the probe has never run, so nothing here is established.
+4. **[RECORD]** **Claude-compat bleed — real, and narrower than recorded** (probe 02, diverged; free, so the account limit never touched it). Picked up by default: project `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/`, `.claude/agents/` (listed by `grok inspect` under Agents, i.e. discovered as subagent types — that they are spawnable was not itself measured), `.claude/skills/`, `.claude/commands/` (both listed under Skills), user `~/.claude/CLAUDE.md`, `~/.claude/rules/`, `~/.claude/agents/`, `~/.claude/skills/`, **`~/.claude/settings.json` hooks**, and **project `.claude/settings.json` hooks** (measured with the project trusted, so this is compat and not the trust gate). The ONLY Claude-shaped surface in the fixture that is not picked up is **`~/.claude/hooks.json`** — the one the survey named. **[NO PASS]** probe 13 would extend this to `@`-imports (a shared root `CLAUDE.md` whose imported half Grok may never fetch, so the file reads as complete while its most important part is absent); read-only `grok inspect` on this checkout is suggestive — one project-instruction file, no entry for the import target — but the probe has never run, so nothing here is established.
 5. **[DEV-RUN]** **Model/effort resolution — effort inherits and cannot be pinned per definition** (probe 08, dev-run diverged): primary at `low` → un-pinned child `low` (control), and *neither* spelling of an effort key in the definition changed it. A Grok roster therefore **appears unable to pre-bake effort rungs** the way O13/O45 does on Claude Code — a register-level conclusion, so it needs the re-run before it is stated as one. The **model** half is `manual-only` (probe 50): this account is entitled to a single model, so an override cannot be distinguished from a default. **Personas** are `manual-only` (probe 51): two fixtures (project `.grok/personas`+`.grok/roles` files, and `[subagents.personas.*]`/`[subagents.roles.*]` in config) produced no spawnable role type, no child, and an empty `persona_summaries` — equally consistent with "unwired on this build" and "wrong attachment path", so no verdict was honest.
 6. **[DEV-RUN]** **`web_fetch` URL entry — works under default config** (probe 10, dev-run confirmed), judged against an independent oracle (the probe curls the same URL) **plus** the recorded `web_fetch` tool call, so "fetched" is distinguishable from "recited from training data".
 7. **[DEV-RUN]** **Project-hook trust gating — holds** (probe 09, dev-run confirmed): the same hook fired only after the grant, never before; `--trust` is accepted by the binary (though absent from `--help`), and a `trusted_folders.toml` entry keyed on the **canonical** path is the file-based route.
@@ -118,4 +118,50 @@ says "picks up", but the Outcome's gloss ("→ spawnable subagent types", "→ s
 past what was measured. Probe 08's untested `high` validity and the unmeasured model half are
 both scoped in the probe's own text.
 
-**Not verified / assumptions:** every fact is single-version (grok 1.0.5) and single-run except where a probe carries its own controls — no distribution was taken (README rule 7) because nothing observed here was stochastic across the runs made. Probes run `--permission-mode bypassPermissions`, so nothing here measures the interactive approval a real user would see. The camelCase finding is measured on **two** keys (`agentsMd`, and an effort key that took effect in neither spelling); "the whole struct is camelCase" remains an inference, labelled as such in the record.
+## Review pass 2 — 2026-08-20, code-reviewer, on `a446209`: **REWORK** (two narrow items)
+
+Blockers 1, 3 and 4 and all three should-fixes are **closed**, verified by reading:
+
+- **B1 closed.** `findings/2026-08-20-grok-1.0.5-run-notes.md` discloses all three gaps
+  (15-rows-for-16, the pass predating probe 13 / both abort-guard commits / probe 10's second
+  scaffold, nine account-refused rows), transcribes the dev-run evidence with the *control* that
+  made each observation mean something, and states plainly why the record was not hand-assembled.
+  It also volunteers two things I had not asked for and that only help: probe 11's dev-run
+  21,439 bytes vs 20,959 characters (em dash — filler now ASCII so a re-run's numbers match), and
+  why probe 02 grants trust, so a later reader cannot re-derive the wrong compat polarity from
+  an older dev run. Record still un-hand-assembled: confirmed, its rows are untouched.
+- **B3 closed.** Polarity now matches the record, with the `.claude/agents` "discovered, not
+  measured as spawnable" softening. One cosmetic artifact: the sentence reads "… `~/.claude/
+  settings.json` hooks**. **and project `.claude/settings.json` hooks**" — a stray sentence-start
+  "and" in a load-bearing enumeration.
+- **B4 closed.** `run.sh` clears the marker at suite start (correctly placed after
+  `mkdir -p "$runs"`); the write path is tested on both refusal shapes with a fake refusing
+  binary, plus the healthy-run-leaves-none negative; the stale-marker test drives `run.sh` for
+  real through manual-only probes and a version-only fake binary, so it exercises the clear line
+  itself rather than a copy of it, and it writes its record to a temp path (the committed record
+  is not at risk). run.sh and the Outcome both state the committed record is not
+  breaker-protected.
+- **Should-fixes closed.** Probe 07's unknown-fields sentence is now branch-gated both ways; the
+  blocked-branch wording points at the evidence block as partial measurement (applied to all
+  driven probes, not just 09/11); `grok_scrub_auth` is called at the end of `run.sh` and tested
+  to remove credentials while leaving evidence.
+
+**Still open**
+
+1. **Blocker 2 is closed in the Outcome but not in the Active-State Index.** "Established
+   facts" still states, untagged, that a primary-session agent definition *is* a main-agent-only
+   carrier, that orientation files broadcast, and that frontmatter parses camelCase — all
+   `[DEV-RUN]`; and "Pending goals" still says the playbook "binds on probe 04 + probe 05" with
+   no gate. That is the index a resuming session reads first (O46), and it contradicts the
+   binding rule the Outcome now carries. Tag them, and make the pending-goals line say the
+   playbook binds *after* the user-gated re-run lands 04/05 in the record.
+2. **The two residuals are disclosed only in the commit message.** That this rework pass added
+   no live evidence (all fixes offline-tested, the account still refusing), and that the
+   breaker's clear-at-start × live-refusal-mid-run path has never run *together* — both belong
+   in "Not verified / assumptions" and the run notes' breaker section, not in narration a
+   later reader will not see. The residual itself is acceptable: the two halves are
+   independently tested and share only a file path, and closing it costs real money.
+
+Nothing else outstanding; with those two edits this is APPROVED.
+
+**Not verified / assumptions:** every fact is single-version (grok 1.0.5) and single-run except where a probe carries its own controls — no distribution was taken (README rule 7) because nothing observed here was stochastic across the runs made. Probes run `--permission-mode bypassPermissions`, so nothing here measures the interactive approval a real user would see. The camelCase finding is measured on **two** keys (`agentsMd`, and an effort key that took effect in neither spelling); "the whole struct is camelCase" remains an inference, labelled as such in the record. **The rework pass (`a446209`) added no live evidence** — the account was still refusing, so every fix in it is offline-tested only. **The circuit breaker's clear-at-start and a live mid-run refusal have never run together in one pass** — the two halves are independently tested and share only a file path; closing that residual costs a paid run and waits for the re-run.
