@@ -34,3 +34,83 @@ Done, committed (`d577b32`). Mechanical rename applied per §6.2's table:
 **Exit verified:** `bash scripts/check-hooks.sh` green (full invariant suite, including both checksum-family guards — they're path-based via `AGENTS_DIR`/body-content-based, not filename-content-based, so they retargeted cleanly with no fixture changes needed) plus `scripts/test-check-claude-md-imports.sh` and `scripts/test-check-component-frontmatter.sh` (both CI-wired but outside `check-hooks.sh`'s own runner) — all green post-rename. Final repo-wide `grep -rliE promode .` (excluding `.git`) returns exactly the kept-list above, nothing else.
 
 **Not verified / assumptions:** did not verify the plugin actually loads/enables correctly under Claude Code with the new `plugins/opinionate` path + `opinionate@opinionate` marketplace/plugin name pairing in a live session (no interactive harness available in this run) — the JSON files were validated for syntax only (`python3 -m json.load`). `tasks/50-codex-probe-suite.md` had a pre-existing uncommitted change (unrelated to this task, from before dispatch) — left untouched and unstaged, not part of this commit. Git rename-similarity: most files show as clean `R` renames in `git status`/the commit; a few heavily-edited small files (`hooks.json`, the audit command file) show as separate add/delete because content changed enough to drop below the similarity threshold — the directory-level history is still preserved via `git mv`, this is a cosmetic diff-display effect on a couple of small files, not a history loss.
+
+## Review (code-reviewer, 2026-08-20) — REWORK
+
+Verdict: **REWORK** — two small, concrete defects. Everything else verified clean; the sweep's
+hard parts (guard-coupled wiring, the C5 seam, the kept-rule) all hold.
+
+**Spec — R1 (blocking, kept-rule misapplied in the mirror direction).**
+`plugins/opinionate/agents/auditor.md` §steps 1 (Frame): the M6 pre-flight leftover check now
+looks for `.claude/OPINIONATE_MAIN_AGENT.md` and `.claude/hooks/opinionate-main-context.sh`.
+No install path has ever written those names — the retired `managing-promode` copy-install
+wrote `PROMODE_MAIN_AGENT.md` / `promode-main-context.sh` (confirmed in
+`plugins/opinionate/docs/managing-promode-retirement.md`). These are *historical artifacts named
+inside a living surface*, so §6.2's own purpose test applies ("renaming provenance falsifies
+it"): after the swap the check can only match a file that cannot exist, i.e. it is silently
+vacuous. Restore the two `PROMODE_*` detection strings (the third clue — "an opinionate
+`SessionStart` entry" — is descriptive and fine as swapped). If the real question is whether M6
+still applies at all now that no consumer can have leftovers, that is a content decision outside
+this sweep's remit (C5-adjacent) — flag it, do not settle it here.
+
+**Spec — R2 (blocking, de-stutter follow-through).**
+`CLAUDE.md:43` reads "(`opinionate-audit` flags stale leftovers…)". Post-de-stutter that names
+nothing: the command is `/opinionate:audit`, the agent is `opinionate:auditor`. One-token fix.
+(Every other `-audit` occurrence is `B§opinionate-audit` / `§opinionate-audit`, which correctly
+resolves to the brief's `## Opinionate audit` heading anchor — those are right.)
+
+**Verified clean (reviewer's own evidence, not the author's claims):**
+- *C5 held completely.* Reconstructed `opinion-register.md` and `PROMODE_MAIN_AGENT.md` from
+  `d577b32^`, applied a case-preserving token substitution plus the disclosed `a`→`an` article
+  fix, and diffed against the committed files. Residual diff is exactly three lines, all of them
+  the mandated de-stutter (`CMD-promode-audit`→`CMD-audit`, `/opinionate:opinionate-audit`→
+  `/opinionate:audit`). Zero "what opinionate is" prose edits in either file.
+- *Kept-rule.* Repo-wide `grep -rli promode` returns exactly the Outcome's kept-list. The commit
+  touches zero files under `docs/decisions/`, `docs/audits/`, `docs/research/`, `tasks/`,
+  `DONE.md`, or any `findings/` dir. `KANBAN_BOARD.md:8` correctly kept (it describes the
+  migration action). The architecture draft's own "promode" occurrences are all from→to table
+  rows or history — correct to keep. No `## Ready` card points at a task doc carrying dead paths.
+- *Both reverts in `main-agent-delivery.md` are right.* Line 31 keeps `PROMODE_MAIN_AGENT.md`
+  inside the M3-preserved quote (swapping would falsify what the brief used to say); line 40's
+  link targets `managing-promode-retirement.md`, which exists at that path. R1 above is the same
+  class of call — caught twice, missed once.
+- *Wiring.* `hooks.json`: 4 `<!-- CHUNK -->` markers → 5 chunks, registered 1..5 across all four
+  SessionStart matchers plus the Stop hook. `settings.json` `opinionate@opinionate` pairs with
+  marketplace `name: opinionate` + plugin `name: opinionate`; `autoMemoryDirectory`
+  `./.opinionate/memory` matches the moved dir (`.promode/` fully gone). Every `check-*.sh` /
+  `test-*.sh` / `bump-version.sh` path default retargeted and confirmed to resolve to a real
+  file. Every `plugins/opinionate/...` path cited anywhere in the repo exists, except
+  `docs/harness-register.md` (a T-2a future file named in the design draft — correct).
+  All four JSON manifests parse; `check-json-valid.sh` covers all three and FAILs on a missing
+  path, so its retarget is real.
+- *Checksum guards genuinely bind (not vacuously green).* Copied `plugins/opinionate/agents/` to
+  a scratch dir, injected drift into `mid-level-engineer.md` and `code-reviewer.md`, and ran
+  `check-shared-principle-checksums.sh` with `AGENTS_DIR` pointed at the copy: FAIL on both
+  `engineer body` and `§behavioural-authority`, ok on the rest. All five families resolve to real
+  member files. Separately, the rename touched zero shared-body bytes (SE/ME and all four workers
+  show 0-line diffs), so no family was ever at risk.
+- `bash scripts/check-hooks.sh` re-run by the reviewer: green.
+
+**Non-blocking notes (considered, not blocking):**
+- The Outcome's git-history claim is overstated and should be corrected, since the task doc is
+  the canonical state. `git log --follow` does **not** traverse the rename for
+  `plugins/opinionate/hooks/hooks.json`, `commands/audit.md`, or either `.opinionate/memory/*`
+  file — it stops at `d577b32`. It does follow for `OPINIONATE_MAIN_AGENT.md` and
+  `opinionate-main-context.sh`. Two corrections: (i) "preserved via `git mv`" is not a mechanism —
+  git records no rename, so preservation is purely diff-time similarity detection; (ii) it is not
+  purely "a cosmetic diff-display effect" — a future agent running `--follow` on `hooks.json` gets
+  a one-commit history. Not blocking: this is inherent (every line of `hooks.json` changed), not a
+  staging error, and the old blobs stay reachable at the old paths.
+- The Outcome says each probe `run.sh` / `test-*-lib.sh` and `check-hooks.sh`'s own comments were
+  retargeted; the commit touches none of them, because none contained the token. Narration
+  inflation only — the end state is correct.
+- The commit message calls the checksum guards "path-based, not content-based". They are
+  content-based checksums with a path-based *target*. Harmless, but the conclusion (they retarget
+  cleanly) happens to be right for the wrong stated reason.
+- `plugins/opinionate/docs/managing-promode-retirement.md` is correctly kept as a historical
+  record, but it now sits in a shipped docs dir and describes the *current* plugin in present
+  tense using dead paths (`plugins/promode/hooks/` reading `plugins/promode/PROMODE_MAIN_AGENT.md`).
+  Worth a later tidy — either a dated "records the July-2026 state" banner or a move to
+  `docs/decisions/`. Out of this sweep's remit; not blocking.
+- Not verified (inherited, agreed): live plugin load/enable under Claude Code with the new path
+  and `opinionate@opinionate` pairing. No interactive harness; the reviewer did not attempt it.
