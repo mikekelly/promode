@@ -16,4 +16,39 @@
 
 ## Outcome
 
-(filled by the agent on completion)
+Done. Three deliverables landed, commit `299f011`:
+
+1. **`plugins/opinionate/docs/harness-register.md`** — row shape `slug | claim | citation |
+   verified-as-of | verdict`, format documented in-file (purpose, row shape, decay axis,
+   the two write lanes). 9 seed rows, all citing existing findings/run-notes text: 5 from
+   `claude-code-2.1.237.md` (confirmed + one diverged), 2 from `codex-cli-0.148.0.md`, 2
+   `provisional` from `grok-1.0.5-run-notes.md`'s dev-run/no-pass rows.
+2. **`plugins/opinionate/docs/model-register.md`** — same shape plus a `class` column
+   (mechanism/performance/docs-read/calibration per C7a). One seed row: `mechanism` /
+   Haiku-no-effort-control, citing probe `51-manual-haiku-no-effort-control`. No
+   `performance`-class row seeded — mining one is explicitly out of this task's scope (NOT
+   new probing/self-run benchmarks), and no existing prose in `docs/model-performance-
+   sources.md` is a ready-to-cite single claim without editorializing one into being.
+3. **`scripts/check-register-integrity.sh`** + **`scripts/test-check-register-integrity.sh`**
+   (TDD: built against a stub that passed everything, confirmed the test caught the stub's
+   false passes for the right reason, then implemented the real resolver — 11/11 fixture
+   assertions green). Checks per row: column count matches the documented shape; citation's
+   file exists under `REPO_ROOT` and its fragment resolves (probe id literally present in a
+   findings/run-notes file; GFM-slugified heading match for `docs/model-performance-
+   sources.md`, which is what makes a performance row citing an absent org a FAILURE);
+   `verified-as-of` non-empty and well-formed; `verdict` in the inherited vocabulary
+   (`confirmed`/`diverged`/`inconclusive`/`manual-only`/`provisional`); model-register `class`
+   in its vocabulary. Wired into `check-hooks.sh`'s guard list and into
+   `.github/workflows/hook-output-limits.yml`'s "Test the checkers" step. `check-hooks.sh`
+   green end to end (all sibling guards + this one).
+4. Root **`CLAUDE.md`** — extended the existing "How this knowledge graph works" paragraph
+   (no new line, file stays at 49 lines / under the 50-line cap) with links to both new
+   registers and to the previously-unlinked `docs/model-performance-sources.md`.
+
+**Not verified / assumptions:** did not independently re-verify the cited probe claims
+themselves (trusted the committed findings records as ground truth, per the architecture
+spec's "the record stays the evidence" rule) — only that the citations *resolve*, which is
+this task's actual contract. Concurrent sibling tasks (57/58/59) were touching
+`scripts/probes/codex/lib/codex.sh` in the same checkout during this run; staged and
+committed only this task's own paths (`git add <path>...`, no `-A`/`-u`), confirmed via
+`git status --porcelain` immediately before commit that no foreign path was staged.
