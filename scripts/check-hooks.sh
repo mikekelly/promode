@@ -30,6 +30,7 @@ for check in \
   test-check-shared-principle-checksums.sh \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \
+  probes/codex/test-codex-lib.sh \
   check-inspect-agent.sh
 do
   echo "==> $check"

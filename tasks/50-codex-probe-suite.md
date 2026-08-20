@@ -11,10 +11,68 @@
 ## State (Active-State Index)
 
 - **Unresolved errors** — none
-- **Open constraints** — blocked on task 49's convention; token-cost discipline; no global-config mutation beyond namespaced additive files
-- **Established facts** — codex-cli 0.148.0 installed + auth'd; survey §1 is the docs baseline; #15250 is the one known docs-vs-behaviour gap sighting
-- **Pending goals / next step** — dispatch after task 49 lands (checkpoint between)
+- **Open constraints** — token-cost discipline on any re-run; probe 50 (public-URL / `web_search` modes) is still unmeasured by design and needs a manual pass
+- **Established facts** — see Outcome; the suite is committed and re-runnable, and `scripts/probes/codex/findings/2026-08-20-codex-cli-0.148.0.md` is the evidence
+- **Pending goals / next step** — done; the Codex install playbook (separate task, post-CTO-draft) consumes the findings record + run notes
 
 ## Outcome
 
-(filled by the agent on completion)
+**Delivered** — `scripts/probes/codex/` following the task-49 convention: `run.sh`, `lib/codex.sh`,
+`test-codex-lib.sh` (wired into `scripts/check-hooks.sh`), 12 live/free probes + 1 `manual-only`,
+and two findings files. **11 confirmed · 1 diverged · 1 manual-only · 0 inconclusive** on
+codex-cli 0.148.0.
+
+### Constraints the next agent must honour
+
+- **`AGENTS.md` is a broadcast surface.** A subagent's own `world_state` carries the project
+  instruction chain verbatim, with no inherited parent history (probe 02, clean `fork_turns:
+  "none"` fork). Main-agent-only content must NOT live in `AGENTS.md` — the Codex brief needs a
+  hook, not a file. This is the opposite shape from Claude Code, where `CLAUDE.md` reaches
+  subagents and the hook does the withholding.
+- **`SessionStart` is main-session-only; `SubagentStart` injects into the child alone**
+  (probes 03, 04). So a Codex port gets TWO delivery channels rather than one channel plus a
+  gate: the brief on `SessionStart`, per-role orientation on `SubagentStart` matched by
+  `agent_type`. No `agent_id` filter is needed.
+- **Two independent trust gates stand in front of any install.** Project trust
+  (`[projects."<abs path>"] trust_level = "trusted"` in `$CODEX_HOME/config.toml`) gates every
+  project-scoped `.codex/` layer (probes 10, 11). Hook trust separately gates command hooks
+  even at user level, and the only headless lever found is the per-invocation
+  `--dangerously-bypass-hook-trust` (probe 12) — **not** a viable install outcome for a user
+  who runs plain `codex`. Closing that is an open question for the playbook.
+- **A Codex roster can ship in the repo, and can pin model AND effort per role** (probes 05,
+  06): repo-local `.codex/agents/*.toml` load in a trusted project (openai/codex#15250 does not
+  reproduce), and a role's `model` + `model_reasoning_effort` both take effect. This is
+  materially better than Claude Code, where per-dispatch `effort` is silently discarded (O45)
+  and the ladder must be pre-baked as definitions.
+- **Nesting does NOT work** (probe 07, `diverged`): a subagent has no spawn tool, while the
+  orchestration prompt tells the main agent it does — a live docs-vs-behaviour gap. Any
+  in-subagent fan-out (the auditor pattern) must be flattened into the main agent on Codex.
+  Backed by the child's own testimony plus an absent record, labelled as such; the manual
+  confirmation step is named in the probe.
+- **Hook-injected context truncates in the MIDDLE, and `additionalContextLimit: 0` lifts it**
+  (probe 09). M4's chunking rule ports, but its failure mode is quieter: an oversized brief
+  loses its middle sections while still opening and closing correctly.
+- **URL content is not an entry point out of the box** (probe 08); one sandbox knob
+  (`-s workspace-write` + `sandbox_workspace_write.network_access=true`) opens it. Scope:
+  loopback only.
+
+### Decisions that shape the suite
+
+- **Isolation is a scratch `$CODEX_HOME` per probe, not flags.** It redirects config, hooks,
+  agents, skills and sessions wholesale, so the brief's "namespaced additive files in `~/.codex`,
+  removed after" was never needed and nothing was written to the real home. Credentials cannot
+  be redirected, so each scratch home holds a 0600 `auth.json` copy that `run.sh` scrubs on exit.
+- **`codex debug prompt-input` is a free, recorded evidence channel** (no API call) for anything
+  about the main session's assembled prompt. Probes 01 and 10 cost nothing.
+- **Evidence is rollout files, not model prose.** Observed live: a subagent whose rollout
+  demonstrably carried an injected sentinel still answered "ABSENT".
+- **Every absence probe runs a reachability control first.** Hook firing was observed to be
+  intermittent, and subagent hooks do not fire at all for a custom `agent_type` — so probes
+  locate children from the rollout directory when hooks do not name them.
+
+### Not verified / assumptions
+
+Public-URL + `web_search` modes (probe 50) — manual-only by design. Probe 07's "no spawn tool"
+rests on the child's testimony; the record cannot discriminate blocked from declined. The
+`~/.codex` mtimes that moved during the run are attributed to the user's pre-existing ChatGPT
+desktop `codex app-server`, not proven so. Full detail: `findings/…-run-notes.md`.
