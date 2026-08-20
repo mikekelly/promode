@@ -20,7 +20,7 @@ Keep the hook as default delivery. The activate-command design is **rejected for
 
 - **Subagents DO see plugin commands in their skills listing and hold the Skill tool** (probe: a general-purpose subagent's listing contained `promode:handoff` and `promode:promode-audit`) — so an unflagged activate command would be model-invocable from inside subagents, risking orchestration-brief pollution of executor contexts.
 - **The off-switch exists and is verified:** `disable-model-invocation: true` in plugin-skill/command frontmatter (live-verified 2.1.201, `tasks/07-invocation-tax.md`) removes the entry from the model listing and hard-blocks Skill-tool invocation even on explicit user prose request, while the typed slash form still works. An activate command would carry this flag — promode's first flagged command (`handoff`/`promode-audit` stay unflagged deliberately: the main agent invokes them proactively).
-- **Today's gating holds:** the same probe confirmed a subagent's context contains no trace of the hook-delivered brief (`agent_id` gating working as designed).
+- **Today's isolation holds:** the same probe confirmed a subagent's context contains no trace of the hook-delivered brief. *(Mechanism amended 2026-08-20, Claude Code 2.1.237 — this line originally read "`agent_id` gating working as designed". The observation held; the attribution did not. `SessionStart` never fires for a subagent's own session, so isolation is structural and the `agent_id` gate is belt-and-braces — probe `04-sessionstart-subagent-gating`, [`findings/2026-08-20-claude-code-2.1.237.md`](../../scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md). Nothing in this node's decision changes: the brief still reaches the main agent only.)*
 
 ## Revisit condition
 

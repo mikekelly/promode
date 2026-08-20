@@ -7,6 +7,14 @@
 # (plugins/promode/docs/opinion-register.md) could vanish from every agent's context with no signal;
 # this check is what makes the @-imported register a real guarantee.
 #
+# Re-verified and REFINED on Claude Code 2.1.237 (2026-08-20, probes 03 + 17 in
+# scripts/probes/claude-code/findings/): the silent drop still holds, and the boundary is
+# LOCATION, not path style — an ABSOLUTE path pointing inside the project resolves fine,
+# while an absolute path outside it does not. So this check's in-repo rule matches the
+# harness, but "absolute" is not by itself the disqualifier; resolve first, then judge
+# where the target lives. (An `@../` escape out of the project was NOT tested — probe 17
+# names that gap.)
+#
 # Import syntax mirrored from the harness's observed behaviour:
 #   - an import is `@<path>` where `@` starts a line or follows whitespace, path runs to
 #     the next whitespace; mid-line imports count

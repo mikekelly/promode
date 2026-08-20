@@ -2,7 +2,8 @@ name: hook-output-limits
 
 # Enforces the hook-delivery design constraints (see CLAUDE.md): the main-agent brief must
 # stay under Claude Code's 10,000-char cap (no silent truncation), must reach the MAIN agent
-# only (agent_id gating), and must be fully chunk-registered (no silently dropped tail).
+# only (structural — SessionStart does not fire for subagent sessions; the agent_id gate is
+# belt-and-braces), and must be fully chunk-registered (no silently dropped tail).
 on:
   push:
   pull_request:

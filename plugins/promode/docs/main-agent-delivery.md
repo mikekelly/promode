@@ -20,7 +20,15 @@ No supported mechanism scopes content to the main agent except a hook:
 - Output styles apply to the whole session.
 - The `agent` setting / `--agent` flag doesn't stop `CLAUDE.md` loading into subagents.
 
-A subagent invocation includes an `agent_id` field on stdin; the hook injects `PROMODE_MAIN_AGENT.md` as `additionalContext` only when `agent_id` is absent (the main agent). Subagents receive nothing.
+### What actually isolates the brief (amended 2026-08-20)
+
+**Isolation is structural, not filtered.** On Claude Code **2.1.237** (probe `04-sessionstart-subagent-gating`, findings record `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md`) `SessionStart` **never fires for a subagent's own session** — measured across the four documented sources *and* a `.*` wildcard matcher whose positive control held, with the recorder proven reachable from inside the subagent's session (a `PreToolUse` payload carrying the child's `agent_id`), so a silent recorder is not the explanation. The subagent-scoped event is **`SubagentStart`**, carrying `agent_id` + `agent_type` — and promode registers nothing on it (verified against `hooks.json`). So there is no channel for the brief to reach a subagent.
+
+**The `agent_id` gate in `promode-main-context.sh` stays, unchanged.** It now describes a filter this version never exercises, but it is one `grep` on stdin: it costs nothing, it guards a regression of *undocumented* behaviour (nothing promises SessionStart will keep skipping subagent sessions), and `agent_id` remains the documented main-vs-subagent discriminator elsewhere in the hook API. `scripts/check-hook-agent-gating.sh` keeps asserting it — the check is now a guard on the belt-and-braces layer rather than proof of the isolation itself.
+
+One residual, named honestly by the probe: reachability from inside the subagent session was demonstrated for a **`PreToolUse`** hook, not for a hook in the SessionStart family. A SessionStart-family hook that is unreachable-by-construction inside a subagent session would produce the same silence.
+
+Earlier wording (superseded, kept per M3 so the change is visible): "A subagent invocation includes an `agent_id` field on stdin; the hook injects `PROMODE_MAIN_AGENT.md` as `additionalContext` only when `agent_id` is absent (the main agent). Subagents receive nothing." — the *conclusion* held on every version probed; the *mechanism* attributed to it did not.
 
 Verified behaviour:
 

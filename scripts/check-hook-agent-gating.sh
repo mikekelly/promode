@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
 # Guardrail: the main-agent brief must reach the MAIN agent only, never a subagent.
-# The delivery hook (plugins/promode/hooks/promode-main-context.sh) distinguishes the
-# two by stdin: Claude Code includes an "agent_id" field on a SUBAGENT hook call, and
-# omits it for the main agent. The hook exits silently when it sees "agent_id".
+# The delivery hook (plugins/promode/hooks/promode-main-context.sh) exits silently when
+# stdin carries an "agent_id" field, which Claude Code includes on a SUBAGENT hook call
+# and omits for the main agent.
 #
-# This invariant ("the brief never reaches subagents") is otherwise unproven. We assert
-# both directions against the real hook:
+# WHAT ACTUALLY ISOLATES THE BRIEF (probed 2.1.237, 2026-08-20 — probe
+# 04-sessionstart-subagent-gating in scripts/probes/claude-code/findings/): isolation is
+# STRUCTURAL, not filtered. SessionStart never fires for a subagent's own session at all
+# (measured across the four documented sources AND a ".*" wildcard matcher with a holding
+# positive control, with the recorder proven reachable from inside the subagent session);
+# the subagent-scoped event is SubagentStart, carrying agent_id/agent_type, and promode
+# registers no hook on it. So the gate below describes a filter this version never
+# exercises.
+#
+# The gate — and this check — stay anyway, deliberately: it is one grep, it guards a
+# regression of UNDOCUMENTED behaviour (nothing promises SessionStart will keep skipping
+# subagent sessions), and agent_id remains the documented main-vs-subagent discriminator
+# elsewhere in the hook API. Read this check as a guard on the belt-and-braces layer, not
+# as the proof of isolation. We assert both directions against the real hook:
 #   - stdin WITH "agent_id"    -> empty output (brief withheld)
 #   - stdin WITHOUT "agent_id" -> non-empty brief output
 #
@@ -61,7 +73,7 @@ done < <(jq -r '
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✗ agent_id gating broken — the main-agent brief is not isolated to the main agent."
+  echo "✗ agent_id gate broken — the brief's belt-and-braces isolation layer no longer holds."
   exit 1
 fi
 echo "✓ all ${checked} hook(s): brief withheld from subagents, delivered to main agent"

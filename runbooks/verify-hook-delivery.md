@@ -23,8 +23,12 @@ violation):
    silently truncated to a preview and the tail is dropped. Fix a red here by adding/moving a
    `<!-- CHUNK -->` marker at a section boundary in the brief.
 2. **Brief isolation** — [`scripts/check-hook-agent-gating.sh`](../scripts/check-hook-agent-gating.sh):
-   the brief reaches the **main agent only** — the hook withholds it whenever stdin carries an
-   `agent_id` (a subagent).
+   the brief reaches the **main agent only**. The isolation itself is *structural* on Claude Code
+   2.1.237 (probed 2026-08-20): `SessionStart` never fires for a subagent's own session, and the
+   subagent-scoped event that does fire — `SubagentStart` — has no promode hook registered on it.
+   The hook still withholds the brief whenever stdin carries an `agent_id` (a subagent), and this
+   check still asserts that: it is belt-and-braces against a regression of undocumented behaviour,
+   so read a green here as "the second layer holds", not as the proof of isolation.
 3. **Chunk registration** — [`scripts/check-hook-chunk-registration.sh`](../scripts/check-hook-chunk-registration.sh):
    every `<!-- CHUNK -->`-delimited part is registered in `hooks.json` (chunks `1..N`, where
    N = number of markers + 1, in each matcher). Miss one and the tail is silently dropped while the
@@ -59,8 +63,11 @@ claude --plugin-dir /path/to/promode/plugins/promode \
   sessions only. Headless probing verifies the *model-facing* side (`additionalContext` reaching the
   model — ask the model what arrived, as above); checking the user-facing banner requires an
   interactive session.
-- Subagent gating can be probed in the same session: spawn a trivial subagent and ask whether it
-  received the brief (it must not).
+- Subagent isolation can be probed in the same session: spawn a trivial subagent and ask whether it
+  received the brief (it must not). The scripted version is
+  [`scripts/probes/claude-code/probes/04-sessionstart-subagent-gating.sh`](../scripts/probes/claude-code/probes/04-sessionstart-subagent-gating.sh),
+  which measures which hook events a subagent session actually fires — run it on a harness upgrade
+  (see [re-probe-the-harness.md](re-probe-the-harness.md)).
 
 ## See also
 

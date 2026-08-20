@@ -23,3 +23,5 @@ Because effort cannot be dialed per-dispatch on plain Agent calls, model+effort 
 ## Re-verify on any Claude Code / model change
 
 These are ⚙ harness-pinned facts, current as of 2.1.202 (2026-07-10). Re-verify (a)–(f) against the installed binary's dispatch schema and a live probe on any Claude Code upgrade; re-check (g) against the docs pages on the same pass.
+
+**Last re-verification, 2026-08-20 on Claude Code 2.1.237** (probe suite `scripts/probes/claude-code/`, record `findings/2026-08-20-claude-code-2.1.237.md`): **(a)–(d) held** — probe 08 caught the dispatch accepting `effort` and the harness stripping it with no error, probe 09 landed a per-dispatch `model` override, probe 10 confirmed frontmatter `model:`/`effort:` are live and `inherit` still inherits. **(e) and (f) were not re-verified** — both are `manual-only` (the `Workflow` tool is not reachable from a headless turn; "silently ignored" leaves no signal to assert on), so they still rest on the 2026-07-10 evidence above.

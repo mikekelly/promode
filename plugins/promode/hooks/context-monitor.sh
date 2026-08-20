@@ -15,7 +15,11 @@
 # `Stop` stdin carries NO `agent_id`; the earlier doc-research assumption was
 # wrong. Fields observed: session_id, transcript_path, cwd, prompt_id,
 # permission_mode, effort{level}, hook_event_name, stop_hook_active,
-# last_assistant_message, background_tasks, session_crons.
+# last_assistant_message, background_tasks, session_crons. Re-verified on
+# Claude Code 2.1.237 (2026-08-20, probes 05 + 06 — see
+# scripts/probes/claude-code/findings/): the Stop/SubagentStop split still
+# holds, and an additionalContext injection still forces one continuation that
+# arrives with stop_hook_active=true.
 #
 # Occupancy = the LATEST assistant message's usage (input_tokens +
 # cache_read_input_tokens), NOT a sum across messages — each message's input

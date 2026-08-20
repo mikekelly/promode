@@ -6,8 +6,13 @@
 # per-project install, and a plugin update delivers the new brief automatically (read
 # from the plugin's own install dir, never copied into the project).
 #
-# Injects PROMODE_MAIN_AGENT.md as additionalContext for the MAIN agent only: subagent
-# hook calls carry an "agent_id" field on stdin, so the brief never reaches subagents.
+# Injects PROMODE_MAIN_AGENT.md as additionalContext for the MAIN agent only. That
+# isolation is STRUCTURAL as of Claude Code 2.1.237 (probe 04, 2026-08-20): SessionStart
+# never fires for a subagent's own session — the subagent-scoped event is SubagentStart,
+# and promode registers nothing on it — so there is no channel for the brief to leak. The
+# agent_id gate below (subagent hook calls carry an "agent_id" field on stdin) stays as
+# BELT-AND-BRACES: one grep, guarding a regression of undocumented behaviour, and agent_id
+# is still the documented main-vs-subagent discriminator elsewhere in the hook API.
 # Also emits a `systemMessage` notice (chunk 1 only) so the user sees "promode vX.Y.Z
 # active in this session", and prepends a model-visible "Promode vX.Y.Z" line to chunk 1's
 # additionalContext (systemMessage never reaches the model) so the main agent can answer

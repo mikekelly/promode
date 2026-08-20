@@ -1,6 +1,11 @@
 <!--
-  MAIN AGENT brief (promode). Delivered to the MAIN agent ONLY, via a SessionStart hook
-  gated on agent_id — it never reaches subagents. This brief carries orchestration
+  MAIN AGENT brief (promode). Delivered to the MAIN agent ONLY, via a SessionStart hook —
+  it never reaches subagents. That isolation is STRUCTURAL as of Claude Code 2.1.237
+  (probed 2026-08-20): SessionStart does not fire for a subagent's own session at all, and
+  the subagent-scoped event that does fire (SubagentStart, carrying agent_id/agent_type)
+  has no promode hook registered on it. The delivering hook's agent_id gate stays anyway,
+  belt-and-braces — it is one grep, and it guards a regression of undocumented behaviour.
+  This brief carries orchestration
   DECISIONS; execution mechanics live in the subagent definitions, def-routed docs
   (plugins/promode/docs/), and commands — promode ships no skills (no voluntary
   invocation; see docs/decisions/2026-07-skills-elimination).
