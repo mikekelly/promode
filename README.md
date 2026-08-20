@@ -10,7 +10,7 @@ It is an *opinion framework for coding agents*. What you probably do today is a 
 
 Think dotfiles, for how your agents work: one versioned, personal set of preferences you carry from machine to machine — here, from project to project. Forkable, inspectable, and nobody pretends their dotfiles are objectively correct.
 
-**How the register reaches your projects.** Your opinions live once, as rows in the [opinion register](plugins/opinionate/docs/opinion-register.md): a stable slug, a one-line statement, and the exact files that carry it. Those files *are* the working prompts — the main-agent brief, the agent definitions, the routed mechanics docs — so changing a row and syncing its homes is what changes how your agents behave, and the register stays a readable record of what you currently think. Installed, that compiled methodology governs every session in every repo you open, without being copied into any of them, and `/opinionate:audit` reports where a project has drifted from it. Today that install is the Claude Code plugin. The designed next step — ratified, not yet built — is a one-URL install that reconciles any repo, on any supported harness, against the same register: see the [support table](#harness-support) below and the [honesty ledger](#whats-verified-and-what-isnt).
+**How the register reaches your projects.** Your opinions live once, as rows in the [opinion register](plugins/opinionate/docs/opinion-register.md): a stable slug, a one-line statement, and the exact files that carry it. Those files *are* the working prompts — the main-agent brief, the agent definitions, the routed mechanics docs — so changing a row and syncing its homes is what changes how your agents behave, and the register stays a readable record of what you currently think. Enabled in a repo, that compiled methodology governs every session there — without being copied into the project — and `/opinionate:audit` reports where the project has drifted from it. Enablement is one settings entry per repo, gated on the project being trusted, and it goes live a session later ([probe 19](scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237-plugin-enablement.md)). Today that install is the Claude Code plugin. The designed next step — ratified, not yet built — is a one-URL install that reconciles any repo, on any supported harness, against the same register: see the [support table](#harness-support) below and the [honesty ledger](#whats-verified-and-what-isnt).
 
 ## Harness support
 
@@ -42,7 +42,7 @@ Opinionate makes two kinds of claim, and keeps them separate.
 
 Two nouns worth keeping straight: **the opinion pack** is the shipped bundle of opinions; **the [opinion register](plugins/opinionate/docs/opinion-register.md)** is the mechanism that carries them, and the complete index of them. Replace the pack, keep the framework. In *this* repo the register is `@`-imported into every agent session, so its slugs are shared authoring and audit vocabulary; in a consumer repo it is never ambient — agents there receive the opinions already compiled into the brief, the agent definitions, and the routed docs, and the register is a plugin file to consult.
 
-Mechanically it is 19 agent definitions, two slash commands, one hook, and a set of routed mechanics docs. No services, no MCP servers, no lock-in — every prompt it ships is in this repo, readable.
+Mechanically it is 19 agent definitions, two slash commands, a set of routed mechanics docs, and two hooks — a `SessionStart` hook that delivers the main-agent brief in five chunks, and a `Stop` hook that surfaces the main agent's live context occupancy at rising bands, so it can commit or write a handoff before the window gets tight rather than after. No services, no MCP servers, no lock-in — every prompt it ships is in this repo, readable.
 
 The shipped pack is the author's own methodology, unhedged: **the framework's first fork is its own upstream.**
 
@@ -207,7 +207,7 @@ Currency note: both keys exist on Claude Code 2.1.x and are used by this repo. `
 
 - Claude Code (a vanilla install is fine)
 - `git` — subagents commit their work
-- `jq` — used by the hook
+- `jq` — used by both hooks
 
 ## Provenance
 
