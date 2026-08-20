@@ -4,9 +4,13 @@
 
 Opinionate turns your engineering opinions into your coding agents' operating mode — enforced structurally, session after session, so you are never the enforcement.
 
+**The goal in one sentence:** keep your methodology in one place you can track and evolve over time, and have it applied to every project you work in — so that whichever harness and whichever model runs there, the agents work in accord with your opinion register. Fork it, change the opinions, apply it to your repos again.
+
 It is an *opinion framework for coding agents*. What you probably do today is a hand-written `CLAUDE.md`, a folder of rules files, a library of skills — per repo, per harness, unenforced. Rules files and skills are suggestions the model may or may not take. Opinionate's surfaces are non-voluntary — dispatch, a gated hook, an imported register — so the opinions arrive whether or not anything remembers to invoke them.
 
-Think dotfiles for your coding agents: personal, versioned, forkable, and nobody pretends their dotfiles are objectively correct.
+Think dotfiles, for how your agents work: one versioned, personal set of preferences you carry from machine to machine — here, from project to project. Forkable, inspectable, and nobody pretends their dotfiles are objectively correct.
+
+**How the register reaches your projects.** Your opinions live once, as rows in the [opinion register](plugins/opinionate/docs/opinion-register.md): a stable slug, a one-line statement, and the exact files that carry it. Those files *are* the working prompts — the main-agent brief, the agent definitions, the routed mechanics docs — so changing a row and syncing its homes is what changes how your agents behave, and the register stays a readable record of what you currently think. Installed, that compiled methodology governs every session in every repo you open, without being copied into any of them, and `/opinionate:audit` reports where a project has drifted from it. Today that install is the Claude Code plugin. The designed next step — ratified, not yet built — is a one-URL install that reconciles any repo, on any supported harness, against the same register: see the [support table](#harness-support) below and the [honesty ledger](#whats-verified-and-what-isnt).
 
 ## Harness support
 
@@ -26,7 +30,7 @@ A fact the probes cannot observe is recorded as `inconclusive`, never as a pass 
 
 **The available fixes make *you* the enforcement.** Rules files, skills, memory: all voluntary surfaces. The model may read them, may fire them, may not — so you remember, you prompt, you police, session after session. The methodology's orchestration gets left to the human it was supposed to relieve. (This is the documented reason opinionate ships no skills: [`2026-07-skills-elimination.md`](docs/decisions/2026-07-skills-elimination.md).)
 
-**And your methodology forks across harnesses.** `CLAUDE.md` here, `AGENTS.md` there, `.grok/` next — each harness its own config dialect, each copy drifting from the others. The opinions end up maintained N times and enforced zero times.
+**And your methodology forks — across projects, then across harnesses.** The `CLAUDE.md` you tuned in one repo never reaches the next one, so each project gets a re-derived, slightly different version of what you think. Then each harness adds its own dialect on top: `CLAUDE.md` here, `AGENTS.md` there, `.grok/` next. The opinions end up maintained N times, enforced zero times, with no single copy that represents your current thinking.
 
 ## What opinionate is
 
@@ -36,7 +40,7 @@ Opinionate makes two kinds of claim, and keeps them separate.
 
 **The opinion-pack claims are taste.** The shipped pack is how its author ships software — 230-odd registered opinions spanning engineering, product, marketing, and knowledge management. Nobody here claims these opinions make your software better. They make your agents *consistent with you*, which is the point — and where they aren't yours, the register is the surface you edit.
 
-Two nouns worth keeping straight: **the opinion pack** is the shipped bundle of opinions; **the [opinion register](plugins/opinionate/docs/opinion-register.md)** is the mechanism that carries them — a complete index where every opinion has a stable slug, a one-line statement, and the exact files that carry it. Replace the pack, keep the framework. In *this* repo the register is `@`-imported into every agent session, so its slugs are shared authoring and audit vocabulary; in a consumer repo it is never ambient — agents there receive the opinions already compiled into the brief, the agent definitions, and the routed docs, and the register is a plugin file to consult.
+Two nouns worth keeping straight: **the opinion pack** is the shipped bundle of opinions; **the [opinion register](plugins/opinionate/docs/opinion-register.md)** is the mechanism that carries them, and the complete index of them. Replace the pack, keep the framework. In *this* repo the register is `@`-imported into every agent session, so its slugs are shared authoring and audit vocabulary; in a consumer repo it is never ambient — agents there receive the opinions already compiled into the brief, the agent definitions, and the routed docs, and the register is a plugin file to consult.
 
 Mechanically it is 19 agent definitions, two slash commands, one hook, and a set of routed mechanics docs. No services, no MCP servers, no lock-in — every prompt it ships is in this repo, readable.
 
@@ -141,6 +145,8 @@ The [opinion register](plugins/opinionate/docs/opinion-register.md) is the custo
 1. **Change the opinion in the register** — reword it, replace it, or delete the row.
 2. **Sync its homes** — the row names every file that carries it; the [sync runbook](runbooks/sync-a-shared-principle.md) walks the multi-home update.
 3. **The fork is now coherently yours.** Even removing a whole component — a subagent, a command, a routed mechanics doc — is register-guided: the register's Components section maps which components exist to serve which opinions, so a component whose opinions you reject is deleted deliberately rather than discovered later.
+
+This is also why the register is the artifact worth keeping: it outlives any one project. Your taste changes — you decide a discipline you swore by is overhead, or that a new one is now non-negotiable. Change the row, sync its homes, and every repo you open with your fork installed works to the new version, including the ones you wrote years ago. The register is the record of what you currently think; the repos are just where it gets applied.
 
 ## Who it's not for
 
