@@ -18,7 +18,7 @@ Opinionate is built and running on Claude Code. The other harnesses are **probed
 | Codex CLI | **Probed, no install path yet.** Orientation chain, per-role model+effort pinning, subagent injection and trust gating are recorded; no playbook written. Usable *today* as a peer engineer from a Claude Code session ([below](#optional-codex-as-a-peer-engineer)) | [probe record, 0.148.0](scripts/probes/codex/findings/2026-08-20-codex-cli-0.148.0.md) — 11 confirmed · 1 inconclusive · 1 manual-only |
 | Grok CLI | **Provisional.** The probe run is incomplete — most probes were refused by a free-tier account limit, so most facts are unobserved, not confirmed | [probe record, 1.0.5](scripts/probes/grok/findings/2026-08-20-grok-1.0.5.md) — 2 confirmed · 1 diverged · 9 inconclusive · 3 manual-only, plus [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md) |
 
-Nothing observed is ever recorded as a pass — that rule is [built into the probe libraries](scripts/probes/README.md) and negative-tested in CI.
+A fact the probes cannot observe is recorded as `inconclusive`, never as a pass — that rule is [built into the probe libraries](scripts/probes/README.md) and negative-tested in CI.
 
 ## The problem
 
@@ -36,7 +36,9 @@ Opinionate makes two kinds of claim, and keeps them separate.
 
 **The opinion-pack claims are taste.** The shipped pack is how its author ships software — 230-odd registered opinions spanning engineering, product, marketing, and knowledge management. Nobody here claims these opinions make your software better. They make your agents *consistent with you*, which is the point — and where they aren't yours, the register is the surface you edit.
 
-Two nouns worth keeping straight: **the opinion pack** is the shipped bundle of opinions; **the [opinion register](plugins/opinionate/docs/opinion-register.md)** is the mechanism that carries them — a complete index where every opinion has a stable slug, a one-line statement, and the exact files that carry it. Replace the pack, keep the framework.
+Two nouns worth keeping straight: **the opinion pack** is the shipped bundle of opinions; **the [opinion register](plugins/opinionate/docs/opinion-register.md)** is the mechanism that carries them — a complete index where every opinion has a stable slug, a one-line statement, and the exact files that carry it. Replace the pack, keep the framework. In *this* repo the register is `@`-imported into every agent session, so its slugs are shared authoring and audit vocabulary; in a consumer repo it is never ambient — agents there receive the opinions already compiled into the brief, the agent definitions, and the routed docs, and the register is a plugin file to consult.
+
+Mechanically it is 19 agent definitions, two slash commands, one hook, and a set of routed mechanics docs. No services, no MCP servers, no lock-in — every prompt it ships is in this repo, readable.
 
 The shipped pack is the author's own methodology, unhedged: **the framework's first fork is its own upstream.**
 
@@ -134,7 +136,7 @@ Costs the pack chooses deliberately, so they aren't a surprise: the top frontier
 
 Forking is not the escape hatch — it is the adoption model. A methodology is mostly taste: how much process, which disciplines are non-negotiable, where judgement sits. This repository is the mikekelly fork; installing it as-is means adopting this fork's taste, which is a perfectly good default. Where your taste differs, fork it rather than fight it.
 
-The [opinion register](plugins/opinionate/docs/opinion-register.md) is the customisation surface. Every opinion has a register row: a stable slug, a one-line statement, and the exact homes (brief sections, agent definitions, commands, routed docs) that carry it. Because every clause in the shipped prompts must serve a register item, there is no hidden opinion to trip over. Changing opinionate's mind is mechanical rather than archaeological:
+The [opinion register](plugins/opinionate/docs/opinion-register.md) is the customisation surface. Every opinion has a register row: a stable slug, a one-line statement, and the exact homes (brief sections, agent definitions, commands, routed docs) that carry it. Because every clause in the shipped prompts must serve a register item, there is no hidden opinion to trip over — a house rule agents follow while authoring and fix where they find it violated, not a deterministic check. Changing opinionate's mind is mechanical rather than archaeological:
 
 1. **Change the opinion in the register** — reword it, replace it, or delete the row.
 2. **Sync its homes** — the row names every file that carries it; the [sync runbook](runbooks/sync-a-shared-principle.md) walks the multi-home update.
@@ -154,12 +156,12 @@ Opinionate holds its own claims to the standard it enforces on the projects it b
 
 - Every mechanism claim above links to the file that implements it, the CI guard that gates it, or the dated probe record that measured it.
 - The harness facts the design rests on are live-probed, dated, and version-stamped, with a re-runnable suite per harness ([`scripts/probes/`](scripts/probes)). Facts that cannot be driven headlessly are recorded as `manual-only` with the procedure named, never dropped.
+- Probed facts have stable identity and currency: the [harness register](plugins/opinionate/docs/harness-register.md) and [model register](plugins/opinionate/docs/model-register.md) index the findings records — slug, one-line claim, citation, version stamp, verdict — and never restate them. An [integrity checker](scripts/check-register-integrity.sh) asserts that every row's citation resolves — the named record exists and contains the probe id — and that its currency stamp and verdict are present and drawn from the records' own vocabulary. It is wired into `check-hooks.sh` with its own negative-control test, because an index can rot quietly against the records beneath it.
 - Decisions carry their rejected alternatives ([`docs/decisions/`](docs/decisions)), and superseded ideas are struck through with their record rather than silently deleted.
 
 **Designed and ratified, but not yet built** — do not read these as shipped:
 
 - The one-URL, any-harness install: an entry runbook where re-running the same URL *is* the audit (desired-state reconciliation), harness-free design goals, per-harness playbooks, and an alignment node recording per-goal status. Design: [`2026-08-20-multiharness-architecture.md`](docs/design/2026-08-20-multiharness-architecture.md). Today the only install path is the Claude Code plugin above.
-- The harness and model registers that would give probed facts stable identity and currency, and the integrity checker over them.
 - Codex and Grok playbooks. The Grok probe run is itself incomplete (account-limited).
 
 **Unvalidated hypotheses, stated as hypotheses:**
@@ -205,4 +207,4 @@ Currency note: both keys exist on Claude Code 2.1.x and are used by this repo. `
 
 Opinionate was developed as **promode** and renamed on 2026-08-20; the git history is unbroken. Dated records — decision nodes, audits, probe findings, task docs — deliberately keep the old name, because renaming inside a historical record falsifies it. Living surfaces carry the new one.
 
-MIT licensed. Every prompt it ships is in this repo, readable.
+MIT licensed.
