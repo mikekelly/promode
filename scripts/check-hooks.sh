@@ -14,7 +14,11 @@
 # It makes no API calls and costs nothing to run. `probes/claude-code/test-cc-lib.sh` is its
 # per-harness twin: the harness-specific lib is where this suite's two worst bugs actually
 # lived (a racing hook recorder, a silently-ignored settings file), and each sibling harness
-# suite is expected to add its own test-*-lib.sh here.
+# suite is expected to add its own test-*-lib.sh here. `test-check-register-integrity.sh` is
+# the same guard's-guard pattern applied to the harness/model analysis registers (§2a of
+# docs/design/2026-08-20-multiharness-architecture.md): a silently-broken citation resolver
+# would report every row index-integral while checking nothing, which is exactly the class of
+# quiet decay the registers exist to catch (§8-C6).
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -28,6 +32,8 @@ for check in \
   check-claude-md-imports.sh \
   check-shared-principle-checksums.sh \
   test-check-shared-principle-checksums.sh \
+  check-register-integrity.sh \
+  test-check-register-integrity.sh \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \
   probes/codex/test-codex-lib.sh \
