@@ -11,7 +11,10 @@
 # never ran in CI. `probes/test-probe-lib.sh` is here for exactly the same reason: it is the
 # guard's guard for the harness probe suites, where a lib that quietly reported `confirmed`
 # on an empty evidence file would launder assumption as evidence in every findings record.
-# It makes no API calls and costs nothing to run.
+# It makes no API calls and costs nothing to run. `probes/claude-code/test-cc-lib.sh` is its
+# per-harness twin: the harness-specific lib is where this suite's two worst bugs actually
+# lived (a racing hook recorder, a silently-ignored settings file), and each sibling harness
+# suite is expected to add its own test-*-lib.sh here.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -26,6 +29,7 @@ for check in \
   check-shared-principle-checksums.sh \
   test-check-shared-principle-checksums.sh \
   probes/test-probe-lib.sh \
+  probes/claude-code/test-cc-lib.sh \
   check-inspect-agent.sh
 do
   echo "==> $check"

@@ -82,6 +82,12 @@ runner_exit_code() {
 }
 
 # runner_write_record <results.jsonl> <out.md> <harness> <version> <binary> <date>
+#
+# Renders facts, never causes. The retry count in particular gets a neutral gloss: this file
+# is harness-agnostic and cannot know WHY a probe was re-run — retries usually follow a
+# driven model ignoring its brief, but a static probe that greps a binary drives no model at
+# all, and a record that told the reader otherwise would be asserting a cause it does not
+# have. Rule 2 (an inference is not an observation) applies to the renderer too.
 # Renders the findings record. The header stamps WHICH binary at WHICH version on WHICH
 # date — a findings file without those three is evidence about an unknown system.
 runner_write_record() {
@@ -114,7 +120,7 @@ runner_write_record() {
       "- **claim:** " + (if .claim == "" then "—" else .claim end),
       "- **observed:** " + .observed,
       (if .procedure != "" then "- **manual procedure:** " + .procedure else empty end),
-      (if (.attempts // 1) > 1 then "- **attempts:** " + ((.attempts|tostring)) + " (the driven model had to be re-run before it observed anything)" else empty end),
+      (if (.attempts // 1) > 1 then "- **attempts:** " + ((.attempts|tostring)) + " (re-run after an inconclusive first attempt)" else empty end),
       "",
       (if .evidence != "" then "```\n" + .evidence + "\n```\n" else empty end)
     ' < "$results"

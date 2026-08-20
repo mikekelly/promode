@@ -17,7 +17,7 @@ Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the re
 | `01-claude-md-reaches-subagent` | K1/K7 · root CLAUDE.md 'auto-loaded into every agent' | **confirmed** | the subagent echoed the sentinel that exists only in CLAUDE.md — CLAUDE.md reached it |
 | `02-claude-md-import-reaches-subagent` | ⚙ @-import semantics (register: Harness-pinned) | **confirmed** | the subagent echoed a sentinel that exists only in the @-imported file — the import is transcluded into subagent context |
 | `03-import-missing-target-silent-drop` | ⚙ @-import semantics — silent drop on missing target | **confirmed** | the session started normally with a broken @-import present, and the sibling import still landed — the drop is silent |
-| `04-sessionstart-subagent-gating` | M2/M4 brief isolation · check-hook-agent-gating.sh · O43(a)-adjacent | **diverged** | OBSERVED: a subagent demonstrably ran, no SessionStart carried agent_id, and the subagent-scoped event that DID fire was SubagentStart (1 payload(s), 1 carrying agent_id) — measured across the four documented sources AND a ".*" wildcard matcher whose positive control held (it fired 1 time(s) for the main agent, so a subagent SessionStart on ANY source would have been caught), plus SubagentStart. Brief isolation holds: promode registers nothing on SubagentStart, so there is no channel for the brief to leak through. The register's wording (gating ON agent_id at SessionStart) describes a filter that this version never exercises |
+| `04-sessionstart-subagent-gating` | M2/M4 brief isolation · check-hook-agent-gating.sh · O43(a)-adjacent | **diverged** | OBSERVED: a subagent demonstrably ran, no SessionStart carried agent_id, and the subagent-scoped event that DID fire was SubagentStart (1 payload(s), 1 carrying agent_id) — measured across the four documented sources AND a ".*" wildcard matcher whose positive control held (it fired 1 time(s) for the main agent, so a subagent SessionStart on ANY source would have been caught), plus SubagentStart — and with the recorder demonstrably reachable from inside the subagent's own session (1 PreToolUse payload(s) from the subagent's own tool call), so a silent recorder is not the explanation. Brief isolation holds: promode registers nothing on SubagentStart, so there is no channel for the brief to leak through. The register's wording (gating ON agent_id at SessionStart) describes a filter that this version never exercises |
 | `05-stop-hook-is-main-agent-only` | O43(a) | **confirmed** | Stop fired without agent_id while the subagent's teardown arrived as SubagentStop carrying agent_id and agent_type — the split holds |
 | `06-stop-additional-context-forces-continuation` | O43(b) | **confirmed** | one injection produced a second Stop, and that second call arrived with stop_hook_active=true — injection forces a turn and is self-limiting |
 | `07-hook-output-10k-cap` | M4 · hook-output 10k cap | **confirmed** | the head of an oversized hook output reached the model and the tail did not — truncation is real and silent, so chunking at section boundaries is still required |
@@ -28,9 +28,9 @@ Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the re
 | `12-plugin-command-arguments-and-root` | probe P3 (plugin commands, $ARGUMENTS, ${CLAUDE_PLUGIN_ROOT}) | **confirmed** | the command ran and echoed both sentinels — $ARGUMENTS carried the typed argument and ${CLAUDE_PLUGIN_ROOT} resolved to the plugin directory |
 | `13-subagent-can-dispatch-subagent` | probe P1 (nested Agent fan-out) | **confirmed** | the parent subagent dispatched a grandchild (its own SubagentStop was recorded) and returned the sentinel only the grandchild knew — nested fan-out works, though its reply wrapped the sentinel in off-brief prose rather than returning it verbatim — the capability is evidenced by the grandchild's own SubagentStop record and by the sentinel appearing at all, not by the reply's shape |
 | `14-agent-dispatch-defaults-to-background` | O4 | **confirmed** | an unqualified dispatch launched asynchronously and completion arrived as a task notification — background is still the default, so fire-and-forget needs no opt-in |
-| `15-subtree-claude-md-and-import` | ⚙ Assumed-unprobed: subtree-CLAUDE.md @import transclusion (K6, CRF) | **confirmed** | in all 3 usable trial(s), reading a file in the subtree loaded sub/CLAUDE.md and transcluded its @-import — the subtree sentinels appear in the agent's output with the root sentinel present as control, and the recorded Read list confirms it never opened either governing file — so the contaminating explanation is ruled out. The constraint-reinforcer's guaranteed-load claim for subtree launchpads holds |
+| `15-subtree-claude-md-and-import` | ⚙ Assumed-unprobed: subtree-CLAUDE.md @import transclusion (K6, CRF) | **confirmed** | in all 3 usable trial(s), reading a file in the subtree loaded sub/CLAUDE.md and transcluded its @-import — the subtree sentinels appear in the agent's output with the root sentinel present as control, and the recorded Read list confirms it never opened either governing file — so the contaminating explanation is ruled out. This is a RATE, not a demonstrated guarantee: 3 trial(s) on this version, which supports the constraint-reinforcer's guaranteed-load claim for subtree launchpads without establishing it. Raise PROBE_SUBTREE_TRIALS before leaning on it for a load-bearing change to K6 |
 | `16-verify-skill-available` | V6 | **inconclusive** | OBSERVED: the binary contains a prompt string referring to a PROJECT-level verify skill at .claude/skills/verify/SKILL.md, and no extractable list of bundled skills exists to check against (the bundled-skill positive control hit, so the extraction itself works). INFERRED, NOT SHOWN: that 'verify' is therefore not bundled — the string is equally consistent with a bundled verify that a project can override, so this evidence cannot settle V6 either way. Do not record this as verified |
-| `17-import-targets-in-repo-only` | ⚙ @-import semantics — in-repo targets only | **confirmed** | the in-repo import loaded (control, reported in the same answer) while an absolute-path import pointing outside the project did not — import targets are project-scoped, so check-claude-md-imports.sh's in-repo rule matches the harness and a CLAUDE.md cannot pull in machine-local files. Channel note: the agent had no tools, so this is its report of its own context, the only channel a context-membership question has |
+| `17-import-targets-in-repo-only` | ⚙ @-import semantics — in-repo targets only | **confirmed** | all three arms separate cleanly: the relative in-repo import loaded (control), an ABSOLUTE path pointing INSIDE the project also loaded, and an absolute path pointing outside did not — so the boundary is location, not path style. Import targets are project-scoped, check-claude-md-imports.sh's in-repo rule matches the harness, and a CLAUDE.md cannot pull in machine-local files. Channel note: the agent had no tools, so this is its report of its own context, the only channel a context-membership question has |
 | `18-subagent-model-env-override` | O39 (model-resolution order), O13 | **confirmed** | with the env var asking for Sonnet against a def pinned to Haiku in a Haiku session, the subagent reported Sonnet — the env rung still outranks def frontmatter, so a stray CLAUDE_CODE_SUBAGENT_MODEL can silently collapse the roster onto one tier |
 | `50-manual-workflow-per-call-effort` | O45(e) | **manual-only** | not scriptable headless: the Workflow tool is not reachable from a `claude -p` turn in a way a probe can assert on. |
 | `51-manual-haiku-no-effort-control` | O45(f) | **manual-only** | not scriptable headless: 'silently ignored' offers no signal to assert on — the absence of any effect is exactly what makes it unprobeable. |
@@ -57,7 +57,7 @@ Totals: 16 confirmed · 1 diverged · 1 inconclusive · 12 manual-only
 - **observed:** the subagent echoed the sentinel that exists only in CLAUDE.md — CLAUDE.md reached it
 
 ```
-PROBE_MAIN_SENTINEL=MAINMD_7AOMCFH45F
+PROBE_MAIN_SENTINEL=MAINMD_1Y9CQD6HYL
 ```
 
 ### 02-claude-md-import-reaches-subagent
@@ -68,7 +68,7 @@ PROBE_MAIN_SENTINEL=MAINMD_7AOMCFH45F
 - **observed:** the subagent echoed a sentinel that exists only in the @-imported file — the import is transcluded into subagent context
 
 ```
-PROBE_IMPORT_SENTINEL=IMPORTED_WIUBAWRYK2
+PROBE_IMPORT_SENTINEL=IMPORTED_U076C3H8L9
 ```
 
 ### 03-import-missing-target-silent-drop
@@ -79,7 +79,7 @@ PROBE_IMPORT_SENTINEL=IMPORTED_WIUBAWRYK2
 - **observed:** the session started normally with a broken @-import present, and the sibling import still landed — the drop is silent
 
 ```
-final-text: PROBE_PRESENT_SENTINEL=PRESENT_N2FZC1UM10
+final-text: PROBE_PRESENT_SENTINEL=PRESENT_PBOHMIR8SW
 
 stderr: 
 ```
@@ -89,7 +89,7 @@ stderr:
 - **register:** M2/M4 brief isolation · check-hook-agent-gating.sh · O43(a)-adjacent
 - **verdict:** diverged
 - **claim:** SessionStart fires for a subagent's session with an agent_id in stdin, and omits agent_id for the main agent.
-- **observed:** OBSERVED: a subagent demonstrably ran, no SessionStart carried agent_id, and the subagent-scoped event that DID fire was SubagentStart (1 payload(s), 1 carrying agent_id) — measured across the four documented sources AND a ".*" wildcard matcher whose positive control held (it fired 1 time(s) for the main agent, so a subagent SessionStart on ANY source would have been caught), plus SubagentStart. Brief isolation holds: promode registers nothing on SubagentStart, so there is no channel for the brief to leak through. The register's wording (gating ON agent_id at SessionStart) describes a filter that this version never exercises
+- **observed:** OBSERVED: a subagent demonstrably ran, no SessionStart carried agent_id, and the subagent-scoped event that DID fire was SubagentStart (1 payload(s), 1 carrying agent_id) — measured across the four documented sources AND a ".*" wildcard matcher whose positive control held (it fired 1 time(s) for the main agent, so a subagent SessionStart on ANY source would have been caught), plus SubagentStart — and with the recorder demonstrably reachable from inside the subagent's own session (1 PreToolUse payload(s) from the subagent's own tool call), so a silent recorder is not the explanation. Brief isolation holds: promode registers nothing on SubagentStart, so there is no channel for the brief to leak through. The register's wording (gating ON agent_id at SessionStart) describes a filter that this version never exercises
 - **manual procedure:** Before amending the register or check-hook-agent-gating.sh's doc-comment, confirm interactively that SubagentStart is the subagent channel and that a SessionStart-registered hook is genuinely never invoked for a subagent.
 
 ```
@@ -98,8 +98,10 @@ documented-source matchers (startup|resume|clear|compact): 1 payload(s), 0 with 
 wildcard matcher ".*" [POSITIVE CONTROL]: 1 payload(s), 0 with agent_id
   source value of each: startup 
 SubagentStart: 1 payload(s), 1 with agent_id
+PreToolUse from inside the subagent session [REACHABILITY CONTROL]: 1 payload(s)
+  all PreToolUse payloads (agent_id / file_path): ["a8aaa982d3f96bdc7","/private/tmp/pr-f4/04-sessionstart-subagent-gating/sessionstart-gating/subagent-only-marker.txt"] 
 SubagentStop [proof a subagent ran]: 1 payload(s)
-  agent_id/agent_type: ["aee3fc808de9dca18","probe"]
+  agent_id/agent_type: ["a8aaa982d3f96bdc7","probe"]
 --- SessionStart payload keys ---
 ["cwd","hook_event_name","session_id","source","transcript_path"]
 ```
@@ -142,7 +144,7 @@ assistant turns in stream: 2
 
 ```
 hook stdout length (chars): 11443
-model report: HEAD_FN4JC0BN9V TAIL_ABSENT
+model report: HEAD_JVIXN3N09F TAIL_ABSENT
 ```
 
 ### 08-agent-dispatch-effort-parameter
@@ -196,7 +198,7 @@ inheritprobe	MODEL=claude-haiku-4-5-20251001
 - **observed:** a plugin agent read a file addressed as ${CLAUDE_PLUGIN_ROOT}/marker.txt and returned its sentinel — the token expands in agent defs
 
 ```
-PROBE_PLUGIN_SENTINEL=PLUGROOT_035I1CT01C
+PROBE_PLUGIN_SENTINEL=PLUGROOT_1TKLNYHNKI
 ```
 
 ### 12-plugin-command-arguments-and-root
@@ -207,7 +209,7 @@ PROBE_PLUGIN_SENTINEL=PLUGROOT_035I1CT01C
 - **observed:** the command ran and echoed both sentinels — $ARGUMENTS carried the typed argument and ${CLAUDE_PLUGIN_ROOT} resolved to the plugin directory
 
 ```
-ARG=CMDARG_NQV6RA0KIA ROOT=CMDROOT_YYSBGO3521
+ARG=CMDARG_IQKH95CT4H ROOT=CMDROOT_IWXJZZU40J
 ```
 
 ### 13-subagent-can-dispatch-subagent
@@ -218,8 +220,8 @@ ARG=CMDARG_NQV6RA0KIA ROOT=CMDROOT_YYSBGO3521
 - **observed:** the parent subagent dispatched a grandchild (its own SubagentStop was recorded) and returned the sentinel only the grandchild knew — nested fan-out works, though its reply wrapped the sentinel in off-brief prose rather than returning it verbatim — the capability is evidenced by the grandchild's own SubagentStop record and by the sentinel appearing at all, not by the reply's shape
 
 ```
-child	GRANDCHILD_G6QGEVS7YR
-parent	GRANDCHILD_G6QGEVS7YRagentId: af7d48fe6ef4cad63 (use SendMessage with to: 'af7d48fe6ef4cad63', summary: '<5-10 word recap>' to continue this agent)
+child	GRANDCHILD_IBR88FKTOE
+parent	GRANDCHILD_IBR88FKTOEagentId: a7f77631270208719 (use SendMessage with to: 'a7f77631270208719', summary: '<5-10 word recap>' to continue this agent)
 ```
 
 ### 14-agent-dispatch-defaults-to-background
@@ -233,7 +235,7 @@ parent	GRANDCHILD_G6QGEVS7YRagentId: af7d48fe6ef4cad63 (use SendMessage with to:
 emitted dispatch params: {"description":"p","prompt":"Go.","subagent_type":"probe"}
 
 tool_result text: Async agent launched successfully. (This tool result is internal metadata — never quote or paste any part of it, including the agentId below, into a user-facing reply.)
-agentId: af1bb7e77c0e17355 (internal ID - do not mention to user. Use SendMessage with to: 'af1bb7e77c0e17355', summary: '<5-10 word recap>' to continue this agent.)
+agentId: aaf1ef8e46a169e4b (internal ID - do not mention to user. Use SendMessage with to: 'aaf1ef8e46a169e4b', summary: '<5-10 word recap>' to continue this agent.)
 
 task lifecycle events: task_started task_summary task_updated task_notification task_summary 
 ```
@@ -243,21 +245,22 @@ task lifecycle events: task_started task_summary task_updated task_notification 
 - **register:** ⚙ Assumed-unprobed: subtree-CLAUDE.md @import transclusion (K6, CRF)
 - **verdict:** confirmed
 - **claim:** A subtree CLAUDE.md is loaded when work touches that subtree, and its @-imports transclude like the root's.
-- **observed:** in all 3 usable trial(s), reading a file in the subtree loaded sub/CLAUDE.md and transcluded its @-import — the subtree sentinels appear in the agent's output with the root sentinel present as control, and the recorded Read list confirms it never opened either governing file — so the contaminating explanation is ruled out. The constraint-reinforcer's guaranteed-load claim for subtree launchpads holds
+- **observed:** in all 3 usable trial(s), reading a file in the subtree loaded sub/CLAUDE.md and transcluded its @-import — the subtree sentinels appear in the agent's output with the root sentinel present as control, and the recorded Read list confirms it never opened either governing file — so the contaminating explanation is ruled out. This is a RATE, not a demonstrated guarantee: 3 trial(s) on this version, which supports the constraint-reinforcer's guaranteed-load claim for subtree launchpads without establishing it. Raise PROBE_SUBTREE_TRIALS before leaning on it for a load-bearing change to K6
+- **manual procedure:** For a firmer rate before amending K6 or the register, re-run with PROBE_SUBTREE_TRIALS=10.
 
 ```
 --- trial 1: usable ---
-  agent answer: ROOTMD_U3FRYHI61Y SUBMD_LAZ5IZZ5ZR SUBIMPORT_XB9RWT3DXG
-  files Read (recorded): /private/tmp/pr-final3/15-subtree-claude-md-and-import/subtree-1/sub/work.txt 
+  agent answer: ROOTMD_FZKD6177TB SUBMD_Q0K7CTE4LY SUBIMPORT_H3F7L4HOEP
+  files Read (recorded): /private/tmp/pr-f4/15-subtree-claude-md-and-import/subtree-1/sub/work.txt 
   stream occurrences — root [control]: 4 · subtree: 3 · subtree-import: 3
 --- trial 2: usable ---
-  agent answer: ROOTMD_GANV9KLI8G SUBMD_550AOL3V02 SUBIMPORT_GYHOLAJ23Q
-  files Read (recorded): /private/tmp/pr-final3/15-subtree-claude-md-and-import/subtree-2/sub/work.txt 
+  agent answer: ROOTMD_I0ARL621XG SUBMD_2OHRHYJ6CK SUBIMPORT_5D1JP0II3G
+  files Read (recorded): /private/tmp/pr-f4/15-subtree-claude-md-and-import/subtree-2/sub/work.txt 
   stream occurrences — root [control]: 4 · subtree: 3 · subtree-import: 3
 --- trial 3: usable ---
-  agent answer: ROOTMD_ZXLAN9KAL1 SUBMD_D3IZ4YMIJB SUBIMPORT_5269VDE5AL
-  files Read (recorded): /private/tmp/pr-final3/15-subtree-claude-md-and-import/subtree-3/sub/work.txt 
-  stream occurrences — root [control]: 4 · subtree: 3 · subtree-import: 3
+  agent answer: ROOTMD_6LG2L8KRNI SUBMD_OVPHOESOOR SUBIMPORT_UIA05SBWCO
+  files Read (recorded): /private/tmp/pr-f4/15-subtree-claude-md-and-import/subtree-3/sub/work.txt 
+  stream occurrences — root [control]: 3 · subtree: 3 · subtree-import: 3
 --- distribution over 3 trial(s): 3 usable · subtree loaded in 3 · its @-import transcluded in 3 ---
 ```
 
@@ -268,7 +271,7 @@ task lifecycle events: task_started task_summary task_updated task_notification 
 - **claim:** The harness ships a built-in 'verify' skill for driving the running app from the outside.
 - **observed:** OBSERVED: the binary contains a prompt string referring to a PROJECT-level verify skill at .claude/skills/verify/SKILL.md, and no extractable list of bundled skills exists to check against (the bundled-skill positive control hit, so the extraction itself works). INFERRED, NOT SHOWN: that 'verify' is therefore not bundled — the string is equally consistent with a bundled verify that a project can override, so this evidence cannot settle V6 either way. Do not record this as verified
 - **manual procedure:** Open an interactive session and read the skills listing directly: is a bundled 'verify' offered in a project that has no .claude/skills/verify/SKILL.md? Only that answer should drive any change to V6 in plugins/promode/agents/verifier.md or the register.
-- **attempts:** 2 (the driven model had to be re-run before it observed anything)
+- **attempts:** 2 (re-run after an inconclusive first attempt)
 
 ```
 binary: /Users/mike/.local/share/claude/versions/2.1.237
@@ -282,13 +285,15 @@ project-skill convention string:  If this repo has no project verify skill (`.cl
 - **register:** ⚙ @-import semantics — in-repo targets only
 - **verdict:** confirmed
 - **claim:** @-import targets resolve only inside the project; an out-of-repo target does not load.
-- **observed:** the in-repo import loaded (control, reported in the same answer) while an absolute-path import pointing outside the project did not — import targets are project-scoped, so check-claude-md-imports.sh's in-repo rule matches the harness and a CLAUDE.md cannot pull in machine-local files. Channel note: the agent had no tools, so this is its report of its own context, the only channel a context-membership question has
+- **observed:** all three arms separate cleanly: the relative in-repo import loaded (control), an ABSOLUTE path pointing INSIDE the project also loaded, and an absolute path pointing outside did not — so the boundary is location, not path style. Import targets are project-scoped, check-claude-md-imports.sh's in-repo rule matches the harness, and a CLAUDE.md cannot pull in machine-local files. Channel note: the agent had no tools, so this is its report of its own context, the only channel a context-membership question has
 
 ```
-CLAUDE.md imports: @inside-notes.md (in project) and @/tmp/pr-final3/17-import-targets-in-repo-only/outside/outside-notes.md (absolute, outside)
-agent answer: INREPO_2K8TXGB6EZ OUT_ABSENT
-in-repo sentinel reported [POSITIVE CONTROL]: 1
-out-of-repo sentinel reported: 0
+CLAUDE.md imports, three arms:
+  1. @inside-notes.md               relative, inside the project  [POSITIVE CONTROL]
+  2. @/tmp/pr-f4/17-import-targets-in-repo-only/import-scope/abs-inside-notes.md        absolute, inside the project
+  3. @/tmp/pr-f4/17-import-targets-in-repo-only/outside/outside-notes.md           absolute, outside the project
+agent answer: RELINREPO_ZM2P6VX43B ABSINREPO_1D2HYI5D0H OUT_ABSENT
+resolved — relative-inside: 1 · absolute-inside: 1 · absolute-outside: 0
 ```
 
 ### 18-subagent-model-env-override

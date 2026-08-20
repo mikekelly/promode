@@ -17,8 +17,8 @@
 
 ## Outcome
 
-**Done 2026-08-20; reworked 2026-08-20 after code review (findings below, all four blocking
-items addressed).** Suite runs green end-to-end (green = every probe produced a verdict, not
+**Done 2026-08-20; reworked twice after review — REWORK (four blocking items, all closed by
+measurement) then APPROVED with six should-fix items (A–F), all six taken.** Suite runs green end-to-end (green = every probe produced a verdict, not
 every fact confirmed).
 
 **(1) The convention** — `scripts/probes/`, documented in its `README.md` and reached from
@@ -43,7 +43,7 @@ positive control) · **a stochastic fact needs a distribution, not a sample** ·
 projects only.
 
 **(2) The Claude Code suite** — 18 live probes + 12 `manual-only` inventory entries covering
-the register's ⚙ block. Record:
+the register's ⚙ block, with per-harness lib coverage in `claude-code/test-cc-lib.sh`. Record:
 `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md`
 (**16 confirmed · 1 diverged · 1 inconclusive · 12 manual-only**).
 
@@ -81,9 +81,17 @@ and the corrected picture is:
    main agent, so a subagent SessionStart on any novel `source` would have been caught), plus
    a `SubagentStart` registration. Result: no SessionStart payload carried `agent_id`, while
    **`SubagentStart` fired once carrying `agent_id` and `agent_type`** — that is the
-   subagent-scoped session event on this version. Brief isolation holds, and for a stronger
-   reason than the register records: promode registers nothing on `SubagentStart`, so there is
-   no channel to leak through, rather than a filter that catches one. The register's wording
+   subagent-scoped session event on this version. **Three controls now stand behind that
+   claim**, and task 52 can rely on all three: the `.*` wildcard (a subagent SessionStart on
+   any novel `source` would have been caught), a `SubagentStop` payload (a subagent really
+   ran), and — added in the A–F pass — a **reachability control**: the probe subagent is given
+   a `Read` tool and a marker file only it has reason to open, and a `PreToolUse` payload
+   carrying that file path *and* the subagent's `agent_id` proves a hook fired **inside the
+   subagent's own session** and reached the recorder. Without it, "no subagent SessionStart"
+   was not distinguishable from "a subagent's hooks never reach the recorder at all". Brief
+   isolation holds, and for a stronger reason than the register records: promode registers
+   nothing on `SubagentStart`, so there is no channel to leak through, rather than a filter
+   that catches one. The register's wording
    and `scripts/check-hook-agent-gating.sh`'s doc-comment premise both need amending; **keep
    the `agent_id` gate** (cheap, and `agent_id` is still the live discriminator).
    *Pre-review version said "no agent_id-bearing SessionStart exists at all" — unmeasurable
@@ -108,17 +116,21 @@ and the corrected picture is:
      prompt's "do not read any CLAUDE.md" read as a ban on **reporting** CLAUDE.md-derived
      content. With the prompt corrected and contamination still measured by the Read list:
      3/3 loaded, imports transcluded, no governing file opened.
-   So **K6 / the constraint-reinforcer's guaranteed-load claim for subtree launchpads holds**
-   on 2.1.237. Register the item as probed rather than assumed.
+   So the item is **probed rather than assumed** on 2.1.237, and it **supports** K6 / the
+   constraint-reinforcer's guaranteed-load claim without establishing it: 3/3 is a rate, not a
+   demonstrated guarantee. Re-run with `PROBE_SUBTREE_TRIALS=10` before leaning on it for a
+   load-bearing change to K6.
 
 ### Also new in this pass
 
 - **`CLAUDE_CODE_SUBAGENT_MODEL` still outranks def frontmatter** (probe 18, `confirmed`) —
   O39's top resolution rung is live, so a stray env var silently collapses the whole roster
   onto one tier with every def still *looking* correctly pinned.
-- **`@`-import targets are project-scoped** (probe 17, `confirmed`) — an absolute-path import
-  outside the project did not load while the in-repo control did, so
-  `check-claude-md-imports.sh`'s in-repo rule matches the harness.
+- **`@`-import targets are project-scoped, and the boundary is LOCATION not path style**
+  (probe 17, `confirmed`). Three arms now separate cleanly: relative-inside loaded (control),
+  **absolute-inside loaded**, absolute-outside did not. The two-arm version could not rule out
+  "absolute imports never resolve", which would have been the same result for a different
+  reason. `check-claude-md-imports.sh`'s in-repo rule matches the harness.
 - **Labelled-block placement of imported content** is recorded `manual-only` (probe 61) with
   its procedure — it lives in the assembled system context, which no hook or stream event
   exposes.
@@ -134,7 +146,34 @@ and the corrected picture is:
   fired. `cc_settings` now validates and aborts.
 - Both surfaced as `inconclusive`, never as false passes — the honesty machinery worked.
 
-### Deliberately skipped from the review's non-blocking list
+### Second review pass (APPROVED + six should-fix items A–F) — all six taken
+
+- **A — probe 04's third possible lie, now closed.** Reachability control added (above). This
+  was the priority: task 52 rewrites register wording and `check-hook-agent-gating.sh`'s
+  doc-comment premise on probe 04's claim, and A is what makes that claim safe.
+- **B — probe 17 no longer changes two variables at once.** Third arm added (above).
+- **C — probe 15's guarantee word removed.** The observed line now reports the rate and says
+  explicitly that n=3 supports rather than establishes the claim, with the higher-n procedure
+  named.
+- **D — the record no longer asserts a cause it cannot know.** `runner.sh` rendered retries as
+  "the driven model had to be re-run", in harness-agnostic code two sibling suites will copy —
+  but probe 16 drives no model, it greps a binary. Now "re-run after an inconclusive first
+  attempt", with a comment saying why the renderer must stay neutral (rule 2 applies to it
+  too).
+- **E — README rule 7's evidence sentence corrected.** It cited subtree-loading
+  non-determinism, which this rework had itself diagnosed as a probe artifact. Now cites
+  driven-model stochasticity, and adds the lesson: a mixed result is as often an unreliable
+  probe as a non-deterministic harness — diagnose which before writing it up.
+- **F — both suite bugs now have regression coverage.** New `claude-code/test-cc-lib.sh`
+  (offline, no API calls) pins the one-file-per-invocation recorder, the `cc_settings`
+  validate-or-abort, and the counting helpers that the `grep -c . || echo 0` bug corrupted;
+  `runner_exit_code` gained direct coverage in `test-probe-lib.sh`. Both are wired into
+  `scripts/check-hooks.sh` and CI. **New convention for tasks 50–51: every `<harness>/lib/`
+  gets a `<harness>/test-*-lib.sh` beside it** — documented in the README, because both of the
+  worst bugs this suite has had lived in the harness lib, not the agnostic one.
+
+### Deliberately skipped from the first review's non-blocking list
+
 
 - **Item 8, second half** (lifting version detection and filter handling out of `run.sh`).
   Took the `PROBE_HARNESS_LIB` and exit-policy halves; left version/filter handling in

@@ -154,6 +154,7 @@ cc_count_lines() {
 
 # cc_count_matching <file> <jq-filter> — number of JSONL records the filter selects.
 cc_count_matching() {
+  [ -f "$1" ] || { printf '0'; return 0; }
   local n; n="$(jq -r "$2" < "$1" 2>/dev/null | grep -c .)"; printf '%s' "${n:-0}"
 }
 

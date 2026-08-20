@@ -162,6 +162,17 @@ expect_eq "runner: a healthy probe is not flagged broken" \
 expect_eq "runner: an honest inconclusive is NOT flagged broken" \
   "" "$(runner_broken_ids "$results" | grep -x '50-honest' || true)"
 
+# The exit policy itself, not just the id list — it is what a per-harness run.sh actually
+# calls, and an exit code that never went non-zero would take every suite green on a broken
+# run while the id list quietly listed the casualties.
+runner_exit_code "$results" && bad "exit: a broken suite must exit non-zero" \
+                             || ok "exit: a broken suite exits non-zero"
+
+healthy="$tmproot/healthy.jsonl"
+grep -v -e '20-silent' -e '30-crash' -e '40-junk' "$results" > "$healthy"
+runner_exit_code "$healthy" && ok "exit: confirmed + honest-inconclusive suite exits zero" \
+                            || bad "exit: a suite with no broken probes must exit zero"
+
 # ---------------------------------------------------------------- retry policy
 #
 # Probes that drive a model are stochastic: the driven agent sometimes ignores its brief and

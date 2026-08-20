@@ -22,6 +22,7 @@ scripts/probes/
   <harness>/
     run.sh                      the per-harness runner (thin: identity + isolation + record path)
     lib/<harness>.sh            everything that knows what that CLI's flags mean
+    test-<harness>-lib.sh       negative controls for that lib (required — see below)
     probes/NN-<question>.sh     one probe = one question = one result object
     findings/<date>-<harness>-<version>.md
 ```
@@ -30,13 +31,21 @@ scripts/probes/
 and share `lib/` unchanged. Anything CLI-specific belongs in `<harness>/lib/`, never in
 `lib/probe.sh` — that boundary is what stops the second suite forking the convention.
 
+**Every harness lib carries its own self-test**, wired into `scripts/check-hooks.sh` alongside
+the agnostic one. This is not symmetry for its own sake: both of the worst bugs this suite has
+had — a hook recorder that raced and lost payloads, a settings file the CLI silently ignored —
+lived in the harness lib, produced wrong numbers in a committed record, and were found by hand
+in review rather than by anything automated. `claude-code/test-cc-lib.sh` is the shape to
+copy; it costs nothing to run.
+
 ## Running
 
 ```bash
 scripts/probes/claude-code/run.sh                        # whole suite, writes findings/<date>-…md
 PROBES_FILTER='0*.sh'  scripts/probes/claude-code/run.sh  # a subset, by filename glob
 PROBES_RECORD=/tmp/x.md scripts/probes/claude-code/run.sh # record elsewhere (dry runs)
-scripts/probes/test-probe-lib.sh                          # the self-test — no API calls, free
+scripts/probes/test-probe-lib.sh                          # agnostic-lib self-test — free
+scripts/probes/claude-code/test-cc-lib.sh                 # per-harness lib self-test — free
 ```
 
 **Probes cost real money.** Each live probe drives a headless CLI turn on the cheapest model
@@ -116,12 +125,16 @@ a positive control in the same run — a second sentinel that MUST show up if th
 working — so "absent" can be told apart from "nothing worked this run". Probes 15 and 17 are
 the worked examples.
 
-**7. A stochastic fact needs a distribution, not a sample.** Some harness behaviour is not
-deterministic: subtree `CLAUDE.md` loading came back absent on one run and present on the
-next, same code, same version. A single-sample pin on a stochastic outcome is not a weak test,
-it is a blind one — it reports whichever way the coin fell. Run N trials, count only the ones
-whose controls held, and report the rate. A MIXED result is usually the most important finding
-available, because "sometimes" and "always" are different facts about a guarantee.
+**7. A stochastic fact needs a distribution, not a sample.** Anything a driven model
+participates in varies run to run — the same probe has come back `confirmed` on one attempt
+and empty-handed on the next with no code change between them (rule 5's ground). A
+single-sample pin on a stochastic outcome is not a weak test, it is a blind one: it reports
+whichever way the coin fell. Run N trials, count only the ones whose controls held, and report
+the rate. A MIXED result deserves care in both directions — "sometimes" and "always" are
+different facts about a guarantee, but a mixed result is just as often the PROBE being
+unreliable rather than the harness. Diagnose which before writing it up: the one mixed result
+this suite has produced looked like harness non-determinism and turned out to be a prompt that
+had talked the agent out of reporting what it could plainly see.
 
 **8. Never touch the real environment.** Probes build throwaway projects under `$TMPDIR` and
 never write this repo or the CLI's global config. Probe isolation is itself harness-specific
