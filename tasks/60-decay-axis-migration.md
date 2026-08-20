@@ -127,3 +127,96 @@ Concurrent tasks 57/58 were touching `scripts/probes/{claude-code,codex}/` in th
 during this run; staged and committed only this task's own paths (explicit `git add <path>...`,
 no `-A`/`-u`), confirmed via `git status --porcelain` immediately before commit that no foreign
 path was staged.
+
+## Review (code-reviewer, fresh unprimed spawn, 2026-08-20) — **REWORK**
+
+Reviewed `a7faac3` against this doc's Brief + Outcome and the architecture draft §2a, centre of
+gravity on loss detection. Loss inventory reconstructed from `a7faac3^`'s Harness-pinned block
+paragraph by paragraph. The migration is substantially sound — 23+2 rows land, claims are
+faithful to the cited probe claim lines on the sample checked, M7 verified clean, all guards
+green and non-vacuous — but three items block.
+
+**Blocking**
+
+1. **The `manual-only` redirect is false, and the older per-fact dates it points at are not on
+   the rows.** The block now says *"`manual-only` — standing on the dated evidence named on the
+   row itself (do not read 2026-08-20 onto these)"*, but every migrated manual-only row stamps
+   `verified-as-of = claude-code 2.1.237` and names no older date. A reader following the
+   instruction lands on exactly the date it forbids — the laundering the paragraph two lines
+   above says this axis exists to catch. The pre-migration per-fact currency map (O45(e)(f)
+   2.1.202/2026-07-10 · O43(c)–(f) 2.1.202/2026-07-08 · O6 2.1.201/2026-07-07 · P2/P4
+   2.1.201/2026-07-07 · `@`-import labelled-block placement 2.1.201 · T23/T30 2026-07-10 · V6
+   2.1.201/2026-07-07) is gone from the row surface. Most are recoverable one hop via decision
+   nodes the retained paragraphs still cite (`2026-07-effort-dispatch-constraint.md`,
+   `2026-07-context-monitor.md`, `2026-07-skills-elimination.md` each carry their own
+   2026-08-20 currency-check paragraph naming the older date) — but two are not: the
+   labelled-block-placement fact lost its only evidence pointer (`tasks/10-opinion-register.md`,
+   dropped from every living surface; probe 61's entry names no prior date), and V6's
+   2.1.201/2026-07-07 date now appears nowhere live. Fix either way: carry the real dated
+   evidence in the row's `verified-as-of`, or correct the sentence to point at the homes that
+   do carry the dates — but it cannot keep claiming the row names something it does not.
+
+2. **`model-register.md` row `cc-per-model-context-windows-manual` launders and misstates.**
+   (a) `verified-as-of = "claude-code 2.1.237 catalogue check"` asserts a catalogue check that
+   probe 55 explicitly did not perform (`manual-only`: *"not a harness behaviour a probe can
+   drive… verified against documentation"*, historically 2026-07-08). (b) Its claim text
+   ("Fable 5 / Opus 4.8 / Sonnet 5") is copied from `docs/decisions/2026-07-context-monitor.md`
+   (f) and is **stale on its face** — the corpus's own model table says Opus 5
+   (`OPINIONATE_MAIN_AGENT.md` §model-tiers), so the row ships a self-contradicting model fact
+   under a fresh-sounding stamp. (c) Those specifics are not in the cited record at all (probe
+   55's claim line is generic), so the row quotes evidence its citation does not hold. (d) Axis
+   mismatch: a model-register row whose decay trigger is a model release is stamped with a
+   harness version.
+
+3. **Word-label sweep incomplete — the grep was `*.md`-scoped, so live non-`.md` surfaces were
+   never triaged.** Still carrying the retired glyph as a *live* marker: `plugins/opinionate/
+   hooks/context-monitor.sh:126` (`# ⚙ HARNESS-SERIALIZATION ASSUMPTION (re-verify on any
+   Claude Code change)`) — a **shipped plugin file**; `scripts/replay-context-monitor.sh:3,27`
+   ("⚙ backtest / re-verify tool", "the ⚙ re-verify tool"). Additionally five probe scripts
+   (`02`, `03`, `15`, `17`, `61`) set `REGISTER="⚙ …"`, so the retired glyph is still
+   *generated* into every future findings record. The commit message's "every living surface
+   found by grep" overstates what was swept.
+
+**Non-blocking**
+
+4. The Fable/Opus not-migrated flag says "no committed findings-record or dated-source file
+   behind it anywhere in the repo (grepped … `claude-opus-5` — nothing resolvable)". `DONE.md:13`
+   (2026-07-29 release entry) does name `claude-opus-5` and 2.1.217, and would resolve under
+   the integrity checker's literal-fragment rule. Declining to cite a changelog self-report is
+   the right call (R3), but the flag should say *"only a changelog assertion, no probe-grade
+   record"* — otherwise the next agent re-runs the same grep and finds a hit the flag denies.
+   (Fable 5 genuinely has nothing.)
+5. Row `cc-verify-skill-bundling-inconclusive`'s claim is a restatement of the *verdict*
+   ("…is not settled by the binary string alone") rather than the claim under test (record 16:
+   "The harness ships a built-in 'verify' skill…"). It makes `verdict: inconclusive` redundant
+   and forces a semantic-lane edit the day the fact is settled.
+6. Row `cc-subtree-claude-md-transclusion` asserts 13/13 while citing only the n=10 record
+   (10/10) — a cross-record aggregate not verifiable from its own citation (the composition
+   does survive in the opinion register's retained paragraph).
+7. Both new model rows carry the harness-scoped `cc-` prefix on a model-axis register; the
+   seeded row (`haiku-no-effort-control`) does not.
+8. Process gap opened by the migration: `harness-register.md` names
+   `runbooks/re-probe-the-harness.md` as its currency-checker, but that runbook's "Then" steps
+   still never mention updating a row's `verified-as-of`/`verdict` — the currency lane has no
+   operator instruction now that the rows, not the block, hold currency. Next task, not this one.
+
+**Verified surviving (loss-hunt negatives, stated so the trail is visible)** — probe 04's
+residual ("reachability demonstrated for a `PreToolUse` hook, not a SessionStart-family hook"),
+the SubagentStart mechanism + gate-stays rationale, the `@../`-escape-not-tested caveat, O14's
+deliberate Codex-suite deferral, K6's measured-rate-not-guarantee framing, T23/T30's DesignSync
+observations (inside probe 57's entry), the effort-schema enumeration (via the cited decision
+node). The dropped "two earlier single-trial runs disagreed" rationale is **not** lost — it
+lives in `scripts/probes/claude-code/probes/15-subtree-claude-md-and-import.sh`.
+
+**Checked clean** — M7: zero `#`/`§` anchor citations into either renamed heading anywhere in
+the repo (author's claim true). Marketing sweep: ~12 swaps sampled across all six routed docs
+plus the register's slug and homes columns — the label occupies the glyph's slot, trigger text
+intact, grammar holds; no marketing doc retains a glyph. Standards: `check-register-integrity.sh`
+35/35 and **non-vacuous** (fixtures flag both a missing citation file and an absent probe id);
+`check-shared-principle-checksums.sh` green and untouched; `check-hook-output-limits.sh` green
+(largest chunk 9797, brief growth landed in chunks 2 and 5). Markers legend reads cold without
+a glyph decoder.
+
+**Not verified / assumptions** — did not re-run any probe; treated the committed findings
+records as ground truth. Claim-fidelity spot-checked on ~12 rows (all manual-only rows, 16, 15,
+and the confirmed 01/02/03/05/10/18) against each record's own `**claim:**` line, not all 25.
