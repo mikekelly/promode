@@ -23,9 +23,8 @@ work in [DONE.md](DONE.md).
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Fix M6 phantom home — drop "(migration note)" at opinion-register.md:18 (M6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Remove 2 stale worktrees: lucid-agnesi (safe), amazing-dirac (--force, needs confirm) (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
-- Add check-shared-principle-checksums.sh + wire into check-hooks.sh & CI (P2,P11) — methodology-lead — see [audit](docs/audits/2026-07-07-methodology-audit.md)
-- Write opinionate's own docs/product/PERSONAS.md (PD3 on itself)
-- README honesty pass — outcome claims → flagged hypotheses (PD4/PD6)
+- Write opinionate's own docs/product/PERSONAS.md (PD3 on itself) — **routes to CPO** (positioning F2; README currently names the gap in its honesty ledger)
+- Positioning follow-ups: seed docs/marketing/ from the ratified node (F3) · name-collision sweep (F4)
 - Run external A/B of the core efficacy thesis (O32 outward)
 - Harden engineer-def commit/report discipline (P12/P17 AAR finding)
 - Runtime-verify CTO inherit + sub-Fable consent check in a fresh session

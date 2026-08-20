@@ -76,7 +76,7 @@ Why this is the strong move and not a concession: the audience assumption (n=1-g
 
 The phrase to standardise: **"Start from these opinions, or replace them."**
 
-- The default pack is a *working example and a usable default at once* — ~90 registered opinions spanning engineering, product, marketing, and knowledge management, each with a stable slug, a one-line statement, and the exact homes that carry it.
+- The default pack is a *working example and a usable default at once* — 230-odd registered opinions spanning engineering, product, marketing, and knowledge management, each with a stable slug, a one-line statement, and the exact homes that carry it. *(Post-ratification factual correction 2026-08-20: originally "~90", an undercount — task 59's tree count found 234 slug-bearing rows; the positioning judgement is unchanged.)*
 - Forking is not an escape hatch, it is the adoption model (M0): change an opinion in the register, sync its named homes, and the fork is coherently yours. Three steps, mechanical, no archaeology — the current README's "Fork it" section carries this well and should survive largely intact.
 - Label the default pack honestly and proudly: *"the shipped pack is the author's own methodology — the framework's first fork is its own upstream."* This converts the self-assessment's n=1 weakness into stated provenance.
 - Naming: call it **"the opinion pack"** (the shipped bundle) vs **"the opinion register"** (the mechanism/file). Keeping the two nouns distinct is what makes "replace the pack, keep the framework" sayable.
