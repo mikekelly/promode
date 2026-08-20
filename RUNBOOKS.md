@@ -20,3 +20,7 @@ cold-readable and states one idea in one home.
   brief and the agent definitions consistent when a principle changes (they duplicate by design).
 - [Verify hook delivery](runbooks/verify-hook-delivery.md) — the 10k cap, brief isolation, and
   chunk-registration invariants. Defers to [`scripts/check-hooks.sh`](scripts/check-hooks.sh) (CI-gated).
+- [Re-probe the harness after an upgrade](runbooks/re-probe-the-harness.md) — re-verifying the
+  register's ⚙ harness-pinned facts against the installed CLI, and what to do with a divergence.
+  Defers to [`scripts/probes/claude-code/run.sh`](scripts/probes/claude-code/run.sh); the
+  convention for all harness suites is [`scripts/probes/README.md`](scripts/probes/README.md).

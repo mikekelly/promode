@@ -25,6 +25,11 @@ jobs:
           ./scripts/test-check-claude-md-imports.sh
           ./scripts/test-check-component-frontmatter.sh
           ./scripts/test-check-shared-principle-checksums.sh
+      # Same rationale, for the harness probe suites: the probe lib/runner must report
+      # `inconclusive` (never a pass) when a probe observes nothing, or a findings record
+      # would launder assumption as evidence. No API calls — negative controls only.
+      - name: Test the harness probe lib
+        run: ./scripts/probes/test-probe-lib.sh
       # Unit-test the context-monitor Stop hook's pure logic (occupancy %, rank ladder,
       # transcript-derived level-triggered debounce, loop guard, prompt discriminator).
       - name: Test the context-monitor hook

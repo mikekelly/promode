@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# runner.sh — the harness-agnostic half of every per-harness run.sh: execute a directory of
+# probes, aggregate their results, and render the dated findings record.
+#
+# The aggregation rule that earns this file its own home and its own tests: a probe that
+# does not emit a well-formed result is `inconclusive`, always — whether it exited 0 in
+# silence, crashed, timed out, or wrote junk. Nothing in this file can turn silence into a
+# pass, which is the only way a findings record stays worth reading a year from now.
+#
+# Exit-code policy (deliberate): `diverged` and `inconclusive` are FINDINGS, not suite
+# failures — the suite's job is to report what the harness does, and a harness that changed
+# is exactly what we want a green run to tell us about. run.sh fails only when the suite
+# itself is broken (a probe emitted nothing at all), because that is the case where the
+# record would be silently incomplete.
+
+set -uo pipefail
+
+# runner_run_probes <probe-dir> <runs-dir> <lib-path> — executes every *.sh in probe-dir in
+# sorted order, one result object per probe on stdout (JSONL). Per-probe logs and workdirs
+# land under runs-dir so a divergence can be re-read after the fact.
+runner_run_probes() {
+  local pdir="$1" runsdir="$2" lib="$3"
+  mkdir -p "$runsdir"
+  local retries="${PROBE_RETRIES:-0}"
+  local f id work result log attempt rc verdict
+  for f in "$pdir"/*.sh; do
+    [ -f "$f" ] || continue
+    id="$(basename "${f%.sh}")"
+    result="$runsdir/$id.result.json"; log="$runsdir/$id.log"
+    printf '==> %s\n' "$id" >&2
+
+    attempt=0
+    while : ; do
+      work="$runsdir/$id"; rm -rf "$work"; mkdir -p "$work"
+      rm -f "$result"
+      (
+        export PROBE_ID="$id" PROBE_WORKDIR="$work" PROBE_RESULT_FILE="$result" PROBE_LIB="$lib"
+        bash "$f"
+      ) > "$log" 2>&1
+      rc=$?
+      verdict="$(jq -r '.verdict // ""' "$result" 2>/dev/null)"
+      # ASYMMETRIC BY DESIGN: only `inconclusive` — the probe observed nothing, usually
+      # because the driven model ignored its brief — earns another attempt. `diverged` is an
+      # observation and is never re-rolled; a probe retried toward agreement is a probe that
+      # can only ever agree. A probe that emitted nothing at all is a broken probe, not a
+      # flaky observation, so it is not retried either.
+      [ "$attempt" -lt "$retries" ] && [ "$verdict" = "inconclusive" ] || break
+      attempt=$((attempt + 1))
+      printf '    retry %s/%s (nothing observed)\n' "$attempt" "$retries" >&2
+    done
+
+    if [ -s "$result" ] && jq -e '.verdict | . == "confirmed" or . == "diverged" or . == "inconclusive" or . == "manual-only"' "$result" >/dev/null 2>&1; then
+      jq -c --arg log "$log" --argjson attempts "$((attempt + 1))" '. + {log:$log, attempts:$attempts}' "$result"
+    else
+      # No usable result. Say so as a verdict; never infer the fact from the exit code.
+      local why="probe emitted no parsable result (exit $rc)"
+      [ -s "$result" ] && why="probe wrote an unparsable result (exit $rc)"
+      jq -nc --arg id "$id" --arg why "$why" --arg log "$log" --argjson attempts "$((attempt + 1))" \
+        '{id:$id, verdict:"inconclusive", register:"", claim:"",
+          observed:$why, evidence:"", procedure:"", log:$log, attempts:$attempts}'
+    fi
+  done
+}
+
+# runner_write_record <results.jsonl> <out.md> <harness> <version> <binary> <date>
+# Renders the findings record. The header stamps WHICH binary at WHICH version on WHICH
+# date — a findings file without those three is evidence about an unknown system.
+runner_write_record() {
+  local results="$1" out="$2" harness="$3" version="$4" binary="$5" date="$6"
+  mkdir -p "$(dirname "$out")"
+  {
+    printf '# Harness probe findings — %s %s\n\n' "$harness" "$version"
+    printf '| | |\n|---|---|\n'
+    printf '| **Harness** | %s |\n' "$harness"
+    printf '| **Version** | `%s` |\n' "$version"
+    printf '| **Binary** | `%s` |\n' "$binary"
+    printf '| **Run date** | %s |\n' "$date"
+    printf '| **Suite** | `scripts/probes/%s/` |\n\n' "$harness"
+    printf 'Produced by `scripts/probes/%s/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).\n\n' "$harness"
+
+    printf '## Summary\n\n| probe | register | verdict | observed |\n|---|---|---|---|\n'
+    jq -r '"| `" + .id + "` | " + (if .register == "" then "—" else .register end)
+           + " | **" + .verdict + "** | " + (.observed | gsub("\n"; " ") | gsub("\\|"; "\\\\|")) + " |"' < "$results"
+    printf '\n'
+
+    local counts
+    counts="$(jq -r '.verdict' < "$results" | sort | uniq -c | awk '{printf "%s %s · ", $1, $2}')"
+    printf 'Totals: %s\n\n' "${counts% · }"
+
+    printf '## Findings\n\n'
+    jq -r '
+      "### " + .id + "\n",
+      "- **register:** " + (if .register == "" then "—" else .register end),
+      "- **verdict:** " + .verdict,
+      "- **claim:** " + (if .claim == "" then "—" else .claim end),
+      "- **observed:** " + .observed,
+      (if .procedure != "" then "- **manual procedure:** " + .procedure else empty end),
+      (if (.attempts // 1) > 1 then "- **attempts:** " + ((.attempts|tostring)) + " (the driven model had to be re-run before it observed anything)" else empty end),
+      "",
+      (if .evidence != "" then "```\n" + .evidence + "\n```\n" else empty end)
+    ' < "$results"
+  } > "$out"
+}

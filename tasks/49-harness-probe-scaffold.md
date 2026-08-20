@@ -17,4 +17,50 @@
 
 ## Outcome
 
-(filled by the agent on completion)
+**Done 2026-08-20.** Both deliverables landed; suite runs green end-to-end (green = every
+probe produced a verdict, not every fact confirmed).
+
+**(1) The convention** — `scripts/probes/`, documented in its `README.md` and reached from
+`RUNBOOKS.md` via `runbooks/re-probe-the-harness.md`. Harness-agnostic `lib/probe.sh`
+(sentinels, scratch dirs, verdict helpers, single-result emission) + `lib/runner.sh` (probe
+execution, retry policy, dated-record rendering); per-harness suites sit beside
+`claude-code/` and share `lib/` unchanged — anything that knows a CLI's flags lives in
+`<harness>/lib/`. Findings-record home: `<harness>/findings/<date>-<harness>-<version>.md`,
+header stamping binary + version + date. Four verdicts, no free text: `confirmed` /
+`diverged` / `inconclusive` / `manual-only`. `test-probe-lib.sh` holds the lib and runner to
+honest reporting against deliberately-broken inputs, and is CI-wired.
+
+**Constraints minted here that tasks 50–51 must honour** (all justified in the README):
+nothing-observed is never a pass; prefer harness-recorded evidence over model testimony;
+sentinels must be unforgeable (present only where the mechanism under test would carry them);
+retry `inconclusive` **never** `diverged` (a probe re-rolled toward agreement can never report
+bad news); scratch projects only, never the real config.
+
+**(2) The Claude Code suite** — 16 live probes + 11 `manual-only` inventory entries covering
+the register's ⚙ block. Record: `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md`
+(14 confirmed · 2 diverged · 11 manual-only).
+
+### Decisions the next agent must honour
+
+- **Probe isolation for Claude Code is `--setting-sources project`, not `""`.** `""` also
+  suppresses project CLAUDE.md discovery on 2.1.237 (A/B-verified), so a suite isolated that
+  way silently measures a context-free harness and reports every CLAUDE.md fact as diverged.
+- **A divergence is evidence, not a register edit.** Amending an opinion is a separate
+  ratified change that drags defs, guards and decision nodes with it.
+- **Model-driven probes are stochastic.** Classify an off-brief driven model as
+  `inconclusive`, never `diverged` — that classification is what makes the retry policy safe.
+
+### Two divergences for a follow-up dispatch (NOT acted on here)
+
+1. **SessionStart never fires for a subagent on 2.1.237** (probe 04). No `agent_id`-bearing
+   SessionStart exists at all, while a subagent demonstrably ran. Brief isolation still holds,
+   by a *stronger* property than the register records — subagents get no SessionStart to leak
+   through rather than one that is filtered. The `agent_id` gate in
+   `plugins/promode/hooks/promode-main-context.sh` is now belt-and-braces; the register's
+   wording and `scripts/check-hook-agent-gating.sh`'s doc-comment premise both need amending.
+   Keep the gate (cheap, and it is the documented discriminator on `SubagentStop`).
+2. **`verify` is not a bundled skill on 2.1.237** (probe 16). The binary treats it as a
+   *project* skill at `.claude/skills/verify/SKILL.md`, written by the built-in `run` skill on
+   its first successful build-and-drive. V6 names it as "the harness's built-in `/verify`
+   skill", so the verifier's escalation clause would fire on every dispatch into a repo that
+   has not grown one yet. Confirm interactively before amending V6 + `verifier.md`.
