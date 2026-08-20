@@ -6,13 +6,19 @@
 #   PROBES_RECORD=/tmp/x.md scripts/probes/claude-code/run.sh # record elsewhere
 #
 # COSTS REAL MONEY. Each live probe drives a headless `claude -p` turn (Haiku, tiny
-# prompts, ~$0.02 a probe at time of writing) and each is capped by --max-budget-usd. Probes
-# never touch this repo or ~/.claude config — every one builds a throwaway project under
-# $TMPDIR and passes `--setting-sources project`, which excludes the user's ~/.claude
+# prompts, ~$0.02 a probe at time of writing) and each is capped by --max-budget-usd. One
+# probe is dearer than that and says so in its own header: probe 19 stages three sessions,
+# because whether a plugin enables from file writes alone is only answerable by watching an
+# untrusted, a first trusted and a second trusted session in sequence.
+#
+# Probes never touch this repo or ~/.claude config — every one builds a throwaway project
+# under $TMPDIR and passes `--setting-sources project`, which excludes the user's ~/.claude
 # settings while KEEPING project CLAUDE.md discovery. Do not "tighten" that to
 # `--setting-sources ""`: it also suppresses CLAUDE.md, so the suite would measure a
 # context-free harness and report every CLAUDE.md fact as diverged. The full reasoning lives
-# beside the flag in lib/cc.sh.
+# beside the flag in lib/cc.sh. Probes that make the CLI WRITE its own global state
+# (marketplaces, installed plugins, trust) redirect it with cc_config_dir — `--setting-sources`
+# governs reads only, so it is no protection there.
 #
 # Green means "every probe produced a verdict", NOT "every fact confirmed". A `diverged`
 # verdict is the suite doing its job; run.sh fails only when a probe emitted nothing, i.e.

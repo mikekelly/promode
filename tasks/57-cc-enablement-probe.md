@@ -16,4 +16,48 @@
 
 ## Outcome
 
-(filled by the agent on completion)
+**Done. Both probes committed and green; both verdicts `confirmed`.** Record:
+`scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237-plugin-enablement.md`
+(targeted two-probe run on `claude 2.1.237`, re-stamped at run time; the full
+`2026-08-20-claude-code-2.1.237.md` record predates these probes and is not superseded).
+
+### The two answers
+
+- **`19-settings-declared-plugin-enablement` — confirmed.** A `directory`-source marketplace
+  in `.claude/settings.json` plus an `enabledPlugins` entry, **written as files only**, does
+  make Claude Code load a plugin and run its hooks. Two conditions travel with it, both
+  observed from a staged untrusted → trusted → trusted-again run:
+  1. the project must carry `hasTrustDialogAccepted` in the config dir's `.claude.json` —
+     while untrusted, project-settings `extraKnownMarketplaces` is dropped and nothing is
+     registered at all;
+  2. it takes effect **from the next session**: the first trusted session registers the
+     marketplace (writes `known_marketplaces.json`), the second loads the plugin, with no
+     further writes in between.
+- **`20-shipped-plugin-marketplace-load` — confirmed.** A real session loaded
+  `opinionate@opinionate` v3.2.0 **from this checkout in place**, delivered **all 5** brief
+  chunks (longest 9797 chars, under the 10k cap) and exposed **all 19** agent definitions,
+  firing exactly the 6 hooks `hooks.json` registers and no others. Task 55's open risk — a
+  renamed plugin nobody had ever loaded — is closed.
+
+### Constraints this records for whoever writes the CC playbook (T-4b)
+
+- **C1's stronger reading survives, relocated.** Enablement itself is *not* a reserved act;
+  **trust** is. A cross-harness installer can write every enablement file, but the last file
+  (`hasTrustDialogAccepted`) answers a dialog the harness shows the human. Treat "write the
+  trust record on the user's behalf" as a decision the playbook must make explicitly, not a
+  detail — the probe labels it `INFERRED` and does not settle it.
+- **Enablement is never same-session.** Any playbook step that writes settings and then
+  verifies in the same session will report a false failure. Verify in a fresh session.
+- **`--setting-sources` governs reads only.** It is no protection against the CLI writing its
+  own global state; `cc_config_dir` (new, in the CC lib) is.
+
+### Follow-ups outside this task's staging surface (flagged, not done)
+
+- `scripts/probes/README.md` still says "roughly $0.02 a probe"; probe 19 stages three paid
+  sessions. The same note is now corrected in `claude-code/run.sh`, which is in surface.
+- `runbooks/verify-hook-delivery.md` §"Live probe" describes by hand what probe 20 now does;
+  it should link the probe (its `--output-format json` returns a single object on 2.1.237,
+  not the array the runbook's `jq '.[-1].result'` assumes).
+- `cc_settings` aborts from inside `$(...)` in probes 01–18, where the abort is swallowed.
+  It degrades to `inconclusive`, so it costs a misleading `observed` line, never a false
+  pass — the new placement guard covers only the isolation helpers and says so.

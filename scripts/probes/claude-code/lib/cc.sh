@@ -92,7 +92,102 @@ cc_plugin() {
   printf '%s' "$dir"
 }
 
+# ------------------------------------------------------------- isolating the CLI's own config
+
+# A few questions can only be asked by letting the CLI write its OWN global state: whether a
+# settings-declared marketplace registers, whether an installed plugin loads, what a trust
+# record changes. `--setting-sources project` does nothing for those — it governs what is
+# READ. Left alone the writes land in the user's real ~/.claude/plugins, i.e. the probe would
+# install things onto the machine it is measuring, and no verdict helper would ever notice.
+# These three helpers are that containment, and every one of them refuses to operate outside
+# $PROBE_WORKDIR (rule 8).
+
+# cc_config_dir [name] — a throwaway config dir for this probe. Export it as CC_CONFIG_DIR
+# and every later cc_run/cc_cli writes there instead of ~/.claude. It is deliberately
+# rooted at $PROBE_WORKDIR rather than derived from a caller-supplied path: scratch-ness is
+# then a property of the helper, not of every call site, and it keeps the CLI's config out
+# of the project directory the same run is scanning for memory and settings.
+cc_config_dir() {
+  local d="$PROBE_WORKDIR/${1:-claude-config}"
+  mkdir -p "$d"
+  printf '%s' "$d"
+}
+
+# _cc_config_dir_is_scratch <dir> — true only for a directory inside $PROBE_WORKDIR. Paths
+# are resolved before comparing so a symlink or a `..` cannot walk out of the workdir.
+_cc_config_dir_is_scratch() {
+  local d w
+  d="$(cd "$1" 2>/dev/null && pwd -P)" || return 1
+  w="$(cd "${PROBE_WORKDIR:-/nonexistent}" 2>/dev/null && pwd -P)" || return 1
+  case "$d/" in "$w"/*) return 0 ;; *) return 1 ;; esac
+}
+
+# cc_isolated <project-dir> <cmd...> — run a command with cwd = the project and, when
+# CC_CONFIG_DIR is set, the CLI's global config redirected into it.
+#
+# CLAUDE_SECURESTORAGE_CONFIG_DIR is exported EMPTY, not left unset, and that one character
+# is load-bearing: the CLI salts its macOS Keychain service name with a hash of the config
+# dir *unless* that variable is set, so redirecting CLAUDE_CONFIG_DIR on its own renames the
+# credential entry and every probe fails to authenticate against a config it cannot read.
+# Setting it empty restores the default service name — which is the whole isolation story in
+# one line: credentials still come from the user's real machine (read-only), everything the
+# CLI would WRITE goes to the scratch. Verified live on 2.1.237, 2026-08-20.
+#
+# ABORT PLACEMENT: the escape guard calls probe_abort, which exits. Call cc_isolated (and
+# cc_run/cc_cli through it) as a plain command, never inside `$(...)` — a command
+# substitution would swallow the exit and let the probe carry on past a refused run.
+cc_isolated() {
+  local proj="$1"; shift
+  if [ -n "${CC_CONFIG_DIR:-}" ]; then
+    _cc_config_dir_is_scratch "$CC_CONFIG_DIR" || probe_abort \
+      "CC_CONFIG_DIR '$CC_CONFIG_DIR' is not inside the probe workdir — running would let the CLI write the real Claude Code config (marketplaces, installed plugins, trust records)"
+    ( cd "$proj" && CC_HOOK_DIR="$proj/hook-events.d" \
+        CLAUDE_CONFIG_DIR="$CC_CONFIG_DIR" CLAUDE_SECURESTORAGE_CONFIG_DIR= "$@" )
+  else
+    ( cd "$proj" && CC_HOOK_DIR="$proj/hook-events.d" "$@" )
+  fi
+}
+
+# cc_trust_project <config-dir> <project-dir> — record the project as trusted in the scratch
+# config's `.claude.json`, and echo that file's path.
+#
+# WHY A PROBE NEEDS THIS: a project's own `.claude/settings.json` only registers a
+# marketplace once the directory is trusted (observed 2026-08-20 on 2.1.237 — an untrusted
+# project's `extraKnownMarketplaces` is dropped and nothing is written to
+# `<config>/plugins/known_marketplaces.json`). Trust is normally granted by the interactive
+# trust dialog, so a headless probe of settings-driven enablement has to supply the record
+# that dialog would have written — and a probe that could not would be unable to tell "the
+# harness reserves enablement for a human" from "the harness reserves TRUST for a human".
+#
+# It MERGES: `.claude.json` also holds account and cache state the CLI wrote at startup, so
+# replacing it wholesale would leave the next run of the same probe starting from a config
+# the CLI has to rebuild.
+cc_trust_project() {
+  local cfg="$1" proj="$2" f tmp resolved
+  _cc_config_dir_is_scratch "$cfg" || probe_abort \
+    "refusing to write a trust record into '$cfg', which is not inside the probe workdir — that would mark a directory trusted in the user's real Claude Code config"
+  resolved="$(cd "$proj" 2>/dev/null && pwd -P)" || probe_abort \
+    "cannot resolve project dir '$proj', so the trust record would key off a path the CLI never looks up"
+  f="$cfg/.claude.json"; tmp="$f.probe-tmp"
+  [ -f "$f" ] || printf '{}' > "$f"
+  jq --arg p "$resolved" \
+    '.projects = ((.projects // {}) | .[$p] = ((.[$p] // {}) + {hasTrustDialogAccepted: true}))' \
+    "$f" > "$tmp" || probe_abort "could not rewrite $f to add a trust record"
+  mv "$tmp" "$f"
+  printf '%s' "$f"
+}
+
 # ------------------------------------------------------------------ driving the CLI
+
+# cc_cli <project-dir> <args...> — one NON-MODEL claude subcommand (`plugin install`,
+# `plugin validate`, `plugin marketplace add`, …) under exactly the isolation cc_run uses.
+# It drives no turn, so it costs nothing: a probe can use it both for setup and for
+# fixture-validity controls without paying for a model run to discover its own fixture was
+# malformed. Same abort-placement rule as cc_isolated.
+cc_cli() {
+  local proj="$1"; shift
+  cc_isolated "$proj" "${CC_BIN:-claude}" "$@"
+}
 
 # cc_run <project-dir> <prompt> [extra-args...] — one headless Claude Code turn, isolated.
 #
@@ -115,16 +210,15 @@ cc_plugin() {
 # task lifecycle, none of which the text output shows.
 cc_run() {
   local proj="$1" prompt="$2"; shift 2
-  local bin="${CC_BIN:-claude}"
   mkdir -p "$proj/hook-events.d"
-  ( cd "$proj" && CC_HOOK_DIR="$proj/hook-events.d" "$bin" -p "$prompt" \
+  cc_isolated "$proj" "${CC_BIN:-claude}" -p "$prompt" \
       --setting-sources "${CC_SETTING_SOURCES:-project}" \
       --permission-mode bypassPermissions \
       --max-budget-usd "${CC_BUDGET_USD:-0.35}" \
       --model "${CC_MODEL:-haiku}" \
       --output-format stream-json --include-hook-events --verbose \
       --no-session-persistence \
-      "$@" ) > "$proj/stream.jsonl" 2> "$proj/stderr.txt"
+      "$@" > "$proj/stream.jsonl" 2> "$proj/stderr.txt"
   printf '%s' "$proj/stream.jsonl"
 }
 

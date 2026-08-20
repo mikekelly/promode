@@ -12,7 +12,7 @@ work in [DONE.md](DONE.md).
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
-- ⚙-block migration to analysis registers, word-labels (T-2b) — after 56
+- **Root-goal restatement (M0) + coherence sweep — owner ruling** — [task 61](tasks/61-root-goal-coherence.md) — after 60 lands (register collision)
 - Goals extraction (T-2) — after T-2b
 - CC + Codex playbooks (T-4b/5b) — after 57/58 + T-2
 - Promode archive pointer (T-0d) — after 59 + repo seeded
