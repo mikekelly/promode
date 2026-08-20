@@ -167,6 +167,12 @@ expect_eq "abort: the check does not fire when nothing aborted" \
 # codex_abort_check. Stated on last-of-each rather than pairwise because probe 09 defines its
 # scaffolding inside a function near the top and calls it much lower down; what matters is that
 # no abort-capable call is left with no guard after it.
+#
+# KNOWN GAP (do not over-trust this check): line order is a proxy for EXECUTION order. A
+# scaffolding function defined above the last guard but *called* below it — probe 09's shape,
+# if a later call site were added after its final codex_abort_check — passes this check while
+# actually unguarded. When adding a call site late in a probe, add a guard after it; a real
+# execution-order analysis in bash would be disproportionate (reviewer-ratified, task 50).
 guard_violations() { # <probe-file> -> "" if ordered correctly, else a diagnosis
   local f="$1" scaffold check
   grep -q 'PROBE_HARNESS_LIB' "$f" || { printf ''; return 0; }

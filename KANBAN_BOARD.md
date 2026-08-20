@@ -5,7 +5,6 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Codex probe suite — [task 50](tasks/50-codex-probe-suite.md)
 - Grok Build probe suite (scratch-first) — [task 51](tasks/51-grok-probe-suite.md)
 
 ## Ready
