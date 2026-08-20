@@ -7,7 +7,6 @@ work in [DONE.md](DONE.md).
 ## Doing
 - Codex probe suite — [task 50](tasks/50-codex-probe-suite.md)
 - Grok Build probe suite (scratch-first) — [task 51](tasks/51-grok-probe-suite.md)
-- Register amendments from the 2.1.237 probe findings — [task 52](tasks/52-register-probe-divergences.md)
 
 ## Ready
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
