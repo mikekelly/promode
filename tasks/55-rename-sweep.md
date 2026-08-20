@@ -162,3 +162,52 @@ resolves to the brief's `## Opinionate audit` heading anchor — those are right
   `docs/decisions/`. Out of this sweep's remit; not blocking.
 - Not verified (inherited, agreed): live plugin load/enable under Claude Code with the new path
   and `opinionate@opinionate` pairing. No interactive harness; the reviewer did not attempt it.
+
+## Review round 2 (code-reviewer, 2026-08-20) — APPROVED
+
+Closure verified against `7ef0ca5` by reading the diff and the current file state, not the commit
+message. Both blocking findings are closed and the three record corrections landed.
+
+- **R1 closed.** `plugins/opinionate/agents/auditor.md:20` now reads
+  `` `.claude/PROMODE_MAIN_AGENT.md`, `.claude/hooks/promode-main-context.sh` `` — the names the
+  retired copy-install actually wrote, so the M6 pre-flight can match a file that can exist again.
+  The fix goes one better than the bare revert I asked for: it carries an inline clause ("the
+  retired copy-install's actual artifact names, per `managing-promode-retirement.md`"), so the next
+  agent running a name sweep sees *why* these two tokens are deliberate and does not re-swap them.
+  That is the rationale-travels-with-the-rule discipline applied to a rename landmine. The third
+  clue ("an opinionate `SessionStart` entry") correctly stays swapped. The M6-still-applies content
+  question is **flagged and left open** in the Outcome, not settled — correct handling of a
+  question outside a mechanical sweep's remit.
+- **R2 closed.** `CLAUDE.md:43` now names `/opinionate:audit`. Repo-wide check for a dangling
+  `opinionate-audit` returns nothing; the only surviving `§opinionate-audit` forms are brief-section
+  anchors, which resolve correctly.
+- **Three Outcome corrections landed and are accurate.** (1) The history note now names which four
+  files `git log --follow` fails to traverse and which two succeed, and states plainly that `git mv`
+  records no rename — preservation is diff-time similarity detection only. (2) The `run.sh` /
+  `test-*-lib.sh` / `check-hooks.sh` retargeting claims are withdrawn as narration inflation, with
+  the true reason (they never contained the token). (3) The checksum guards are re-characterised as
+  content-based checksums with a path-based target, and the right reason for their clean retarget is
+  now recorded (the rename touched zero shared-body bytes).
+
+**Reviewer re-ran, all green:** `scripts/check-hooks.sh`, `test-check-claude-md-imports.sh`,
+`test-check-component-frontmatter.sh`, `test-check-shared-principle-checksums.sh` (exit 0 each).
+Every living-surface finding from round 1 is resolved; all round-1 clean verifications (C5 held by
+reconstruction-diff, kept-rule exact, wiring correct, checksum guards non-vacuous under injected
+drift) stand unchanged — the rework touched none of that surface.
+
+**Surviving `promode` occurrences, all three accounted for:** `managing-promode-retirement.md`
+(kept historical record), `main-agent-delivery.md` (the two documented reverts — M3 quote and
+kept-doc link), `auditor.md` (the R1 detection strings, now self-documenting).
+
+**Non-blocking nit (considered, not blocking, no further round warranted):** the **Kept** paragraph
+still asserts that a repo-wide grep "returns exactly the kept-list above, nothing else", but
+`auditor.md` and `main-agent-delivery.md` are now grep hits absent from that list. Both are fully
+explained elsewhere in this same doc (the R1 block and the side-effects bullet), so the record is
+complete — just filed in two places rather than one. Worth folding into the Kept list opportunistically
+if this doc is edited again; not worth a review round on its own.
+
+**Not verified (inherited, agreed):** live plugin load/enable under Claude Code with the new
+`plugins/opinionate` path and the `opinionate@opinionate` marketplace/plugin pairing. No interactive
+harness in this run; the reviewer did not attempt it. This is the one open risk carried into T-4a.
+
+Task 55 is closed from the review side. Ready to proceed to the §9 queue (T-2a and the rest).
