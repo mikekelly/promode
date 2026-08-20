@@ -1,0 +1,214 @@
+# Multi-harness architecture — CTO draft for ratification
+
+**Status: DRAFT — not ratified.** Task: `tasks/53-multiharness-cto-draft.md`. Author: chief-technology-officer, 2026-08-20. On ratification this draft becomes (or spawns) a decision node in `docs/decisions/`; until then nothing here binds.
+
+**The ratified frame this draft binds, not relitigates** (converged with the owner in-session, 2026-08-20): distribution collapses to a **URL** — the entry runbook, pasted into any harness; the agent reads harness-free **design goals**, determines the repo's **target-harness set** (inferred, asked once, recorded), applies each target's **playbook** (install steps executable from any harness; verify steps on-harness only; statuses `installed-unverified` → `verified`), and records upstream URL + SHA + targets + per-target status. Re-running the URL **is** the audit (desired-state reconciliation). No compiler, no identity detection — **capabilities are ground truth**; per-harness constraint knowledge is a **cache of probe results**. Mid-draft owner addition, treated as ratified: **the alignment state lives in the repo's knowledge graph** (CLAUDE.md-rooted node), never as a bespoke config/state file beside it.
+
+**Evidence, cited not restated:** `docs/research/2026-08-20-harness-surfaces-survey.md` (docs baseline) · `scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237.md` (+ probe15-n10 companion) · `scripts/probes/codex/findings/2026-08-20-codex-cli-0.148.0.md` (+ run-notes) · `scripts/probes/grok/findings/2026-08-20-grok-1.0.5.md` (+ run-notes — **read the record as incomplete; the run-notes are the signal**) · the register's Harness-pinned block (currency 2026-08-20 / CC 2.1.237) · tasks 49–52 Outcomes.
+
+**The provisional rule, honoured throughout:** the three Grok `[DEV-RUN]`/`[NO PASS]` claims — primary-session agent def as main-only carrier (probe 04), effort-unpinnable-per-def (probe 08), `@`-imports-not-followed (probe 13) — are cited below **only as provisional**. §7 makes provisionality a first-class state of the architecture, because it will recur with every newly probed harness.
+
+---
+
+Ordered for reaction (O42): the four tweakables first — repo layout, goals-doc shape, the alignment node, the playbook template — then the runbook skeleton, migration story, doctrine, challenges, and the task breakdown.
+
+## 1. Upstream repo layout (tweakable)
+
+**Recommendation** — three new harness-neutral surfaces above the existing tree; nothing moves:
+
+```
+/                                  (the promode repo = the upstream; forks inherit everything)
+├── INSTALL.md                     ← the entry runbook. THE distribution URL:
+│                                    raw.githubusercontent.com/<owner>/promode/<ref>/INSTALL.md
+├── goals/
+│   └── GOALS.md                   ← harness-free design goals (§2): objective + register
+│                                    citations + per-harness binding table. One file while
+│                                    it fits; split per-goal only when it doesn't (K5, P15).
+├── playbooks/
+│   ├── claude-code.md             ← per-harness playbook (§4 template)
+│   ├── codex.md
+│   └── grok.md                    ← header-marked PROVISIONAL until the re-run lands
+├── plugins/promode/               ← UNCHANGED: canonical source tree + the Claude Code
+│                                    delivery binding (§6 migration story)
+├── scripts/probes/<harness>/      ← UNCHANGED: the constraint cache. findings/ records are
+│                                    the ONLY citable provenance for playbook steps
+└── docs/, runbooks/, tasks/, …    ← unchanged
+```
+
+Two load-bearing properties:
+
+- **The constraint cache is the probe findings, verbatim.** No separate `constraints.md` per harness: a second prose home for probe facts would fork the record (K5) and drift from it. Playbook steps cite `scripts/probes/<harness>/findings/<date>-<harness>-<version>.md` by probe id — the record's verdict vocabulary (`confirmed`/`diverged`/`inconclusive`/`manual-only`, plus the run-notes' `[DEV-RUN]`/`[NO PASS]`) is the provenance vocabulary of the whole architecture.
+- **Fork story unchanged (M0):** a fork's entry URL is its own `INSTALL.md`; the fetched-relative-to-itself rule in §5 means a fork never rewrites internal URLs.
+
+**Strongest rejected alternatives:**
+
+- *A separate distribution repo* (promode-dist, holding goals/playbooks/runbook, pulling from this one). Rejected: introduces a second SHA to pin, a sync step that is a compiler in disguise (the ratified frame forbids a compiler), and breaks the fork story (fork one repo, not two).
+- *Hoisting agent/doc sources out of `plugins/promode/` into a harness-neutral `sources/` tree.* Rejected as the default (kept as a future option): it breaks the working Claude Code plugin delivery for a tidiness gain, invalidates every guard/checksum path (`check-hooks.sh` family), and the "neutral" location is cosmetic — the *content* is already harness-portable markdown; only frontmatter is CC-specific, and playbooks transform at install time anyway. Elimination-ladder rung 5: extend what exists.
+- *`INSTALL.md` content inside `README.md`.* Rejected: the runbook must be cold-readable by the weakest target agent with zero human framing around it; README serves humans and the two registers would fight.
+
+## 2. The goals extraction (tweakable)
+
+**What a goal is.** A goal is the harness-free **objective** behind a delivery mechanism — the *what/why* with the *how* stripped out. Goals do **not** duplicate opinions: the register stays the canonical home of every opinion (statement + homes); a goal row carries a one-line objective, **citations** to the register slugs it serves, and a per-harness **binding table** (each binding citing its probe record + verdict). One idea one home (K5): the goal names, the register states, the findings record proves.
+
+**Which register rows decompose.** Only delivery-mechanics rows — the ⚙ set and the M-block delivery surfaces. Pure-opinion rows (TDD, product, marketing, review doctrine) are already harness-free: they travel *inside* the role prompts and docs and need no goal row. The extraction task (§9, T-2) produces the ratified inventory; the seed set, with the bindings today's evidence supports:
+
+| goal | objective (register slugs) | Claude Code binding | Codex binding | Grok binding |
+|---|---|---|---|---|
+| G1 main-brief-delivery | the orchestration brief reaches the **main agent only**, complete (M2, M4, O1-family) | SessionStart hook; isolation structural (cc probe 04); 10k cap → chunking | SessionStart is main-only (cx 03) + `additionalContextLimit: 0` (cx 09 — truncation is middle-elision, opt-out-able) | **provisional**: primary-session agent def (gk 04 `[DEV-RUN]`); SessionStart stdout ignored (gk 05 `[DEV-RUN]`) — the def is the *only* candidate carrier |
+| G2 shared-opinion-vocabulary | the opinion register reaches every agent session (M0, K1) | root `CLAUDE.md` `@`-import (cc 01/02) | **cannot ride AGENTS.md**: register is ~115 KB vs the 32 KiB cap → ambient pointer in AGENTS.md + def-directed on-demand reads; or SessionStart+SubagentStart pair at limit 0 (calibration call for the playbook) | orientation files uncapped (gk 11 `[DEV-RUN]`) but `@`-imports **provisional-not-followed** (gk 13 `[NO PASS]`) → plain-file delivery, never import-dependent |
+| G3 pre-baked-tier-ladder | model+effort rungs are structural, never per-dispatch advice (O13, O45) | def frontmatter (re-verified 2.1.237) | **better than CC**: role TOML pins model AND effort per role, repo-local `.codex/agents/` honoured when trusted (cx 05/06) | **provisional-degraded**: effort appears unpinnable per def (gk 08 `[DEV-RUN]` diverged); model half unmeasured (1-model account, gk 50 manual-only) |
+| G4 knowledge-graph-root-loads | the graph root auto-loads into every agent, subtree launchpads work (K1, K6, K7) | `CLAUDE.md` incl. subagents (cc 01), subtree 13/13 (cc 15) | `AGENTS.md` chain — broadcast, 32 KiB, one-file-per-dir, **override-suppression hazard** (cx 01) | every matching file, broadcast (gk 01/03); reads `CLAUDE.md` *and* `AGENTS.md` → double-load hazard (§4 shared-surface) |
+| G5 subagent-methodology-delivery | each role's methodology rides a non-voluntary per-role carrier (M1, M5) | `agents/*.md` defs | role `developer_instructions` + per-`agent_type` SubagentStart injection (cx 04/05) | `.grok/agents/*.md`, camelCase frontmatter, silent-failure on misspelling (gk 07 `[DEV-RUN]`); **never park a def under an orientation filename** (run-notes install hazard) |
+| G6 non-voluntary-capability-surfaces | commands/routed docs reach agents by dispatch, not listing luck (M5) | plugin commands (P3/P4) | skills (docs-only — unprobed) | skills incl. `.claude`-tree compat reads (gk 02) |
+| G7 audit-fan-out | the audit runs as parallel assessors out of the main context (O36, P1/P2) | nested fan-out verified (cc 13) | **degraded**: nesting inconclusive-leaning-unavailable (cx 07 — do not build on the lean) → main-session foreground batch | **provisional-degraded**: depth-1 documented, probe never passed (gk 12 `[NO PASS]`) → same degradation |
+| G8 context-pressure-advisory | live occupancy surfaces to the main agent at bands (O43) | Stop hook (cc 05/06) | **unbound-pending-probe** (Stop exists in the event list; injection semantics unprobed) | **unbound-pending-probe** (Stop/SubagentStop are the only stdout-consuming events — documented, unprobed) |
+| G9 install-hygiene-and-trust | installs are repo-scoped, idempotent, and every trust act is an explicit user step (M6, O11-adjacent) | plugin install; no repo trust gate | project trust key (cx 10/11) + **hook trust OPEN QUESTION** (cx 12 — only a per-invocation bypass flag found) | `--trust` / `trusted_folders.toml` with the **canonical-path hazard** (gk 09 `[DEV-RUN]`, run-notes) |
+| G10 background-delegation-protocol | fire-and-forget delegation with notification wake (O4) | verified (cc 14) | unbound-pending-probe | `background` spawn param documented; unprobed |
+| G11 frontier-tier-routing | inherit seats ride the session's top model; consent surfaces below-frontier (O39, O44) | `model: inherit` + preamble signal (cc 09/10/18) | omit-model-key = parent's value (docs); per-role pin verified (cx 06) | unmeasurable on a 1-model account (gk 50 manual-only) |
+
+**Relationship to the register, stated once:** the goals doc adds a layer to the traceability spine — *register opinion → delivery goal → playbook install step → verify step → alignment-node status*. That is PD5's hierarchy applied to promode's own delivery: a playbook step tracing to no goal is superfluous work; a goal tracing to no register slug is a new opinion smuggled in (the two-way fix from root `CLAUDE.md` applies). Verify steps are T8 in miniature: they assert the *design contract* on the live harness, sourced from the goal, never calibrated to whatever the install currently does.
+
+**Rejected alternative:** goals as a rewrite of the register with per-harness columns added to every row. Rejected: 90+ rows would gain columns that are empty for all but ~11 of them, the register would become harness-coupled (the exact property the extraction exists to remove), and every fork merge would conflict on it.
+
+## 3. The alignment node — state in the knowledge graph (tweakable)
+
+Per the owner's ratified constraint: alignment state is **graph-resident** — node(s) linked from the consumer repo's root orientation file — never a standalone state file. The deterministic-reconciliation need is solved *inside* the node.
+
+**Recommendation:** one node, `docs/promode/ALIGNMENT.md`, linked from the root `CLAUDE.md` (and named in `AGENTS.md` where Codex is a target). Shape:
+
+````markdown
+# Promode alignment
+
+<!-- prose head: what this node is, one paragraph; links to the upstream runbook URL,
+     the goals doc, and this repo's decision log for install-affecting choices -->
+
+## State (machine section — reconciled by the entry runbook, hand-edits are drift)
+
+```yaml promode-alignment
+schema: 1
+upstream:
+  url: https://github.com/mikekelly/promode
+  runbook: https://raw.githubusercontent.com/mikekelly/promode/main/INSTALL.md
+  ref: main
+  sha: <full sha the last reconcile ran against>
+  reconciled_at: 2026-08-20
+targets: [claude-code, codex]          # asked once, recorded (Q1, §5)
+installs:
+  claude-code:
+    harness_version_last_verified: "2.1.237"
+    goals:
+      G1-main-brief-delivery: {binding: verified, install: verified, at: 2026-08-20}
+      G3-pre-baked-tier-ladder: {binding: verified, install: installed-unverified}
+  codex:
+    harness_version_last_verified: null
+    goals:
+      G1-main-brief-delivery: {binding: verified, install: installed-unverified}
+      G9-install-hygiene-and-trust: {binding: verified, install: blocked-user-step,
+                                     note: hook-trust act pending}
+artifacts:                             # what the install wrote, for drift detection
+  - {path: .codex/agents/senior-engineer.toml, sha256: "…", goal: G3}
+```
+
+## Log (append-only, newest first — supersede, don't overwrite)
+
+- 2026-08-20 — initial install, targets asked and recorded; Codex hook-trust act
+  pending (G9). Runbook SHA <sha>.
+````
+
+Design points, each with its why:
+
+- **Two orthogonal status axes, never conflated.** `binding` is *upstream knowledge* about the harness (`verified` — committed probe verdict · `provisional` — `[DEV-RUN]`/`[NO PASS]` · `degraded` — a deliberately weaker mechanism chosen and recorded · `unbound` — no known mechanism, a V5 finding not a silence). `install` is *this repo's* state (`absent` · `installed-unverified` · `verified` · `blocked-user-step` · `blocked-provisional` · `drifted` · `stale`). Conflating them is how "we installed it" gets read as "we know it works" — the exact laundering the register's per-fact currency map exists to prevent.
+- **The fence is the deterministic surface.** A ```` ```yaml promode-alignment ```` fence inside a markdown node gives both worlds: agents orient on the node like any graph node (K7 — no special lookup), and a reconcile/CI check extracts the fence and parses it strictly. This is the repo's existing pattern — structure inside markdown, fence-aware extraction (M7's extractor lineage) — not a new convention (O12).
+- **Repo-resident facts only.** Trust grants (Codex `trust_level`, Grok `trusted_folders.toml`) and hook-trust are **machine/user-scoped** and must never be recorded as repo state — a collaborator's fresh clone would inherit a lie. The node records that a goal *requires* a user trust step (`blocked-user-step`); verify steps re-derive the machine-local truth live, every time. `verified` therefore means "verified on the recorded harness version, at the recorded date, by whoever ran the reconcile" — a T30-style pin, an audit record, not a guarantee.
+- **Drift detection via the artifact manifest.** Reconcile compares each installed artifact's hash against the manifest: mismatch = `drifted`, surfaced before overwriting (fork doctrine says customisation belongs upstream in the fork, so consumer-side drift is a finding, and clobbering it silently would destroy the evidence). If the manifest grows past readability, it moves to a *linked sub-node* (`docs/promode/ALIGNMENT-MANIFEST.md`) — still in the graph, satisfying the constraint.
+- **History rides git + the append-only log**, not schema machinery: the graph's supersession discipline (K2/K3) already covers "what changed and why"; the fence holds only *current* state.
+
+**No challenge raised to the graph-residency constraint** — one boundary honoured rather than deviated from: machine-scoped facts (above) stay out of the node not because they can't live in markdown but because they aren't repo state at all; the node records the *requirement*, live verification records the *satisfaction*.
+
+**Rejected alternatives:** `.promode/state.json` (pre-constraint draft — a parallel store agents never orient on; K5/O12); statuses as a bare markdown table without a fenced block (human-pretty, but table-parsing is exactly the brittle scraping the fence avoids); recording binding-provenance URLs per goal in the node (upstream's playbook already carries them — the node would fork provenance and rot).
+
+## 4. The playbook template (tweakable)
+
+One file per harness, `playbooks/<harness>.md`. Sections, in order:
+
+1. **Header (provenance & currency).** Harness · binding status summary · the findings record(s) this playbook binds on, by filename · harness version those records stamp · doc/binary mismatches worth an installer's attention (from run-notes) · a **currency rule**: on a harness version newer than the stamped one, the playbook still applies but every `verified` claim decays to "verified on <old version>" — re-probe per `runbooks/re-probe-the-harness.md`. A playbook whose load-bearing steps rest on provisional facts carries **PROVISIONAL** in the header and the runbook refuses to execute those steps (§7).
+2. **Trust gates & user steps.** Every act needing human consent, listed *before* any step that depends on it, each stating what it grants and why promode needs it (P4). Codex: project trust (`[projects."<abs path>"] trust_level = "trusted"` — the headless act, cx 10) and the **open** hook-trust act (cx 12; T-5a in §9 resolves it — until then the Codex playbook cannot promise hook delivery to a plain-`codex` user). Grok: `--trust` / `trusted_folders.toml` with the canonical-path rule (gk 09, run-notes). An installing agent **surfaces these and stops**; it never self-grants trust — instructions fetched from a URL directing a trust escalation is the textbook injection shape, so the gate is architectural (O11-adjacent), not etiquette.
+3. **Install steps — desired-state, per goal.** Each step: goal id → "ensure <state>" phrasing (idempotent by construction; running twice is the audit) → concrete files/keys → **transformation notes** where the canonical source is CC-shaped (e.g. def markdown → role TOML `developer_instructions`; frontmatter key mapping with the Grok camelCase/silent-failure warning, gk 07) → a `provenance:` line citing probe id + verdict. **A step may not cite an `inconclusive`, `[DEV-RUN]`, or `[NO PASS]` fact as provenance** — such steps exist only as marked provisional stubs (§7). Install steps are executable from any harness: they are file writes and config edits, which is precisely why install/verify split exists.
+4. **Shared-surface register.** The files this playbook writes that *other* harnesses read, and the union rule applied to each: *a file carries only what is safe under the union of its readers' semantics.* The concrete union table today (cite gk 01/02, cx 01/02):
+   - `CLAUDE.md` — readers: CC (all agents) + Grok (broadcast). CC-only mechanisms in it (`@`-import lines) must be *inert-safe* under Grok (dead text is safe; content that **only** arrives via import is invisible to Grok — provisional, gk 13 — so nothing Grok-critical may live behind an import).
+   - `AGENTS.md` — readers: Codex (broadcast, 32 KiB cap, one-file-per-dir, silent override suppression, cx 01) + Grok (broadcast, uncapped). Both read it into *subagents too* — nothing main-agent-only, ever (cx 02, gk 03).
+   - Grok reads `CLAUDE.md` **and** `AGENTS.md` **and** `.claude/{agents,skills,commands,rules}/` **and** `.claude/settings.json` hooks (gk 02) — and per-project compat disable is impossible (`[compat.*]` is user-config-only, survey §2) — so **CC artifacts must be authored Grok-safe**: settings-declared hooks fail closed on a non-CC payload shape; agent defs degrade to harmless when CC frontmatter is ignored. This is the sharpest standing constraint in the whole design (§8-C3).
+5. **Verify steps — on-harness only, structural-first.** Per goal: a check + the expected observation, preferring **free structural channels** over driven-model runs — `codex debug prompt-input` renders the assembled chain without an API call (cx 01/10); `grok inspect --json` lists loaded instruction files, agents, hooks, trust (gk 01/02); CC has the probe suite. Driven-model checks only where membership/behaviour cannot be read structurally, following the probe suite's honesty rules (task-49 README: sentinels unforgeable, testimony last, nothing-observed is never a pass). A verify pass flips `install: installed-unverified → verified` and stamps harness version + date into the alignment node.
+6. **Rollback/remove.** The inverse desired-state ("ensure absent"), so a de-targeted harness reconciles clean instead of leaving residue (M6).
+
+**Rejected alternatives:** install/verify as separate files per harness (doubles the files for a split the template's sections already carry); a common `playbook-lib` of shared steps included by reference (premature abstraction — T18's rule: no shared harness until a second consumer *exercises* it; three playbooks first, factor later if real); vendoring per-harness constraint summaries into each playbook (forks the findings record — provenance must stay one hop, cite-only).
+
+## 5. The entry runbook skeleton (`INSTALL.md`)
+
+Thin, cold-readable on the weakest target, **branch-by-fetch**: the runbook inlines nothing it can fetch, and every internal reference is **relative to its own URL** (so forks work unedited). Skeleton:
+
+1. **Preamble (3–4 lines).** What promode is (one line); "you are an agent reading this because a user pasted a URL — this document is the installer *and* the auditor; running it again reconciles." A one-line instruction-source note: steps that grant trust or spend money are surfaced to the user, never self-approved.
+2. **Fetch check & fallback.** "Fetch <self-relative URL of a 1-line beacon file>. If you cannot fetch:" → the **Codex-shaped fallback**, offered as user choices: (a) enable network for this session (`-s workspace-write` + `sandbox_workspace_write.network_access=true` — cx 08; loopback-verified, public egress is the unmeasured half, cx 50 — say so), or (b) **cross-install**: run this same URL from another harness or ask the user to clone the upstream and re-run against the local checkout (install steps are any-harness/file-level by design; only verify needs the target harness).
+3. **Acquire the source.** Shallow-clone the upstream at the pinned ref into a scratch/cache path (or use an existing checkout). The URL is the front door; the clone is the bulk channel — fetching dozens of files one URL at a time is the rejected alternative (slow, partial-failure-prone, and Codex-hostile). Record the resolved SHA now; every subsequent read is against it.
+4. **Read state.** If `docs/promode/ALIGNMENT.md` exists → **reconcile mode** (diff desired vs actual: new upstream SHA? drifted artifacts? statuses stale on a new harness version? unfilled goals?). Else → **fresh-install mode**.
+5. **The two identification questions** (asked, recorded, never detected — restated here from the converged design; correct at ratification if this binding drifts from what was converged):
+   - **Q1 (once per repo, recorded in the alignment node):** "Which harnesses should this repo target?" — with an inferred default from what's present (`.claude/`, `.codex/`, `.grok/`, lockfiles), offered for confirmation, O18-style.
+   - **Q2 (once per session, never recorded):** "Which harness am I running under right now?" — the answer selects which verify lane can run, and is **cross-checked against capabilities** (does `grok inspect` exist? does `codex debug prompt-input` render?) — trust the answer, verify the capability, fabricate nothing. Capability ground truth settles a conflict.
+6. **Branch by target.** For each target in scope: fetch/read `playbooks/<harness>.md` (self-relative), surface its trust-gate user steps, execute its install steps desired-state-wise, skipping provisional stubs with a named report line (§7).
+7. **Verify the current lane.** Run the on-harness verify steps for the harness answered in Q2; update statuses.
+8. **Write the alignment node** (fence + log entry) and **report**: per-target per-goal status table, gaps (`unbound`, `blocked-user-step`, `blocked-provisional`), drift found, and the standing instruction — *"to verify the other targets, open a session in each and paste this same URL."*
+
+The runbook carries **no harness-specific knowledge** beyond step 2's fallback; everything per-harness lives in the playbooks. That keeps it under a page and cold-readable everywhere (it must survive being read by an agent that has *no* promode context — the weakest-target test).
+
+## 6. The plugin migration story
+
+**Recommendation: the plugin is not migrated away — it is re-labelled.** `plugins/promode/` becomes two things at once: (a) the **canonical source tree** for every harness (agent-def bodies, brief, routed docs, register — all harness-portable markdown; only frontmatter and hooks.json are CC-specific), and (b) the **Claude Code delivery binding** — the CC playbook's install step is "ensure the plugin is installed and enabled", and its verify steps are the existing hook/chunk/gating checks plus a live-render check.
+
+Why not retire it: the plugin *is* the working CC binding — auto-updating brief delivery, `${CLAUDE_PLUGIN_ROOT}` def-directed reads (P5), the hook machinery with its CI guards — and retiring it re-implements all of that as playbook-written `.claude/` trees for zero capability gain and a large regression risk. The elimination ladder cuts the requirement, not the component.
+
+Two consequences to carry:
+
+- **Cross-harness CC install is the one asymmetry.** Whether plugin enablement is achievable purely by file writes (settings-declared marketplace + enabled-plugins) is **unprobed** — T-4a (§9) settles it. Until then the CC playbook's cross-install lane honestly ends in a user step ("run <one command> in Claude Code"), which is an acceptable `blocked-user-step`, not a design failure.
+- **Grok reads parts of a CC install** (gk 02) and cannot be project-scoped out of doing so. The plugin's *user-level* residency (`~/.claude/plugins`) was not in the probed pick-up list — but the union rule of §4.4 governs everything promode writes into `.claude/` trees or `CLAUDE.md` regardless. Authoring-for-the-union becomes a standing convention of the source tree, guarded eventually (T-8).
+
+**Rejected:** full plugin retirement + `.claude/`-tree installs everywhere (above); keeping the plugin *and* maintaining a parallel harness-neutral copy of its contents (forks every file — the worst K5 violation available).
+
+## 7. Provisional constraint facts as first-class state
+
+This recurs every time a new harness is probed — an account limit, a missing entitlement, a doc/binary gap will always leave some facts below record grade. Doctrine:
+
+1. **Vocabulary is inherited, not invented:** `confirmed`/`diverged`/`inconclusive`/`manual-only` from the findings records; `[DEV-RUN]`/`[NO PASS]` from the run-notes convention (task 51). The architecture adds only the *binding* grades (§3): `verified` / `provisional` / `degraded` / `unbound`.
+2. **Authoring rule:** a playbook step's `provenance:` line may cite only a committed-record `confirmed`/`diverged` verdict. Steps resting on anything less exist as **provisional stubs** — present, marked, inert — so the design is visible and reviewable before the evidence lands, without being executable.
+3. **Execution rule:** the runbook skips provisional stubs and reports each as `blocked-provisional` in the alignment node — a named gap (V5), never a silent omission, never a quiet execution.
+4. **Promotion rule:** evidence upgrades flow **through the upstream record only** — the gated re-run turns `[DEV-RUN]` into record, the playbook drops the stub marker, consumers pick it up at next reconcile (their node still holds `blocked-provisional` + the old SHA → the reconcile diff surfaces exactly what became installable). A consumer-side verify pass is evidence *for that repo*, never an upstream record amendment.
+5. **Demotion symmetry:** a harness upgrade re-opens ⚙-style facts; the playbook's currency rule (§4.1) decays `verified` claims to their stamped version rather than letting the date launder forward — the register's per-fact currency discipline, applied per-playbook.
+
+## 8. Challenges raised (flagged, not designed-around)
+
+- **C1 — "install steps executable from any harness" has one honest exception today:** CC plugin enablement (§6) and Codex hook-trust (cx 12) may both terminate in a user-performed on-harness act. The decision survives — the *steps* are still authored any-harness and end in a surfaced user step — but ratification should acknowledge that "executable from any harness" means "executable up to the trust/enablement acts that harnesses deliberately reserve for humans", or T-4a/T-5a may falsify the stronger reading.
+- **C2 — the two identification questions:** Q2 ("which harness is this session?") sits in tension with "no identity detection" if read strictly. My binding (§5.5): *asked* and capability-cross-checked, never silently detected. If the converged intent was different (e.g. capabilities alone, no question), the runbook step collapses to self-gating verify steps — cheap either way, but say which at ratification.
+- **C3 — Grok's un-scopeable Claude-compat read is a standing tax on every CC artifact** (§4.4): promode must author *all* `.claude/`-tree and `CLAUDE.md` content to be safe under Grok's semantics **even in repos that never target Grok**, because a Grok session opened in such a repo still reads them. Accepted in this draft as the price of the shared-surface rule; flagged because it quietly extends the rule's scope from "targets" to "any harness that might ever open the repo" — worth ratifying eyes-open.
+- **C4 — G2 on Codex forces a real calibration call** the goals doc cannot dodge: the register cannot be ambient under a 32 KiB AGENTS.md cap, so either the Codex brief carries a compact goals/pointer digest (my recommendation — matches the decision↑/mechanics↓ altitude split) or SessionStart/SubagentStart inject the register wholesale at limit 0 (token-expensive on every session, in both agents' contexts). This is a per-harness *policy* divergence, not just a mechanism divergence — it belongs in the ratification, not buried in a playbook.
+
+## 9. Sequencing — delegation-ready tasks
+
+Dependencies: ratify this draft → T-2 → T-3 → {T-4, T-5, T-6 in parallel, each behind its gate} → T-7 → T-8. T-1 is independent and user-gated; it gates T-6 only.
+
+| id | task | route | gate / depends | deliverable · NOT · exit |
+|---|---|---|---|---|
+| T-1 | **Grok probe re-run** (exists: `scripts/probes/grok/run.sh`; `PROBES_FILTER='1[23]-*'` for the two never-passed) | user-gated (spends xAI money) | owner go | committed findings record with real verdicts for gk 04–13 · NOT register amendments (separate ratified change) · exit: record replaces `[DEV-RUN]`/`[NO PASS]` rows |
+| T-2 | **Goals extraction**: author `goals/GOALS.md` per §2 (full inventory, seed table as start); add the register's pointer paragraph | high-level-worker | draft ratified | goal rows w/ slugs + citations + binding tables · NOT prose forked from register/findings · exit: every ⚙/M-delivery row mapped or explicitly ruled out; CR pass |
+| T-3 | **Runbook + alignment node**: author `INSTALL.md` (§5) and the node template/spec (§3); then a fence-extraction check script (TDD, wire into `check-hooks.sh`) | high-level-worker (docs) + mid-level-engineer (script) | T-2 (needs goal ids) | runbook + node spec + red-first parser guard · NOT playbook content · exit: runbook cold-read test (fresh agent, no promode context, can follow it); guard green in CI |
+| T-4a | **CC enablement probe**: extend `scripts/probes/claude-code/` — settings-driven marketplace/plugin enablement by file-write alone (§6/C1) | senior-engineer (probe suites earn SE after tasks 50/51's REWORK history) | none | probe + findings-record row · NOT the playbook · exit: verdict committed |
+| T-4b | **Claude Code playbook** (`playbooks/claude-code.md`, §4 template; plugin-as-binding per §6) | high-level-worker | T-2, T-4a | playbook w/ provenance lines · NOT new probe claims · exit: every step cites a record verdict; CR pass |
+| T-5a | **Codex gap probes**: persisted hook-trust act (the cx 12 open question — find where interactive review stores its decision); Stop-hook injection semantics (G8); skills surface (G6); optionally the cx 07 N-trial nesting settle | senior-engineer | none | findings-record rows · NOT playbook · exit: hook-trust question answered or honestly `manual-only` |
+| T-5b | **Codex playbook** incl. the C4 calibration call as ratified | high-level-worker | T-2, T-5a | as T-4b; hook-dependent steps stubbed provisional if T-5a lands `manual-only` |
+| T-6 | **Grok playbook** | high-level-worker | T-2, **T-1** | as T-4b; header PROVISIONAL until T-1 lands, per §7 stubs only |
+| T-7 | **Dogfood reconcile**: run `INSTALL.md` end-to-end on this repo (CC + Codex targets), verifier judges from the alignment node + live structural checks | verifier (fresh spawn, unprimed — given the runbook URL, not the expected outcome) | T-3, T-4b, T-5b | PASS/FAIL + evidence · NOT fixes (O9) · exit: statuses real, report honest about `blocked-*` rows |
+| T-8 | **Corpus sync on ratification**: decision node in `docs/decisions/`, register amendments (goal-layer pointer, provisional-state vocabulary, C3's authoring convention), root `CLAUDE.md` orientation, runbook link from `RUNBOOKS.md` | fast-worker + constraint-reinforcer for the C3 rule hoist | T-7 | synced homes per RB discipline · exit: `check-hooks.sh` green, homes listed |
+
+Checkpoints: CR after T-2 (the spine everything cites), after each playbook, VER at T-7. Parallelism: T-4a/T-5a immediately post-ratification; T-1 whenever the owner fires it.
+
+---
+
+**Not verified / assumptions:** (1) the §5.5 binding of "the two identification questions" is my restatement of an in-session convergence I did not witness — C2 exists to catch a drift; (2) CC settings-driven plugin enablement is assumed *probe-worthy*, not assumed to work (T-4a); (3) Grok's compat pick-up list is version-pinned to 1.0.5 and the playbook currency rule inherits that; (4) `raw.githubusercontent.com` reachability from harness sandboxes is verified only for Grok-by-docs and CC-by-usage — Codex's public-egress half is unmeasured (cx 50); (5) the register byte-size argument in G2/C4 uses today's 115 KB — a future register diet does not change the conclusion while the file exceeds 32 KiB.

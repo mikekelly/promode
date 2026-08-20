@@ -17,4 +17,14 @@
 
 ## Outcome
 
-(filled by the agent on completion)
+**Draft committed 2026-08-20** — [`docs/design/2026-08-20-multiharness-architecture.md`](../docs/design/2026-08-20-multiharness-architecture.md) (new `docs/design/` home for drafts-for-ratification; on ratification it becomes/spawns a `docs/decisions/` node). All five Specify areas covered, tweakables-first (O42), every binding citing a probe record + verdict, the three Grok claims cited only as provisional per the hard rule.
+
+**Owner's mid-flight constraint honoured** (arrived during drafting, treated as ratified): the alignment state is **graph-resident** — one node, `docs/promode/ALIGNMENT.md`, linked from root orientation, with a ```` ```yaml promode-alignment ```` fence as the deterministic reconcile surface inside the markdown (draft §3). No challenge raised; one boundary drawn instead: machine/user-scoped facts (trust grants) are never recorded as repo state — the node records the *requirement* (`blocked-user-step`), live verify re-derives satisfaction.
+
+**Decisions the draft leads with:** (1) three new harness-neutral surfaces (`INSTALL.md`, `goals/`, `playbooks/`), nothing moves — probe findings ARE the constraint cache, no per-harness constraints.md; (2) goals = new layer in the traceability spine (register opinion → goal → install step → verify step → alignment status), ~11-row seed inventory tabled with per-harness bindings; (3) two orthogonal status axes — binding knowledge (`verified/provisional/degraded/unbound`) vs install state — never conflated; (4) playbook template with trust-gate user steps first, provenance rule (only committed-record verdicts citable; lesser evidence = inert provisional stubs), the shared-surface union table, structural-first verify (`codex debug prompt-input`, `grok inspect` are free); (5) plugin NOT retired — re-labelled as canonical source tree + the CC binding.
+
+**Four challenges flagged for ratification** (§8): C1 "any-harness install" honestly ends at harness-reserved user acts; C2 my binding of the two identification questions (Q1 targets/recorded, Q2 current-harness/asked+capability-checked) needs confirming against the in-session convergence; C3 Grok's un-scopeable Claude-compat read taxes every CC artifact even in non-Grok repos; C4 the register cannot be ambient under Codex's 32 KiB AGENTS.md cap — a per-harness policy call, not just mechanism.
+
+**Delegation plan** (§9): T-1 Grok re-run (user-gated, gates Grok playbook only) · T-2 goals extraction (HW) · T-3 runbook + alignment-node spec + fence-parser guard (HW+ME) · T-4a CC settings-driven-plugin-enablement probe / T-5a Codex hook-trust + Stop-injection probes (SE) · T-4b/5b/6 playbooks (HW) · T-7 dogfood reconcile (VER, unprimed) · T-8 corpus sync (FW+CRF).
+
+**Not verified / assumptions:** carried in the draft's closing block — chiefly that §5.5's reading of the two questions matches the convergence, and that CC file-write plugin enablement is probe-worthy, not assumed working.
