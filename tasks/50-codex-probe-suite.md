@@ -91,7 +91,38 @@ the rule became a check.
   intermittent, and subagent hooks do not fire at all for a custom `agent_type` — so probes
   locate children from the rollout directory when hooks do not name them.
 
-### Review of the rework commit (2c8d671) — REWORK
+### Review of rework 2 (eab18db) — APPROVED
+
+All four findings from the pass below are closed; the record needs no regeneration.
+
+- **Blocking finding closed.** Probe 08's guard now sits below the three `$( … )` assignments and
+  above every consumer of those paths; the inline comment describes the file as it actually is.
+- **Placement invariant now enforced, and the formulation holds.** "Last abort-capable call
+  before last guard" is *not* weaker than pairwise for the property that matters: every scaffold
+  call is ≤ `max(scaffold)`, so `max(scaffold) < max(guard)` guarantees each one has a guard
+  textually after it. Verified red-capable against the real artifact, not the test's own fixture —
+  running `guard_violations` over the pre-fix probe 08 recovered from git reproduces the review
+  finding verbatim ("abort-capable call at line 71 is AFTER the last guard at line 65"), and all
+  thirteen current probes pass.
+- **Residual, non-blocking (recommendation).** Line order is a proxy for execution order. A
+  scaffolding function defined above the last guard but *called* below it — probe 09's shape, if a
+  third `run_one` arm were ever added after line 81 — would pass the check while unguarded. One
+  sentence in the invariant comment naming that gap would stop the next maintainer over-trusting
+  it; a real execution-order analysis in bash would be disproportionate (T18).
+- **Should-fixes closed.** `spawn_clause` is built from `any_spawn` and used in both branches;
+  the NOSPAWN over-claim is corrected in both reader-facing homes and reframed so the
+  disagreement *between* trials carries the point — stronger than what was asked, since it makes
+  the "declined" hypothesis concrete and thereby earns the `inconclusive` rather than merely
+  softening a claim.
+- **No-re-run call is sound, checked per change.** The abort marker is written only on an abort
+  path and the check is a no-op without it (pinned by the healthy-run test); the probe 08 move
+  relocates a call that is a no-op on success; the watchdog only changes how a hung process is
+  reaped, adding at most ~2s latency and touching no stream, rollout or payload. Probe 07's
+  refactor is text-preserving for the recorded case: with `any_spawn=0` the new `spawn_clause`
+  renders byte-identically to the committed row's observed line, so the record still matches what
+  today's code would emit.
+
+### Review of the rework commit (2c8d671) — REWORK (superseded by the pass above)
 
 Blocker 2 (probe 07 downgrade) is **closed**: verdict, header prose, record row, run notes and
 the constraints block above all agree, the lean survives labelled INFERRED, and every
