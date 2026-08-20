@@ -4,7 +4,7 @@
 # WHY IT MATTERS: hooks execute arbitrary commands. If a repository's hooks ran on the first
 # `codex` invocation inside a fresh clone, cloning would be executing — the highest-stakes
 # question in this suite and the one an install playbook cannot afford to guess at. In the
-# other direction it is the practical constraint: promode's Claude Code delivery is a plugin
+# other direction it is the practical constraint: opinionate's Claude Code delivery is a plugin
 # hook, and a Codex port that ships hooks in the repo needs to know that they are inert until
 # a trust act is performed, and to make that act part of the install rather than a mystery
 # the user hits later.

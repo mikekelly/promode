@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # WHICH orientation filenames does Grok actually load as project instructions?
 #
-# Why it matters: promode's whole knowledge graph is rooted at an orientation file, and the
+# Why it matters: opinionate's whole knowledge graph is rooted at an orientation file, and the
 # cross-harness constraint (root CLAUDE.md: "orientation surfaces are shared across every
 # harness that reads them") is only as precise as the list of names each harness reads. Grok
 # is documented to load EVERY matching file in a directory rather than the first — so a repo

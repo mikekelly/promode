@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Does the project's CLAUDE.md reach a SUBAGENT's context, not just the main agent's?
 #
-# This is the fact promode's whole delivery design rests on (root CLAUDE.md): the
+# This is the fact opinionate's whole delivery design rests on (root CLAUDE.md): the
 # agent-knowledge graph is rooted at CLAUDE.md and "auto-loaded into every agent", which is
 # why subagent definitions carry no pointer to it — and why the orchestration brief must be
 # kept OUT of CLAUDE.md and delivered by a main-agent-gated hook instead. If CLAUDE.md

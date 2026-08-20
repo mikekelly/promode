@@ -4,7 +4,7 @@
 # WHY IT MATTERS: it is the other half of the brief-isolation question. Probe 03 asks whether
 # main-agent injection stays main-agent; this asks whether Codex offers the mirror channel —
 # a per-subagent injection point, matchable on agent_type. If it does, a Codex port of
-# promode's roster gets something Claude Code has no equivalent of: per-agent-type orientation
+# opinionate's roster gets something Claude Code has no equivalent of: per-agent-type orientation
 # delivered by the harness rather than baked into a definition file. If injected subagent
 # context also lands in the main session, the channel is a broadcast and cannot carry
 # role-scoped instructions at all.

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Is a large orientation file truncated before it reaches the session?
 #
-# Promode's own main-agent brief lives against a 10,000-character hook cap on Claude Code, and
+# Opinionate's own main-agent brief lives against a 10,000-character hook cap on Claude Code, and
 # M4 exists because exceeding that cap truncates SILENTLY — the tail vanishes and nothing says
 # so. Grok's two records disagree about whether the same hazard exists on its orientation
 # surface: the survey reports "loaded in full; there is no character cap and no truncation",
 # while the README bundled with THIS binary says "Each file is capped at 10,000 characters
-# (truncated with a warning if exceeded)". Same failure mode, opposite claims, and a promode
+# (truncated with a warning if exceeded)". Same failure mode, opposite claims, and an opinionate
 # knowledge-graph root is exactly the kind of file that grows past 10k without anyone
 # re-measuring.
 #
@@ -81,11 +81,11 @@ elif [ "${head_in:-0}" -eq 0 ]; then
     --evidence-file "$ev"
 elif [ "${tail_in:-0}" -gt 0 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "a $disk_bytes-byte orientation file was rendered into the session at $ctx_bytes characters with BOTH the first-line and last-line sentinels intact — no cap and no truncation at this size, so a promode knowledge-graph root does not face the brief's 10k hazard on this surface. The bundled README's '10,000 characters' cap is not what this binary does" \
+    --observed "a $disk_bytes-byte orientation file was rendered into the session at $ctx_bytes characters with BOTH the first-line and last-line sentinels intact — no cap and no truncation at this size, so an opinionate knowledge-graph root does not face the brief's 10k hazard on this surface. The bundled README's '10,000 characters' cap is not what this binary does" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: a $disk_bytes-byte orientation file reached the session as $ctx_bytes characters, with the first-line sentinel present and the LAST-line sentinel gone — the file is truncated before it is shown to the model. INFERRED: the same silent-tail-loss hazard M4 guards against on the Claude Code hook output applies to Grok orientation files, so anything promode writes to one needs a size check with the tail as its canary" \
+    --observed "OBSERVED: a $disk_bytes-byte orientation file reached the session as $ctx_bytes characters, with the first-line sentinel present and the LAST-line sentinel gone — the file is truncated before it is shown to the model. INFERRED: the same silent-tail-loss hazard M4 guards against on the Claude Code hook output applies to Grok orientation files, so anything opinionate writes to one needs a size check with the tail as its canary" \
     --procedure "Bisect the cap with a few file sizes to find the exact limit and whether the documented warning is emitted anywhere (stderr, the session events stream), then decide whether the knowledge-graph root needs splitting on this harness." \
     --evidence-file "$ev"
 fi

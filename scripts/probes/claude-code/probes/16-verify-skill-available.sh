@@ -61,7 +61,7 @@ if [ "$control" -eq 0 ]; then
 elif [ -n "$convention" ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
     --observed "OBSERVED: the binary contains a prompt string referring to a PROJECT-level verify skill at .claude/skills/verify/SKILL.md, and no extractable list of bundled skills exists to check against (the bundled-skill positive control hit, so the extraction itself works). INFERRED, NOT SHOWN: that 'verify' is therefore not bundled — the string is equally consistent with a bundled verify that a project can override, so this evidence cannot settle V6 either way. Do not record this as verified" \
-    --procedure "Open an interactive session and read the skills listing directly: is a bundled 'verify' offered in a project that has no .claude/skills/verify/SKILL.md? Only that answer should drive any change to V6 in plugins/promode/agents/verifier.md or the register." \
+    --procedure "Open an interactive session and read the skills listing directly: is a bundled 'verify' offered in a project that has no .claude/skills/verify/SKILL.md? Only that answer should drive any change to V6 in plugins/opinionate/agents/verifier.md or the register." \
     --evidence-file "$ev"
 elif [ "$target" -eq 1 ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \

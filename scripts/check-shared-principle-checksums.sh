@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Guardrail: the prompt blocks promode keeps BYTE-IDENTICAL across multiple agent defs must
+# Guardrail: the prompt blocks opinionate keeps BYTE-IDENTICAL across multiple agent defs must
 # actually stay byte-identical. The maintainer promise is "same prompt, different frontmatter":
 # several defs share a prompt body verbatim and differ only in their YAML frontmatter (model,
 # effort, description). Nothing but this check enforces it — a future edit that touched one
@@ -50,7 +50,7 @@
 # defaults to the plugin's agents dir. Exit 1 on any drift.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-AGENTS_DIR="${AGENTS_DIR:-$REPO/plugins/promode/agents}"
+AGENTS_DIR="${AGENTS_DIR:-$REPO/plugins/opinionate/agents}"
 
 fail=0
 

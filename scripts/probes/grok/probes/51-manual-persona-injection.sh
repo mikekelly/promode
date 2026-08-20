@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Personas: are they injected into a subagent's conversation as a `<system-reminder>`?
 #
-# Documented as a subagent-only behavioural overlay, and interesting to promode because it
+# Documented as a subagent-only behavioural overlay, and interesting to opinionate because it
 # would be a per-child instruction channel separate from both the orientation files (which
 # probe 03 shows reach every child) and the primary agent definition (which probe 04 shows
 # reaches none). Two facts make it hard to drive: the docs say the main agent does NOT pass a

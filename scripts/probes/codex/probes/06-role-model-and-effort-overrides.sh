@@ -2,7 +2,7 @@
 # Does a custom role's `model` / `model_reasoning_effort` actually change what the spawned
 # subagent runs on?
 #
-# WHY IT MATTERS: promode's roster IS a pre-baked model+effort ladder (O13), and it exists in
+# WHY IT MATTERS: opinionate's roster IS a pre-baked model+effort ladder (O13), and it exists in
 # that shape only because Claude Code refuses a per-dispatch effort — a passed `effort` is
 # accepted and silently discarded (O45), so each rung has to be a named definition. Whether
 # Codex has the same constraint decides whether a Codex port needs a roster of role files at

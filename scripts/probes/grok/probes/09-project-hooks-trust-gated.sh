@@ -2,7 +2,7 @@
 # Do project-local hooks run before the project is trusted — and can that trust be granted
 # non-interactively?
 #
-# Any promode-for-Grok install that ships a hook ships it inside the repo, so this decides
+# Any opinionate-for-Grok install that ships a hook ships it inside the repo, so this decides
 # whether that hook does anything on a fresh clone. It is also a live foot-gun for this
 # suite: an untrusted project's hooks are skipped SILENTLY, so a probe whose recorder never
 # fires looks exactly like a harness that never fired the event. (Not hypothetical — it
@@ -91,7 +91,7 @@ elif [ "$b_fired" -le 0 ]; then
     --evidence-file "$ev"
 elif [ "$a_fired" -eq 0 ] && [ "$flag_exists" -eq 1 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "the same project-local hook fired $b_fired time(s) once trust was granted and never once without it, and the grant is scriptable: --trust is accepted by this binary (a trusted_folders.toml entry in the grok home, keyed on the CANONICAL project path, is the equivalent file-based route this suite uses). A repo-shipped Grok hook is inert until a trust act, so no promode install may assume one runs on first clone" \
+    --observed "the same project-local hook fired $b_fired time(s) once trust was granted and never once without it, and the grant is scriptable: --trust is accepted by this binary (a trusted_folders.toml entry in the grok home, keyed on the CANONICAL project path, is the equivalent file-based route this suite uses). A repo-shipped Grok hook is inert until a trust act, so no opinionate install may assume one runs on first clone" \
     --evidence-file "$ev"
 elif [ "$a_fired" -eq 0 ]; then
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \

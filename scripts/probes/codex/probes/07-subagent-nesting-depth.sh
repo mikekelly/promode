@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Can a Codex subagent spawn its own subagent — is nesting deeper than one level real?
 #
-# WHY IT MATTERS: promode's auditor fans out parallel assessors from inside a subagent, and
+# WHY IT MATTERS: opinionate's auditor fans out parallel assessors from inside a subagent, and
 # that whole pattern rests on a nested-dispatch capability that Claude Code was probed for
 # explicitly (probe P1 in the register's harness-pinned block, plus the observation that the
 # children's notifications bubble to the root session, which is why in-subagent fan-out must

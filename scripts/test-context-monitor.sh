@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fixture tests for plugins/promode/hooks/context-monitor.sh (the production
+# Fixture tests for plugins/opinionate/hooks/context-monitor.sh (the production
 # main-agent context-pressure advisory Stop hook).
 #
 # Testable here (and only here): the PURE logic — occupancy %, band boundaries,
@@ -21,7 +21,7 @@
 # calibrated to the code. Self-contained temp fixtures. Run directly.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT="$DIR/../plugins/promode/hooks/context-monitor.sh"
+SCRIPT="$DIR/../plugins/opinionate/hooks/context-monitor.sh"
 
 fail=0
 pass=0
@@ -82,7 +82,7 @@ CTX_BANDS=("${_saved_bands[@]}")
 
 # User-ratified wording: ONE neutral factual line for every non-floor band —
 # only the fact (the %), no urgency clauses. Escalation is carried by the number.
-UNIFORM="promode context-monitor: context ~%s%% of the window."
+UNIFORM="opinionate context-monitor: context ~%s%% of the window."
 eq "message uniform at 46.5" "$(printf "$UNIFORM" 46.5)" "$(band_message 46.5)"
 eq "message uniform at 58.0" "$(printf "$UNIFORM" 58.0)" "$(band_message 58.0)"
 eq "message uniform at 82.0" "$(printf "$UNIFORM" 82.0)" "$(band_message 82.0)"

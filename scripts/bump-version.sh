@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Bump the promode plugin version. The version lives in ONE place:
-# plugins/promode/.claude-plugin/plugin.json. (marketplace.json carries no version,
+# Bump the opinionate plugin version. The version lives in ONE place:
+# plugins/opinionate/.claude-plugin/plugin.json. (marketplace.json carries no version,
 # so there is nothing to keep in sync.) See runbooks/cut-a-release.md for the full
 # procedure — this script only edits the file; you stage/commit/push the bump alongside
 # the change it ships with.
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$REPO/plugins/promode/.claude-plugin/plugin.json"
+PLUGIN_JSON="$REPO/plugins/opinionate/.claude-plugin/plugin.json"
 
 new="${1:-}"
 if [ -z "$new" ]; then
@@ -34,5 +34,5 @@ sed -E "s/(\"version\": *\")[^\"]+(\")/\1$new\2/" "$PLUGIN_JSON" > "$tmp"
 mv "$tmp" "$PLUGIN_JSON"
 
 echo "✓ bumped version: $old -> $new"
-echo "  edited: plugins/promode/.claude-plugin/plugin.json"
+echo "  edited: plugins/opinionate/.claude-plugin/plugin.json"
 echo "  next: commit this alongside the change it ships (see runbooks/cut-a-release.md), then push"

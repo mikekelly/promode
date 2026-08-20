@@ -2,7 +2,7 @@
 # When a dispatch says nothing about it, does the Agent tool run in the BACKGROUND and wake
 # the caller with a notification?
 #
-# O4. Fire-and-forget is promode's default delegation protocol — never pass
+# O4. Fire-and-forget is opinionate's default delegation protocol — never pass
 # run_in_background: false, end the turn, let the notification wake you — and the whole
 # parallelism story rests on the harness treating background as the default rather than as
 # an opt-in the orchestrator must remember. If the default flipped to synchronous, every

@@ -2,7 +2,7 @@
 # Does an agent definition's frontmatter still carry `model:` (including `inherit`) and
 # `effort:` — the two fields the whole pre-baked roster is expressed in?
 #
-# O13/O45(c)/O39. Every rung in plugins/promode/agents/ is nothing but a `model:`+`effort:`
+# O13/O45(c)/O39. Every rung in plugins/opinionate/agents/ is nothing but a `model:`+`effort:`
 # pair attached to a body, and the three C-suite drafting seats plus elite-worker use
 # `model: inherit` specifically so crucial judgement runs at whatever tier the user is
 # paying for and never above their chosen ceiling. If `inherit` stopped resolving to the

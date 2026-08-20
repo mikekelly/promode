@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Guardrail: every capped output string a promode hook can emit
+# Guardrail: every capped output string an opinionate hook can emit
 # (additionalContext, systemMessage, plain stdout) must stay under Claude Code's
 # 10,000-character hook-output cap. Over the cap, Claude Code replaces the output
 # with a truncated preview + file path, silently dropping the tail — e.g. the
@@ -11,13 +11,13 @@
 # when the brief (or any hook output) grows. Requires jq. Exit 1 on violation.
 #
 # The CAP applies to EVERY command hook. The non-empty-additionalContext rule
-# applies ONLY to BRIEF-DELIVERY hooks (args reference PROMODE_MAIN_AGENT.md):
+# applies ONLY to BRIEF-DELIVERY hooks (args reference OPINIONATE_MAIN_AGENT.md):
 # other hooks (e.g. the Stop context-monitor) are legitimately silent on a
 # synthetic no-transcript stdin, so empty output from them is not a failure.
 set -uo pipefail
 CAP=10000
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/plugins/promode"
+PLUGIN_ROOT="$REPO/plugins/opinionate"
 HOOKS="$PLUGIN_ROOT/hooks/hooks.json"
 STDIN='{"source":"startup","hook_event_name":"SessionStart"}'   # main agent (no agent_id)
 fail=0; checked=0
@@ -32,7 +32,7 @@ while IFS=$'\t' read -r event command argsjson; do
   out="$(printf '%s' "$STDIN" | CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" "$cmd" "${args[@]}" 2>/dev/null)"
   checked=$((checked + 1))
   is_brief=0
-  printf '%s' "$argsjson" | grep -q 'PROMODE_MAIN_AGENT.md' && is_brief=1
+  printf '%s' "$argsjson" | grep -q 'OPINIONATE_MAIN_AGENT.md' && is_brief=1
   if printf '%s' "$out" | jq -e . >/dev/null 2>&1; then
     ac=$(printf '%s' "$out" | jq -r '(.hookSpecificOutput.additionalContext // "") | length')
     sm=$(printf '%s' "$out" | jq -r '(.systemMessage // "") | length')

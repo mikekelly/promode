@@ -4,7 +4,7 @@
 #
 # O45(a)+(b), and the entire reason the roster is a set of nineteen pre-baked defs rather
 # than three defs plus a dispatch-time dial: if effort could be set per call, most of the
-# model+effort rungs in plugins/promode/agents/ would be redundant. Fact (b) is the sharper
+# model+effort rungs in plugins/opinionate/agents/ would be redundant. Fact (b) is the sharper
 # one — a silently-discarded parameter means a dispatch that *looks* like it raised effort
 # runs at the def's level with no signal at all.
 #

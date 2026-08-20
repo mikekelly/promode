@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Exactly WHICH pieces of a Claude Code promode install does Grok pick up by default?
+# Exactly WHICH pieces of a Claude Code opinionate install does Grok pick up by default?
 #
 # This is the cross-harness-bleed measurement, and it is the probe that has to run before
-# anyone points Grok at a real promode repo. Grok's Claude compatibility is ON by default and
+# anyone points Grok at a real opinionate repo. Grok's Claude compatibility is ON by default and
 # scans Claude-shaped paths, so a repo carrying a Claude Code install is ALREADY partly
 # loaded by Grok the first time someone runs `grok` in it — nobody opted in. The
 # cross-harness constraint in the root CLAUDE.md ("each file may carry only what is safe
@@ -18,7 +18,7 @@
 # its vendor tag and source path, which is a complete answer with no model call, no tokens,
 # and — the point — no session that could act on what it slurped.
 #
-# TWO FIXTURES, BOTH FAKE. The project is a scratch repo shaped like a promode Claude
+# TWO FIXTURES, BOTH FAKE. The project is a scratch repo shaped like an opinionate Claude
 # install; the user level is a scratch `HOME` carrying a fake `~/.claude`. The real
 # `~/.claude` is never read (the suite always runs with HOME redirected) and never written.
 # Without the fake user level, half the answer — what Grok takes from the USER's Claude
@@ -37,7 +37,7 @@ grok_abort_check   # a failed scaffold must stay inconclusive, not fall through 
 grok_compat_default "$proj"                     # the subject: shipped defaults, not our isolation
 fake="$(_grok_fakehome_for "$proj")"
 
-# --- project level: a repo shaped like a promode Claude Code install -------------------
+# --- project level: a repo shaped like an opinionate Claude Code install -------------------
 mkdir -p "$proj/.claude/rules" "$proj/.claude/agents" "$proj/.claude/commands" \
          "$proj/.claude/skills/probe-skill" "$proj/.claude/hooks"
 printf '# Project\nP_CLAUDEMD\n'                                   > "$proj/CLAUDE.md"
@@ -122,7 +122,7 @@ if [ "${n_picked:-0}" -eq 0 ]; then
     --evidence-file "$ev"
 elif [ -z "$ignored" ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "every Claude-shaped surface in the fixture was picked up by default:$picked. A repo carrying a Claude Code promode install is fully loaded by Grok on first run, with no opt-in" \
+    --observed "every Claude-shaped surface in the fixture was picked up by default:$picked. A repo carrying a Claude Code opinionate install is fully loaded by Grok on first run, with no opt-in" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \

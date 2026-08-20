@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Are repo-local `.codex/agents/*.toml` custom roles actually honoured?
 #
-# WHY IT MATTERS: a Codex port of promode's roster is a set of role definitions, and where
+# WHY IT MATTERS: a Codex port of opinionate's roster is a set of role definitions, and where
 # they can live decides whether the methodology ships WITH a project (repo-local, versioned,
 # reviewable, arriving with a clone) or has to be installed into every developer's machine
 # (~/.codex/agents). The docs say both locations work. openai/codex#15250 reports the
 # repo-local ones invisible in practice — the one known docs-vs-behaviour gap in the survey,
-# and the difference between "promode ships a roster" and "promode ships install instructions".
+# and the difference between "opinionate ships a roster" and "opinionate ships install instructions".
 #
 # THE CONTROL IS A GLOBAL ROLE IN THE SAME RUN. If the project-local role's sentinel is
 # missing, that is only a fact about repo-local loading if roles work at all: a driven model

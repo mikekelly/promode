@@ -2,7 +2,7 @@
 # Probe P4: plugin commands stay model-visible and model-invocable — they share the merged
 # listing and Skill-tool machinery with skills — so moving a capability from skills/ to
 # commands/ changes the convention, not the description tax. That residual tax is bought
-# deliberately for /promode:handoff's proactive trigger.
+# deliberately for /opinionate:handoff's proactive trigger.
 #
 # Recorded as manual-only so the harness-pinned inventory stays COMPLETE. A fact that cannot
 # be scripted is still a fact that must be re-checked on every harness upgrade; dropping it

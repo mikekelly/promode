@@ -1,7 +1,7 @@
 # Runbook: Add a new subagent
 
 What this is: the complete checklist of files to touch when adding a phase-specific subagent to
-promode. A subagent is listed in **two** places besides its own definition; miss one and it is
+opinionate. A subagent is listed in **two** places besides its own definition; miss one and it is
 either undiscoverable or undelegated.
 
 ## Why these places
@@ -14,7 +14,7 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
 
 ## Checklist (touch all of these)
 
-1. **Create the definition** — `plugins/promode/agents/<name>.md`.
+1. **Create the definition** — `plugins/opinionate/agents/<name>.md`.
    - YAML frontmatter: `name`, `description`, `model` (e.g. `sonnet` for routine work; `inherit` for hard/judgement-heavy work — never name the top-tier model, it goes stale), and `effort`
      (`low|medium|high|xhigh|max` or an integer; omit for Haiku models, which have no effort control).
    - **`effort` MUST be pinned here, in the frontmatter — it is the *only* lever that works.** The
@@ -31,9 +31,9 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
      silently diverges is drift the check exists to catch.
    - Body carries the agent's own methodology (it gets nothing from `CLAUDE.md`'s methodology — see
      the existing agents for the section shape: §reporting, §your-role, principles, etc.).
-   - Match an existing sibling in `plugins/promode/agents/` for structure.
+   - Match an existing sibling in `plugins/opinionate/agents/` for structure.
 
-2. **Brief — §delegation-map** — `plugins/promode/PROMODE_MAIN_AGENT.md`.
+2. **Brief — §delegation-map** — `plugins/opinionate/OPINIONATE_MAIN_AGENT.md`.
    - Add a routing line under §delegation-map. This is the load-bearing one — it is how the main
      agent learns to delegate to the agent. Without it the agent is defined but never dispatched.
      (The brief carries no agent *table*; routing is the map. The descriptive mirrors live in
@@ -43,7 +43,7 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
      chunk count in `hooks.json`). See [verify-hook-delivery.md](verify-hook-delivery.md).
 
 3. **`README.md` agent table** — the human-facing doc.
-   - Add a row to the `| Agent | Job |` table, plain register, no `promode:` prefix (README omits it).
+   - Add a row to the `| Agent | Job |` table, plain register, no `opinionate:` prefix (README omits it).
 
 ## Verify
 
@@ -53,5 +53,5 @@ it reaches the main agent via the SessionStart hook, and the main agent delegate
 
 ## See also
 
-- Existing agents: `plugins/promode/agents/`
+- Existing agents: `plugins/opinionate/agents/`
 - Hub: [`RUNBOOKS.md`](../RUNBOOKS.md)

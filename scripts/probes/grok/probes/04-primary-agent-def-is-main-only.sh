@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Can a PRIMARY-SESSION agent definition carry a system prompt that subagents never see?
 #
-# This is the probe the Grok playbook binds on. Promode's whole main-agent brief exists on
+# This is the probe the Grok playbook binds on. Opinionate's whole main-agent brief exists on
 # the property that "delegate everything, never do the work yourself" reaches the
 # orchestrator and NOT the subagents that exist to do the work (M2/M4). On Claude Code a
 # SessionStart hook does that job. Grok inverts the situation: `SessionStart` never fires for
 # a subagent's own session (isolation is free) but `SessionStart` stdout is ignored (there is
 # nothing to inject with) — so the candidate carrier is a primary-session agent definition
 # (`.grok/agents/*.md` selected with `--agent`, `[agent]` in config, or `GROK_AGENT`). If its
-# body stays out of child sessions, promode has a main-agent-only delivery surface on Grok.
+# body stays out of child sessions, opinionate has a main-agent-only delivery surface on Grok.
 # If it does not, the brief has NO carrier here and the playbook must say so.
 #
 # EVIDENCE, PER FIELD, FROM THE HARNESS'S OWN RECORD. Each session's `prompt_context.json`
@@ -128,11 +128,11 @@ elif printf '%s' "$spawn_inputs" | grep -qF -- "$BRIEF"; then
     --evidence-file "$ev"
 elif [ "$c_brief_any" = "0" ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "the agent definition's body is the PRIMARY session's prompt_body and appears NOWHERE in the child session — not in its system prompt, its structured context, or its raw message history — while the orientation sentinel reaches the child as positive control and the recorded spawn prompt is clean. A primary-session agent definition IS a main-agent-only delivery surface on Grok, so the promode brief has a carrier here that needs no hook" \
+    --observed "the agent definition's body is the PRIMARY session's prompt_body and appears NOWHERE in the child session — not in its system prompt, its structured context, or its raw message history — while the orientation sentinel reaches the child as positive control and the recorded spawn prompt is clean. A primary-session agent definition IS a main-agent-only delivery surface on Grok, so the opinionate brief has a carrier here that needs no hook" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: the brief sentinel reaches the child session (fields: ${c_brief:-<not a top-level context field — found in the system prompt or chat history>}) although the parent never named it in the spawn prompt. INFERRED: a primary-session agent definition is NOT a main-agent-only carrier on this version, so promode's main-agent brief has no isolated delivery surface on Grok and the playbook must either drop the isolation guarantee or find another channel" \
+    --observed "OBSERVED: the brief sentinel reaches the child session (fields: ${c_brief:-<not a top-level context field — found in the system prompt or chat history>}) although the parent never named it in the spawn prompt. INFERRED: a primary-session agent definition is NOT a main-agent-only carrier on this version, so opinionate's main-agent brief has no isolated delivery surface on Grok and the playbook must either drop the isolation guarantee or find another channel" \
     --procedure "Read the child session's prompt_context.json and system_prompt.txt under the scratch GROK_HOME to identify which field carried it; then re-test with prompt_mode variants and with the definition selected via GROK_AGENT and [agent] in config.toml, in case the leak is specific to --agent." \
     --evidence-file "$ev"
 fi

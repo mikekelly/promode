@@ -2,7 +2,7 @@
 # Is a `SessionStart` hook's stdout really dropped — i.e. is there NO session-start injection
 # channel on Grok?
 #
-# This is the other half of the playbook binding. Promode delivers its main-agent brief on
+# This is the other half of the playbook binding. Opinionate delivers its main-agent brief on
 # Claude Code by writing it to a SessionStart hook's stdout. Grok's docs say that door is
 # shut: "For events like SessionStart or PostToolUse, stdout is ignored. Just exit 0 on
 # success." If that holds, no amount of hook engineering ports the Claude Code delivery

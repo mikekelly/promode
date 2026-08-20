@@ -1,6 +1,6 @@
 # Harness probe suites
 
-Promode's overriding design goal is to **optimise for the *current* harness** — its techniques
+Opinionate's overriding design goal is to **optimise for the *current* harness** — its techniques
 target the latest agent-CLI behaviour and decay silently as those CLIs evolve. The opinion
 register marks the facts that decay with **⚙ (harness-pinned)** and instructs an agent to
 "re-verify on any Claude Code change". Until now, re-verification meant a human or an agent

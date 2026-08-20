@@ -1,11 +1,11 @@
 # Runbooks
 
-This is the runbook hub for the promode repo — the single node, reachable in one hop from
+This is the runbook hub for the opinionate repo — the single node, reachable in one hop from
 [`CLAUDE.md`](CLAUDE.md), that links to every repeatable operational procedure. Each runbook
 crystallises a recurring how-to that previously lived only in commit history or heads, so a future
 agent reaches it from the knowledge-graph root instead of rediscovering it. Where a procedure can be
 automated, the runbook defers to a script and links to it (per the agent-knowledge conventions in
-`plugins/promode/docs/agent-knowledge-wiki.md`).
+`plugins/opinionate/docs/agent-knowledge-wiki.md`).
 
 Each runbook is a separate file under [`runbooks/`](runbooks/) — kept apart so each stays
 cold-readable and states one idea in one home.

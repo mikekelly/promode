@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Does `${CLAUDE_PLUGIN_ROOT}` expand inside a plugin AGENT definition's body?
 #
-# Probe P5, and the mechanism the routed-docs architecture is built on. Promode ships no
+# Probe P5, and the mechanism the routed-docs architecture is built on. Opinionate ships no
 # skills by design (M5), so every cross-cutting mechanics doc — the operator-seam doctrine,
 # reference conformance, Gherkin style, the ten marketing docs — reaches an agent as a
 # def-directed conditional read of a ${CLAUDE_PLUGIN_ROOT} path, and the transcript

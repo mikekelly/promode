@@ -2,7 +2,7 @@
 # What is the WORKING frontmatter contract for a `.grok/agents/*.md` definition?
 #
 # Grok's user guide has no agent-definition page (survey §2: "the frontmatter schema is only
-# visible through examples"), and every promode agent on Grok would be one of these files —
+# visible through examples"), and every opinionate agent on Grok would be one of these files —
 # so a playbook that guesses a key name ships agents whose model, tools or context are not
 # what the file says. Two properties decide how dangerous that is, and both are measured
 # here:
@@ -132,7 +132,7 @@ elif [ "$ctl" != "yes" ]; then
     --evidence-file "$ev"
 elif [ "$snake" = "no" ] && [ "$camel" = "yes" ] && [ "$bogus_loaded" -eq 1 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "the bundled definitions' snake_case spelling is the parsed one and nothing validates the rest: agents_md:false removed the orientation file from that child's own context, the camelCase agentsMd:false had no effect (its child kept the file, like the control), and definitions carrying an unknown field and an invalid enum value both loaded without a warning. A mis-spelled key fails SILENTLY, so any promode agent-definition contract has to be pinned behaviourally rather than trusted to the CLI" \
+    --observed "the bundled definitions' snake_case spelling is the parsed one and nothing validates the rest: agents_md:false removed the orientation file from that child's own context, the camelCase agentsMd:false had no effect (its child kept the file, like the control), and definitions carrying an unknown field and an invalid enum value both loaded without a warning. A mis-spelled key fails SILENTLY, so any opinionate agent-definition contract has to be pinned behaviourally rather than trusted to the CLI" \
     --evidence-file "$ev"
 elif [ "$camel" = "no" ] && [ "$camel_true" = "yes" ] && [ "$snake" = "yes" ]; then
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \

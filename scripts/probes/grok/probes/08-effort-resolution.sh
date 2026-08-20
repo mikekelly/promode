@@ -2,10 +2,10 @@
 # Where does a subagent's REASONING EFFORT come from — the parent session, or its own agent
 # definition?
 #
-# Promode's roster is a pre-baked model+effort ladder (O13), and it exists in that shape
+# Opinionate's roster is a pre-baked model+effort ladder (O13), and it exists in that shape
 # because of a harness fact: on Claude Code effort can only be set per DEFINITION — a
 # per-dispatch effort is accepted and silently discarded (O45). Whether Grok has the same
-# constraint decides whether a promode-for-Grok roster needs the same named-rung design or
+# constraint decides whether an opinionate-for-Grok roster needs the same named-rung design or
 # could set effort at spawn time. So the question here is not "what is the default", it is
 # "can a definition pin it, and does a child otherwise inherit".
 #
@@ -113,11 +113,11 @@ elif [ "$p_effort" != "low" ] || [ "$inherit" != "low" ]; then
     --evidence-file "$ev"
 elif [ -n "$pinned" ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "effort resolves parent-then-definition, and a definition CAN pin it: the primary ran at low, the un-pinned child inherited low (control), and the child whose definition set high recorded high — the working key being $pinned (the other spelling did not take effect). A promode-for-Grok roster can pre-bake effort rungs as agent definitions exactly as O13 does on Claude Code. NOT MEASURED: the model half of the ladder — this account is entitled to a single model, so no model override could be distinguished from the default (see the manual probe)" \
+    --observed "effort resolves parent-then-definition, and a definition CAN pin it: the primary ran at low, the un-pinned child inherited low (control), and the child whose definition set high recorded high — the working key being $pinned (the other spelling did not take effect). An opinionate-for-Grok roster can pre-bake effort rungs as agent definitions exactly as O13 does on Claude Code. NOT MEASURED: the model half of the ladder — this account is entitled to a single model, so no model override could be distinguished from the default (see the manual probe)" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: children inherit the parent's effort (primary low → un-pinned child low, control held), but NEITHER spelling of an effort key in the agent definition changed it (reasoning_effort→$snake, reasoningEffort→$camel). INFERRED: on this version an agent definition cannot pin reasoning effort, so a Grok roster cannot pre-bake effort rungs the way promode's Claude Code roster does — effort would have to be set per session at invocation, which is a materially different orchestration design" \
+    --observed "OBSERVED: children inherit the parent's effort (primary low → un-pinned child low, control held), but NEITHER spelling of an effort key in the agent definition changed it (reasoning_effort→$snake, reasoningEffort→$camel). INFERRED: on this version an agent definition cannot pin reasoning effort, so a Grok roster cannot pre-bake effort rungs the way opinionate's Claude Code roster does — effort would have to be set per session at invocation, which is a materially different orchestration design" \
     --procedure "Try the remaining surfaces one at a time — [subagents.roles.<name>] reasoning_effort in the scratch config.toml, a .grok/roles/*.toml file, and a persona's reasoning_effort — reading each child's summary.json for the recorded value." \
     --evidence-file "$ev"
 fi

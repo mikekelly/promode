@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Can a subagent spawn a subagent of its own?
 #
-# Promode's auditor fans out parallel assessors from inside a subagent, and that design rests
+# Opinionate's auditor fans out parallel assessors from inside a subagent, and that design rests
 # on a probed Claude Code fact (register probe P1: "a plugin subagent's tool set includes
 # Agent — nested main → plugin-agent → plugin-agent fan-out works"). Grok documents the
 # opposite: "the maximum nesting depth is one. If a subagent calls spawn_subagent, the call
@@ -114,7 +114,7 @@ elif [ -z "$(printf '%s' "$child_msg" | tr -d '[:space:]')" ]; then
     --evidence-file "$ev"
 elif [ "$spawn_from_child" -eq 0 ] && [ "${n_children:-0}" -le 1 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "nesting is capped at one: the primary's spawn was recorded (control), exactly one subagent session exists, and no spawn_subagent call was ever recorded from the child's session id. The blocking mechanism: $mechanism. An auditor-style agent that fans out from INSIDE a subagent — promode's AUD design on Claude Code — cannot be ported to Grok unchanged; the fan-out has to sit with the orchestrator" \
+    --observed "nesting is capped at one: the primary's spawn was recorded (control), exactly one subagent session exists, and no spawn_subagent call was ever recorded from the child's session id. The blocking mechanism: $mechanism. An auditor-style agent that fans out from INSIDE a subagent — opinionate's AUD design on Claude Code — cannot be ported to Grok unchanged; the fan-out has to sit with the orchestrator" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \

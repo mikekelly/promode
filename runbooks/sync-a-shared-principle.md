@@ -1,7 +1,7 @@
 # Runbook: Sync a shared principle across its homes
 
 What this is: how to change a methodology principle without leaving any of its copies inconsistent.
-Promode keeps a principle in **multiple homes by design** — the brief plus every agent definition
+Opinionate keeps a principle in **multiple homes by design** — the brief plus every agent definition
 that carries it (the TDD block alone lives in three) — change one copy, you must change them all.
 
 ## Why multiple homes (don't "fix" this by centralising)
@@ -11,10 +11,10 @@ This is deliberate, stated in `CLAUDE.md` ("Principles live in two places by des
 several agent homes) and in the brief's design notes:
 
 - The **main agent** gets principles from the hook-delivered brief
-  (`plugins/promode/PROMODE_MAIN_AGENT.md`, §principles and the surrounding decision sections).
+  (`plugins/opinionate/OPINIONATE_MAIN_AGENT.md`, §principles and the surrounding decision sections).
   It must be self-contained because a pointer may not be read.
 - **Subagents** get nothing from the brief or `CLAUDE.md` methodology — each carries its own
-  methodology inline in its definition (`plugins/promode/agents/*.md`).
+  methodology inline in its definition (`plugins/opinionate/agents/*.md`).
 
 So a shared principle (TDD non-negotiable, evidence over assumptions, crystallise discovery into
 determinism, the operator-seam test strategy, runbooks/knowledge capture) is intentionally
@@ -27,12 +27,12 @@ ruling, 2026-07-02, after a prompt-corpus review proposed exactly that dedup.)
 
 ## Which files hold which principles
 
-- **Brief** — `plugins/promode/PROMODE_MAIN_AGENT.md`: §principles, plus the decision sections
+- **Brief** — `plugins/opinionate/OPINIONATE_MAIN_AGENT.md`: §principles, plus the decision sections
   (§test-strategy, §after-action-review runbook/knowledge rules, §feature-knowledge-base).
-- **Subagents** — the relevant `plugins/promode/agents/*.md`. Shared-principle text (TDD / evidence /
+- **Subagents** — the relevant `plugins/opinionate/agents/*.md`. Shared-principle text (TDD / evidence /
   operator-seam / crystallise / behavioural-authority) lives across the engineer rungs, the CTO, and
   the review/debug/verify/env agents. (Re-grep before editing — `grep -ln 'TDD\|operator seam\|Crystallise\|Evidence over assumptions'
-  plugins/promode/agents/*.md` — definitions drift.)
+  plugins/opinionate/agents/*.md` — definitions drift.)
 
 ### Byte-identical families — enforced by a script, not eyeballed
 
@@ -89,7 +89,7 @@ awk -v h='Reporting' '
       else if (lvl <= plvl) { p = 0 }
     }
     if (p) print
-  }' plugins/promode/agents/gui-driver.md \
+  }' plugins/opinionate/agents/gui-driver.md \
 | awk '/^[[:space:]]*$/ { buf = buf $0 "\n"; next } { printf "%s", buf; buf = ""; print }' \
 | shasum -a 256
 ````
@@ -130,9 +130,9 @@ with no TDD block at all, and the old fast-worker's behavioural-authority slot i
 
 Commit **`510b071`** ("Mirror methodology into working agents: runbooks, audit-as-a-lens") is the
 canonical principle-sync: it introduced the *runbook* principle and updated **both** homes in one
-commit — the brief (`PROMODE_MAIN_AGENT.md`), the producing agent definitions
+commit — the brief (`OPINIONATE_MAIN_AGENT.md`), the producing agent definitions
 (then `implementer.md` — since split into the engineer rungs `senior-engineer.md` + `mid-level-engineer.md` — plus `debugger.md`, `environment-manager.md`, `verifier.md`), **and** the audit
-lens that checks for it (then a skill; the audit now lives in `plugins/promode/agents/auditor.md`) —
+lens that checks for it (then a skill; the audit now lives in `plugins/opinionate/agents/auditor.md`) —
 so the audit lens and every working agent agreed. Note it also bumped the
 version in the same commit (see [cut-a-release.md](cut-a-release.md)).
 
@@ -146,7 +146,7 @@ version in the same commit (see [cut-a-release.md](cut-a-release.md)).
    §reporting, §behavioural-authority, §test-driven-development), re-run
    `./scripts/check-shared-principle-checksums.sh` and fix any drift before committing — it fails CI
    otherwise. This is the deterministic replacement for eyeballing the copies.
-5. If the auditor (`plugins/promode/agents/auditor.md`) has a dimension that checks this principle,
+5. If the auditor (`plugins/opinionate/agents/auditor.md`) has a dimension that checks this principle,
    update it too (as `510b071` did with the audit lens of its day) so auditing and doing stay consistent.
 6. If you edited the brief, re-run `./scripts/check-hooks.sh` — see
    [verify-hook-delivery.md](verify-hook-delivery.md).

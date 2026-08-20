@@ -2,7 +2,7 @@
 # `--agents <JSON>`: do inline subagent definitions passed on the command line take effect?
 #
 # It matters for the install route rather than for the methodology: an inline definition would
-# let a promode-for-Grok playbook demonstrate an agent without writing files into the user's
+# let an opinionate-for-Grok playbook demonstrate an agent without writing files into the user's
 # repo first, and it is the shape a CI or scripted invocation would use.
 #
 # WHAT IS ALREADY ESTABLISHED, at zero cost, by argument parsing alone (recorded here so the
@@ -16,7 +16,7 @@
 # persisted context for the inline prompt — and the key names inside the JSON are undocumented
 # (probe 07 shows the file-based frontmatter is parsed in a spelling the vendor's own bundled
 # definitions do not use, so guessing the inline schema is not safe). A probe that spawned a
-# type the harness silently did not know would report a divergence about promode's guess, not
+# type the harness silently did not know would report a divergence about opinionate's guess, not
 # about the harness.
 set -uo pipefail
 . "$PROBE_LIB"

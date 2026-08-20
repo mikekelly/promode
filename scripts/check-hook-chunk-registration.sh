@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Guardrail: the chunked brief must be FULLY registered. The brief is split at
-# `<!-- CHUNK -->` marker lines in PROMODE_MAIN_AGENT.md into N = (markers + 1) chunks,
+# `<!-- CHUNK -->` marker lines in OPINIONATE_MAIN_AGENT.md into N = (markers + 1) chunks,
 # and hooks.json must register the delivery hook once per chunk (arg = 1..N) in EVERY
 # matcher that delivers the brief. If a marker is added but the new chunk isn't
 # registered, the tail is silently dropped on delivery — and the size guardrail still
@@ -8,9 +8,9 @@
 # blind spot. Requires jq. Exit 1 on violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/plugins/promode"
+PLUGIN_ROOT="$REPO/plugins/opinionate"
 HOOKS="$PLUGIN_ROOT/hooks/hooks.json"
-BRIEF="$PLUGIN_ROOT/PROMODE_MAIN_AGENT.md"
+BRIEF="$PLUGIN_ROOT/OPINIONATE_MAIN_AGENT.md"
 fail=0
 
 [ -f "$HOOKS" ] || { echo "no hooks.json — nothing to check ($HOOKS)"; exit 0; }
@@ -26,7 +26,7 @@ echo "brief has $markers chunk marker(s) -> expects chunks 1..$expected"
 while IFS=$'\t' read -r matcher chunk; do
   [ -n "$matcher" ] || continue
   printf '%s\t%s\n' "$matcher" "$chunk"
-done < <(jq -r --arg brief "PROMODE_MAIN_AGENT.md" '
+done < <(jq -r --arg brief "OPINIONATE_MAIN_AGENT.md" '
   .hooks.SessionStart[]? as $m
   | $m.hooks[]?
   | select(.type == "command")
@@ -57,7 +57,7 @@ echo
 if [ "$fail" -ne 0 ]; then
   echo "✗ chunk registration incomplete — part of the brief will be silently dropped on delivery."
   echo "  Fix: register the delivery hook for every chunk 1..$expected in each matcher in hooks.json,"
-  echo "  or adjust the <!-- CHUNK --> markers in PROMODE_MAIN_AGENT.md to match."
+  echo "  or adjust the <!-- CHUNK --> markers in OPINIONATE_MAIN_AGENT.md to match."
   exit 1
 fi
 echo "✓ all matchers register every chunk 1..$expected"

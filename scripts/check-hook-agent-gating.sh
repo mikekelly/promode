@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Guardrail: the main-agent brief must reach the MAIN agent only, never a subagent.
-# The delivery hook (plugins/promode/hooks/promode-main-context.sh) exits silently when
+# The delivery hook (plugins/opinionate/hooks/opinionate-main-context.sh) exits silently when
 # stdin carries an "agent_id" field, which Claude Code includes on a SUBAGENT hook call
 # and omits for the main agent.
 #
@@ -9,7 +9,7 @@
 # STRUCTURAL, not filtered. SessionStart never fires for a subagent's own session at all
 # (measured across the four documented sources AND a ".*" wildcard matcher with a holding
 # positive control, with the recorder proven reachable from inside the subagent session);
-# the subagent-scoped event is SubagentStart, carrying agent_id/agent_type, and promode
+# the subagent-scoped event is SubagentStart, carrying agent_id/agent_type, and opinionate
 # registers no hook on it. So the gate below describes a filter this version never
 # exercises.
 #
@@ -21,7 +21,7 @@
 #   - stdin WITH "agent_id"    -> empty output (brief withheld)
 #   - stdin WITHOUT "agent_id" -> non-empty brief output
 #
-# SCOPE: only BRIEF-DELIVERY hooks (those whose args reference PROMODE_MAIN_AGENT.md),
+# SCOPE: only BRIEF-DELIVERY hooks (those whose args reference OPINIONATE_MAIN_AGENT.md),
 # mirroring check-hook-chunk-registration.sh. Other command hooks (e.g. the Stop
 # context-monitor) do not deliver the brief and are legitimately silent on a synthetic
 # no-transcript main stdin — the brief-delivery contract does not apply to them. Their
@@ -30,7 +30,7 @@
 # violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/plugins/promode"
+PLUGIN_ROOT="$REPO/plugins/opinionate"
 HOOKS="$PLUGIN_ROOT/hooks/hooks.json"
 MAIN_STDIN='{"source":"startup","hook_event_name":"SessionStart"}'
 SUB_STDIN='{"source":"startup","hook_event_name":"SessionStart","agent_id":"abc123"}'
@@ -67,7 +67,7 @@ while IFS=$'\t' read -r event command argsjson; do
 done < <(jq -r '
   .hooks | to_entries[] as $e | $e.value[]? as $entry | $entry.hooks[]?
   | select(.type == "command")
-  | select(any(.args[]?; type == "string" and contains("PROMODE_MAIN_AGENT.md")))
+  | select(any(.args[]?; type == "string" and contains("OPINIONATE_MAIN_AGENT.md")))
   | [$e.key, .command, ((.args // []) | @json)] | @tsv
 ' "$HOOKS" | sort -u)
 

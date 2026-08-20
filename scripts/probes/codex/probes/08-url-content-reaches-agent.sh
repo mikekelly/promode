@@ -2,7 +2,7 @@
 # Under Codex's DEFAULT posture, can the content behind a pasted URL reach the agent at all —
 # and what is the minimal config change that makes it work?
 #
-# WHY IT MATTERS: promode's distribution story for a non-Claude harness leans on pointing an
+# WHY IT MATTERS: opinionate's distribution story for a non-Claude harness leans on pointing an
 # agent at a raw URL. Codex ships with the agent's shell network OFF and `web_search` on
 # "cached" (an OpenAI-maintained index, no external access), so "paste this URL" may simply
 # not be an entry point — and an install playbook that assumes it is would fail silently, the

@@ -2,7 +2,7 @@
 # Do project orientation files reach a SPAWNED SUBAGENT's session?
 #
 # The public record cannot answer this (survey §2: "[NF] whether project rules / AGENTS.md
-# reach a spawned subagent … Needs a live probe"), and it decides how a promode install for
+# reach a spawned subagent … Needs a live probe"), and it decides how an opinionate install for
 # Grok may use orientation files at all. If they reach children, an orientation file is a
 # broadcast surface: anything written there is read by every subagent, which is exactly what
 # the main-agent brief must NOT be, and exactly what the knowledge-graph root MUST be. If
@@ -107,7 +107,7 @@ elif [ -n "$child_fields" ]; then
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: the project orientation file is in the PRIMARY session's context (control held) and absent from every recorded artifact of the child session — subagents are not given project orientation files on this version. INFERRED: a Grok promode install cannot use an orientation file as the knowledge-graph root for subagents; each agent definition would have to carry what its session needs" \
+    --observed "OBSERVED: the project orientation file is in the PRIMARY session's context (control held) and absent from every recorded artifact of the child session — subagents are not given project orientation files on this version. INFERRED: a Grok opinionate install cannot use an orientation file as the knowledge-graph root for subagents; each agent definition would have to carry what its session needs" \
     --procedure "Confirm interactively: run a Grok session in a project with an AGENTS.md, spawn a subagent, and ask the child to quote it; then re-read the child's persisted prompt_context.json for agents_md_files." \
     --evidence-file "$ev"
 fi

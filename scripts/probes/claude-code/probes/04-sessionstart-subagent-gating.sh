@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Does SessionStart fire for a SUBAGENT, and if so does its stdin carry `agent_id`?
 #
-# This is the single most load-bearing harness fact in the promode corpus. The whole
-# main-agent-brief design (root CLAUDE.md; plugins/promode/hooks/promode-main-context.sh)
+# This is the single most load-bearing harness fact in the opinionate corpus. The whole
+# main-agent-brief design (root CLAUDE.md; plugins/opinionate/hooks/opinionate-main-context.sh)
 # rests on it: the brief is injected at SessionStart and withheld "whenever stdin carries an
 # agent_id", so that "delegate everything, never do the work yourself" never reaches the
 # subagents that exist to do the work. scripts/check-hook-agent-gating.sh proves the HOOK
@@ -132,7 +132,7 @@ elif [ "$ss_with_id" -gt 0 ] || [ "$wild_with_id" -gt 0 ]; then
     --evidence-file "$ev"
 elif [ "$n_substart" -gt 0 ]; then
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: a subagent demonstrably ran, no SessionStart carried agent_id, and the subagent-scoped event that DID fire was SubagentStart ($n_substart payload(s), $substart_with_id carrying agent_id) — $scope. Brief isolation holds: promode registers nothing on SubagentStart, so there is no channel for the brief to leak through. The register's wording (gating ON agent_id at SessionStart) describes a filter that this version never exercises" \
+    --observed "OBSERVED: a subagent demonstrably ran, no SessionStart carried agent_id, and the subagent-scoped event that DID fire was SubagentStart ($n_substart payload(s), $substart_with_id carrying agent_id) — $scope. Brief isolation holds: opinionate registers nothing on SubagentStart, so there is no channel for the brief to leak through. The register's wording (gating ON agent_id at SessionStart) describes a filter that this version never exercises" \
     --procedure "Before amending the register or check-hook-agent-gating.sh's doc-comment, confirm interactively that SubagentStart is the subagent channel and that a SessionStart-registered hook is genuinely never invoked for a subagent." \
     --evidence-file "$ev"
 else

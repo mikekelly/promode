@@ -1,0 +1,15 @@
+{
+  "name": "opinionate",
+  "description": "Opinionate enhances Claude Code so it builds software more intelligently",
+  "version": "3.2.0",
+  "author": {
+    "name": "Mike Kelly <mikekelly321@gmail.com>"
+  },
+  "keywords": [
+    "agents",
+    "commands",
+    "tools",
+    "development",
+    "productivity"
+  ]
+}

@@ -1,13 +1,13 @@
 # Runbook: Cut a release / bump the version
 
-What this is: how to ship a new version of the promode plugin. Read this when a change is
+What this is: how to ship a new version of the opinionate plugin. Read this when a change is
 ready to publish and the version number needs to move.
 
 ## Where the version lives
 
 The plugin version lives in **one place only**:
 
-- `plugins/promode/.claude-plugin/plugin.json` — the `"version"` field (semver `x.y.z`).
+- `plugins/opinionate/.claude-plugin/plugin.json` — the `"version"` field (semver `x.y.z`).
 
 `.claude-plugin/marketplace.json` does **not** carry a version, so there is nothing to keep
 in sync. (Verified: a repo-wide search finds `"version"` only in `plugin.json`.)
@@ -19,7 +19,7 @@ into the same commit as the change it ships** — e.g. `e9bf378` ("Add reinforce
 skill; bump to 2.10.0") edited `plugin.json` alongside the new skill, and `510b071` bumped
 `2.7.1 -> 2.7.2` in the same commit that mirrored the methodology change. Publishing is just
 pushing to the default branch (the marketplace serves the plugin straight from the repo source —
-`source: ./plugins/promode`); there is no tag step or build artifact in this repo.
+`source: ./plugins/opinionate`); there is no tag step or build artifact in this repo.
 
 ## Steps
 

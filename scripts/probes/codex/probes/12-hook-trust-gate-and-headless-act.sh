@@ -2,7 +2,7 @@
 # Do hooks run at all on a machine that has never reviewed them — and what is the headless
 # way past that gate?
 #
-# WHY IT MATTERS: it is the first thing a Codex install hits and the least documented. Promode
+# WHY IT MATTERS: it is the first thing a Codex install hits and the least documented. Opinionate
 # delivers its main-agent brief through a hook; on Claude Code a settings file is enough, and
 # the whole delivery design assumes writing the hook IS installing it. Codex adds a separate
 # review gate in front of every non-managed command hook, so an install can write a perfectly

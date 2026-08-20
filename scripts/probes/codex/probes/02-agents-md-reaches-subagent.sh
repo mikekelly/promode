@@ -5,10 +5,10 @@
 # do not answer it either way (survey §1: the only sentence linking the two is about
 # *triggering* delegation, and a WebFetch summariser asserted an answer the page never
 # supports). Everything downstream forks on it. If the chain DOES reach subagents, then
-# AGENTS.md is a broadcast surface and anything promode puts there — including the
+# AGENTS.md is a broadcast surface and anything opinionate puts there — including the
 # "delegate everything, never do the work yourself" brief that must reach the main agent
 # ONLY — leaks into every subagent that exists to do the work, which is precisely the failure
-# promode's SessionStart gating exists to prevent. If it does NOT, then AGENTS.md is a
+# opinionate's SessionStart gating exists to prevent. If it does NOT, then AGENTS.md is a
 # main-agent-only surface and subagent orientation needs its own channel entirely.
 #
 # THE ALTERNATIVE EXPLANATION THIS PROBE HAS TO RULE OUT. Codex's spawn_agent takes a

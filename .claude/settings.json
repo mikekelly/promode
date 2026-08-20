@@ -1,10 +1,10 @@
 {
   "enabledPlugins": {
-    "promode@promode": true
+    "opinionate@opinionate": true
   },
   "worktree": {
     "baseRef": "head"
   },
   "autoMemoryEnabled": true,
-  "autoMemoryDirectory": "./.promode/memory"
+  "autoMemoryDirectory": "./.opinionate/memory"
 }

@@ -13,7 +13,7 @@
 #
 # Recorded as manual-only so the inventory stays COMPLETE rather than quietly shrinking to
 # whatever was easy to automate. A reader must be able to tell "checked and fine" from
-# "never checked", and dropping this would erase that difference for the one fact promode's
+# "never checked", and dropping this would erase that difference for the one fact opinionate's
 # non-Claude distribution story depends on most.
 set -uo pipefail
 . "$PROBE_LIB"

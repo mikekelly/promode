@@ -2,7 +2,7 @@
 # =============================================================================
 # replay-context-monitor.sh — ⚙ backtest / re-verify tool for the context monitor.
 # =============================================================================
-# Replays the PRODUCTION plugins/promode/hooks/context-monitor.sh against real
+# Replays the PRODUCTION plugins/opinionate/hooks/context-monitor.sh against real
 # historical transcript JSONL(s). At every genuine turn-ending (the last
 # assistant `usage` before each genuine user-prompt entry — the same
 # discriminator the hook uses) it runs the actual hook with a synthetic Stop
@@ -28,7 +28,7 @@
 # =============================================================================
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HOOK="$HERE/../plugins/promode/hooks/context-monitor.sh"
+HOOK="$HERE/../plugins/opinionate/hooks/context-monitor.sh"
 [ -r "$HOOK" ] || { echo "hook not found: $HOOK" >&2; exit 2; }
 # shellcheck disable=SC1090
 source "$HOOK"   # brings in latest_usage_tokens/tokens_to_pct/pct_to_rank (main() is guarded)

@@ -2,7 +2,7 @@
 # How does Codex assemble the AGENTS.md chain — root-down concatenation, deeper wins, and
 # AGENTS.override.md suppressing the AGENTS.md beside it?
 #
-# WHY IT MATTERS: this is the delivery surface for a Codex install playbook. Promode's whole
+# WHY IT MATTERS: this is the delivery surface for a Codex install playbook. Opinionate's whole
 # main-agent-brief design turns on knowing exactly which file a piece of orientation lands in
 # and what silently displaces it. If `AGENTS.override.md` suppresses its sibling, then a
 # project that happens to carry one makes an install's `AGENTS.md` a no-op with no error and

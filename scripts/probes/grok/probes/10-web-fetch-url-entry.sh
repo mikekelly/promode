@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Can a session fetch a raw GitHub URL handed to it in the prompt, under default config?
 #
-# This is the URL-distribution question: promode's per-harness install route depends on being
+# This is the URL-distribution question: opinionate's per-harness install route depends on being
 # able to hand an agent a link and have it read what is there. On Claude Code that is
 # WebFetch. On Grok the two records disagree about whether the equivalent even exists at
 # runtime — the survey reports `web_fetch` as a first-class tool with an SSRF policy, while

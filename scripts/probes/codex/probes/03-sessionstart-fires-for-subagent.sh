@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Does `SessionStart` fire for a SUBAGENT's own session, or is it main-agent-only?
 #
-# WHY IT MATTERS: promode delivers its main-agent brief from a SessionStart hook and withholds
+# WHY IT MATTERS: opinionate delivers its main-agent brief from a SessionStart hook and withholds
 # it whenever stdin carries an agent_id, so that "delegate everything, never do the work
 # yourself" never reaches the subagents that exist to do the work. Porting that design to
 # Codex needs to know whether the same event even fires inside a child session — and the docs
@@ -100,6 +100,6 @@ elif [ "$ss_with_agent" -eq 0 ] && [ "$ss_for_child" -eq 0 ]; then
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: a SessionStart payload was recorded for a subagent's session (agent_id-carrying: $ss_with_agent; naming a spawned thread id: $ss_for_child). SessionStart is NOT main-agent-only here, so anything injected there reaches subagents too and a Codex port of promode's brief delivery needs an explicit discriminator exactly as Claude Code's does" \
+    --observed "OBSERVED: a SessionStart payload was recorded for a subagent's session (agent_id-carrying: $ss_with_agent; naming a spawned thread id: $ss_for_child). SessionStart is NOT main-agent-only here, so anything injected there reaches subagents too and a Codex port of opinionate's brief delivery needs an explicit discriminator exactly as Claude Code's does" \
     --evidence-file "$ev"
 fi

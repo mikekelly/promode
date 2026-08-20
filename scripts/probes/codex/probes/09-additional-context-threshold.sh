@@ -2,7 +2,7 @@
 # Is hook-injected context truncated past a size threshold, and does `additionalContextLimit`
 # lift it?
 #
-# WHY IT MATTERS: this is the Codex twin of M4, the constraint that shapes promode's entire
+# WHY IT MATTERS: this is the Codex twin of M4, the constraint that shapes opinionate's entire
 # brief. Claude Code silently truncates any hook output over 10,000 characters to a preview
 # plus a file path and drops the tail — which is why the brief is split at section boundaries
 # and why scripts/check-hooks.sh gates every chunk. Codex's documented threshold is far

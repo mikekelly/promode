@@ -6,9 +6,9 @@
 # these files, so this is the only automated guard on them.
 #
 # Covers (each dir validated when present):
-#   - plugins/promode/agents/*.md    — REQUIRED to exist and be non-empty (the plugin ships agents)
-#   - plugins/promode/commands/*.md  — optional dir (added by the skills-elimination migration)
-#   - plugins/promode/skills/*/SKILL.md — legacy dir, validated while it still exists;
+#   - plugins/opinionate/agents/*.md    — REQUIRED to exist and be non-empty (the plugin ships agents)
+#   - plugins/opinionate/commands/*.md  — optional dir (added by the skills-elimination migration)
+#   - plugins/opinionate/skills/*/SKILL.md — legacy dir, validated while it still exists;
 #     its ABSENCE is fine (the migration deletes it), so the check works on both pre- and
 #     post-migration trees (CI runs it on the merged result).
 #
@@ -38,9 +38,9 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Dir overrides exist for the test harness; defaults are the real tree.
-AGENTS_DIR="${AGENTS_DIR:-$REPO/plugins/promode/agents}"
-COMMANDS_DIR="${COMMANDS_DIR:-$REPO/plugins/promode/commands}"
-SKILLS_DIR="${SKILLS_DIR:-$REPO/plugins/promode/skills}"
+AGENTS_DIR="${AGENTS_DIR:-$REPO/plugins/opinionate/agents}"
+COMMANDS_DIR="${COMMANDS_DIR:-$REPO/plugins/opinionate/commands}"
+SKILLS_DIR="${SKILLS_DIR:-$REPO/plugins/opinionate/skills}"
 
 fail=0
 

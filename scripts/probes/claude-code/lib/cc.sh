@@ -55,13 +55,13 @@ cc_settings() {
 # cc_recorder_hooks <project-dir> <event...> — settings JSON registering the recorder on
 # each named event.
 #
-# SessionStart is registered on all four documented sources, mirroring what promode's own
+# SessionStart is registered on all four documented sources, mirroring what opinionate's own
 # hooks.json does. An empty matcher does NOT mean match-all there (observed 2026-08-20 — a
 # `""` entry never fired), but a `.*` matcher DOES match (observed 2026-08-20 — it fired on
 # `source: "startup"` alongside the exact matcher, i.e. matching is pattern-based and every
 # matching entry runs). Probe 04 registers `.*` deliberately, as a wildcard whose firing for
 # the main agent is the control that makes its silence for subagents mean something; the
-# generic helper stays on the documented four so probes measure the configuration promode
+# generic helper stays on the documented four so probes measure the configuration opinionate
 # actually ships.
 cc_recorder_hooks() {
   local proj="$1"; shift

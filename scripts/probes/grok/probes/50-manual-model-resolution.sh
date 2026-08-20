@@ -2,7 +2,7 @@
 # The MODEL half of the resolution ladder: spawn override → role default → persona default →
 # parent session.
 #
-# Promode's roster is a model+effort ladder (O13), so a Grok port needs to know which rung of
+# Opinionate's roster is a model+effort ladder (O13), so a Grok port needs to know which rung of
 # that ladder can actually pin a model. Probe 08 measures the EFFORT half from each session's
 # recorded summary.json; the same file records `current_model_id`, so the machinery is not
 # what is missing.

@@ -2,7 +2,7 @@
 # The register records that @-imported content appends as a LABELLED BLOCK after the CLAUDE.md
 # body, rather than being spliced in at the @-line. It matters for authoring: prose in
 # CLAUDE.md that reads as if the imported text follows immediately ("the rules below", an
-# @-line mid-sentence) will be wrong about its own layout, and promode's root CLAUDE.md places
+# @-line mid-sentence) will be wrong about its own layout, and opinionate's root CLAUDE.md places
 # its register import deliberately.
 #
 # Recorded as manual-only so the harness-pinned inventory stays COMPLETE. A fact that cannot

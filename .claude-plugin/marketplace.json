@@ -1,16 +1,16 @@
 {
-  "name": "promode",
+  "name": "opinionate",
   "owner": {
     "name": "Mike Kelly <mikekelly321@gmail.com>"
   },
   "metadata": {
-    "description": "Promode enhances Claude Code so it builds software more intelligently"
+    "description": "Opinionate enhances Claude Code so it builds software more intelligently"
   },
   "plugins": [
     {
-      "name": "promode",
-      "source": "./plugins/promode",
-      "description": "Promode enhances Claude Code so it builds software more intelligently",
+      "name": "opinionate",
+      "source": "./plugins/opinionate",
+      "description": "Opinionate enhances Claude Code so it builds software more intelligently",
       "category": "utilities",
       "tags": ["agents", "commands", "tools", "development", "productivity"]
     }

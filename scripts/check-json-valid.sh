@@ -9,8 +9,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0; checked=0
 
 manifests=(
-  "$REPO/plugins/promode/hooks/hooks.json"
-  "$REPO/plugins/promode/.claude-plugin/plugin.json"
+  "$REPO/plugins/opinionate/hooks/hooks.json"
+  "$REPO/plugins/opinionate/.claude-plugin/plugin.json"
   "$REPO/.claude-plugin/marketplace.json"
 )
 

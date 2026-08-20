@@ -2,9 +2,9 @@
 # Do plugin `commands/` still execute as user-typed flows, with `$ARGUMENTS` and
 # `${CLAUDE_PLUGIN_ROOT}` expanding in the command body?
 #
-# Probe P3. Commands are one of only four non-voluntary delivery surfaces promode permits
-# (M5), and both shipped flows depend on this: /promode:handoff takes the next session's
-# focus as its argument, and /promode:promode-audit is a thin shim that dispatches an agent.
+# Probe P3. Commands are one of only four non-voluntary delivery surfaces opinionate permits
+# (M5), and both shipped flows depend on this: /opinionate:handoff takes the next session's
+# focus as its argument, and /opinionate:audit is a thin shim that dispatches an agent.
 # If argument substitution broke, the commands would still "work" — they would just quietly
 # ignore what the user typed, which is the worst kind of regression to detect by feel.
 #

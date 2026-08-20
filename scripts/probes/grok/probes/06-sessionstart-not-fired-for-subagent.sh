@@ -2,9 +2,9 @@
 # Does `SessionStart` fire for a SUBAGENT's own session?
 #
 # Grok documents that it does not ("Does not fire for a subagent's own session"), and that
-# asymmetry is what promode's Claude Code brief-isolation design has to buy with an explicit
+# asymmetry is what opinionate's Claude Code brief-isolation design has to buy with an explicit
 # `agent_id` gate. If it holds here, isolation at session start is free on Grok and any
-# future hook-based delivery would inherit it; if it does not, a hook registered by a promode
+# future hook-based delivery would inherit it; if it does not, a hook registered by an opinionate
 # install would fire inside every child and the isolation would have to be re-implemented.
 # Either way the answer belongs in the record with a date against it, because it is exactly
 # the kind of fact a harness changes without anyone noticing.
@@ -98,11 +98,11 @@ elif [ "$n_stop" -eq 0 ] || [ -z "$child_ids" ]; then
     --evidence-file "$ev"
 elif [ "$ss_for_child" -eq 0 ] && [ "$n_ss" -le "$primary_sessions" ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "a subagent demonstrably ran and its own hooks reached the recorder ($n_stop SubagentStop payload(s) carrying the child's sessionId — control B), yet the wildcard-matched SessionStart fired $n_ss time(s), all for the primary session and none for the child. Session-start isolation from subagents is free on Grok: a promode SessionStart hook needs no agent gate here" \
+    --observed "a subagent demonstrably ran and its own hooks reached the recorder ($n_stop SubagentStop payload(s) carrying the child's sessionId — control B), yet the wildcard-matched SessionStart fired $n_ss time(s), all for the primary session and none for the child. Session-start isolation from subagents is free on Grok: an opinionate SessionStart hook needs no agent gate here" \
     --evidence-file "$ev"
 else
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: SessionStart fired $n_ss time(s) against $primary_sessions primary session(s), $ss_for_child of them carrying a child's sessionId — so a subagent's own session does get a SessionStart on this version. INFERRED: any hook a promode install registers there would fire inside every child, and the isolation promode relies on would have to be re-implemented as an explicit gate on the payload's session identity" \
+    --observed "OBSERVED: SessionStart fired $n_ss time(s) against $primary_sessions primary session(s), $ss_for_child of them carrying a child's sessionId — so a subagent's own session does get a SessionStart on this version. INFERRED: any hook an opinionate install registers there would fire inside every child, and the isolation opinionate relies on would have to be re-implemented as an explicit gate on the payload's session identity" \
     --procedure "Read the recorded SessionStart payloads for a field distinguishing a child (sessionId matching a SubagentStop, a subagentType, or a novel source value), then design the gate on whichever field is actually present." \
     --evidence-file "$ev"
 fi

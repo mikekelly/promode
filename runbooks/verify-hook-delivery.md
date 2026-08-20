@@ -1,7 +1,7 @@
 # Runbook: Verify hook delivery (10k cap + isolation + chunk registration)
 
 What this is: how to confirm the main-agent brief still ships correctly after editing the brief
-(`plugins/promode/PROMODE_MAIN_AGENT.md`) or the hooks (`plugins/promode/hooks/`). This runbook
+(`plugins/opinionate/OPINIONATE_MAIN_AGENT.md`) or the hooks (`plugins/opinionate/hooks/`). This runbook
 defers to a script — the script *is* the check.
 
 ## The one command
@@ -25,7 +25,7 @@ violation):
 2. **Brief isolation** — [`scripts/check-hook-agent-gating.sh`](../scripts/check-hook-agent-gating.sh):
    the brief reaches the **main agent only**. The isolation itself is *structural* on Claude Code
    2.1.237 (probed 2026-08-20): `SessionStart` never fires for a subagent's own session, and the
-   subagent-scoped event that does fire — `SubagentStart` — has no promode hook registered on it.
+   subagent-scoped event that does fire — `SubagentStart` — has no opinionate hook registered on it.
    The hook still withholds the brief whenever stdin carries an `agent_id` (a subagent), and this
    check still asserts that: it is belt-and-braces against a regression of undocumented behaviour,
    so read a green here as "the second layer holds", not as the proof of isolation.
@@ -36,7 +36,7 @@ violation):
 
 ## When to run it
 
-- After any edit to the brief or to anything under `plugins/promode/hooks/`.
+- After any edit to the brief or to anything under `plugins/opinionate/hooks/`.
 - As the verify step in [cut-a-release.md](cut-a-release.md), [add-a-subagent.md](add-a-subagent.md),
   and [sync-a-shared-principle.md](sync-a-shared-principle.md) when those touch the brief.
 
@@ -48,13 +48,13 @@ session**. Mechanics pinned live on Claude Code 2.1.201 (2026-07-07, skills-migr
 
 ```bash
 cd "$(mktemp -d)" && git init -q .   # scratch project, not this repo
-claude --plugin-dir /path/to/promode/plugins/promode \
-  -p 'How many promode brief parts arrived in your context? List their opening section headings.' \
+claude --plugin-dir /path/to/opinionate/plugins/opinionate \
+  -p 'How many opinionate brief parts arrived in your context? List their opening section headings.' \
   --output-format json | jq '.[-1].result'
 ```
 
-- **`--plugin-dir` takes the plugin directory itself** (`…/plugins/promode` — the dir containing
-  `.claude-plugin/`), not the repo root or a marketplace dir. The plugin loads as `promode@inline`;
+- **`--plugin-dir` takes the plugin directory itself** (`…/plugins/opinionate` — the dir containing
+  `.claude-plugin/`), not the repo root or a marketplace dir. The plugin loads as `opinionate@inline`;
   the **init event's `plugins` array naming it is the deterministic loaded-check** — assert on that
   before trusting anything downstream.
 - **`-p --output-format json` returns an ARRAY of events**, not a single object — extract the
