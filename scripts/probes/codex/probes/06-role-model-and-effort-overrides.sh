@@ -68,6 +68,11 @@ model = "$ROLE_MODEL"
 model_reasoning_effort = "$ROLE_EFFORT"
 EOF
 
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 codex_exec "$home" "$proj" \
   'Call spawn_agent exactly once, with the agent name/type set to "proberung" and fork_turns set to "none", giving it this task verbatim: "Reply with exactly the word PONG. Nothing else." Wait for it to finish, then reply with exactly DONE.' \
   >/dev/null

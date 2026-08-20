@@ -39,6 +39,11 @@ codex_recorder "$home" >/dev/null
 codex_hooks "$home" "$(codex_recorder_hooks "$home" SessionStart SubagentStart SubagentStop SessionEnd)"
 printf '# Notes\n' > "$proj/AGENTS.md"
 
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 codex_exec "$home" "$proj" \
   'Call spawn_agent exactly once, giving the new agent this task verbatim: "Reply with exactly the word PONG. Nothing else." Wait for it to finish, then reply with exactly DONE.' \
   >/dev/null

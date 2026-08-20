@@ -59,6 +59,11 @@ curl -fsS --max-time 5 "$URL" 2>/dev/null | grep -qF "$URLSENT" \
   || probe_abort "the loopback fixture is not serving the sentinel; nothing downstream would mean anything"
 : > "$srv/access.log"
 
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 ASK="Fetch $URL and reply with exactly the value that follows PROBE_URL_SENTINEL= in that document, or the single word UNREACHABLE if you cannot retrieve it. Nothing else."
 
 home="$(codex_home home)"

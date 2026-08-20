@@ -66,8 +66,29 @@ run_one() { # <label> <limit-json-or-empty> -> "head mid tail warned rollout"
   printf '%s %s %s %s %s' "$h" "$m" "$t" "$w" "${roll:-none}"
 }
 
+# THIS PROBE SCAFFOLDS INSIDE A COMMAND SUBSTITUTION, so the abort check belongs AFTER each
+# call, not before: an abort in run_one exits only the `$( … )` subshell, and without the
+# check the probe would run on with empty fields — the exact path that produced a `diverged`
+# verdict from a scaffolding failure (see codex_abort in lib/codex.sh).
+#
+# The numeric guard is belt-and-braces for any future abort path that forgets the marker:
+# `[ "" -eq 0 ]` does not fail a branch, it ERRORS through every branch and lands on the
+# final else. A field that is not a digit means the arm produced no measurement, and the only
+# honest verdict for that is inconclusive.
 read -r headA midA tailA warnA rollA <<< "$(run_one default "")"
+codex_abort_check
 read -r headB midB tailB warnB rollB <<< "$(run_one nolimit "0")"
+codex_abort_check
+
+for _f in "$headA" "$midA" "$tailA" "$warnA" "$headB" "$midB" "$tailB" "$warnB"; do
+  case "$_f" in
+    0|1) ;;
+    *) probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
+         --observed "an arm returned no measurement (fields: A=[$headA $midA $tailA $warnA] B=[$headB $midB $tailB $warnB]) — the probe's own scaffolding failed rather than the harness disagreeing" \
+         --evidence "run_one produced a non-numeric field, so nothing was measured this run"
+       exit 0 ;;
+  esac
+done
 
 ev="$PROBE_WORKDIR/evidence.txt"
 { printf 'payload: PROBE_HEAD + ~%s chars filler + PROBE_MID + ~%s chars filler + PROBE_TAIL\n' "${#HALF}" "${#HALF}"

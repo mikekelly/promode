@@ -24,12 +24,51 @@
 # (mode 0600) into the scratch home. That copy is a real secret sitting in $TMPDIR: run.sh
 # scrubs every copy on exit via codex_scrub_auth, and probes must never move one elsewhere.
 #
+# SO: NEVER RUN A PROBE DIRECTLY — always through run.sh, including for a single probe
+# (`PROBES_FILTER='07-*.sh' scripts/probes/codex/run.sh`). run.sh is what owns the scrub trap.
+# A probe invoked as `bash probes/07-….sh` stages its 0600 auth.json under
+# $TMPDIR/probe-<id>-$$ and NOTHING removes it, so a debugging shortcut quietly leaves a
+# credential on disk. If you already did, clean up with:
+#   find "${TMPDIR:-/tmp}" -maxdepth 2 -name auth.json -path '*probe-*' -delete
+#
 # ---------------------------------------------------------------------------------------
 # NO BUDGET CAP EXISTS. `codex exec` has no --max-budget-usd. The substitutes are: the
 # cheapest model ($CODEX_MODEL, default gpt-5.4-mini), one-sentence prompts, a read-only
 # sandbox so no run can wander into real work, and codex_exec's watchdog — a hung or
 # runaway turn is killed rather than billed. Do not remove the watchdog to "let a slow probe
 # finish"; a probe that needs minutes is a probe that stopped measuring one fact.
+
+# ---------------------------------------------------------------------------------------
+# ABORTING FROM INSIDE A COMMAND SUBSTITUTION.
+#
+# probe_abort writes an honest `inconclusive` and calls `exit 0`. That exits only the
+# SUBSHELL when the aborting helper was invoked inside `$( … )` — and every probe assigns its
+# scratch paths exactly that way (`home="$(codex_home home)"`). The probe then carries on
+# with empty paths, and any later probe_emit OVERWRITES the honest inconclusive with a real
+# verdict.
+#
+# Caught in review on probe 09 and reproduced in isolation: a failing codex_hooks left the
+# caller's parsed fields empty, `[ "" -eq 0 ]` errored through every branch, and the closing
+# `else` emitted `diverged` with an observed line reading "head= mid= tail=". That is README
+# rule 1 exactly inverted — a scaffolding failure rendered as a finding about the harness,
+# which is the one outcome this whole suite exists to make impossible.
+#
+# The fix is to put the abort somewhere a subshell cannot forget it: the filesystem. codex_abort
+# drops a marker before delegating to probe_abort, and every probe calls codex_abort_check at
+# TOP LEVEL once its scaffolding is built. The already-written `inconclusive` stands.
+
+# codex_abort <reason> — probe_abort, made survivable across command substitution.
+codex_abort() {
+  : > "${PROBE_WORKDIR:-.}/.codex-probe-aborted" 2>/dev/null
+  probe_abort "$1"
+}
+
+# codex_abort_check — call at TOP LEVEL after scaffolding, and after any `$( … )` that may
+# have aborted inside itself. Re-exits the probe where `exit` actually ends it.
+codex_abort_check() {
+  [ -f "${PROBE_WORKDIR:-.}/.codex-probe-aborted" ] || return 0
+  exit 0
+}
 
 # ------------------------------------------------------------------ scratch home + project
 
@@ -39,8 +78,8 @@
 codex_home() {
   local d; d="$(probe_scratch "$1")"
   local src="${CODEX_REAL_HOME:-$HOME/.codex}/auth.json"
-  [ -f "$src" ] || probe_abort "no credentials at $src — cannot drive codex (log in first; do NOT work around this)"
-  install -m 600 "$src" "$d/auth.json" 2>/dev/null || probe_abort "could not stage credentials into the scratch CODEX_HOME"
+  [ -f "$src" ] || codex_abort "no credentials at $src — cannot drive codex (log in first; do NOT work around this)"
+  install -m 600 "$src" "$d/auth.json" 2>/dev/null || codex_abort "could not stage credentials into the scratch CODEX_HOME"
   printf '%s' "$d"
 }
 
@@ -50,7 +89,7 @@ codex_home() {
 # very chain most of these probes measure.
 codex_project() {
   local d; d="$(probe_scratch "$1")"
-  ( cd "$d" && git init -q . ) >/dev/null 2>&1 || probe_abort "git init failed in the scratch project"
+  ( cd "$d" && git init -q . ) >/dev/null 2>&1 || codex_abort "git init failed in the scratch project"
   printf '%s' "$d"
 }
 
@@ -114,7 +153,7 @@ codex_hook_cmd() {
 codex_hooks() {
   local home="$1" json="$2"
   printf '%s' "$json" | jq -e . >/dev/null 2>&1 \
-    || probe_abort "hooks JSON was empty or invalid, so the run would have had no hooks at all"
+    || codex_abort "hooks JSON was empty or invalid, so the run would have had no hooks at all"
   printf '%s' "$json" > "$home/hooks.json"
 }
 
@@ -159,6 +198,14 @@ codex_recorder_hooks() {
 #
 # The watchdog stands in for the budget cap Codex does not have. Killing a stuck turn costs
 # a verdict (the probe reports inconclusive, honestly); letting it run costs money.
+#
+# IT IS A FOREGROUND POLL, NOT A BACKGROUND TIMER, and that is deliberate. The obvious shape —
+# `( sleep "$secs"; kill -9 "$pid" ) & wd=$!` … `kill "$wd"` — kills the SUBSHELL and orphans
+# its `sleep`, which then survives the whole suite. Observed: a handful of stray `sleep 360`
+# processes still running long after the run that spawned them finished. They are inert (the
+# subshell holding the `kill -9` is gone), but leaving stray processes behind on a user's
+# machine is not something a probe suite gets to do. Polling keeps every process this function
+# starts inside its own lifetime.
 codex_exec() {
   local home="$1" proj="$2" prompt="$3"; shift 3
   local bin="${CODEX_BIN:-codex}" secs="${CODEX_TIMEOUT_SECS:-360}"
@@ -169,11 +216,12 @@ codex_exec() {
       -m "${CODEX_MODEL:-gpt-5.4-mini}" \
       -s "${CODEX_SANDBOX:-read-only}" \
       -C "$proj" "$@" "$prompt" < /dev/null ) > "$proj/stream.jsonl" 2> "$proj/stderr.txt" &
-  local pid=$!
-  ( sleep "$secs"; kill -9 "$pid" 2>/dev/null ) >/dev/null 2>&1 &
-  local wd=$!
+  local pid=$! waited=0
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$waited" -ge "$secs" ]; then kill -9 "$pid" 2>/dev/null; break; fi
+    sleep 2; waited=$((waited + 2))
+  done
   wait "$pid" 2>/dev/null
-  kill "$wd" 2>/dev/null
   printf '%s' "$proj/stream.jsonl"
 }
 

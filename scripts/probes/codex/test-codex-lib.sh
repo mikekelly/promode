@@ -110,6 +110,47 @@ expect_eq "recorder: emits nothing on stdout when given no injection text" "" "$
 out_inject="$(printf '{}' | "$rec" "$dir" Loud "HELLO_SENTINEL")"
 expect_eq "recorder: echoes injection text verbatim" "HELLO_SENTINEL" "$out_inject"
 
+# ---------------------------------------------------------------- aborting across a subshell
+#
+# THE BUG THIS PINS, because it is the only one this suite has had that produced a confident
+# WRONG verdict rather than an honest inconclusive. probe_abort's `exit 0` exits only the
+# subshell when the aborting helper ran inside `$( … )` — which is how every probe assigns its
+# scratch paths. The probe then carried on with empty fields, `[ "" -eq 0 ]` errored through
+# every branch, and the closing `else` emitted `diverged`, OVERWRITING the honest inconclusive
+# that probe_abort had already written. README rule 1, exactly inverted.
+#
+# Two properties are asserted: the marker survives the subshell (so codex_abort_check can see
+# it), and the result file still holds the honest verdict at that point.
+abort_home="$tmproot/abort"; mkdir -p "$abort_home"
+abort_probe="$tmproot/abort-probe.sh"
+cat > "$abort_probe" <<'SH'
+set -uo pipefail
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
+inner() { local h; h="$(probe_scratch x)"; codex_hooks "$h" 'not valid json'; printf 'REACHED'; }
+out="$(inner)"
+codex_abort_check
+# Only reachable if the guard failed. Emitting here is what the old code did.
+probe_emit --verdict diverged --register r --claim c --observed "guard failed: substitution returned '$out'"
+SH
+abort_rf="$tmproot/abort-result.json"
+( PROBE_RESULT_FILE="$abort_rf" PROBE_ID=aborttest PROBE_WORKDIR="$tmproot/abort-wd" \
+  PROBE_LIB="$LIB" PROBE_HARNESS_LIB="$CX" bash "$abort_probe" ) >/dev/null 2>&1
+expect_eq "abort: a scaffolding failure inside \$( ) stays inconclusive, never becomes a verdict" \
+  "inconclusive" "$(jq -r '.verdict // ""' "$abort_rf" 2>/dev/null)"
+if [ -f "$tmproot/abort-wd/.codex-probe-aborted" ]; then
+  ok "abort: the marker survives the subshell that exited"
+else
+  bad "abort: no marker written, so codex_abort_check could never fire"
+fi
+
+# codex_abort_check must be a no-op on a healthy run — a guard that always exits would take
+# every probe to inconclusive and look like a very well-behaved suite.
+( PROBE_ID=aborttest PROBE_WORKDIR="$tmproot/clean-wd" bash -c \
+    "mkdir -p '$tmproot/clean-wd'; . '$LIB'; . '$CX'; codex_abort_check; echo CONTINUED" ) \
+  > "$tmproot/clean.out" 2>/dev/null
+expect_eq "abort: the check does not fire when nothing aborted" \
+  "CONTINUED" "$(cat "$tmproot/clean.out" 2>/dev/null)"
+
 # ---------------------------------------------------------------- locating child rollouts
 #
 # Two payload shapes name a child's rollout, and the rule that picks between them is

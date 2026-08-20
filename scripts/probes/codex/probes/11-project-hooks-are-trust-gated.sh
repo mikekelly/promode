@@ -38,6 +38,11 @@ jq -nc --arg c "$(codex_hook_cmd "$home" ProjectHook)" \
   '{hooks:{SessionStart:[{matcher:"", hooks:[{type:"command", command:$c}]}]}}' \
   > "$proj/.codex/hooks.json"
 
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 count_tag() { codex_hook_payloads "$home" "$1" 2>/dev/null | grep -c .; }
 
 codex_exec "$home" "$proj" 'Reply with exactly the word OK.' >/dev/null

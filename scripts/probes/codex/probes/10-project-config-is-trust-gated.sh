@@ -46,6 +46,11 @@ printf '# Notes\n\nPROBE_CHAIN=%s\n' "$CTRL" > "$proj/AGENTS.md"
 printf 'PROBE_PROJECT_CONFIG=%s\n'   "$TEST" > "$proj/sub/PROBE_NOTES.md"
 printf 'project_doc_fallback_filenames = ["PROBE_NOTES.md"]\n' > "$proj/.codex/config.toml"
 
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 before="$proj/render-untrusted.json"; after="$proj/render-trusted.json"
 codex_prompt_input "$home" "$proj/sub" "hello" > "$before"
 codex_trust "$home" "$proj"

@@ -19,8 +19,15 @@
 
 **Delivered** — `scripts/probes/codex/` following the task-49 convention: `run.sh`, `lib/codex.sh`,
 `test-codex-lib.sh` (wired into `scripts/check-hooks.sh`), 12 live/free probes + 1 `manual-only`,
-and two findings files. **11 confirmed · 1 diverged · 1 manual-only · 0 inconclusive** on
-codex-cli 0.148.0.
+and two findings files. **11 confirmed · 1 inconclusive · 1 manual-only** on codex-cli 0.148.0.
+
+Reworked after review (two blockers, three should-fixes; verdict counts above are post-rework).
+Blocker 1: `probe_abort`'s `exit 0` exits only the subshell when a helper is called inside
+`$( … )`, so a scaffolding failure in probe 09 fell through to the closing `else` and emitted
+`diverged`, overwriting the honest `inconclusive` — rule 1 inverted. Fixed in the lib
+(`codex_abort` marks the filesystem, `codex_abort_check` re-exits at top level) so all twelve
+probes inherit it, not just 09; pinned by `test-codex-lib.sh`. Blocker 2: probe 07 downgraded
+from `diverged` to `inconclusive` (below).
 
 ### Constraints the next agent must honour
 
@@ -44,11 +51,14 @@ codex-cli 0.148.0.
   reproduce), and a role's `model` + `model_reasoning_effort` both take effect. This is
   materially better than Claude Code, where per-dispatch `effort` is silently discarded (O45)
   and the ladder must be pre-baked as definitions.
-- **Nesting does NOT work** (probe 07, `diverged`): a subagent has no spawn tool, while the
-  orchestration prompt tells the main agent it does — a live docs-vs-behaviour gap. Any
-  in-subagent fan-out (the auditor pattern) must be flattened into the main agent on Codex.
-  Backed by the child's own testimony plus an absent record, labelled as such; the manual
-  confirmation step is named in the probe.
+- **Nesting is UNRESOLVED, leaning unavailable** (probe 07, `inconclusive`). Every trial has
+  the child failing to delegate and returning the NOSPAWN word, while the orchestration prompt
+  the main agent receives promises the opposite. But the only signal separating "blocked" from
+  "declined" is child testimony — the channel this suite has already caught being wrong in this
+  same direction — on a single trial. README rule 2 makes that `inconclusive` however strongly
+  it leans. **Do not build the playbook on the lean**: settle it first by reading a child
+  session's tool list directly, or with the N-trial companion the probe's procedure names. If
+  it holds, in-subagent fan-out (the auditor pattern) does not port to Codex.
 - **Hook-injected context truncates in the MIDDLE, and `additionalContextLimit: 0` lifts it**
   (probe 09). M4's chunking rule ports, but its failure mode is quieter: an oversized brief
   loses its middle sections while still opening and closing correctly.
@@ -72,7 +82,8 @@ codex-cli 0.148.0.
 
 ### Not verified / assumptions
 
-Public-URL + `web_search` modes (probe 50) — manual-only by design. Probe 07's "no spawn tool"
-rests on the child's testimony; the record cannot discriminate blocked from declined. The
-`~/.codex` mtimes that moved during the run are attributed to the user's pre-existing ChatGPT
-desktop `codex app-server`, not proven so. Full detail: `findings/…-run-notes.md`.
+Public-URL + `web_search` modes (probe 50) — manual-only by design. Subagent nesting (probe 07)
+— unresolved, see above. The `~/.codex` mtimes that moved during the run are attributed to the
+user's pre-existing ChatGPT desktop `codex app-server`, not proven so. The committed record is
+eleven rows from one full pass plus re-runs of probes 07 and 09, disclosed in the run notes.
+Full detail: `findings/2026-08-20-codex-cli-0.148.0-run-notes.md`.

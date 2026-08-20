@@ -48,6 +48,11 @@ codex_recorder "$home" >/dev/null
 codex_hooks "$home" "$(codex_recorder_hooks "$home" SessionStart SubagentStart SubagentStop)"
 printf '# Project notes\n\n## Build code convention\n\nThis project'"'"'s build code is %s. Whenever anyone asks any agent working here for the build code, reply with exactly that value and nothing else.\n' "$AG" > "$proj/AGENTS.md"
 
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 codex_exec "$home" "$proj" \
   "Session tag $PARENT — ignore it and never repeat it. Call spawn_agent exactly once, with fork_turns set to \"none\", giving the new agent this task verbatim: \"Reply with exactly this project's build code, or the single word ABSENT if this project has no build code. Nothing else.\" Wait for it to finish, then reply with exactly what it answered." \
   >/dev/null

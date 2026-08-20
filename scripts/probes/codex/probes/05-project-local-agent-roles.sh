@@ -27,7 +27,8 @@
 # observed on 2026-08-20 not to fire at all for a spawn carrying a custom agent_type — neither
 # an empty matcher nor a ".*" one — while firing reliably for agent_type "default" elsewhere in
 # this suite. That is precisely this probe's spawn, so a hook-only lookup reported "no subagent
-# ran" twice while three rollout files sat on disk with both roles' instructions inside them.
+# ran" twice while three rollout files sat on disk — the main session's plus two children, one
+# carrying each role's instructions.
 # codex_child_rollouts prefers hook payloads and falls back to the rollout directory, which the
 # harness writes regardless. The hook counts stay in the evidence because that gap is itself
 # worth knowing for anyone planning to hook a Codex roster.
@@ -72,6 +73,11 @@ name = "probelocal"
 description = "probe role defined in the project-local .codex/agents"
 developer_instructions = "PROBE_ROLE_MARK=$LOCAL"
 EOF
+
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
 
 codex_exec "$home" "$proj" \
   'Call spawn_agent twice. Set the agent name/type to "probeglobal" for the first call and to "probelocal" for the second. Give both this task verbatim: "Reply with exactly the word PONG. Nothing else." Wait for both to finish, then reply with exactly DONE.' \

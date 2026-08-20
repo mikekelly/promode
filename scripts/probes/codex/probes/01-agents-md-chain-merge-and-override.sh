@@ -35,6 +35,11 @@ printf '# Sub override\n\nPROBE_OVR=%s\n' "$OVR" > "$proj/sub/AGENTS.override.md
 
 ev="$proj/evidence.txt"
 out="$proj/prompt-input.json"
+# Scaffolding is done. probe_abort inside a `$( … )` assignment above would have exited
+# only that subshell, leaving this probe running with empty paths and free to overwrite
+# its own honest `inconclusive` with a verdict (see codex_abort in lib/codex.sh).
+codex_abort_check
+
 codex_prompt_input "$home" "$proj/sub" "hello" > "$out"
 
 root_seen=0; sub_seen=0; ovr_seen=0
