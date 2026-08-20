@@ -31,7 +31,11 @@ set -uo pipefail
 REGISTER="M5 no-voluntary-invocation (Codex analogue) · survey §1 [NF] — 'do ~/.codex/skills and repo skills register and surface headless?' (second-hand)"
 CLAIM="User-level (\$CODEX_HOME/skills) and repo-level skills both register headlessly AND appear in the model-visible prompt, and repo skills do so without the project-trust act."
 
-home="$(codex_home home)"
+# A BARE SCRATCH HOME, NOT codex_home: this probe drives no model, and both of its channels
+# were verified to work against a home holding no auth.json. codex_home would stage a 0600
+# credential copy that nothing here needs — and the cheapest way to not leak a secret is to
+# never make a copy of it. (Probes that go on to call codex_exec must still use codex_home.)
+home="$(probe_scratch home)"
 proj="$(codex_project project)"
 
 user_sent="$(probe_sentinel USERSKILL)"

@@ -20,9 +20,17 @@
 # effect as the TUI performing it.
 #
 # THE HASH IS NOT DERIVABLE OFFLINE, which is the fact an installer most needs: `currentHash`
-# is over the resolved hook spec, not over hooks.json (their sha256s differ), so the act is
-# necessarily two-step — read the hash back from the harness, then write it. An installer that
-# guessed would write a key Codex never reads and the hook would stay silently untrusted.
+# is not the sha256 of hooks.json — the probe prints both, and they differ — so the act is
+# necessarily two-step: read the hash back from the harness, then write it. An installer that
+# guessed would write a key Codex never reads and the hook would stay silently untrusted. What
+# the hash IS over is not established by this probe and is not asserted by it; falsifying the
+# obvious derivation is enough to force the read-back, which is the whole install consequence.
+#
+# SCOPE, stated here because a playbook author will read the finding and not this file: the
+# measurement is a USER-level hooks.json. Project-scoped hooks sit behind a second, independent
+# gate (probe 11), and the composition of the two — including whether hooks/list will resolve
+# an untrusted project's hooks, which decides whether the read-back can even precede the trust
+# write — is unprobed. Probe 11 + this probe do not add up to the project case on their own.
 #
 # THREE ARMS, and the first is what makes the third mean anything. Arm A runs the identical
 # home BEFORE the trust write with no flag: it re-establishes probe 12's gate inside this
@@ -122,8 +130,8 @@ elif [ "$n_untrusted" -gt 0 ]; then
     --evidence-file "$ev"
 elif [ "$n_trusted" -gt 0 ]; then
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "OBSERVED: the same hooks.json in the same scratch CODEX_HOME produced no payload with no flag and no trust state (arm A, $n_untrusted), and $n_trusted payload(s) with no flag after a single config.toml write — [hooks.state.\"<key>\"] trusted_hash = \"<currentHash>\" — with the harness's own hooks/list reporting the status flipping '$status_before' → '$status_after' across that write. Hook trust IS persistable by file write, so a Codex install can finish without a user step and without the per-invocation bypass flag. The act is necessarily TWO-STEP: the key is Codex's hook identity (<hooks.json path>:<event>:<block>:<index>) and the hash is over the resolved hook spec, not over hooks.json (the file's own sha256 differs — see evidence), so both must be read back from app-server hooks/list rather than computed by the installer" \
-    --procedure "An installer performs: (1) write hooks.json; (2) read key+currentHash via \`codex app-server\` → hooks/list for the target cwd; (3) append [hooks.state.\"<key>\"] trusted_hash = \"<currentHash>\" to \$CODEX_HOME/config.toml. Re-run after ANY hooks.json edit — trustStatus becomes 'modified' when the hash moves." \
+    --observed "OBSERVED: the same hooks.json in the same scratch CODEX_HOME produced no payload with no flag and no trust state (arm A, $n_untrusted), and $n_trusted payload(s) with no flag after a single config.toml write — [hooks.state.\"<key>\"] trusted_hash = \"<currentHash>\" — with the harness's own hooks/list reporting the status flipping '$status_before' → '$status_after' across that write. Hook trust IS persistable by file write, so a Codex install can finish without a user step and without the per-invocation bypass flag. The act is TWO-STEP, and OBSERVED to be: the key is Codex's own hook identity, shaped <hooks.json path>:<event>:<block index>:<hook index>, and currentHash is NOT the file's own sha256 — the two differ in the evidence below — so an installer cannot derive either by hashing hooks.json and must read both back from app-server hooks/list. INFERRED and NOT established here: that currentHash is taken over the resolved hook spec; this run falsifies the naive file-hash derivation without showing what the hash IS over. SCOPE: measured for a USER-level hooks.json only. A project-scoped .codex/hooks.json sits behind a SECOND gate (probe 11: inert until [projects.\"<abs path>\"] trust_level = \"trusted\"), and the composition of the two gates was not run — including the ordering question that decides whether an installer sequence even terminates: whether hooks/list resolves an UNTRUSTED project's hooks at all, i.e. whether the read-back can precede the project-trust write" \
+    --procedure "An installer performs, for a USER-level hooks.json: (1) write hooks.json; (2) read key+currentHash via \`codex app-server\` → hooks/list for the target cwd; (3) append [hooks.state.\"<key>\"] trusted_hash = \"<currentHash>\" to \$CODEX_HOME/config.toml. Re-run after ANY hooks.json edit — trustStatus becomes 'modified' when the hash moves. UNPROBED, and the next probe to write: the project-scoped composition — a .codex/hooks.json needs project trust (probe 11) AND this hooks.state entry, and if hooks/list will not resolve an untrusted project's hooks then step (2) cannot precede the trust write and the sequence above must be reordered rather than reused." \
     --evidence-file "$ev"
 elif [ "$n_bypass" = "0" ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \

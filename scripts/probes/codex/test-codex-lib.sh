@@ -162,9 +162,9 @@ expect_eq "abort: the check does not fire when nothing aborted" \
 # CODEX_HOME="" would run a real `codex` against the user's own ~/.codex — a rule-8 isolation
 # break feeding a verdict.
 #
-# INVARIANT: in every probe that sources the harness lib, the LAST line calling an
-# abort-capable helper (codex_home / codex_project / codex_hooks / codex_hook_trust_write)
-# must come BEFORE the LAST codex_abort_check. Stated on last-of-each rather than pairwise because probe 09 defines its
+# INVARIANT: in every probe that sources the harness lib, the LAST line calling an abort-capable
+# helper (codex_home / codex_project / codex_hooks / codex_hook_trust_write) must come BEFORE
+# the LAST codex_abort_check. Stated on last-of-each rather than pairwise because probe 09 defines its
 # scaffolding inside a function near the top and calls it much lower down; what matters is that
 # no abort-capable call is left with no guard after it.
 #
@@ -334,15 +334,24 @@ printf '{"id":2,"result":{"entries":[{"hooks":[{"key":"K1"}]}]}}\n' > "$moved"
 codex_parse_response "$moved" '.data[]? | .hooks[]?' >/dev/null 2>&1
 expect_eq "app-server parse: a MOVED response envelope FAILS instead of returning empty" "1" "$?"
 
+# Run it in a child that a watchdog can kill. Measuring elapsed time only works if the call
+# RETURNS: a genuine `8>` regression blocks forever, and a self-test that hangs is a CI job
+# that hangs — indistinguishable from a slow machine, and never red. The watchdog turns that
+# failure mode back into a FAIL line.
 ashome="$tmproot/as-home"; mkdir -p "$ashome"
-started="$(date +%s)"
-CODEX_BIN="$tmproot/no-such-codex" CODEX_APPSERVER_TIMEOUT_SECS=3 \
-  codex_app_server "$ashome" nobin 2 '{"id":2,"method":"hooks/list","params":{}}' >/dev/null 2>&1
-elapsed=$(( $(date +%s) - started ))
-if [ "$elapsed" -le 20 ]; then
-  ok "app-server: a missing binary returns promptly instead of blocking on the FIFO (${elapsed}s)"
+( CODEX_BIN="$tmproot/no-such-codex" CODEX_APPSERVER_TIMEOUT_SECS=3 \
+    codex_app_server "$ashome" nobin 2 '{"id":2,"method":"hooks/list","params":{}}' >/dev/null 2>&1 ) &
+as_pid=$!
+as_waited=0
+while kill -0 "$as_pid" 2>/dev/null; do
+  if [ "$as_waited" -ge 20 ]; then kill -9 "$as_pid" 2>/dev/null; break; fi
+  sleep 1; as_waited=$((as_waited + 1))
+done
+wait "$as_pid" 2>/dev/null
+if [ "$as_waited" -lt 20 ]; then
+  ok "app-server: a missing binary returns promptly instead of blocking on the FIFO (${as_waited}s)"
 else
-  bad "app-server: took ${elapsed}s with no server — the FIFO is blocking, so a failed start hangs a probe"
+  bad "app-server: still running after ${as_waited}s with no server — the FIFO is blocking, so a failed start hangs a probe"
 fi
 
 # ---------------------------------------------------------------- persisted hook trust
