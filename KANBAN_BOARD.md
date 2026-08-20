@@ -8,8 +8,9 @@ work in [DONE.md](DONE.md).
 - Harness probe-suite scaffold + Claude Code suite (⚙ re-verify on 2.1.237) — [task 49](tasks/49-harness-probe-scaffold.md)
 
 ## Ready
-- Codex probe suite (blocked on 49's convention) — [task 50](tasks/50-codex-probe-suite.md)
-- Grok Build probe suite (blocked on 49's convention; scratch-first) — [task 51](tasks/51-grok-probe-suite.md)
+- Codex probe suite (blocked on 49's review) — [task 50](tasks/50-codex-probe-suite.md)
+- Grok Build probe suite (blocked on 49's review; scratch-first) — [task 51](tasks/51-grok-probe-suite.md)
+- Amend register ⚙ facts for the two 2.1.237 probe divergences (item 2 needs ratification) — [task 52](tasks/52-register-probe-divergences.md)
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Fix M6 phantom home — drop "(migration note)" at opinion-register.md:18 (M6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Remove 2 stale worktrees: lucid-agnesi (safe), amazing-dirac (--force, needs confirm) (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
