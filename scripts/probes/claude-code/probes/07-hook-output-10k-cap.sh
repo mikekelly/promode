@@ -14,7 +14,7 @@
 # model's context" — so the raw hook stdout length is recorded alongside it as a check that
 # the hook really did emit an oversized payload.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="M4 · hook-output 10k cap"
 CLAIM="A SessionStart hook's additionalContext is truncated past ~10,000 chars: the head survives, the tail is dropped."

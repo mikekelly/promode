@@ -8,7 +8,10 @@
 # because the checksum guard's own extraction logic is the fragile part: a silently-broken
 # extractor reports "byte-identical" on every family while comparing nothing (empty strings all
 # compare equal). Running it by hand only, as it was until 2026-07-29, meant the guard's guard
-# never ran in CI.
+# never ran in CI. `probes/test-probe-lib.sh` is here for exactly the same reason: it is the
+# guard's guard for the harness probe suites, where a lib that quietly reported `confirmed`
+# on an empty evidence file would launder assumption as evidence in every findings record.
+# It makes no API calls and costs nothing to run.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -22,6 +25,7 @@ for check in \
   check-claude-md-imports.sh \
   check-shared-principle-checksums.sh \
   test-check-shared-principle-checksums.sh \
+  probes/test-probe-lib.sh \
   check-inspect-agent.sh
 do
   echo "==> $check"

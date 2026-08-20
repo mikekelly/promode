@@ -12,7 +12,7 @@
 # what the HARNESS accepted (PreToolUse tool_input, post-validation). A parameter present in
 # the first and missing from the second is a silent discard, visible no other way.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="O45(a), O45(b)"
 CLAIM="The Agent/Task per-invocation schema has no effort field; a passed effort is accepted and silently discarded."

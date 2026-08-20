@@ -9,7 +9,7 @@
 # would be redundant and the register's note would need amending. So the probe asserts both
 # halves: the run completes AND a good import beside the broken one still arrives.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="⚙ @-import semantics — silent drop on missing target"
 CLAIM="A missing @-import target is dropped silently: the session starts normally and sibling imports still land."

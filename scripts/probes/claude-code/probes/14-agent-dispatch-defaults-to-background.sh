@@ -12,7 +12,7 @@
 # Evidence is entirely harness-recorded: what the model omitted from the call, and whether
 # the tool_result announced an asynchronous launch followed by a task notification.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="O4"
 CLAIM="An Agent dispatch that does not specify run_in_background runs asynchronously and notifies on completion."

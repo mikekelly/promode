@@ -13,7 +13,7 @@
 # last_assistant_message (recorded by the harness), not from the main agent's relay of it
 # (which is narration and could be invented).
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="K1/K7 · root CLAUDE.md 'auto-loaded into every agent'"
 CLAIM="A project CLAUDE.md is loaded into every subagent's context, not only the main agent's."

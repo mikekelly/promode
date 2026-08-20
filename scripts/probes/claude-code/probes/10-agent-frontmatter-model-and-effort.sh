@@ -14,7 +14,7 @@
 # report Sonnet). "Both report Haiku" would mean frontmatter model is being ignored; "both
 # report Sonnet" would mean inherit is not inheriting. Only the split answer confirms.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="O13, O45(c), O39 (model: inherit)"
 CLAIM="Agent frontmatter accepts model: (inherit resolves to the session model) and effort:."

@@ -11,33 +11,58 @@
 # the harness.
 cc_project() { probe_scratch "$1"; }
 
-# cc_hook_recorder <project-dir> — writes a hook script that appends `<TAG> <stdin-json>`
-# to $project/hook-events.jsonl and echoes nothing. This is the suite's primary evidence
-# channel: hook stdin is the harness's own account of an event, immune to the model
-# deciding to narrate something else.
+# cc_hook_recorder <project-dir> — writes the hook script every probe records evidence
+# through. Hook stdin is the harness's own account of an event, immune to the model deciding
+# to narrate something else, so this is the suite's primary evidence channel.
+#
+# ONE FILE PER INVOCATION, NOT ONE SHARED LOG. Hooks fire concurrently, and appending
+# `<TAG> <payload>` lines to a single file races: caught live on 2.1.237, where an exact
+# `startup` matcher and a `.*` matcher fired together and produced the interleaved line
+# `SessionStartWild SessionStart {…}` plus four orphan fragments. Every count taken from that
+# file was wrong, in the probe whose whole job is counting which events fired. Separate files
+# make the race structurally impossible rather than unlikely.
 cc_hook_recorder() {
   local proj="$1"
+  mkdir -p "$proj/hook-events.d"
   cat > "$proj/record-hook.sh" <<'SH'
 #!/usr/bin/env bash
 # $1 = tag; stdin = the hook payload. Emits nothing on stdout so the recorder never
 # perturbs the very injection behaviour other probes are measuring.
-{ printf '%s ' "$1"; cat; printf '\n'; } >> "$CC_HOOK_LOG"
+umask 022
+cat > "$CC_HOOK_DIR/$1.$$.$RANDOM.json"
 SH
   chmod +x "$proj/record-hook.sh"
 }
 
 # cc_settings <project-dir> <json> — writes a settings file inside the project and echoes
 # its path, for passing to `--settings`. Never touches ~/.claude.
+#
+# The JSON is validated here because `claude -p` silently ignores a settings file that fails
+# validation ("Settings files that fail validation are silently ignored in this mode"). A
+# probe that built its settings with a broken jq expression therefore runs with NO hooks and
+# observes nothing — which reads as a harness fact rather than as a typo. Caught live: a
+# missing pair of parentheses produced an empty settings file and a probe reporting that
+# SessionStart never fired at all.
 cc_settings() {
   local proj="$1" json="$2"
+  if ! printf '%s' "$json" | jq -e . >/dev/null 2>&1; then
+    probe_abort "settings JSON was empty or invalid, so the run would have had no hooks at all"
+  fi
   printf '%s' "$json" > "$proj/probe-settings.json"
   printf '%s' "$proj/probe-settings.json"
 }
 
 # cc_recorder_hooks <project-dir> <event...> — settings JSON registering the recorder on
-# each named event. SessionStart is registered on all four documented sources because its
-# matcher is an exact source match: an empty matcher does NOT mean match-all there
-# (observed 2026-08-20 — a `""` matcher entry simply never fired).
+# each named event.
+#
+# SessionStart is registered on all four documented sources, mirroring what promode's own
+# hooks.json does. An empty matcher does NOT mean match-all there (observed 2026-08-20 — a
+# `""` entry never fired), but a `.*` matcher DOES match (observed 2026-08-20 — it fired on
+# `source: "startup"` alongside the exact matcher, i.e. matching is pattern-based and every
+# matching entry runs). Probe 04 registers `.*` deliberately, as a wildcard whose firing for
+# the main agent is the control that makes its silence for subagents mean something; the
+# generic helper stays on the documented four so probes measure the configuration promode
+# actually ships.
 cc_recorder_hooks() {
   local proj="$1"; shift
   local cmd="bash $proj/record-hook.sh"
@@ -91,7 +116,8 @@ cc_plugin() {
 cc_run() {
   local proj="$1" prompt="$2"; shift 2
   local bin="${CC_BIN:-claude}"
-  ( cd "$proj" && CC_HOOK_LOG="$proj/hook-events.jsonl" "$bin" -p "$prompt" \
+  mkdir -p "$proj/hook-events.d"
+  ( cd "$proj" && CC_HOOK_DIR="$proj/hook-events.d" "$bin" -p "$prompt" \
       --setting-sources "${CC_SETTING_SOURCES:-project}" \
       --permission-mode bypassPermissions \
       --max-budget-usd "${CC_BUDGET_USD:-0.35}" \
@@ -104,11 +130,19 @@ cc_run() {
 
 # ------------------------------------------------------------------ reading the stream
 
-# cc_hook_payloads <project-dir> <tag> — the recorded hook stdin objects for one event tag.
+# cc_hook_payloads <project-dir> <tag> — the recorded hook stdin objects for one event tag,
+# one JSON object per line. Each invocation wrote its own file (see cc_hook_recorder), so
+# this re-serialises them; jq -c both validates and flattens, which means a truncated or
+# half-written payload drops out rather than corrupting the line count.
 cc_hook_payloads() {
-  local proj="$1" tag="$2" log="$1/hook-events.jsonl"
-  [ -f "$log" ] || return 1
-  awk -v t="$tag" '$1==t { $1=""; sub(/^ /,""); print }' "$log"
+  local proj="$1" tag="$2" dir="$1/hook-events.d" f found=0
+  [ -d "$dir" ] || return 1
+  for f in "$dir/$tag."*.json; do
+    [ -f "$f" ] || continue
+    found=1
+    jq -c . < "$f" 2>/dev/null
+  done
+  [ "$found" -eq 1 ]
 }
 
 # cc_count_lines <file> — number of non-empty lines, 0 for a missing file. Exists because

@@ -11,7 +11,7 @@
 # The sentinel lives only in a file inside the plugin, so reaching it proves the agent
 # resolved the token to a real directory.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="probe P5 (\${CLAUDE_PLUGIN_ROOT} in agent defs)"
 CLAIM="\${CLAUDE_PLUGIN_ROOT} expands inside a plugin agent definition, so def-directed doc reads resolve."

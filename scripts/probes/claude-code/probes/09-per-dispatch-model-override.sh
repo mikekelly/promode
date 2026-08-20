@@ -14,7 +14,7 @@
 # The session runs on Haiku and the dispatch asks for Sonnet, so "reports Sonnet" cannot be
 # produced by inheritance. The answer is read from the SubagentStop payload, not relayed.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="O45(d), O44, O39"
 CLAIM="A per-dispatch model override is honoured, and the subagent can read its own model from the system-prompt preamble."

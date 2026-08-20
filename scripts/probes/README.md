@@ -50,6 +50,7 @@ A probe is an executable script that answers **one** question and emits **one** 
 | in | |
 |---|---|
 | `$PROBE_LIB` | path to `lib/probe.sh`, to source first |
+| `$PROBE_HARNESS_LIB` | path to the suite's own `<harness>/lib/*.sh`, sourced second |
 | `$PROBE_ID` | stable id (the filename without `.sh`) |
 | `$PROBE_WORKDIR` | a scratch directory the probe owns outright |
 | `$PROBE_RESULT_FILE` | where `probe_emit` writes its JSON |
@@ -69,7 +70,7 @@ parses what came back, and calls `probe_emit` exactly once.
 `probe_emit` refuses any other word, because a typo'd verdict lands in the record as an
 unactionable non-fact.
 
-## The five rules that make a record worth trusting
+## The eight rules that make a record worth trusting
 
 **1. Nothing observed is never a pass.** The characteristic failure of a probe suite is not a
 red verdict, it is a green one produced by machinery that compared nothing — an evidence file
@@ -79,25 +80,50 @@ evidence, the runner turns any missing/unparsable result into `inconclusive`, an
 `test-probe-lib.sh` holds both to it with deliberately-broken inputs. This is the same
 discipline, for the same reason, as `scripts/test-check-shared-principle-checksums.sh`.
 
-**2. Prefer recorded evidence over model testimony.** A hook's stdin, a `PreToolUse`
+**2. An inference is not an observation.** Rule 1's mirror image, and the easier one to
+break, because the inference usually *is* the most likely reading. A verdict word carries
+only what the evidence carries: if the evidence is consistent with both the claim holding and
+the claim failing, the verdict is `inconclusive` no matter how strongly it leans. Where a
+finding needs to state a reading beyond the evidence, label the two apart in the `observed`
+line — `OBSERVED: …` then `INFERRED: …` — so a later reader can act on the first and re-check
+the second. (Caught in review: a probe reported `diverged` on a binary string equally
+consistent with either answer, and asserted a mechanism the evidence never showed.)
+
+**3. Prefer recorded evidence over model testimony.** A hook's stdin, a `PreToolUse`
 `tool_input`, a `SubagentStop` payload, a stream event — these are the harness's own account.
 The model's prose is testimony about the harness and can be confidently wrong. Where a
 question is genuinely about context membership ("did this file reach the agent?"), testimony
 is the only channel there is; say so in the `observed` line so the reader can weight it.
 
-**3. A sentinel must be unforgeable.** Random per run, and placed *only* where the mechanism
+**4. A sentinel must be unforgeable.** Random per run, and placed *only* where the mechanism
 under test would have to carry it. A sentinel that also appears in the agent definition or
 the dispatch prompt makes the probe a tautology that can only pass — the probe-design version
 of an assertion that recomputes the expected value the way the code does.
 
-**4. Retry `inconclusive`, never `diverged`.** Driven models are stochastic and sometimes
+**5. Retry `inconclusive`, never `diverged`.** Driven models are stochastic and sometimes
 ignore their brief (observed live: a subagent answered "please clarify" instead of following
 its definition, and a correct fact read as a divergence). So the runner retries — but only
 the verdict that means *nothing was observed*. Re-rolling a `diverged` until it agrees would
 make the suite incapable of ever reporting bad news. Classify an off-brief driven model as
 `inconclusive`, not `diverged`; that distinction is where the policy does its work.
 
-**5. Never touch the real environment.** Probes build throwaway projects under `$TMPDIR` and
+**6. Rule out the alternative explanation, or say you could not.** A probe measures a
+mechanism only if nothing *else* could have produced the same answer. The recurring case here
+is an agent asked not to read a file it holds `Read` on: a compliant-looking answer is exactly
+what a non-compliant agent produces, so the probe records the actual tool calls and discards
+the run if a governing file was opened. Where a fact has no independent channel at all, carry
+a positive control in the same run — a second sentinel that MUST show up if the mechanism is
+working — so "absent" can be told apart from "nothing worked this run". Probes 15 and 17 are
+the worked examples.
+
+**7. A stochastic fact needs a distribution, not a sample.** Some harness behaviour is not
+deterministic: subtree `CLAUDE.md` loading came back absent on one run and present on the
+next, same code, same version. A single-sample pin on a stochastic outcome is not a weak test,
+it is a blind one — it reports whichever way the coin fell. Run N trials, count only the ones
+whose controls held, and report the rate. A MIXED result is usually the most important finding
+available, because "sometimes" and "always" are different facts about a guarantee.
+
+**8. Never touch the real environment.** Probes build throwaway projects under `$TMPDIR` and
 never write this repo or the CLI's global config. Probe isolation is itself harness-specific
 and load-bearing: for Claude Code it is `--setting-sources project` (which excludes the
 user's `~/.claude/settings.json` — without it, a user-level `Stop` hook fired inside a probe
@@ -122,6 +148,12 @@ that inventory.
 `run.sh` exits non-zero only when a probe produced **no verdict at all**, i.e. when the suite
 itself is broken and the record would be silently incomplete. `diverged` is the suite doing
 its job. Read the record.
+
+That question has one home: the runner flags a probe it had to fabricate a result for with
+`synthetic: true`, and `runner_broken_ids` / `runner_exit_code` answer it for every harness.
+Do not re-derive it in a per-harness `run.sh` by matching the runner's prose — a reworded
+message would then take every suite green on a broken run, and `test-probe-lib.sh` pins the
+structural version instead.
 
 ## What to do with a divergence
 

@@ -13,7 +13,7 @@
 # stop_hook_active cannot turn this probe into an infinite loop; --max-budget-usd is the
 # backstop.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="O43(b)"
 CLAIM="additionalContext on Stop forces a continuation turn and sets stop_hook_active on the following Stop call."
@@ -22,10 +22,13 @@ S="$(probe_sentinel STOPCTX)"
 proj="$(cc_project stop-additional-context)"
 printf '# Notes\n' > "$proj/CLAUDE.md"
 
+# This probe's hook both records and injects, so it cannot use cc_hook_recorder — but it
+# follows the same one-file-per-invocation convention, which is what makes concurrent hook
+# firings safe to count (see cc_hook_recorder for the race this avoids).
 cat > "$proj/stop-hook.sh" <<SH
 #!/usr/bin/env bash
 # Record every Stop payload, then inject additionalContext exactly ONCE.
-{ printf 'Stop '; cat; printf '\n'; } >> "\$CC_HOOK_LOG"
+cat > "\$CC_HOOK_DIR/Stop.\$\$.\$RANDOM.json"
 if [ ! -f "$proj/.injected" ]; then
   : > "$proj/.injected"
   printf '%s' '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"Note this token: $S"}}'

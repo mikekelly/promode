@@ -7,7 +7,7 @@
 # firing inside subagents, every subagent would start receiving context-occupancy advisories
 # written for an orchestrator, and the hook has no filter to stop it.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="O43(a)"
 CLAIM="Stop fires for the main agent only (no agent_id in stdin); subagents fire SubagentStop, which carries agent_id."

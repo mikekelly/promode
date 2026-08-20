@@ -10,7 +10,7 @@
 # The sentinel lives ONLY in the imported file — not in CLAUDE.md, not in the agent
 # definition, not in the dispatch prompt — so echoing it is proof of transclusion.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="⚙ @-import semantics (register: Harness-pinned)"
 CLAIM="An @-imported file's content is transcluded into every agent's context, subagents included."

@@ -57,9 +57,28 @@ runner_run_probes() {
       [ -s "$result" ] && why="probe wrote an unparsable result (exit $rc)"
       jq -nc --arg id "$id" --arg why "$why" --arg log "$log" --argjson attempts "$((attempt + 1))" \
         '{id:$id, verdict:"inconclusive", register:"", claim:"",
-          observed:$why, evidence:"", procedure:"", log:$log, attempts:$attempts}'
+          observed:$why, evidence:"", procedure:"", log:$log, attempts:$attempts,
+          synthetic:true}'
     fi
   done
+}
+
+# runner_broken_ids <results.jsonl> — ids of probes that produced NO verdict of their own,
+# one per line. These are the only suite-level failures: the record is silently incomplete
+# where they sit. Read the structural `synthetic` flag the runner sets, never the prose of
+# the observed line — a per-harness run.sh regex-matching this file's wording would go green
+# on a broken suite the day someone reworded a message, and each new harness would copy the
+# same coupling. An honest `inconclusive` from a probe that ran is NOT broken.
+runner_broken_ids() {
+  jq -r 'select(.synthetic == true) | .id' < "$1"
+}
+
+# runner_exit_code <results.jsonl> — the suite's exit policy, in ONE place so every harness
+# runner inherits it: 1 if any probe produced no verdict, 0 otherwise. `diverged` is the
+# suite doing its job and never fails the run.
+runner_exit_code() {
+  [ -z "$(runner_broken_ids "$1")" ] && return 0
+  return 1
 }
 
 # runner_write_record <results.jsonl> <out.md> <harness> <version> <binary> <date>

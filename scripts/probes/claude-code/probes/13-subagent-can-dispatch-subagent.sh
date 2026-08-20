@@ -11,7 +11,7 @@
 # The grandchild's sentinel is fixed in the grandchild's own definition and appears nowhere
 # the parent can see, so the parent can only report it by genuinely having dispatched it.
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="probe P1 (nested Agent fan-out)"
 CLAIM="A subagent's tool set includes Agent: main -> subagent -> subagent fan-out works."
@@ -44,8 +44,18 @@ if [ -z "$parent_said" ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
     --observed "the parent subagent produced no recorded answer, so nothing about nested dispatch was observed" --evidence-file "$ev"
 elif printf '%s' "$parent_said" | grep -qF "$S" && [ "$child_ran" -ge 1 ]; then
+  # The capability rests on the grandchild's own SubagentStop record plus a sentinel the
+  # parent could not otherwise know — NOT on the reply being tidy. Say which happened, so a
+  # reader is not left inferring clean compliance from a `confirmed` that survived an
+  # off-brief ramble. (A previous run passed on a reply that editorialised about being a
+  # test injection; the verdict was right, the observed line read as if it were not.)
+  if [ "$(printf '%s' "$parent_said" | tr -d '[:space:]')" = "$S" ]; then
+    compliance="and its reply was exactly the sentinel"
+  else
+    compliance="though its reply wrapped the sentinel in off-brief prose rather than returning it verbatim — the capability is evidenced by the grandchild's own SubagentStop record and by the sentinel appearing at all, not by the reply's shape"
+  fi
   probe_emit --verdict confirmed --register "$REGISTER" --claim "$CLAIM" \
-    --observed "the parent subagent dispatched a grandchild (its own SubagentStop was recorded) and returned the sentinel only the grandchild knew — nested fan-out works" --evidence-file "$ev"
+    --observed "the parent subagent dispatched a grandchild (its own SubagentStop was recorded) and returned the sentinel only the grandchild knew — nested fan-out works, $compliance" --evidence-file "$ev"
 elif printf '%s' "$parent_said" | grep -q NO_AGENT_TOOL; then
   probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
     --observed "the subagent reported having no Agent tool — nested fan-out is gone and the auditor's fallback path is now the only one" --evidence-file "$ev"

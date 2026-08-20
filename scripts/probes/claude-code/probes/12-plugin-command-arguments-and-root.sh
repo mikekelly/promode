@@ -11,7 +11,7 @@
 # Two independent sentinels: one passed as the argument (proving $ARGUMENTS), one readable
 # only through the plugin root (proving ${CLAUDE_PLUGIN_ROOT}).
 set -uo pipefail
-. "$PROBE_LIB"; . "$(dirname "$PROBE_LIB")/../claude-code/lib/cc.sh"
+. "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="probe P3 (plugin commands, \$ARGUMENTS, \${CLAUDE_PLUGIN_ROOT})"
 CLAIM="Plugin commands execute as user-typed flows; \$ARGUMENTS and \${CLAUDE_PLUGIN_ROOT} expand in the body."

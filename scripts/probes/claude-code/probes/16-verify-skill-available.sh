@@ -17,6 +17,17 @@
 # identical, and a static probe that cannot tell them apart would report every skill as
 # missing the day the bundle format changes. So a skill known to be bundled is searched for
 # first; if the control does not hit, the probe reports `inconclusive` and asserts nothing.
+#
+# WHY THIS TOPS OUT AT `inconclusive`. The binary carries no extractable list of bundled
+# skills — searched for one, there is none. What it does carry is a commit-time prompt
+# referring to `.claude/skills/verify/SKILL.md` as a PROJECT skill, which is suggestive and
+# nothing more: a bundled `verify` could coexist with a project-level one, so that string is
+# consistent with the claim being true AND with it being false. The suite's own rule
+# ("nothing observed is never a pass") mirrors to "an inference is not an observation", so
+# the verdict word carries only what the evidence carries and the reading is labelled
+# INFERRED. An earlier version of this probe reported `diverged` here and asserted a
+# mechanism ("written by the run skill on its first successful build-and-drive") the evidence
+# never showed — that is the error this comment exists to prevent recurring.
 set -uo pipefail
 . "$PROBE_LIB"
 
@@ -48,9 +59,9 @@ if [ "$control" -eq 0 ]; then
     --procedure "Open an interactive session and read the skills listing directly; then repair this probe's extraction against the new bundle format." \
     --evidence-file "$ev"
 elif [ -n "$convention" ]; then
-  probe_emit --verdict diverged --register "$REGISTER" --claim "$CLAIM" \
-    --observed "'verify' is not a bundled skill on this version — the binary treats it as a PROJECT skill at .claude/skills/verify/SKILL.md, written by the built-in run skill on its first successful build-and-drive. V6 names it as the harness's built-in, so the verifier's escalation clause would fire on every dispatch into a repo that has not yet grown one. The register wording and the verifier def both need revisiting" \
-    --procedure "Confirm in an interactive session (read the skills listing, and check whether .claude/skills/verify/SKILL.md is what /run produces) before amending V6 in plugins/promode/agents/verifier.md and the register." \
+  probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \
+    --observed "OBSERVED: the binary contains a prompt string referring to a PROJECT-level verify skill at .claude/skills/verify/SKILL.md, and no extractable list of bundled skills exists to check against (the bundled-skill positive control hit, so the extraction itself works). INFERRED, NOT SHOWN: that 'verify' is therefore not bundled — the string is equally consistent with a bundled verify that a project can override, so this evidence cannot settle V6 either way. Do not record this as verified" \
+    --procedure "Open an interactive session and read the skills listing directly: is a bundled 'verify' offered in a project that has no .claude/skills/verify/SKILL.md? Only that answer should drive any change to V6 in plugins/promode/agents/verifier.md or the register." \
     --evidence-file "$ev"
 elif [ "$target" -eq 1 ]; then
   probe_emit --verdict inconclusive --register "$REGISTER" --claim "$CLAIM" \

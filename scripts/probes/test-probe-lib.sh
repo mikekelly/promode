@@ -99,6 +99,20 @@ json="$(emit_and_read "probe_emit --verdict diverged --claim c --observed o --re
 if printf '%s' "$json" | jq -er '.evidence' 2>/dev/null | grep -q 'raw evidence line'; then
   ok "emit: evidence file inlined"; else bad "emit: evidence file not inlined"; fi
 
+# manual-only is a first-class verdict, not a fallback: it is how a fact that cannot be
+# scripted stays IN the inventory. Its procedure must survive to the record, or the entry
+# degrades into "we skipped this" with no way to pick it up.
+json="$(emit_and_read "probe_emit --verdict manual-only --claim c --observed o --register R --procedure 'do X then Y'")"
+expect_eq "emit: manual-only accepted" "manual-only" "$(printf '%s' "$json" | jq -r '.verdict // "MISSING"')"
+expect_eq "emit: procedure round-trips" "do X then Y" "$(printf '%s' "$json" | jq -r '.procedure // "MISSING"')"
+
+# probe_abort is the honest exit when a probe's own scaffolding fails. It must emit
+# `inconclusive` rather than letting the runner infer a fact from a bare exit code.
+json="$(emit_and_read "PROBE_REGISTER=R PROBE_CLAIM=c; probe_abort 'the CLI was not found'")"
+expect_eq "abort: emits inconclusive" "inconclusive" "$(printf '%s' "$json" | jq -r '.verdict // "MISSING"')"
+if printf '%s' "$json" | jq -r '.observed' | grep -q 'the CLI was not found'; then
+  ok "abort: reason reaches the record"; else bad "abort: reason lost"; fi
+
 # ---------------------------------------------------------------- runner aggregation
 
 # shellcheck source=lib/runner.sh
@@ -117,6 +131,9 @@ mk_probe "$pdir" "10-good.sh"   "probe_emit --verdict confirmed --claim c --obse
 mk_probe "$pdir" "20-silent.sh" "exit 0"                      # ran, emitted nothing
 mk_probe "$pdir" "30-crash.sh"  "exit 3"                      # died before emitting
 mk_probe "$pdir" "40-junk.sh"   'printf "not json\\n" > "$PROBE_RESULT_FILE"'
+# ...and the one that must NOT be confused with them: a probe that ran fine and honestly
+# reports that it observed nothing.
+mk_probe "$pdir" "50-honest.sh" 'probe_emit --verdict inconclusive --claim c --observed "nothing observed" --register R'
 
 results="$tmproot/results.jsonl"
 runner_run_probes "$pdir" "$tmproot/runs" "$LIB" > "$results" 2>"$tmproot/runner.log"
@@ -127,7 +144,23 @@ expect_eq "runner: healthy probe keeps its verdict" "confirmed" "$(verdict_of 10
 expect_eq "runner: silent probe -> inconclusive"    "inconclusive" "$(verdict_of 20-silent)"
 expect_eq "runner: crashed probe -> inconclusive"   "inconclusive" "$(verdict_of 30-crash)"
 expect_eq "runner: unparsable result -> inconclusive" "inconclusive" "$(verdict_of 40-junk)"
-expect_eq "runner: every probe accounted for" "4" "$(wc -l < "$results" | tr -d ' ')"
+expect_eq "runner: honest inconclusive keeps its verdict" "inconclusive" "$(verdict_of 50-honest)"
+expect_eq "runner: every probe accounted for" "5" "$(wc -l < "$results" | tr -d ' ')"
+
+# A BROKEN probe (one that produced no verdict of its own) is the only suite-level failure,
+# because that is the case where the record is silently incomplete. The runner marks those
+# structurally — `synthetic: true` — so run.sh can ask "which probes broke?" without
+# regex-matching the runner's own prose. That coupling was real and untested: a reworded
+# message in runner.sh would have made every future harness's run.sh exit green on a broken
+# suite with nothing to notice. The sharp case is the last assertion: a probe that HONESTLY
+# reports `inconclusive` must never be counted as broken, or the suite would fail every time
+# a driven model misbehaved.
+expect_eq "runner: broken probes are flagged structurally" \
+  "20-silent 30-crash 40-junk" "$(runner_broken_ids "$results" | tr '\n' ' ' | sed 's/ $//')"
+expect_eq "runner: a healthy probe is not flagged broken" \
+  "" "$(runner_broken_ids "$results" | grep -x '10-good' || true)"
+expect_eq "runner: an honest inconclusive is NOT flagged broken" \
+  "" "$(runner_broken_ids "$results" | grep -x '50-honest' || true)"
 
 # ---------------------------------------------------------------- retry policy
 #
