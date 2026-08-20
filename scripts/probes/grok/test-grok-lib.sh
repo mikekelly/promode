@@ -307,6 +307,43 @@ grok_untrust "$sp"
 expect_eq "untrust: removes the record, so the negative half of the trust probe is real" \
   "0" "$([ -f "$sp.home/trusted_folders.toml" ] && echo 1 || echo 0)"
 
+# ---------------------------------------------------------------- guard PLACEMENT, per probe
+#
+# A guard above the substitution it is meant to guard protects nothing — and the sibling Codex
+# suite shipped exactly that in one probe of twelve while three separate prose comments
+# asserted the invariant held. Prose in three places is what failed there, so the ordering is
+# asserted here per file instead (P7: discovery hardens into a check).
+#
+# INVARIANT: in every probe that sources the harness lib, the LAST line calling an
+# abort-capable helper (grok_project) must come BEFORE the LAST grok_abort_check. Stated on
+# last-of-each rather than pairwise so that a probe scaffolding inside a function still passes
+# as long as no abort-capable call is left unguarded after it.
+#
+# The cost of getting this wrong is not cosmetic here either: with an empty project path,
+# `cd ""` succeeds on a writable /, and GROK_HOME="" would point a real `grok` run at the
+# user's own ~/.grok — a rule-8 isolation break feeding a verdict.
+guard_violation() { # <probe-file> -> "" when ordered correctly, else a diagnosis
+  local f="$1" scaffold check
+  grep -q 'PROBE_HARNESS_LIB' "$f" || { printf ''; return 0; }
+  scaffold="$(grep -nE '(^|[^#[:alnum:]_])grok_project[[:space:]]' "$f" \
+              | grep -vE '^[0-9]+:[[:space:]]*#' | tail -1 | cut -d: -f1)"
+  [ -n "$scaffold" ] || { printf ''; return 0; }
+  # A trailing comment is allowed; anything else on the line is not, because a guard buried in
+  # a compound statement may not run.
+  check="$(grep -nE '^[[:space:]]*grok_abort_check([[:space:]]*#.*)?$' "$f" | tail -1 | cut -d: -f1)"
+  if [ -z "$check" ]; then
+    printf 'no grok_abort_check at all (abort-capable call at line %s)' "$scaffold"; return 0
+  fi
+  [ "$check" -gt "$scaffold" ] && { printf ''; return 0; }
+  printf 'abort-capable call at line %s is AFTER the last guard at line %s' "$scaffold" "$check"
+}
+placement_bad=0
+for pf in "$DIR"/probes/*.sh; do
+  v="$(guard_violation "$pf")"
+  [ -z "$v" ] || { bad "guard placement: $(basename "$pf") — $v"; placement_bad=1; }
+done
+[ "$placement_bad" -eq 0 ] && ok "guard placement: every probe guards its scaffold from below, not above"
+
 echo
 if [ "$fail" -ne 0 ]; then
   echo "✗ grok lib self-test failed — probe evidence cannot be trusted."

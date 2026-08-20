@@ -59,6 +59,8 @@ matched=0; printf '%s' "$answer" | grep -qF -- "$oracle" && matched=1
 second=""
 if [ "$matched" -eq 0 ]; then
   proj2="$(grok_project web-fetch-enabled)"
+grok_abort_check   # the SECOND scaffold needs its own guard: an abort here would otherwise
+                   # leave $proj2 empty and let the run fall through to a verdict
   printf 'Answer questions directly.\n' > "$proj2/AGENTS.md"
   grok_hook_recorder "$proj2"; grok_recorder_hooks "$proj2" PreToolUse
   ( export GROK_WEB_FETCH=1; grok_run "$proj2" "$prompt" >/dev/null )
