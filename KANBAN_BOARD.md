@@ -5,7 +5,8 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- CTO draft: multi-harness goals/playbooks/URL-runbook architecture — [task 53](tasks/53-multiharness-cto-draft.md)
+- CTO draft rev 3: opinionate pivot — new-repo seeding, rename sweep, migration — [task 53](tasks/53-multiharness-cto-draft.md)
+- CMO draft: opinionate positioning & messaging (unprimed vs rev 3) — [task 54](tasks/54-opinionate-positioning.md)
 
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
