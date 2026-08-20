@@ -16,7 +16,7 @@ work in [DONE.md](DONE.md).
 - Goals extraction (T-2) — after T-2b
 - CC + Codex playbooks (T-4b/5b) — after 57/58 + T-2
 - Promode archive pointer (T-0d) — after 59 + repo seeded
-- Dogfood reconcile (T-7) · corpus sync + decision node (T-8) — tail
+- Real-consumer reconcile (T-7) — **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises never-clobber + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail
 
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
