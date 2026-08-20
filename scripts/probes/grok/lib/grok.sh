@@ -54,6 +54,37 @@
 # but a probe that scaffolds `.claude/` fixtures in its own project must opt in explicitly
 # rather than pick them up by accident.
 
+# ------------------------------------------------------------------ aborting safely
+#
+# probe_abort ends with `exit 0`, which exits only the SUBSHELL when the aborting helper ran
+# inside `$( … )` — and every probe here assigns its scratch project that way
+# (`proj="$(grok_project …)"`). The probe would then carry on with an empty path, run its
+# comparisons against nothing, and its closing `else` would emit a confident verdict OVER the
+# honest `inconclusive` probe_abort had already written: README rule 1, exactly inverted.
+# So the abort drops a marker that survives the subshell, and `grok_abort_check` — called
+# immediately after the scaffold in every probe — turns it into a real exit.
+
+_grok_abort_marker() {
+  [ -n "${PROBE_WORKDIR:-}" ] || return 0
+  printf '%s/.grok-probe-aborted' "$PROBE_WORKDIR"
+}
+
+# grok_abort <reason> — probe_abort plus the cross-subshell marker.
+grok_abort() {
+  local m; m="$(_grok_abort_marker)"
+  [ -n "$m" ] && { mkdir -p "$(dirname "$m")" 2>/dev/null; printf '%s\n' "$1" > "$m"; }
+  probe_abort "$1"
+}
+
+# grok_abort_check — no-op on a healthy run; exits the probe when a scaffolding step aborted
+# inside a command substitution. The honest `inconclusive` is already in the result file by
+# then, so exiting here is what preserves it.
+grok_abort_check() {
+  local m; m="$(_grok_abort_marker)"
+  [ -n "$m" ] && [ -f "$m" ] && exit 0
+  return 0
+}
+
 # ------------------------------------------------------------------ scratch projects
 
 # _grok_home_for / _grok_fakehome_for — one handle (the project dir) determines all three
@@ -83,8 +114,8 @@ grok_project() {
   home="$(_grok_home_for "$proj")"; fake="$(_grok_fakehome_for "$proj")"
   rm -rf "$home" "$fake"; mkdir -p "$home" "$fake"
   ( cd "$proj" && git init -q . >/dev/null 2>&1 )
-  [ -f "$HOME/.grok/auth.json" ] || probe_abort "no ~/.grok/auth.json — grok is not signed in on this machine, so no probe can drive it (escalate: run \`grok login\`)"
-  cp "$HOME/.grok/auth.json" "$home/auth.json" 2>/dev/null || probe_abort "could not copy ~/.grok/auth.json into the scratch home"
+  [ -f "$HOME/.grok/auth.json" ] || grok_abort "no ~/.grok/auth.json — grok is not signed in on this machine, so no probe can drive it (escalate: run \`grok login\`)"
+  cp "$HOME/.grok/auth.json" "$home/auth.json" 2>/dev/null || grok_abort "could not copy ~/.grok/auth.json into the scratch home"
   chmod 600 "$home/auth.json" 2>/dev/null
   # The model catalogue, so a probe run does not depend on a live /v1/models fetch.
   [ -f "$HOME/.grok/models_cache.json" ] && cp "$HOME/.grok/models_cache.json" "$home/" 2>/dev/null
@@ -126,6 +157,7 @@ grok_config_append() { printf '\n%s\n' "$2" >> "$(_grok_home_for "$1")/config.to
 grok_trust() {
   local proj home; home="$(_grok_home_for "$1")"
   proj="$(cd "$1" && pwd -P)"      # must be the canonical path Grok will compare against
+  mkdir -p "$home"                 # a missing home would swallow the write and skip hooks silently
   printf '[folders."%s"]\ntrusted = true\ndecided_at = %s\n' "$proj" "$(date +%s)" > "$home/trusted_folders.toml"
 }
 

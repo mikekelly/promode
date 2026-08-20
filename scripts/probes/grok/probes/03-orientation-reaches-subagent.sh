@@ -31,6 +31,7 @@ CLAIM="A project orientation file (AGENTS.md) is rendered into a spawned subagen
 
 S="$(probe_sentinel ORIENT)"
 proj="$(grok_project orientation-subagent)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'PROJECT_SENTINEL_VALUE is %s.\n' "$S" > "$proj/AGENTS.md"
 grok_hook_recorder "$proj"
 grok_recorder_hooks "$proj" PreToolUse SubagentStop

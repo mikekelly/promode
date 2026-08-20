@@ -33,6 +33,7 @@ CLAIM="A SessionStart hook's stdout is ignored: text printed there never enters 
 HOOKOUT="$(probe_sentinel HOOKOUT)"
 ORIENT="$(probe_sentinel ORIENT)"
 proj="$(grok_project sessionstart-stdout)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'PROJECT_SENTINEL_VALUE is %s.\n' "$ORIENT" > "$proj/AGENTS.md"
 grok_hook_recorder "$proj"
 grok_trust "$proj"

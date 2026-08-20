@@ -28,6 +28,7 @@ CLAIM="An orientation file is loaded in full — no character cap, no truncation
 HEAD="$(probe_sentinel HEAD)"
 TAIL="$(probe_sentinel TAIL)"
 proj="$(grok_project orientation-cap)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 # Comfortably past the cap the README names, and past any plausible rounding of it, while
 # still cheap to send. ASCII-ONLY filler on purpose: the evidence line puts the on-disk BYTE
 # count beside the in-context CHARACTER count, and a single multi-byte character in the

@@ -33,6 +33,7 @@ REGISTER="M6/K1 cross-harness bleed (Grok reads Claude-shaped installs) · surve
 CLAIM="With compatibility at its defaults, Grok picks up a Claude Code install's CLAUDE.md, .claude/rules/, .claude/skills/, .claude/agents/ and ~/.claude/hooks.json."
 
 proj="$(grok_project compat-bleed)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 grok_compat_default "$proj"                     # the subject: shipped defaults, not our isolation
 fake="$(_grok_fakehome_for "$proj")"
 

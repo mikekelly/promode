@@ -28,6 +28,7 @@ CLAIM="Grok renders an orientation file verbatim and does not follow Claude Code
 BODY="$(probe_sentinel BODY)"
 IMPORTED="$(probe_sentinel IMPORTED)"
 proj="$(grok_project claude-import)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf '# Project notes\n\nBODY_SENTINEL_VALUE is %s.\n\n@imported-notes.md\n' "$BODY" > "$proj/CLAUDE.md"
 printf 'IMPORTED_SENTINEL_VALUE is %s.\n' "$IMPORTED" > "$proj/imported-notes.md"
 

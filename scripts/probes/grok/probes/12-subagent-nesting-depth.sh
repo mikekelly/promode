@@ -35,6 +35,7 @@ REGISTER="probe-P1 analogue on Grok (nested fan-out, AUD's design) · survey §2
 CLAIM="A subagent cannot spawn a subagent: nesting depth is capped at one."
 
 proj="$(grok_project nesting-depth)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'Answer directly.\n' > "$proj/AGENTS.md"
 grok_hook_recorder "$proj"
 grok_recorder_hooks "$proj" PreToolUse SubagentStop

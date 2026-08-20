@@ -27,6 +27,7 @@ REGISTER="M6 install hygiene on Grok · survey §2 'project hooks require trust 
 CLAIM="Project-local .grok/hooks/ hooks are skipped until the project is trusted, and trust is grantable non-interactively."
 
 proj="$(grok_project trust-gating)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'Answer questions directly.\n' > "$proj/AGENTS.md"
 grok_hook_recorder "$proj"
 grok_recorder_hooks "$proj" SessionStart      # registers the hook AND trusts the project

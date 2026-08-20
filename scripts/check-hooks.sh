@@ -31,6 +31,7 @@ for check in \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \
   probes/codex/test-codex-lib.sh \
+  probes/grok/test-grok-lib.sh \
   check-inspect-agent.sh
 do
   echo "==> $check"

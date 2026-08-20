@@ -29,6 +29,7 @@ REGISTER="K1/K6 orientation-file surface (Grok) · survey §2 'Orientation files
 CLAIM="Grok loads every matching orientation file in a directory: AGENTS.md, AGENT.md, CLAUDE.md, CLAUDE.local.md, plus .grok/rules/*.md."
 
 proj="$(grok_project orientation)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'a\n' > "$proj/AGENTS.md"
 printf 'b\n' > "$proj/AGENT.md"
 printf 'c\n' > "$proj/CLAUDE.md"

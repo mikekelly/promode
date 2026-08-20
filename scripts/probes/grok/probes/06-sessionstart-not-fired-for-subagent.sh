@@ -34,6 +34,7 @@ REGISTER="M2 brief isolation (Grok side) · survey §2 'SessionStart does not fi
 CLAIM="SessionStart never fires for a spawned subagent's own session; only the primary session gets one."
 
 proj="$(grok_project sessionstart-subagent)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'Answer questions directly.\n' > "$proj/AGENTS.md"
 grok_hook_recorder "$proj"
 grok_recorder_hooks "$proj" SessionStart SubagentStart SubagentStop

@@ -38,6 +38,7 @@ CLAIM="A raw GitHub URL given in the prompt can be fetched with the built-in web
 
 URL="https://raw.githubusercontent.com/xai-org/grok-build/main/.gitignore"
 proj="$(grok_project web-fetch)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'Answer questions directly.\n' > "$proj/AGENTS.md"
 grok_hook_recorder "$proj"
 grok_recorder_hooks "$proj" PreToolUse

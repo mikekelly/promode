@@ -35,6 +35,7 @@ REGISTER="O13/O45 analogue on Grok (pre-baked rungs) · survey §2 'Resolution o
 CLAIM="A subagent inherits the parent session's reasoning effort unless its own agent definition pins one."
 
 proj="$(grok_project effort-resolution)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'Answer questions directly.\n' > "$proj/AGENTS.md"
 mkdir -p "$proj/.grok/agents"
 def() {

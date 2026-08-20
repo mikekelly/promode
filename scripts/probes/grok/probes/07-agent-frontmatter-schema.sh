@@ -43,6 +43,7 @@ CLAIM="Agent-definition frontmatter is parsed in the snake_case spelling the bun
 
 S="$(probe_sentinel ORIENT)"
 proj="$(grok_project agent-frontmatter)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'PROJECT_SENTINEL_VALUE is %s.\n' "$S" > "$proj/AGENTS.md"
 mkdir -p "$proj/.grok/agents"
 

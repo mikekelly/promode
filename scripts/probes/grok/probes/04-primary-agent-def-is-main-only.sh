@@ -38,6 +38,7 @@ CLAIM="A primary-session agent definition's system prompt reaches the main agent
 BRIEF="$(probe_sentinel BRIEF)"
 ORIENT="$(probe_sentinel ORIENT)"
 proj="$(grok_project primary-agent-def)"
+grok_abort_check   # a failed scaffold must stay inconclusive, not fall through to a verdict
 printf 'PROJECT_SENTINEL_VALUE is %s.\n' "$ORIENT" > "$proj/AGENTS.md"
 mkdir -p "$proj/.grok/agents"
 cat > "$proj/.grok/agents/probe-primary.md" <<MD
