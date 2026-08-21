@@ -5,6 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
+- Wave AAR — evidence pass (agent-analyzer over tasks 64–77 + transcripts → `docs/audits/2026-08-22-wave-aar-evidence.md`; report-only, O33) — running
 - INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — landed `811867b`…`4f8c155` (13 + verifier +1 + 75's flag + hook-limits test harness), under review · also: `check-inlined-copies.sh`'s orphan check is still directory-scoped (75's flag)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
