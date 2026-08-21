@@ -7,7 +7,6 @@ work in [DONE.md](DONE.md).
 ## Doing
 - T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — content APPROVED; REWORK round 1 scoped to the citation guard (`930fc89`: three self-satisfying checks) — in flight
 - T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — running (isolated worktree, staged diff only, trust gate human-only)
-- T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — round 2 landed `c3d8de1` (`realised:` per entry; mixed manifests stated) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
@@ -27,6 +26,7 @@ work in [DONE.md](DONE.md).
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Probe 23/24 `claim:` strings → match `observed:` (one line each, in the probe scripts; regenerate the record) · orphan-hook-*event* check to complete `check-inlined-copies.sh` (64's reviewer)
+- `playbooks/codex.md`: restore the dropped clause in the run-notes §3a quote ("which is the surface the brief-delivery hook would use") · tighten the routed-doc exemplar (73's reviewer N4/N5)
 - `check-alignment-node.sh`: add a duplicate-path check on artifact rows (71's reviewer NB1) · the oracle's negative control covers `goals:` only (NB2) · "template" residue in `inline-map.sh`/`inline-methodology.sh`/`check-inlined-copies.sh` output/`opinionate-main-context.sh:48,90`
 - CI workflow: `command -v X || apt install … && …` precedence runs the jq/ruby installs unconditionally — `if ! command -v …; then …; fi` (67's reviewer)
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
