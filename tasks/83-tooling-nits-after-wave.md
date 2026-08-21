@@ -244,3 +244,121 @@ any of the ~50 existing findings records elsewhere in `scripts/probes/*/findings
 hand-added notes outside the markers that would benefit from the same wrap applied to
 `2026-08-21-claude-code-2.1.237-project-resident-binding.md` in round 1 — out of scope for this
 task and not checked.
+
+### Code-reviewer round 2 — 2026-08-21 — REWORK
+
+Reviewed from a clean detached worktree of `b9a8e91`. `check-hooks.sh` green there (full suite);
+`check-inlined-copies.sh` green (46 files match templates, `settings.json` verbatim — M6).
+Verdict is **REWORK on one narrow, ~10-minute item**. The engineering in `8553c2d` is approved
+in full — the round-1 blocking item is genuinely closed and one of the non-blocking notes turned
+out to be a real bug, correctly found and fixed. What blocks is a claim in the recorded rationale
+that was never checked, and the three live instances checking it would have surfaced.
+
+**Round-1 blocking item — CLOSED, well.** Rule 9 in `scripts/probes/README.md` reads as a rule
+with its why, not a mechanism note: it states the invariant (a hand-added correction survives only
+if wrapped), the reason (`runner_write_record` regenerates the whole record from `results.jsonl`
+— right for machine output, wrong for a human note), the precedent (task 78's two notes, cited to
+the record), the consequence (silently overwritten), and its enforcement (`test-probe-lib.sh`).
+The section heading was updated eight→nine rather than left stale. The runbook line sits under
+**Then** step 1 ("Commit the findings record") — the step a probe author lands on straight after a
+run — and points at rule 9 with a compressed why rather than duplicating it (K5/M3 both honoured:
+one home for the full rationale, a pointer plus enough why to act at the second).
+
+**Failing-test-first evidence — replayed, not taken on the report's word (R3).**
+- `--help` against the round-1 inliner: `FAIL --help exits 0 … expected [0], got [2]`; GREEN
+  after, 56 settings-merge tests pass. Verified live: `--help` and `-h` both exit 0 with the full
+  usage; `--bogus` still exits 2; the real tree stays clean.
+- The byte-identity fixture against `8e931b4`'s committed `runner.sh`: `FAIL … the block's
+  interior drifted from the hand-added text on the first re-run — 3d2 <` — the exact missing
+  blank line reported. GREEN after. The position and second-re-run assertions pass on *both*
+  sides, correctly: round 1 was already positioned right and already stable-after-first, so the
+  byte-identity assertion is the one doing the discriminating, and the report's characterisation
+  ("byte-identical from the first re-run, not merely stable after the second") is accurate.
+- The bug is real and the fix is right. `preserved="$(awk …; printf 'X')"` then `${preserved%X}`
+  makes the capture exact, and the re-emit correctly drops to `printf '%s'` since the captured
+  bytes already carry their own terminal newline. I closed my own round-1 cosmetic note against
+  the *real* file, not just the fixture: driving `runner_write_record` over a copy of
+  `2026-08-21-claude-code-2.1.237-project-resident-binding.md` now round-trips **byte-identical**
+  through the header and the whole preserved block.
+- Note 2's tightening is correct — one strict arm requiring both commands in order; the arm that
+  would have accepted a usage never naming this script is gone.
+
+**The "no empty scaffold" reasoning — conclusion right, one leg wrong, one leg unsound.**
+The conclusion is correct and I would have reached it too: with rule 9 and the runbook line in
+place, an always-present empty marker block is clutter with no payoff. But of the three legs:
+- Leg (2) is the sound one and it carries the decision on its own.
+- Leg (1) — "my own fixture already pins it; flipping that would be reversing a decision the
+  review approved" — should carry no weight. A fixture that encodes the decision under review
+  cannot also justify it; tests are changed with cause all the time. Stating it as a reason makes
+  a circular argument look like evidence.
+- Leg (3)'s premise is **factually wrong**: `scripts/probes/*/findings/` holds **9** records, not
+  "~50" — 7 machine-generated, 2 hand-written `*-run-notes.md` companions the writer never
+  touches. The figure is repeated in the not-verified line. It is load-bearing in a permanent
+  decision record, and it was never checked (P1 — an assumption acted on and not flagged as one).
+
+**The blocking finding: three other generated records carry unwrapped hand-added notes (P1/K2).**
+The single `ls` that would have corrected "~50" is the same action that surfaces this. Counting
+blockquote lines *outside* code fences in each machine-generated record:
+- `findings/2026-08-20-claude-code-2.1.237-plugin-enablement.md` — 29 lines, from line 11
+- `findings/2026-08-20-claude-code-2.1.237-probe15-n10.md` — 7 lines, from line 11
+- `findings/2026-08-21-claude-code-2.1.237-hook-output-cap-unit.md` — 23 lines, from line 13
+
+All three sit in exactly the protected position — right after the header table, before
+`Produced by` — and all three have **zero** markers. The generator emits no blockquote lines of
+its own (confirmed by reading `runner_write_record`'s body rendering: bullets, tables and fenced
+blocks only), so every one of these is hand-added prose at live erasure risk: re-run that probe
+with the same `PROBES_RECORD` and it is gone. This is not hypothetical clutter. The
+`hook-output-cap-unit` note is itself a **"Round 2 (2026-08-21)"** correction of a probe whose
+`OBSERVED:` clause carried two inferences — the highest-value class of note in the corpus, and
+precisely the class rule 9 exists to protect. Task 83 has closed the defect in one of the four
+places it occurs and left it live in the other three.
+
+The Outcome does declare this honestly as not-verified and out of scope (P14 satisfied — I am not
+calling this concealment). But "not verified" is not "named as a follow-up", and an untracked
+follow-up is the thing that evaporates (K2). I am not asking for the wraps to be applied in this
+task; I am asking for them to stop being invisible.
+
+**To clear round 3 (do not re-open anything else):**
+1. Name the three records as a follow-up card on `KANBAN_BOARD.md` (or `IDEAS.md`), listing them
+   by path, so the wrap is tracked rather than resting on a not-verified line inside a closed
+   task doc. Applying the wraps here instead is also fine — it is a 4-line edit per file with no
+   prose change, exactly as round 1's was — but tracking is the minimum.
+2. Correct "~50" to the real count in both places it appears in the round-2 Outcome, and drop
+   leg (1) or mark it as not load-bearing. The decision stands on leg (2); a permanent record
+   should not carry a wrong number and a circular argument as its stated why (P4/M3 — the
+   rationale travels with the rule, so a wrong rationale travels too).
+
+**Non-blocking (R5 — considered, not blocking):**
+1. `--help` writes its usage to stderr rather than stdout. Exit 0 is the part that mattered and
+   it is fixed; the stream is a smaller convention point, mentioned once and not pressed.
+2. `case "${1:-}"` inspects only the first argument, so `-h --write-manifest` exits 0. Harmless —
+   nothing is executed on that path — and the common typo shape is covered.
+3. An empty marker pair (markers with nothing between them) is dropped entirely on re-write, since
+   the emit is guarded by `[ -n "$preserved" ]`. Consistent with the opt-in design; noting it so
+   it reads as a consequence someone can see rather than a surprise.
+4. `extract_preserved` in the fixture reuses the writer's own awk extraction to build the expected
+   value. Not a T7 violation in effect: the ground truth is the hand-authored `hand-note.txt`, and
+   the same extractor applied to two different files still catches any re-emission drift — proven
+   by the fixture going red against the round-1 runner. Worth knowing it would not catch a bug in
+   the extraction rule itself.
+
+**Standards axis — clean.** `8553c2d` is exactly the 6 named files, `b9a8e91` exactly the task
+doc; neither touches `.claude/` (0 paths) and neither touches any task-84-owned file (`GOALS.md`,
+root `README.md`, the registers are all untouched — the only README in the diff is
+`scripts/probes/README.md`, task 83's own). All 13 deletions read: the old single `if` block
+replaced by the `usage()` function, the two loose `case` arms, the bare `$(awk …)` capture and its
+`printf '%s\n'`, the "eight rules" heading. No check or validation removed under cover of a fix.
+
+**Not verified:** no probe was run (per the brief); the suite was run only in the clean detached
+worktree at `b9a8e91`, not the working tree; I classified the three flagged records by reading
+`runner_write_record`'s rendering and by fence-aware blockquote counting, not by re-running their
+probes to observe an actual erasure; `shellcheck` is not installed here, so the shell changes
+were judged by reading plus live execution, not statically.
+
+**Register slugs:** P1 (the unchecked "~50" and the records it hid), P2/O26 (RED replayed for both
+new fixtures), P4/M3 (rationale travels — so a wrong rationale does too), T7 (oracle independence,
+note 4), R1 (two axes), R2 (judged by reading and reproduction), R3 (narration weighted zero;
+deletions read), R4 (leg-by-leg rubric on the scaffold argument rather than a gestalt "reasoning
+looks fine"), R5 (dismissed findings stated), R7 (baseline quality), K2/K5 (rule 9's home and the
+untracked follow-up), M6 (inlined-copy hygiene), O19 (Outcome before reporting), P14 (the
+implementer's not-verified line is honest and credited as such).
