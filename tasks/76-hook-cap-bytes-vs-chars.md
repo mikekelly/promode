@@ -58,3 +58,102 @@ unit. Both branches use jq `length`.
 measures (raw stdout vs the parsed `additionalContext`); it does not need to, because the JSON
 envelope is pure ASCII and shifts both units equally — every payload keeps its verdict either
 way. The threshold is bracketed (9,600 survives, 10,400 does not), not pinned.
+
+### Code-reviewer round 1 — 2026-08-21 — REWORK (narrow; no re-probe needed)
+
+Reviewed from a clean archive checkout of `a31a6da` (plus a detached git worktree at the same
+SHA, because `check-alignment-node.sh` needs a real `.git`). **`check-hooks.sh` green at
+`a31a6da`** (exit 0); `check-register-integrity.sh` (41 rows), `check-playbook-citations.sh`
+(122 assertions), `check-goal-citations.sh` (119 citations), `check-inlined-copies.sh` (46
+files) all green; `scripts/inline-methodology.sh` re-run leaves the tree clean (idempotent
+re-inline, manifest in the same commit); both commits pathspec-clean; the 2026-08-20 record
+still stands with its probe-07 entry intact.
+
+**What is right, and must not be re-done.** The probe design is the strongest thing here.
+Rule 6 ordering is **sound**: registering the 9,600-char discriminator first means an aggregate
+per-session budget would have eaten the two later payloads' heads, and both arrived whole — the
+rival reading is genuinely excluded, not waved at. Fixture validity is asserted **before** the
+paid turn (four straddle assertions plus the settings-file check, all ahead of `cc_run`, each
+`probe_abort`ing to `inconclusive` per rule 1) — so a bad fixture can never be reported as a
+harness fact. Five `inconclusive`/`diverged` branches cover the ways the run could lie. The
+`ascii_run` locale note and the same-character-length control are real rigour. **`confirmed` is
+the right verdict word for a model-testimony channel**: rule 3 explicitly sanctions testimony
+where the question is context membership, probe 07 set that precedent on this exact question,
+and probe 25 improves on it — it searches for a recorded channel first and emits which channel
+answered, and the over-cap control keeps a lazily-reported ABSENT honest. The **chars branch /
+no chunk split** is the right call. The `wc -m` → `jq -Rs 'length'` fix is correct and I
+reproduced its red (`printf 'a—b'`: `wc -m` = 3 under UTF-8, 5 under `LC_ALL=C`; `jq` = 3 in
+both).
+
+**Blocking — the inference from "the unit is characters" to "the threshold is 10,000" is
+unlabelled, and the row lost the hedge that carried it.** All three fixes are text; none needs
+another paid run.
+
+1. **Probe 25's `confirmed` branch breaks rule 2 where its own `diverged` branch honours it.**
+   The `diverged` branch says `INFERRED (not measured here): the threshold lies between … ; this
+   probe brackets it rather than pinning it`. The `confirmed` branch — the one that fired —
+   puts two unlabelled inferences inside its `OBSERVED:` span: *"The cap therefore counts
+   CHARACTERS, not bytes"* (a byte cap anywhere in (10,300, 10,400] fits the same three
+   observations) and *"a payload over 10,000 bytes but under 10,000 characters is delivered
+   intact"* (generalised to the whole sub-10,000 range from a single 9,600-char sample). Rule 2:
+   *"if the evidence is consistent with both the claim holding and the claim failing, the verdict
+   is `inconclusive` no matter how strongly it leans … label the two apart."* The verdict word
+   stays `confirmed` — the load-bearing half (a 10,000-**byte** cap is refuted) is directly
+   observed — but the branch must carry an `INFERRED:` label like its sibling.
+2. **The register row dropped `~` from a number that is still bracketed, not pinned.** The row
+   now opens *"truncated past 10,000 CHARACTERS — not bytes"*. What probe 25 measured is the
+   **unit**; the **threshold** is still the docs' figure, bracketed 9,600–10,400 by measurement.
+   The commit message says the wording *"becomes the measured statement"*, but the tilde was
+   hedging the number, and the number did not become measured. The cell does quote the bracket
+   in its second sentence, so this is imprecision rather than concealment — but this is the
+   harness-pinned row feeding M4, the chunking architecture and the guard's `CAP`, and it now
+   reads flatter than its predecessor on the one quantity that did not move. Restate so the row
+   says which half is measured (unit) and which is inherited-and-bracketed (threshold).
+3. **Chunk 1 sits inside the never-measured band, and nothing says so.** Chunk 1 is 9,909 chars
+   (template) / 9,853 (copy). The measured survival ceiling is **9,600**. So *"delivered whole"*
+   — asserted flatly in the Outcome and in task 74's P-5 closure — rests on the docs' 10,000
+   figure, not on probe 25. (The byte residual is fine: 10,075 bytes < the 10,300 shown to
+   survive. It is the *character* axis where 9,909 is unmeasured.) The Outcome names the bracket
+   as a residual but never connects it to the 309-char margin it leaves on the artifact the task
+   exists to protect. `check-hook-output-limits.sh` already models exactly this honesty in its
+   pre-existing **"WHAT THIS DOES *NOT* PROVE"** note; the new header should carry the same for
+   the threshold. Add the residual to the Outcome, to the P-5 closure, and to the guard header —
+   or mint a follow-up to pin the threshold and cite it.
+
+**Considered, not blocking (R5).**
+- *Rule 3 places the channel disclosure in the `observed` line; probe 25 puts it in the evidence
+  block.* The record's summary table renders only `observed`, so a table-scanner sees `confirmed`
+  with no channel caveat. Not blocking: the disclosure exists, is machine-emitted and adaptive
+  (it flips if a recorded channel is found), which is better engineering than hardcoded prose,
+  and it is stronger than the probe-07 precedent. Worth folding into fix 1 while that string is
+  being edited.
+- *No test harness for `check-hook-output-limits.sh`; the plain-stdout branch is unreachable.*
+  Verified: the guard iterates every hook, and the only non-JSON emitter is the `Stop`
+  context-monitor, which is legitimately empty on synthetic stdin — where `wc -m` and `jq` both
+  return 0. So the fix changes no reachable behaviour today and cannot regress. The missing
+  guard-guard is **pre-existing across all three hook checks** (`output-limits`, `agent-gating`,
+  `chunk-registration` have no `test-check-*` sibling, unlike the other nine), so blocking this
+  task for it would scope-creep the review (P5, T18). Honest ceiling, correctly named by the
+  author. Recommend minting it (or folding into task 77): a `test-check-hook-output-limits.sh`
+  driving both branches under both locales would have caught the `wc -m` bug as red.
+- *Probe 07 is now cited by no register row.* `check-register-integrity.sh` only checks
+  row→record, so this is not a check failure, and probe 25's over-cap control subsumes probe
+  07's question. Flagging only so the next suite run's un-cited probe-07 entry is not read as
+  rot; retire-or-keep is a separate call.
+- *The guard header's `a—b` illustration reads "4 and 6".* Those numbers include a trailing
+  newline (`echo`); with `printf` it is 3 and 5. Cosmetic, in an explanatory comment.
+- *M3 / sharpened-not-flipped:* satisfied. The old `"~10,000 chars"` text is quoted in the row
+  with the reason it changed (probe 07's ASCII-only filler), the citation moves to the new record
+  which carries both halves of the claim, and the old record is untouched. Form differs slightly
+  from the `(Currency note, DATE, …)` parenthetical other rows use — not worth a change.
+
+**Not verified / assumptions.** I did not re-run probe 25 (paid, and the recorded evidence is
+internally consistent) — the sentinel survival table is taken as recorded. I did not
+independently confirm the harness truncates at exactly 10,000 characters; that is finding 3's
+point. `check-hooks.sh` was run at `a31a6da` only, not at the concurrent tree HEAD (`dc5acff`).
+Tasks 75 and 77 were out of scope and not reviewed.
+
+**Register slugs:** M4 (principle-complete brief / the cap), M3 (rationale travels), P1
+(evidence over assumptions), P7 (crystallise discovery), P14 (assumptions noted), R1 (two-axis),
+R2 (judged by reading, not running the probe), R3 (narration weighted zero against the diff),
+R5 (dismissed findings stated), T7 (independent oracle), T18 (proportionality).
