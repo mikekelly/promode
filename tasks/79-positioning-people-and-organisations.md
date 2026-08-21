@@ -228,3 +228,57 @@ does not run the suite for the implementer; this run was to confirm the Outcome'
 Rendered README/INSTALL appearance not viewed. `goals/GOALS.md`'s harness vocabulary and the probe
 records behind the grades were read only where the label-derivation claim required it. Task 80's
 in-flight working-tree changes were out of scope and not examined.
+
+### Code-reviewer round 2 — 2026-08-22 — **APPROVED**
+
+Reviewed `70068b3` from a clean detached worktree (working tree clean, so task 80's uncommitted
+register edits were **not** in play — the author's own caveat on the round-2 guard run is closed by
+re-running from that worktree instead).
+
+**The round-1 finding is closed.**
+
+- **`INSTALL.md:342` — one-line diff, correct family.** "The artifact a person forks" → "The artifact
+  a person or an organisation forks". Matches §13's M0 paragraph (`INSTALL.md:13`, "the opinions a
+  person or an organisation holds") and root `CLAUDE.md:5` — one wording family (K5). The whole
+  commit is that line plus this doc: no `methodology/` edit, so no re-inline and no manifest rewrite
+  were owed, and `.claude/` is untouched. Pathspec clean.
+- **Grep re-run independently, same pattern, same result.** `a person\b|the person\b|one person|
+  per-user|personal|dotfile` over the same surfaces reproduces the round-2 table **exactly** —
+  survivor for survivor, line for line. The pattern now has a term that can see the class that
+  escaped round 1, which was the actual evidence defect. The new survivor
+  `docs/decisions/2026-07-anti-slop-pd12.md:25` was read in full: "the fix is a person (or agent)
+  *deciding*" contrasts a human/agent decision with an auto-fixer, not fork ownership — a different
+  axis, correctly kept (R5-style justification, not a hand-wave).
+- **Guards green at `70068b3`, run individually from the clean worktree:** `check-hooks.sh` 0,
+  `check-register-integrity.sh` 0, `check-inlined-copies.sh` 0, `check-alignment-node.sh` 0.
+  `CLAUDE.md` = 49 lines.
+- **Nothing else moved.** `git diff cfb3d41 70068b3` touches only `INSTALL.md` and this doc; round
+  1's O16 inventory, M0 restatement and positioning-node handling stand as re-derived then.
+
+**The deferral is acceptable — the reasoning is sound and now durable.** Task 80 is in flight and its
+brief item (8) does edit the register preamble paragraph, so two agents on that paragraph would
+merge-conflict and double-note the supersession; ownership going to 80 is the right operational call,
+and the round-2 Outcome records the constraint whoever closes 80 must honour ("the preamble must end
+up in M0's wording family"). That is exactly the alternative fix round 1 offered, and it is now in the
+canonical task state rather than in an agent's report (O19, O46).
+
+**One thing to carry, for the main agent — not blocking (R5).** The Outcome's phrase "task 80 … its
+brief already carrying the preamble widening" **overstates what task 80's brief says**, checked at
+source: `tasks/80-register-harness-neutrality.md` item (8) has the preamble gain *one sentence stating
+the opinions-vs-mechanisms rule*, and its acceptance criterion is scoped to harness terms in row
+statements — the *who*-widening appears only in that task's **Why** line ("the register is the thing a
+person or organisation forks"), which no acceptance criterion enforces. So the constraint lives in
+task 79's doc, which moves to DONE, and not in the brief of the task that must honour it. Recommend
+one clause in task 80's Specify/acceptance when the main agent next touches that brief: *the preamble's
+"the artifact a person forks" and "the owner's preferences" land in M0's wording family.* Judged
+non-blocking because task 79's record is durable and dated, the main agent orchestrates both, and
+editing 80's brief mid-flight is the conflict this deferral exists to avoid.
+
+**Considered, not blocking (R5).** "the single, evolvable home of the **owner's preferences**" — still
+fine as reviewed in round 1: `owner-preferences-root` is a stable citable slug and "owner" reads as the
+fork's owner, person or organisation. It travels with the preamble sentence to task 80 anyway.
+
+**Not verified:** guard scripts were run to confirm the author's green claim from an uncontaminated
+tree (R2 — the reviewer does not own the suite). Rendered README/INSTALL appearance not viewed.
+Task 80's uncommitted working-tree changes were deliberately excluded and not examined; whether task
+80 actually lands the preamble widening is a future review's question, not this verdict's.
