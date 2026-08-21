@@ -59,6 +59,6 @@ The statement is inline so no affected agent misses it; the link carries the ful
 - **Keep it grounded.** No speculative constraints — only rules with a real, traceable why.
 
 ## Related
-- **`opinionate:auditor`** finds these gaps read-only (its Agent-knowledge dimension / CLAUDE.md health check); you are the **write action** that fixes one class of finding it surfaces.
+- **`auditor`** finds these gaps read-only (its Agent-knowledge dimension / CLAUDE.md health check); you are the **write action** that fixes one class of finding it surfaces.
 - **`.claude/opinionate/docs/agent-knowledge-wiki.md`** — the inline-vs-linked, criticality-not-topic rules you apply.
 - **`managing-agent-knowledge`** (harness skill) — for a heavyweight, source-backed corpus when the graph outgrows the lightweight default.

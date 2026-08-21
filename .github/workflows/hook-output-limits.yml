@@ -4,6 +4,11 @@ name: hook-output-limits
 # stay under Claude Code's 10,000-char cap (no silent truncation), must reach the MAIN agent
 # only (structural — SessionStart does not fire for subagent sessions; the agent_id gate is
 # belt-and-braces), and must be fully chunk-registered (no silently dropped tail).
+#
+# The same runner also carries the corpus-surface invariants that are not about hook OUTPUT
+# but are the same class of silent failure — a defect the repo cannot see at runtime. Newest
+# (task 66): no dispatch reference may name an agent with an `opinionate:` prefix, which the
+# harness cannot resolve (check-no-plugin-prefixed-agent-names.sh).
 on:
   push:
   pull_request:

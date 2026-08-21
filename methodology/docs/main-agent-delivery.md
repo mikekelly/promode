@@ -50,4 +50,4 @@ The plugin ships the hook (`methodology/hooks/`) and the brief (`methodology/OPI
 
 The shared principles live in `OPINIONATE_MAIN_AGENT.md` (for the main agent) and in each phase-agent definition (for subagents) — a deliberate redundancy, the cost of keeping orchestration out of `CLAUDE.md` and making each agent self-contained.
 
-A user-typed `/opinionate:activate` opt-in was considered as a replacement for this hook and rejected — see the decision node: [`2026-07-activate-command-rejection.md`](../../docs/decisions/2026-07-activate-command-rejection.md).
+A user-typed activation-command opt-in was considered as a replacement for this hook and rejected — see the decision node: [`2026-07-activate-command-rejection.md`](../../docs/decisions/2026-07-activate-command-rejection.md).

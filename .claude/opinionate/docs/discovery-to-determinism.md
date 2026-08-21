@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (10f46be-dirty, 2026-08-21) -->
 # Discovery → Determinism: layered acceptance testing below the UI
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves designing test/QA/acceptance strategy, building or driving a below-UI operator seam or headless client, automating acceptance/E2E/QA of a running app, or crystallising agent-discovered knowledge into reusable deterministic artifacts (maps, graphs, scripts, tests).
@@ -65,7 +65,7 @@ The methodology is not "use a graph." It is the set of disciplines that keep the
 **Build the seam by test-driven extraction, never speculative architecture.** Under RED→GREEN→REFACTOR and KISS, the seam is the *thinnest interface a failing test needs* to reach below-UI logic otherwise only reachable through the slow GUI — no wider than the test demands. Prefer **exposing or cleaning an existing programmatic seam** (public API, application/service layer, CLI, SDK, MCP) over inventing a parallel one that drifts. Design its `observe()`/`act()` shape so it *could* serve an agent later, but ship only what the test needs now. See `operator-seam-and-agent-tools.md`.
 
 ## Scenario vs seam
-**The product story is the seam to code — but the scenario and the operator seam are orthogonal and compose.** An evidence-based user story (top of the knowledge graph, traceable up to a cited or explicitly-flagged user need — see the main brief's §feature-knowledge-base and `opinionate:senior-product-designer`) becomes the bottom-layer acceptance test by being expressed as a **high-level executable scenario**. That single artifact bridges product docs and the executable suite: it is the *what* — the user-visible behaviour and its acceptance criteria, in the user's language, traceable to *why* it matters and *who* it serves.
+**The product story is the seam to code — but the scenario and the operator seam are orthogonal and compose.** An evidence-based user story (top of the knowledge graph, traceable up to a cited or explicitly-flagged user need — see the main brief's §feature-knowledge-base and `senior-product-designer`) becomes the bottom-layer acceptance test by being expressed as a **high-level executable scenario**. That single artifact bridges product docs and the executable suite: it is the *what* — the user-visible behaviour and its acceptance criteria, in the user's language, traceable to *why* it matters and *who* it serves.
 
 Keep the two axes separate:
 - **The scenario is the *what*** — a behaviour specification (Given/When/Then is one readable shape) that traces *up* to a user need.
@@ -100,7 +100,7 @@ The Tier-2 mechanics — modelling the app as a state graph and Explore→Distil
 
 ## Reconciliation
 This sharpens opinionate's existing doctrine; it does not invert it.
-- **The UI tier is verification-only.** It is the `opinionate:verifier`'s slow tier, exercised surgically. It is **never a debugging loop** — "system tests are for verification, not debugging" still holds; the headless seam is precisely what keeps the *bulk* of feedback fast.
+- **The UI tier is verification-only.** It is the `verifier`'s slow tier, exercised surgically. It is **never a debugging loop** — "system tests are for verification, not debugging" still holds; the headless seam is precisely what keeps the *bulk* of feedback fast.
 - **EDT is characterisation, not feature TDD.** Exploring and distilling an *existing* running app's states is learning what is true now; building a *new* feature is still RED→GREEN→REFACTOR, one test at a time, through the seam.
 - **Knowledge capture splits cleanly:** the *why* goes in the markdown knowledge graph; *behaviour* goes in executable, self-checking code (tests, recognizers, scripts). The flywheel is the same loop the knowledge graph already runs, aimed at a running app.
 

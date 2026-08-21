@@ -14,3 +14,40 @@
 - **Pending goals / next step** — sweep → guard → inline → commit → Outcome
 
 ## Outcome
+Delivered 2026-08-21. Every dispatch reference to an opinionate agent now reads the bare def
+name; the two slash commands keep their path-derived prefix.
+
+**Constraint for later agents** — the naming rule is now deterministic, not advisory:
+`scripts/check-no-plugin-prefixed-agent-names.sh` fails on any `opinionate:<token>` across
+`methodology/ README.md CLAUDE.md .claude/ runbooks/ goals/` unless the token is a file under
+`methodology/commands/`. The allow-list is *derived* from that directory, so adding a command
+permits its name automatically and retiring one starts failing its stale mentions — never
+hardcode a pair back in. Its match class includes `<`/`>` on purpose: the first defect it
+caught past plain prose was a **template placeholder** (the auditor def instructing its own
+report to name an `opinionate:<agent>` executor — a generator of bad names that a plain
+word-character class walks past). It runs inside `scripts/check-hooks.sh`, hence in CI.
+
+**Red evidence (acceptance 4):** written before the sweep, run against the untouched tree, it
+failed with 145 prefixed occurrences across 15 files — and passed its own negative control on
+that run (it saw allowed `/opinionate:{audit|handoff}` mentions), so the failure was the real
+defect and not an empty scan. Second red, after the sweep: re-inserting the auditor's
+`opinionate:<agent>` placeholder failed it again; removing it went green.
+
+**Decisions worth honouring:**
+1. `methodology/docs/main-agent-delivery.md` referred to a rejected `/opinionate:activate`
+   opt-in. Rephrased to "a user-typed activation-command opt-in" rather than kept as a literal:
+   the exact proposed spelling lives in the dated decision node it links, and a corpus-surface
+   carve-out for a command that never existed would have to be encoded in the guard forever.
+2. The acceptance-3 note went in the brief's §delegation-map (not `main-agent-delivery.md`)
+   because that is where the main agent reads dispatch names, so a hallucinated prefix is
+   corrected at the point of use. **Chunk 1 is now 9885/10000 chars — 115 left, down from 202.**
+   The note was cut twice to buy that back. The next edit to chunk 1 will likely need a new
+   `<!-- CHUNK -->` marker (and its registration in `settings.hooks.json`).
+3. No register row needed a dated supersession note: the register's only prefixed mentions were
+   the two command names in the CMD-handoff / CMD-audit rows, which are still correct.
+
+**Nothing keyed off the prefixed form at runtime** (the Brief's stated assumption, now checked):
+no hook, settings entry, or non-probe script matches on `opinionate:<agent>`. The surviving
+mentions in `scripts/probes/claude-code/probes/{12,60}-*.sh` are about the two *commands* and
+are unaffected; `scripts/inline-map.sh` already documented the rule that agent defs take no
+prefix.

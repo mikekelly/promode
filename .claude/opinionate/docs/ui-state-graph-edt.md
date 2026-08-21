@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (10f46be-dirty, 2026-08-21) -->
 # UI state-graph tier: Explore → Distill → Traverse (EDT)
 
 The Tier-2 mechanics for [discovery-to-determinism.md](discovery-to-determinism.md) (beside this doc) — how the flywheel is realised concretely against a running GUI. **Client-agnostic:** everything here sits above a tiny adapter (see *The client-adapter seam*), so the same model serves mobile, web, or any other surface.
@@ -59,7 +59,7 @@ Only the adapter is platform-specific; everything above it is reusable. (But per
 ## Hard-won implementation rules (these cost real time)
 
 - **Recognizers must be *surfacing* and *unique*.** Not every identifier you set in source appears in the observed tree — container/wrapper elements often don't surface; interactive leaves and text reliably do. And a recognizer that *also* matches an earlier state will misfire. Pick a selector that (a) actually appears in the observed tree and (b) is unique to that state. **Validate against the live tree, not against source or synthetic fixtures.**
-- **Determinism needs clean, isolated state — the expensive part of an acceptance suite, not the graph.** A dev-time "drive to a state" helper can be sloppy about leftover data; a CI acceptance suite cannot. Require a **real reset primitive** (per-test clean state) and **per-test data isolation**. Watch for *hidden* shared state: a backend that persists records keyed by some input means reusing that input silently changes behaviour on the second run — use fresh data per run, or seed/teardown. (This is the `opinionate:environment-manager`'s domain.)
+- **Determinism needs clean, isolated state — the expensive part of an acceptance suite, not the graph.** A dev-time "drive to a state" helper can be sloppy about leftover data; a CI acceptance suite cannot. Require a **real reset primitive** (per-test clean state) and **per-test data isolation**. Watch for *hidden* shared state: a backend that persists records keyed by some input means reusing that input silently changes behaviour on the second run — use fresh data per run, or seed/teardown. (This is the `environment-manager`'s domain.)
 - **Reproducible environment is a prerequisite, not a detail.** GUI tiers depend on a live app + its runtime services; document and automate bring-up, and expect this to **dominate the cost/flakiness budget.** Tier-1 headless exists precisely to keep most coverage out of this expensive regime.
 - **Verify the fail-fast property by perturbation.** Part of building the artifact is deliberately breaking one recognizer and confirming the suite halts at *exactly* that node and reports precisely. In discovery mode it should also freeze; in CI it should fail precisely, reset/isolate, and exit non-zero. An untested fail-fast contract is an assumption.
 

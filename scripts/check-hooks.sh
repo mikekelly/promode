@@ -46,6 +46,7 @@ for check in \
   test-check-goal-citations.sh \
   check-inlined-copies.sh \
   test-check-inlined-copies.sh \
+  check-no-plugin-prefixed-agent-names.sh \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \
   probes/codex/test-codex-lib.sh \
