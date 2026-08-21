@@ -40,6 +40,15 @@
 # synthetic no-transcript stdin, so empty output from them is not a failure.
 set -uo pipefail
 CAP=10000
+# The DOCUMENTED cap and the MEASURED bound are two different numbers, and the guard now says which
+# one a given chunk is standing on. 10,000 is what the documentation asserts; 9,950 is the largest
+# emission anyone has watched arrive whole (probe 25 — 9,950 survives, 10,400 does not; the interval
+# between them was never bisected). A chunk in that interval is legal by the docs and unevidenced by
+# us: FAILing it would invent a bound nobody measured and force a re-chunk on no evidence, while a
+# silent `ok` is how "the docs say 10k" quietly becomes "we measured 10k" — the same laundering the
+# register's per-fact currency discipline exists to stop, inside the guard that discipline protects.
+# So it WARNs, names the probe, and passes.
+PROVEN=9950
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # CONSUMER INTERFACE (task 74's findings P-2/P-3; contract + examples in scripts/README.md,
 # held by scripts/test-guards-consumer-interface.sh). This guard is one of the six the Claude Code
@@ -52,7 +61,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 METHODOLOGY="${METHODOLOGY_DIR:-$REPO/methodology}"
 HOOKS="${HOOKS_FILE:-$METHODOLOGY/hooks/settings.hooks.json}"
 STDIN='{"source":"startup","hook_event_name":"SessionStart"}'   # main agent (no agent_id)
-fail=0; checked=0
+fail=0; checked=0; warn=0
 
 [ -f "$HOOKS" ] || { echo "no settings.hooks.json — nothing to check ($HOOKS)"; exit 0; }
 
@@ -101,6 +110,11 @@ while IFS=$'\t' read -r event command argsjson; do
     fi
     if [ "$n" -gt "$CAP" ]; then
       printf 'FAIL  %-12s %-17s %6s chars  (> %s)\n' "$event" "$name" "$n" "$CAP"; fail=1
+    elif [ "$n" -gt "$PROVEN" ]; then
+      printf 'WARN  %-12s %-17s %6s chars  (> %s proven, <= %s documented — probe 25 watched %s arrive\n' \
+        "$event" "$name" "$n" "$PROVEN" "$CAP" "$PROVEN"
+      printf '                                          whole and %s truncate; nothing between them was measured)\n' 10400
+      warn=$((warn + 1))
     else
       printf 'ok    %-12s %-17s %6s chars\n' "$event" "$name" "$n"
     fi
@@ -126,6 +140,11 @@ if [ "$fail" -ne 0 ]; then
   echo "  it to a preview; trim the source) or a brief-delivery output came back empty"
   echo "  (missing file / out-of-range chunk; the brief would be silently dropped)."
   exit 1
+fi
+if [ "$warn" -ne 0 ]; then
+  echo "  ${warn} output(s) sit past the ${PROVEN}-character MEASURED bound but under the ${CAP}-character"
+  echo "  DOCUMENTED cap — legal by the docs, unevidenced by us. Treat a re-chunk as cheap insurance"
+  echo "  (probe 25, harness-register row cc-hook-output-10k-truncation)."
 fi
 echo "✓ all ${checked} hook output(s) non-empty and within the ${CAP}-character cap"
 echo "  (characters = Unicode codepoints, which is the unit Claude Code counts in — probe 25,"
