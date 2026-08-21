@@ -6,6 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — REWORK round 1 (`c35d8c1`): probe the unprobed `:`-rejected claim (probe 23), test + guard the settings merge
+- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md)
 - Bare agent dispatch names sweep (64's decision 1) — [task 66](tasks/66-bare-agent-names-sweep.md) — landed `8654a6e`, under review · **closure gated on 64's probe 23** (the sweep's rationale was an unprobed claim)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
