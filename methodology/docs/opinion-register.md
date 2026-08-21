@@ -150,7 +150,7 @@ The rows everything else stacks on (task 81, owner direction 2026-08-22: "there 
 | id | statement | homes | derives-from |
 |---|---|---|---|
 | A1 `entity-model-highest-stakes` | The entity/domain model is the highest-stakes artifact: a wrong user-need assumption propagates into it, the most expensive layer to unwind | CTO; B; CPO c (claim-side owner — the rationale clause of T4/PD4); SPD c (execution-altitude copy, task-23 dup) | F10, PD4 |
-| A2 `reversibility-weighted-depth` | Spend design depth on genuine one-way doors; decide reversible things fast; say which is which | CTO; B routes (knowledge twin: K3) | F10 |
+| A2 `reversibility-weighted-depth` | What F10 demands of a design draft: every decision in the draft is tagged with its reversibility class, and depth and tier follow the tag — the tag is part of the deliverable, never assumed. Superseded 2026-08-22 (M3, task 84 — F10 minted the general principle, task 81): previously stated "Spend design depth on genuine one-way doors; decide reversible things fast; say which is which" | CTO; B routes (knowledge twin: K3) | F10 |
 | A3 `recommendation-plus-strongest-rejected` | Deliver a recommendation with the strongest rejected alternatives and why; the decision log is what summarisation smooths away | CTO; CPO v; B§execution c | P4, F4 |
 | A4 `designs-are-delegations` | CTO delivers delegation-ready tasks (sized, dependencies, checkpoints, tier-routed); executes itself only when design and diff are inseparable — then TDD binds fully | CTO (drafting side of O8/O22/O27) | O8, O22, O27 |
 
