@@ -14,6 +14,16 @@
 # This is the same desired-state written as a local script because THIS repo re-runs it every
 # time a template changes (K4: a repeatable operational procedure prefers a script).
 #
+# WHAT IT IS SAFE TO RUN AGAINST, and what that safety rests on. It is written for this repo,
+# but it is also the only executable realisation of `scripts/inline-map.sh`, and both the
+# playbook and `docs/opinionate/alignment-node.md` point a consumer at that map — so it gets
+# run on real projects, and it is written to be safe there: **it writes only the paths the map
+# names, and deletes only files carrying its own `opinionate-source:` banner.** A project's own
+# files are never touched, in any directory, whether or not the map owns that directory
+# (task 75, after task 74's finding P-1). What it still does NOT do is a consumer install:
+# no upstream fetch, no pinned SHA, no alignment node, no judgement about what the project
+# already has — that is the playbook's job, and this script is one step inside it.
+#
 # What it does, desired-state and idempotent (running it twice is a no-op):
 #   1. every mapped template -> its `.claude/` destination (scripts/inline-map.sh owns the map)
 #   2. each copy stamped with the C8 provenance banner: `<tag> (<short sha>, <date>)`, taken
@@ -23,8 +33,11 @@
 #      means anything. Re-stamping unchanged files with today's SHA would make every commit
 #      produce a 46-file diff of nothing but banners, drowning the real change — and it would
 #      be a lie besides, claiming a file was refreshed from a revision it never saw.
-#   3. orphans removed from the map-owned dirs (a template retired upstream must not leave
-#      its copy behind — M6)
+#   3. orphans removed from the map-owned dirs — but ONLY files carrying the opinionate
+#      banner, because ownership is the banner and never the directory. A retired template
+#      must not leave its copy behind (M6); a project's own file in a shared dir like
+#      `.claude/agents/` must never be touched (task 74's finding P-1), and a banner-carrying
+#      file a human has edited is reported, not deleted. See the step itself for the why.
 #   4. `methodology/hooks/settings.hooks.json` MERGED into `.claude/settings.json` (per-event
 #      replace, other events and all non-hook keys preserved), and the retired plugin form's
 #      `enabledPlugins` entry dropped
@@ -88,15 +101,53 @@ while IFS=$'\t' read -r src dst; do
   n=$((n + 1))
 done < <(inline_map "$M")
 
-# --- 3: orphans ------------------------------------------------------------
+# --- 3: orphans — OWNERSHIP IS THE BANNER, NEVER THE DIRECTORY --------------
+# This sweep is the only part of the script that deletes, so it is the only part whose worst
+# outcome cannot be undone by re-running it. It walks the map-owned dirs, but a directory is
+# NOT a claim of ownership: `.claude/agents/` is SHARED — the harness reads every def in it,
+# opinionate's and the project's alike — so "unmapped file in an owned dir" was never a
+# statement about who wrote the file. Task 74's first real-consumer run proved the cost:
+# seeded with a real project's own `agents/argent-environment-inspector.md` and
+# `agents/references/quality-control-checklist.md`, the old sweep removed both (finding P-1).
+# That is INSTALL.md §7 rule 4 breached by the writer the runbook points at — "never discard
+# project knowledge merely because it is not opinionate's".
+#
+# The C8 provenance banner is the real claim of ownership: the inliner stamps it on everything
+# it writes, and on nothing else. So the sweep deletes only what it can PROVE it wrote:
+#   - no banner                -> the project's own file. Leave it, and say nothing about it:
+#                                 a writer that narrated every project file it walked past
+#                                 would bury the two lines that matter.
+#   - exactly one real stamp   -> an opinionate copy whose template retired upstream. Remove
+#                                 it (M6's stale-artifact rule, which is what this step is for).
+#   - a banner that is not one -> two stamps, or the `unstamped` placeholder: a human placed or
+#     clean stamp                edited this by hand. REPORT it and move on. Judging a touched
+#                                 copy is the drift guard's job and the human's call, and the
+#                                 costs are asymmetric — a stale file left behind is noise some
+#                                 guard will name, a deleted one is lost work.
+#   - a symlink                 -> the inliner writes real copies only (the guard fails on a
+#                                 symlink for exactly that reason), so a symlink here is not
+#                                 ours whatever it points at. Report, never follow, never delete.
+banner_count() { grep -Ec -- "$INLINE_BANNER_RE" "$1" 2>/dev/null || true; }
+
 for d in "${INLINE_OWNED_DIRS[@]}"; do
   [ -d "$C/$d" ] || continue
   while IFS= read -r f; do
     rel="${f#$C/}"
     grep -qxF -- "$rel" "$mapped" && continue
+    if [ -L "$f" ]; then
+      echo "keeping (a symlink is not a copy this script wrote): $rel"; continue
+    fi
+    b="$(banner_count "$f")"
+    [ "${b:-0}" -eq 0 ] && continue   # the project's own file — not ours, and not our business
+    if [ "${b:-0}" -ne 1 ] || grep -E -- "$INLINE_BANNER_RE" "$f" | grep -q -- "$INLINE_PLACEHOLDER"; then
+      echo "keeping (opinionate banner, but hand-placed or hand-edited — reporting, not removing): $rel"
+      continue
+    fi
     echo "removing orphan: $rel"
     rm -f "$f"
   done < <(find "$C/$d" -type f -o -type l)
+  # Pruning an EMPTY directory discards nothing: git cannot record an empty directory, so one
+  # can never be committed project content. It is only the shape left behind by a removal.
   find "$C/$d" -type d -empty -delete 2>/dev/null || true
 done
 
