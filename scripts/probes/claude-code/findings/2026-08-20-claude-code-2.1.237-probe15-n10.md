@@ -8,6 +8,8 @@
 | **Run date** | 2026-08-20 |
 | **Suite** | `scripts/probes/claude-code/` |
 
+<!-- PRESERVED-NOTES:START -->
+
 > **Targeted re-run, not a suite run.** Probe 15 only, at `PROBE_SUBTREE_TRIALS=10`
 > (`PROBES_FILTER='15-*.sh'`), on the same binary and day as the full record
 > [`2026-08-20-claude-code-2.1.237.md`](2026-08-20-claude-code-2.1.237.md). The full run
@@ -15,6 +17,9 @@
 > guarantee, and to raise the trial count before leaning on it for a load-bearing change to
 > K6 — this is that run. Combined with the suite's 3, the evidence behind the register's
 > "13 of 13" is here. Nothing else in the ⚙ inventory was re-measured by this file.
+
+<!-- PRESERVED-NOTES:END -->
+
 
 Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).
 

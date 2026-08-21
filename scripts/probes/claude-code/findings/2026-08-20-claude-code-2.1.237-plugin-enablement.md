@@ -8,6 +8,8 @@
 | **Run date** | 2026-08-20 |
 | **Suite** | `scripts/probes/claude-code/` |
 
+<!-- PRESERVED-NOTES:START -->
+
 > **Targeted run of two new probes, not a suite run.** Probes 19 and 20 only, added by task
 > 57, on the same binary and day as the full record
 > [`2026-08-20-claude-code-2.1.237.md`](2026-08-20-claude-code-2.1.237.md) — which predates
@@ -37,6 +39,9 @@
 > `run.sh` (checksum the real config either side of a run, fail the suite on a change) would
 > make the claim self-checking on every future run; it is carried as a follow-up in
 > `tasks/57-cc-enablement-probe.md`, not done here.
+
+<!-- PRESERVED-NOTES:END -->
+
 
 Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).
 

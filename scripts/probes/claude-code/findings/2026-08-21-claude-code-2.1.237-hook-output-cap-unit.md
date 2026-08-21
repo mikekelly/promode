@@ -10,6 +10,8 @@
 
 Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).
 
+<!-- PRESERVED-NOTES:START -->
+
 > **Single-probe run, not a suite run.** Probe 25 only, added by task 76, on the same binary as
 > the 2026-08-20 and 2026-08-21 records — which predate it and are not superseded by this file.
 > Nothing else was re-measured here. Reproduce with
@@ -33,6 +35,9 @@ Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the re
 > runs; its record (`2026-08-20-claude-code-2.1.237.md#07-hook-output-10k-cap`) stands as the
 > earlier dated evidence for the truncation half. A future run finding an un-cited probe-07
 > entry should read this rather than conclude the index drifted.
+
+<!-- PRESERVED-NOTES:END -->
+
 
 ## Summary
 
