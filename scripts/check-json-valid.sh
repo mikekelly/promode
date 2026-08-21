@@ -5,8 +5,10 @@
 # regression insurance: `jq -e .` on each file. Requires jq. Exit 1 on violation.
 #
 # T-9a (rev 7, §6.4): NARROWED — no plugin.json, no marketplace.json any more (no packaging
-# on any harness); the only JSON template left is the settings-fragment the CC playbook
-# copies into a consumer's `.claude/settings.json`.
+# on any harness); the only JSON file left is the settings fragment that is the CC REFERENCE
+# IMPLEMENTATION of hook registration — copied into a consumer's `.claude/settings.json` where
+# that consumer's harness/model point matches, derived from the goal where it does not (owner
+# ruling 4, 2026-08-21). This guard binds the reference itself, which is what this repo ships.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0; checked=0

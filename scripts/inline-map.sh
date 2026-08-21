@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# The inlining map: which `methodology/` template lands where in a consumer's `.claude/`
+# The inlining map: which `methodology/` reference implementation lands where in a `.claude/`
+# tree when a project realises a goal BY COPYING (owner ruling 4 — a project that derives
+# instead has no entry here; this map describes the copy rung, not the definition of an install)
 # tree. Sourced by BOTH the writer (`inline-methodology.sh`) and the guard
 # (`check-inlined-copies.sh`) so the two can never disagree about *what* should be inlined —
 # they disagree only about *whether the bytes match*, which is the question the guard exists

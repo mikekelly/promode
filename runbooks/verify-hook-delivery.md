@@ -15,7 +15,7 @@ finding is replayable, which is what "deterministic" names here — never a requ
 a consumer.
 
 **Since T-9b (2026-08-21) this repo delivers the brief from its own inlined `.claude/`**, not
-from `methodology/` directly. Editing a template is therefore two steps, and the first one is
+from `methodology/` directly. Editing a reference implementation is therefore two steps, and the first is
 easy to forget:
 
 ```
@@ -66,8 +66,9 @@ on violation). The five that bear on delivery:
 5. **This repo is aligned** — [`scripts/check-inlined-copies.sh`](../scripts/check-inlined-copies.sh):
    `.claude/` byte-matches `methodology/` modulo the one `opinionate-source:` provenance banner
    — this repo's own check on its own (copy) realisation, not a consumer rule (rev 8 §0.5) —
-   with no missing copies, no orphans, no symlinks, and no copy left carrying the template
-   placeholder. Red here almost always means "you edited a template and forgot to re-inline",
+   with no missing copies, no orphans, no symlinks, and no copy left carrying the reference's
+   unstamped placeholder. Red here almost always means "you edited a reference implementation
+   under `methodology/` and forgot to re-inline",
    or "you edited `.claude/` directly" — see the two-step above.
 
 ## When to run it
