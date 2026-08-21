@@ -361,6 +361,14 @@ The audit §2's seed table did not do: every row carrying a decay-axis label tha
 **harness** or **model** change, accounted for. `market-pinned` rows are out of scope by
 construction — they decay against platforms, not harnesses, and carry no delivery mechanism.
 
+*2026-08-22 (task 80, register harness-neutrality — a dated note, the cells below are left as the
+extraction recorded them):* the register's statements were generalised to opinions, mechanisms
+cited from the homes column. The `harness-pinned` label was **dropped** from O4, O6, O14, O43, T23
+and V6 — only their wording was pinned; the opinion stands on any harness and the goal (or, for the
+ruled-out rows, the cited fact row) carries the currency. It is **kept** on O13, O39, O44, O45 and
+K6, whose opinions exist *because of* a harness fact. Read an "axis" cell below for a dropped row as
+"was harness-pinned at extraction; now cited from its goal".
+
 ### Decomposed
 
 | register row | axis | goal(s) | why it decomposes |
@@ -470,3 +478,13 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    them; the trust half of G9; and the tails of G8, G12 and G13 — those three never were
    carrier-form questions, so no re-render will move them, while the command-execution gap is one
    a probe could close.
+4. **A mechanics row with no goal to point at: O7's reference inspector** (raised 2026-08-22, task
+   80). O7 `transcript-recovery-via-inspector` is now stated harness-free (never read a transcript
+   whole; inspect it through tooling that extracts only what the question needs), but its reference
+   implementation — `methodology/scripts/inspect-agent.sh`, carried by the `agent-analyzer`
+   definition — reads the reference harness's transcript format and nothing else; on another harness
+   the transcript shape, location and the tool that compacts it all differ. That is a per-harness
+   mechanism with **no goal row** here, so it sits in the same position as item 2: the opinion is not
+   in question, only whether "an agent's transcript is inspectable compactly" is a delivery goal of
+   its own or an implementation detail of the analyzer's role prompt (G5). Not minted here; the
+   register row cites this item instead of a goal.
