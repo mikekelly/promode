@@ -233,3 +233,73 @@ tree. No background processes were started this round; none to kill.
 reading them — took the reviewer's measured repro steps as given and re-confirmed them via my own
 stash-based red check rather than trusting the description alone. Did not audit whether any other
 guard besides `check-inlined-copies.sh` incidentally depends on `realised:` being truthful.
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed from a clean detached checkout of `d46bc79`. Both round-1 blockers are properly fixed, and
+the fixes are pinned by tests that fail when I break them.
+
+**B1 closed.** Measured: a `realised: derived` row at a real non-mapped path now passes; the same
+path tagged `copied` still fails with the M6 diagnostic — the fix is isolated to the tag, not the
+path. Mutation-tested in **both** directions, which is what makes the pair of fixtures load-bearing
+rather than decorative: removing the exemption kills fixture 15a; widening it to every row kills
+15b *and* the pre-existing "entry the inlining map does not name" fixture. The map→manifest
+direction is genuinely untouched.
+
+**B2 closed.** Measured on the shipped node: `--write-manifest` now carries an existing `derived`
+row through byte-for-byte. Two mutants — writer drops the row, writer re-tags it `copied` (the
+round-1 defect) — are both killed by the new 23f-bis assertion. Red replayed independently against
+`5fcca92`'s guard: **exactly two** failures, with the stated reasons, matching the author's claim.
+
+**The `--` fix does not weaken the assertion.** `grep -qxF -- "- {path: …, sha256: <h>, realised:
+derived}"` is a whole-line fixed-string match on path *and* hash *and* tag; without `--`, BSD grep
+was erroring on the leading `- `, i.e. the assertion was inert. Adding `--` made it live, and M1/M2
+above prove it now fails when the behaviour regresses. The Outcome's account of how it was found is
+accurate.
+
+**Probes requested by the dispatch, all measured:**
+- **Stale `derived` row outliving a deleted file — correctly caught.** The `[ ! -f ]` existence
+  check runs *before* the derived skip, so a derived row for a missing file fails ("which is not on
+  disk"). It still fails after `--write-manifest`: the writer carries the row through rather than
+  laundering the failure away by dropping it, so the human decides. Right behaviour.
+- **`DERIVED_PATHS` prefix false-match — none.** `.claude/agents/orphan.md` tagged `derived` does
+  **not** exempt `.claude/agents/orphan.md.bak` tagged `copied`; the latter still fails. `grep -qxF`
+  is anchored whole-line, so the newline-string membership set is sound on bash 3.2.
+- **Oracle key set for `artifacts:` rows — exact, and demonstrably live.** I ran the oracle body
+  against mutated copies of the shipped node: a stripped tag aborts "missing key(s)", an added key
+  aborts "spurious key(s)". N2 is properly closed, not just declared.
+- **Collision (derived row at a path that IS mapped) — the one real gap, see NB1.**
+
+N1/N3/N4 verified closed (spec's self-asserted-claim paragraph is honest and names the
+consumer-side asymmetry; `INSTALL.md` §5's new wording is true of §9 as it now reads; the Outcome's
+20a narration is corrected in place, R3). N5 deferral accepted as offered. All guards green at
+`d46bc79` (alignment node 82 claims/46 artifacts, its test suite, hooks, goal citations, inlined
+copies, checksum families, register integrity, CLAUDE.md imports). Pathspec clean — five files,
+nothing in `.claude/`, `playbooks/` or `.github/`.
+
+**NB1 (non-blocking, but fix it — follow-up) — a `derived` row at a path the map DOES name makes a
+self-contradictory node that passes green.** The spec's new B2 paragraph asserts the invariant
+*"those rows sit at paths the map never mentions"*, and the writer's carry-through depends on it —
+but nothing checks it. Measured: tag a mapped path `derived`, run `--write-manifest`, and the node
+comes back with **two rows for the same path**, one `copied` and one `derived` (bounded — it stays
+at two across repeated regenerations), and `check-alignment-node.sh` reports ✓ verified. Neither
+row wins; nothing states which should. There is no duplicate-path check on artifact rows (goal rows
+have `seen_pairs`; artifacts have nothing). Reachable by the honest lane C13 itself describes: a
+project derives at a point, upstream later ships a reference for it, the map starts naming the path.
+**Not blocking** because no drift escapes — the `copied` row is still hash-checked — the duplicate
+is visible in the file rather than silently lost (round 2 strictly improves on round 1's silent
+drop here), and this repo cannot legitimately hold a derived row at all (§0.5). **Fix, one check:**
+flag a `realised: derived` row whose path IS in `mapped_paths` — "a derived row at a path the map
+writes claims two provenances for one file; re-tag it `copied` now a reference exists, or move it".
+That turns the spec's stated invariant into the check it should have been (P7), and mechanically
+removes the duplicate, since the writer would then only ever carry rows at non-mapped paths.
+
+**NB2 (minor).** The oracle's negative control covers the `goals:` half only (the reconstructed
+round-1 unquoted-note defect); the `artifacts:` half has no in-suite control. The oracle is not dead
+— the goals control proves it still rejects — and I verified the artifacts assertions reject
+externally, so this is a completeness note, not a vacuous-oracle risk.
+
+**Not verified:** rev 8's ratification, the G8/G9/G12 carrier facts, and the harness-register rows
+they cite were taken as given; probe suites not run; I did not audit whether any guard beyond
+`check-inlined-copies.sh` depends on `realised:` being truthful (the author flagged the same gap).
+No background processes started; both scratch worktrees removed.
