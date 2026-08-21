@@ -174,3 +174,42 @@ Nothing here judges the described edits — as described they would close the bl
 exactly. They are simply not on `claude/promode-inline-claudemd-ba6c58`. Land them (explicit
 pathspecs) and re-request review; the round-1 checklist above is otherwise satisfied, so the
 re-review is scoped to those five texts plus `CLAUDE.md` ≤ 50 lines and `check-hooks.sh` green.
+
+## Review — code-reviewer, round 3: **APPROVED**
+
+`dff5164` ("Task 63 review fixes: …") is now on the branch and closes the round-1 blocking
+finding. Verified against the tree, not the report:
+
+- **Blocking item closed.** Root `CLAUDE.md` line 43 now reads *"**Until T-9b (task 64) inlines
+  these templates into this repo's own `.claude/`, they deliver nothing here** — the plugin
+  registration is gone and `.claude/settings.json` registers no hooks; `/opinionate:audit` and the
+  brief are unreachable in this checkout by design until the cutover lands."* That matches the
+  measured state (`.claude/settings.json` has no `hooks` key, no `settings.local.json`, both
+  manifests deleted) and no longer contradicts `README.md`. `.claude/README.md`'s closing
+  paragraph is rewritten the same way, and the unevidenced *"harmless … resolves to nothing"*
+  claim is replaced by the checkable *"registers nothing (both manifests are deleted)"*.
+- **Non-blocking items taken:** `README.md` "five chunks" → "six" (correct: 5 markers + 1);
+  `check-hook-chunk-registration.sh` header + missing-file message now name
+  `hooks/settings.hooks.json`.
+- **Still green, still non-vacuous after the edits:** `CLAUDE.md` 49 lines, `@`-import resolves,
+  `check-hooks.sh` all 16 checks pass, and the re-touched chunk-registration guard still goes RED
+  (4 matcher FAILs) on an injected unregistered `<!-- CHUNK -->` marker. `dff5164` touches exactly
+  the five files reported, working tree clean.
+
+**Two residual nits — not blocking, not re-litigating (R5), fold into any next pass:**
+
+1. `runbooks/verify-hook-delivery.md` line 50 now cites
+   `scripts/probes/claude-code/retired/20-shipped-plugin-marketplace-load.sh` — the directory is
+   right but the file on disk is `20-shipped-plugin-marketplace-load.sh.retired`, so the path is
+   still dead by one suffix.
+2. `check-hook-chunk-registration.sh` lines 40 and 59 (the FAIL and Fix messages an agent actually
+   reads when it breaks) still say "hooks.json"; only lines 4 and 16 were updated.
+3. Prose dangler from the `CLAUDE.md` rewrite: the following sentence opens *"The same
+   `settings.hooks.json` also wires a `Stop` hook…"*, but the replaced sentence was what named
+   `settings.hooks.json` in that paragraph — "the same" now has no antecedent.
+
+Everything from round 1 stands verified: move complete and history-preserving, all packaging gone
+(incl. the root `marketplace.json` rev 7 wrongly said was absent — flagged, not silently
+"corrected"), `settings.hooks.json` a correct 6-chunk × 4-matcher + Stop consumer fragment with
+native paths, guard-fate table honoured with every retarget proven non-vacuous by injected drift,
+retirements dated with successors, kept-rule intact, O16 inventory complete, CI paths valid.
