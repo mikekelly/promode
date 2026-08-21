@@ -392,6 +392,18 @@ for row in ${ART_ROWS[@]+"${ART_ROWS[@]}"}; do
   fi
   p="${BASH_REMATCH[1]}"; h="${BASH_REMATCH[2]}"; realised="${BASH_REMATCH[3]}"
   pass
+  # ONE PATH, ONE ROW (task 78 item 5; task 71's reviewer, NB1). The manifest is the install's
+  # record of what it wrote, and that record is a map from path to hash — two rows for one path is
+  # two answers with nothing to say which the reconcile should believe. Every check below is
+  # per-row, so a duplicate pair was simply checked twice and reported twice-ok. The pairing that
+  # makes it more than untidiness is `copied` + `derived` at the same path: a derived row is exempt
+  # from hash comparison by design (C13 — no upstream bytes exist to compare against), so the pair
+  # buys the file an exemption from exactly the drift detection its `copied` row exists to provide,
+  # and it does so silently. Flagged on the row shape rather than on the tag combination, because
+  # "which of these two hashes is the truth" has no good answer in any combination.
+  case " ${NODE_PATHS[*]+${NODE_PATHS[*]}} " in
+    *" $p "*) flag "the manifest records more than one artifacts entry for $p — the manifest is a map from path to hash, and two rows for one file leave the reconcile no way to say which hash is the claim (a copied/derived pair also exempts the file from drift detection, C13)" ;;
+  esac
   NODE_PATHS+=("$p")
   [ "$realised" = "derived" ] && DERIVED_PATHS="$DERIVED_PATHS
 $p"

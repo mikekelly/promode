@@ -486,6 +486,23 @@ if command -v ruby >/dev/null 2>&1; then
     printf 'ok    the YAML oracle rejects a reconstructed round-1 node (%s)\n' "$(printf '%s' "$out" | head -1 | cut -c1-60)"
   fi
 
+  # THE SAME CONTROL ON THE `artifacts:` HALF (task 71's reviewer, NB2). The oracle has asserted
+  # the artifacts rows' closed key vocabulary since task 71 round 2, but only the goals half had a
+  # control — so an oracle that had stopped reading `artifacts:` at all would have gone on printing
+  # agreement forever, which is precisely the failure a negative control exists to make impossible.
+  # The mutation is the artifacts-half twin of the round-1 defect: an unquoted flow-mapping comma
+  # inside a path, which Psych reads as a truncated path plus a spurious null-valued key.
+  art_ctl="$tmproot/artifacts-comma.md"
+  sed 's|^- {path: \(.*\), sha256: |- {path: \1,spurious.md, sha256: |' \
+    "$REPO/docs/opinionate/ALIGNMENT.md" > "$art_ctl"
+  if ! grep -q ',spurious.md, sha256: ' "$art_ctl"; then
+    printf 'FAIL  the artifacts negative control did not actually mutate an artifacts row\n'; fail=1
+  elif out="$(yaml_oracle "$art_ctl")" && [ -z "$out" ]; then
+    printf 'FAIL  the YAML oracle ACCEPTED an artifacts row with an unquoted comma in its path — the artifacts half of the oracle proves nothing\n'; fail=1
+  else
+    printf 'ok    the YAML oracle rejects an artifacts row split by an unquoted comma (%s)\n' "$(printf '%s' "$out" | head -1 | cut -c1-60)"
+  fi
+
   # ...and the guard itself must refuse that same file, so the two readers agree on refusal too.
   root="$(make_fixture_repo round1-defect-guard)"
   sed -i.bak 's/install: absent}/install: blocked-user-step, note: unquoted, with a comma}/' \
@@ -495,6 +512,25 @@ else
   printf 'FAIL  no ruby on PATH — the YAML oracle did not run, and a skipped oracle is not a passing one\n'
   fail=1
 fi
+
+# --- 22e. two artifact rows for ONE path (task 71's reviewer, NB1) ---
+# The manifest is the install's record of what it wrote, and "what it wrote" is a map from path to
+# hash: two rows for one path is two answers, and nothing says which the reconcile should believe.
+# Both shapes reach the same place from different directions.
+root="$(make_fixture_repo duplicate-copied-path)"
+awk '{ print; if ($0 ~ /^- \{path: \.claude\/agents\/alpha\.md,/) print }' \
+  "$root/docs/opinionate/ALIGNMENT.md" > "$root/n.tmp" && mv "$root/n.tmp" "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "the same artifact path recorded twice" "$root" "more than one artifacts entry"
+
+# The shape DONE.md's task-71 entry names by hand: a `derived` row at a path the map DOES write,
+# sitting beside that path's `copied` row. It is the worse of the two — a derived row is exempt
+# from hash comparison by design (C13), so the pair silently buys the file an exemption from the
+# drift detection its `copied` row exists to provide.
+root="$(make_fixture_repo derived-shadowing-copied-path)"
+awk -v z="$(printf '0%.0s' $(seq 1 64))" \
+  '{ print; if ($0 ~ /^- \{path: \.claude\/agents\/alpha\.md,/) printf "- {path: .claude/agents/alpha.md, sha256: %s, realised: derived}\n", z }' \
+  "$root/docs/opinionate/ALIGNMENT.md" > "$root/n.tmp" && mv "$root/n.tmp" "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "a derived artifact row shadowing a copied one at the same path" "$root" "more than one artifacts entry"
 
 # --- 23c-bis. a backslash in a note is refused: it satisfies a naive quoted match, and breaks Psych ---
 root="$(make_fixture_repo backslash-note)"
