@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — running · also: `check-inlined-copies.sh`'s orphan check is still directory-scoped (75's flag)
+- INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — landed `811867b`…`4f8c155` (13 + verifier +1 + 75's flag + hook-limits test harness), under review · also: `check-inlined-copies.sh`'s orphan check is still directory-scoped (75's flag)
 - Probe 25: 10k hook cap bytes vs chars (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md) — round 2 landed `ff9d684`: unit = characters (byte reading eliminated by contradiction), bracket 9,950 survives / 10,400 doesn't, chunk 1 delivery **measured** on all four counts — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
@@ -26,6 +26,7 @@ work in [DONE.md](DONE.md).
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Probe 23/24 `claim:` strings → match `observed:` (one line each, in the probe scripts; regenerate the record) · orphan-hook-*event* check to complete `check-inlined-copies.sh` (64's reviewer)
+- Architecture rev 8 still names the fixed node path `docs/opinionate/ALIGNMENT.md` in §4 step 4, §6.5, file-touch table — now "follows the project's graph root" (77's I-6; dated note on the ratified draft) · guard's-guard gap on `check-hook-agent-gating.sh` + `check-hook-chunk-registration.sh` · task 74's stronger P-1 remedy (orphan = a path previously in this project's manifest) unimplemented
 - `check-playbook-citations.sh` **before T-6**: a citation hard-wrapped inside its backticks falls through to prose (normalise internal whitespace before the namespace match — `codex.md:101–102` already wraps one); widen the namespace guard to `codex-`/`grok-`/model-register slugs (72's reviewer)
 - `playbooks/codex.md`: restore the dropped clause in the run-notes §3a quote ("which is the surface the brief-delivery hook would use") · tighten the routed-doc exemplar (73's reviewer N4/N5)
 - `check-alignment-node.sh`: add a duplicate-path check on artifact rows (71's reviewer NB1) · the oracle's negative control covers `goals:` only (NB2) · "template" residue in `inline-map.sh`/`inline-methodology.sh`/`check-inlined-copies.sh` output/`opinionate-main-context.sh:48,90`
