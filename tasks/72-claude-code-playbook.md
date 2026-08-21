@@ -177,3 +177,83 @@ here and a guard that fails on prose gets switched off.
 Reference paragraphs with no verdict marker there — G13 being exactly the self-satisfaction hole.
 `playbooks/codex.md` needed no change and stays green.
 
+
+### Code-reviewer round 2
+
+**2026-08-21 — APPROVED.** Reviewed `815e5ff` from a clean archive checkout. All three round-1
+holes are closed, and I confirmed it by re-running my own round-1 attacks against the shipped
+guard rather than reading the claim.
+
+**Round-1 findings, re-tested against `815e5ff`:**
+
+| round-1 attack | round 1 | round 2 |
+|---|---|---|
+| planted `cx-agent-nesting-unavailable` in CC's G7 | green | **flagged** — slug-shaped, resolves to no row |
+| G5 heading slug renamed | flagged | flagged |
+| invented `### G14` block | flagged | flagged |
+| G13 stripped of every hedge (self-marking `inconclusive` slug) | green | **flagged** |
+| `dbabaf5` hunk A reverted (bare "as its caveat") | green | **flagged** |
+| `dbabaf5` hunk B reverted (`cc-import-*` family glob) | green | **flagged** |
+
+Both historical reds now reproduce against the guard as shipped, which was my central objection —
+the red-first claim is now evidenced by the artifact rather than by an in-flight revision of it.
+Added attack: stripping three of G8's four `manual-only` markers and leaving one flagged **all
+three** individually, so one disclosure no longer licenses the rest.
+
+**The unit-scope call: sound, and I tried to defeat it.**
+
+- *Marker moved into the next bullet* → flagged. Scope holds at the unit boundary.
+- *Marker set in code font* (`` (`manual-only`) ``) → passes. Correct: a non-citation code span
+  stays in the search text by design, and a marker in code font is still disclosure at the point
+  of action.
+- Strict same-line adjacency was the alternative, and rejecting it is right. GOALS.md can demand
+  adjacency because an evidence cell is one line; a playbook hard-wraps at 100 columns and cites
+  the same slug in a hazards bullet, a verify paragraph and a reference line. Unit scope with
+  wrapped-line folding is adjacency at the granularity markdown actually has, and the citation-
+  scrubbing is what carries the integrity half — a slug can no longer supply its own verdict word,
+  nor another citation's. That is the property that matters, and it is the one that was missing.
+
+**The two playbook fixes are correct and claim nothing extra.** G8's `per-model-context-windows-manual`
+(manual-only) and G13's `cc-verify-skill-bundling-inconclusive` (inconclusive) each append the
+register row's own verdict word and nothing else. Both were genuine round-1 defects — Reference
+paragraphs citing a below-record row with no marker in that paragraph — invisible under block scope
+and caught by unit scope. Real red-first evidence on real content.
+
+`check-hooks.sh` green at `815e5ff`, 28 checks. Pathspec exactly four files; `INSTALL.md`,
+`playbooks/codex.md`, `methodology/`, `goals/` and the probe records all untouched. `codex.md`
+green unchanged, as claimed. 22 controls + non-vacuity, with a control for each of the five new
+classes.
+
+**Considered, not blocking (R5) — two residuals, both follow-up material:**
+
+1. **A citation hard-wrapped inside its backticks silently vanishes.** Wrapping
+   `` `cc-compact-boundary-entry-manual` `` across the line break makes the folded span
+   `cc-compact-boundary-entry- manual`, which resolves to no row, matches no namespace pattern
+   (the space defeats the anchor), and falls through to prose: no flag, and its below-record
+   disclosure requirement disappears with it. The assertion count drops 122 → 121, which is a real
+   signal but not one anybody watches. **This is reachable, not theoretical** — `codex.md` lines
+   101–102 already wrap a backticked span across the break (a descriptive placeholder, harmless in
+   itself, but it proves the corpus does this). The mirror case — a *marker* separated from its
+   citation by the wrap — was solved and has its own control; this one was not considered. Cheap
+   fix: normalise internal whitespace before the namespace match, so a wrapped slug either resolves
+   or flags. Not blocking: it needs an unusual formatting act around a slug specifically, no
+   current citation in either playbook is affected, and blocking a second round on a residual
+   narrower than the ones just closed would be disproportionate (T18).
+2. **The namespace residual is real but its stated justification is not borne out.** The header
+   excludes `codex-`/`grok-`/`per-` as "also ordinary hyphenated English in this corpus" — across
+   both playbooks there are **zero** non-row backticked spans of those shapes: all three
+   `codex-`/`grok-` spans are real rows, and the single `per-` span is a real row. The pattern is
+   `^…$`-anchored on a whole inline-code span, so running prose cannot match it. Three real rows
+   cited in `codex.md` are unguarded against a typo today. Not blocking here — `claude-code.md`
+   cites none of them, and `codex.md` is closed and green — but worth widening before the Grok
+   playbook (T-6) mints those citations at scale.
+
+Also noted, no action: the guard is not fence-aware; neither playbook contains a fenced block
+today, so this is latent rather than live.
+
+**Not verified / assumptions.** Probe suite not re-run (costs real money) — verdicts read from the
+committed records. Judged by reading plus targeted mutation, not by running the wider suite beyond
+`check-hooks.sh`, `check-playbook-citations.sh` and its test (R2). Round-2 content review was
+scoped to the two changed lines and the six goal blocks re-derived in round 1; the other seven
+blocks are unchanged since `930fc89` and were not re-derived. `playbooks/codex.md` was used only as
+the guard's second input — its own review closed at `0a8a673`.
