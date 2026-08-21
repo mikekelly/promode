@@ -23,7 +23,8 @@
 #      Invoking the hook closes that gap: this check now breaks exactly when the hook's
 #      splitting behaviour changes, because it IS the hook's splitting behaviour.
 #   2. No marker line may fall inside a fenced code block in the source markdown — fences
-#      opened by ``` or ~~~, optionally indented. A marker there is not a section boundary at
+#      opened by ``` or ~~~, optionally indented, closed per CommonMark by the same character
+#      only (see the tracker's own comment below). A marker there is not a section boundary at
 #      all, and the hook's own comment-strip and chunk split do not understand fences —
 #      splitting inside one would emit a half-fenced, malformed chunk regardless of what
 #      precedes or follows it. This half stays a scan of the RAW FILE (not the delivered
@@ -65,13 +66,22 @@ echo "brief has $markers chunk marker(s) -> $expected chunk(s) to check"
 
 # --- check 1: no marker inside a fenced code block (raw source; see header) -------------------
 # Fence openers: ``` or ~~~, optionally indented (a marker can sit inside an indented example
-# block same as a flush-left one). Toggled per fence CHARACTER so mismatched ``` .. ~~~ pairs
-# still track independently — unlikely in practice, but a tracker that assumed they nest
-# correctly would be exactly the kind of check that stops working on a case nobody wrote.
+# block same as a flush-left one), and CommonMark's open/close rule decides the rest: a fence is
+# closed only by a line of the SAME character, at least as long as the opener, with nothing but
+# whitespace after it — every other fence-looking line while one is open is CONTENT. The first
+# version tracked a flag per fence character instead, so a lone ~~~ documented inside a backtick
+# fence latched the tilde flag on with nothing to clear it, and every marker after that point in
+# the file was reported as fence-internal (fixture E in the test harness pins it).
 fenced_markers=$(awk '
-  /^[[:space:]]*```/ { infence_bt = !infence_bt; next }
-  /^[[:space:]]*~~~/  { infence_tl = !infence_tl; next }
-  /^[[:space:]]*<!-- CHUNK -->[[:space:]]*$/ { if (infence_bt || infence_tl) print NR }
+  match($0, /^[[:space:]]*(```+|~~~+)/) {
+    run = substr($0, RSTART, RLENGTH); sub(/^[[:space:]]*/, "", run)
+    ch = substr(run, 1, 1); len = length(run); rest = substr($0, RSTART + RLENGTH)
+    if (open == "") { open = ch; openlen = len }                       # opener (info string allowed)
+    else if (ch == open && len >= openlen && rest ~ /^[[:space:]]*$/)  # closer: same char, >= long, bare
+      { open = ""; openlen = 0 }
+    next                                                               # otherwise: content, fence stays open
+  }
+  /^[[:space:]]*<!-- CHUNK -->[[:space:]]*$/ { if (open != "") print NR }
 ' "$BRIEF")
 if [ -n "$fenced_markers" ]; then
   while IFS= read -r ln; do

@@ -148,6 +148,37 @@ else
   printf 'ok    flagged: a raw file on-boundary but the delivery hook diverges from it (round-1 regression)\n'
 fi
 
+# --- fixture E: a fence CHARACTER that is not the one that opened the fence is CONTENT ---------
+# CommonMark: a fenced code block opened with ``` can only be closed by ```; a ~~~ line inside it
+# is ordinary content (and vice versa). The first version of this guard toggled a separate flag
+# per fence character, so a lone ~~~ inside a backtick fence latched the tilde flag ON and never
+# cleared it — every marker after that point in the file was reported as fence-internal, so the
+# guard would fail a correctly-split brief as soon as one documented the other fence syntax above a
+# marker. This fixture is that file: correctly placed marker, one unmatched ~~~ in a backtick fence.
+FIXTURE_E="$tmproot/foreign-fence-char.md"
+cat > "$FIXTURE_E" <<'MD'
+<!--
+  opinionate-source: unstamped
+-->
+
+## Some section
+
+An example that documents the other fence syntax:
+
+```markdown
+~~~
+this is CONTENT of the backtick fence, not a fence opener
+```
+
+<!-- CHUNK -->
+
+## Next section
+
+Body text.
+MD
+
+expect_pass "an unmatched ~~~ inside a backtick fence is content, not an open fence" "$FIXTURE_E"
+
 # --- fixture D: a missing brief must FAIL, never pass vacuously --------------------------------
 # It is this guard's ONLY input — a consumer whose brief file is gone has a broken install, not
 # an empty one to skip past silently (round-2 REWORK, code-reviewer, blocking 2).
@@ -167,5 +198,6 @@ if [ "$fail" -ne 0 ]; then
   echo "✗ check-hook-chunk-boundaries.sh does not assert what it claims to assert"
   exit 1
 fi
-echo "✓ check-hook-chunk-boundaries.sh catches a mid-section split and a fence-internal split,"
-echo "  and passes the real, correctly-split brief"
+echo "✓ check-hook-chunk-boundaries.sh catches a mid-section split, a fence-internal split and a"
+echo "  hook that diverges from the raw file; does not mistake a foreign fence character inside an open"
+echo "  fence for a fence of its own; and passes the real, correctly-split brief"
