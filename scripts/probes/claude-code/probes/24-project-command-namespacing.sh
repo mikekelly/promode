@@ -24,7 +24,7 @@ set -uo pipefail
 . "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="§8-C12 · scripts/inline-map.sh command-namespacing layout rule · M5 non-voluntary surfaces"
-CLAIM="A project command's name comes from its path: .claude/commands/<dir>/<name>.md is invoked as /<dir>:<name>, while a flat .claude/commands/<name>.md is /<name>."
+CLAIM="A project command's name comes from its path: .claude/commands/<dir>/<name>.md is exposed as /<dir>:<name>, while a flat .claude/commands/<name>.md is exposed as /<name>. Worded as 'exposed as' and not 'invoked as': what is measured is the session's command inventory, not an invocation."
 
 proj="$(cc_project command-namespacing)"
 printf '# Notes\n' > "$proj/CLAUDE.md"

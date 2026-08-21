@@ -80,6 +80,18 @@
 > (SessionStart never fires for a subagent's own session) plus probe 21's hook count, which
 > saw exactly the registered hooks fire and no others.
 >
+> **Dated note (2026-08-21, task 78's reviewer — added beside the paragraph above, which is left
+> as written).** The C12-status paragraph offers "probe 21's hook count, which saw exactly the
+> registered hooks fire and no others" as corroboration of **subagent isolation**. It is not, and
+> the distinction matters because this record is what a later reader will cite. Probe 21 counted
+> the hooks that fired in a MAIN session; a count of 7-out-of-7 in the main session says the
+> settings file registers what it claims and nothing extra, which is a real and useful fact — but
+> it observes no subagent at all, so it cannot speak to what a subagent receives. The structural
+> claim rests on **probe 04 alone** (`SessionStart` never fires for a subagent's own session,
+> measured across the four documented sources plus a `.*` wildcard matcher with a holding positive
+> control), and probe 04 was run against the plugin form, not this one. Read the isolation leg as
+> confirmed by probe 04 and untouched by probe 21 — one probe's worth of evidence, not two.
+>
 > **The finding that survives all four probes — dispatch names lose their namespace.** All 19
 > defs load and are dispatchable, but under `.claude/agents/` they are exposed *bare*
 > (`senior-engineer`, `code-reviewer`, …), in one flat list beside the harness's own built-ins

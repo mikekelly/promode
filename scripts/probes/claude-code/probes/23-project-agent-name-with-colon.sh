@@ -30,7 +30,7 @@ set -uo pipefail
 . "$PROBE_LIB"; . "$PROBE_HARNESS_LIB"
 
 REGISTER="§8-C12 · task 64 finding 1 · task 66 bare-dispatch-names sweep"
-CLAIM="Claude Code rejects a project .claude/agents/ definition whose name: contains a colon (':' being reserved for plugin-scoped identifiers)."
+CLAIM="Claude Code does not expose a project .claude/agents/ definition whose name: contains a colon — it is undispatchable under any name, with no load-time diagnostic. Worded as 'not exposed' and not 'rejects': what is measured is the roster, so this probe cannot tell a loader that parses and refuses from one that never looks."
 
 S="$(probe_sentinel)"
 COLON_NAME="opinionate:probe23-$S"
