@@ -7,6 +7,7 @@ work in [DONE.md](DONE.md).
 ## Doing
 - Positioning sweep for ruling 5 (drop dotfiles/per-user framing; people + organisations; project-first; harness roll-call) — [task 79](tasks/79-positioning-people-and-organisations.md) — landed `cfb3d41`, under review
 - Register harness-neutrality: opinions only, mechanisms → goals/registers (owner finding: M2 names the hook) — [task 80](tasks/80-register-harness-neutrality.md) — running (elite-worker; draft for main-agent ratification)
+- Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — CTO draft, after 80 is ratified
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
