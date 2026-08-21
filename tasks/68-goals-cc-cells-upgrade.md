@@ -120,3 +120,53 @@ the record's C12 paragraph reads probe 21's hook count as corroborating *subagen
 **Not verified:** did not re-run the probe suite or any live session — probe verdicts are taken
 from the committed record (R2). Did not audit the six already-`verified` cells or the Codex/Grok
 rows (out of scope). Guard runs were in a clean clone of `9e7d972`, not the working tree.
+
+### Round 2 — 2026-08-21 — rework against the round-1 verdict
+
+All three findings were false statements in prose; no grade changed, and the reviewer's
+re-derivation of G1/G5 and of the four held cells stands unamended.
+
+**1. G6's cell (P1/R3) — rewritten.** The overstatement is gone in all five places the review
+named. The cell now says the upgrade rests on **two project-form legs and no more** — a command
+*exposed* under its cited name, and a def-directed read resolving — and states that command
+**execution**, `$ARGUMENTS` with it, is plugin-form only, that reading rule 1 forbids
+transferring it, and that it is live in the shipped `.claude/commands/opinionate/audit.md`, so it
+is a named open gap. `cc-plugin-commands-args-and-root` is **dropped from the evidence cell**
+rather than marked: the review's point (d) is the deciding one — it carries verbatim the same
+currency note ("no longer load-bearing for opinionate") for which its twin
+`cc-plugin-root-expands-in-agent-def` was dropped, so keeping one and dropping the other applied
+one rule two ways. Dropping it also avoids stretching `(caveat)`, which this doc defines as a
+marker for a *verdict* below record grade; that row's problem is its **form**, not its verdict.
+The `$ARGUMENTS` residual is therefore named in the binding prose with no citation standing as
+provenance for it.
+**Why the grade survives** (stated in the cell, not just here): G6's claim is that these surfaces
+are *reached* rather than chosen — an exposed command is one the human can type, a def-directed
+read is one the def already executes. Argument expansion is payload of an already-reached command
+and fails loudly on first use, which is not the silent non-determinacy M5 exists to prevent. Two
+consumers of the same overstatement were corrected to match: reading rule 1's dated line now reads
+"G6 (command *exposure* + repo-relative def-directed reads — not command execution)", and
+"Flagged for the owner" item 2 now lists command execution among the places §8-C12 still stands —
+distinguishing it from G8/G12/G13's tails, since a probe *could* close it.
+
+**2. `ALIGNMENT.md` honesty note 3 (V5) — rewritten to describe rows that exist.** Rebase first,
+as instructed: task 67 round 2 (`2198095`) was already in history above my commit, and all of it
+is kept (G3 `install: installed-unverified`, quoted `note:` values, re-stamped `audited_up_to`,
+its log entry) — I added no `note:` values, so nothing new needed quoting. The note no longer
+claims a binding-below-install row: it states that the two axes are not one ladder, that G1/G5/G6
+were the sharpest form of that disagreement until this re-grade, that **after it no row is graded
+below its install state**, and what each of the four `binding: provisional` rows actually reads —
+G8/G12 `installed-unverified` (nothing exercised the carrier *here*), G9 `blocked-user-step` (not
+installed; the trust act is machine-scoped), G13 `blocked-provisional` (the one genuinely coupled
+row, install blocked *because* the binding is provisional). The log entry's "none of them a
+carrier-form question" is replaced with decision (a)'s wording: G8's and G9's carrier halves were
+the question and are discharged, but each is held by a further fact no re-render can move, while
+G12 and G13 were never carrier-form questions at all.
+
+**3. `INSTALL.md:73` — handed over, not touched.** Task 67 round 2 fixed it: the summary is now
+guard-derived from `GOALS.md`, and `check-alignment-node.sh` checks 82 claims (up from 73)
+including the INSTALL.md summary rows — green here against the re-graded doc, so the 9/4 split is
+what it now reports.
+
+**Guards (working tree, post-rework):** `check-goal-citations.sh` green (119 citations — one
+fewer than round 1, the dropped plugin-form citation) · `check-alignment-node.sh` green (82
+claims) · `check-hooks.sh` green.

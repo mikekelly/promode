@@ -29,12 +29,19 @@ that install wrote, and where each delivery goal stands on each targeted harness
    banner↔pin equality is a *playbook verify step* (architecture §6.4's guard inventory), and the
    Claude Code playbook that would run it is not written — so it is recorded here as a known gap
    rather than checked. `upstream.sha` records the newest of the three.
-3. **A `binding` grade below its `install` state is not a mistake.** It means the mechanism is
-   less evidenced upstream than this tree's copy of it is here — G8, G9, G12 and G13 read that
-   way today. G1, G5 and G6 did too until task 68 re-graded `GOALS.md` against the same
-   2026-08-21 record, which is the separate, cited act this note always required; they now read
-   `verified` on both axes. The axes stay orthogonal: a future `install` regression would move
-   one without the other.
+3. **The two axes are not one ladder, and today no row disagrees in the direction people
+   expect.** `binding` is upstream's knowledge about the harness; `install` is this project's
+   state. Until task 68 re-graded `GOALS.md` against the same 2026-08-21 record these rows'
+   `install: verified` already rested on, G1, G5 and G6 showed the sharpest form of that
+   disagreement — a `provisional` binding under a verified install — and that re-grade was the
+   separate, cited act the gap was waiting for. **After it, no row is graded below its install
+   state.** The four rows still `binding: provisional` are not that case: G8 and G12 are
+   `installed-unverified`, which says only that nothing has exercised the carrier *here*; G9 is
+   `blocked-user-step`, not installed at all, because the trust act is the human's and
+   machine-scoped; and G13 is `blocked-provisional` — the one row where the axes are genuinely
+   coupled, its install blocked *because* the binding is provisional. Expect them to disagree
+   again in either direction: a verify step here can outrun upstream's evidence, and an upstream
+   re-probe can outrun this tree.
 
 ## State (machine section — reconciled by the entry runbook; hand-edits are drift)
 
@@ -150,9 +157,12 @@ playbook's (T-4b), not this node's.
   reconcile and not a new measurement: `goals/GOALS.md` was re-graded against the *same*
   2026-08-21 project-resident record this node's `install: verified` states already rested on,
   now indexed as the `cc-project-*` harness-register rows, and this node mirrors the result.
-  Honesty note 3 above is amended accordingly. The four cells still below `verified` (G8, G9,
-  G12, G13) stay put, each for a reason `GOALS.md` names in the cell — none of them a
-  carrier-form question, so no future re-render moves them.
+  Honesty note 3 above is amended accordingly — it described a disagreement no row shows any
+  more. The four cells still below `verified` (G8, G9, G12, G13) stay put, each for a reason
+  `GOALS.md` names in the cell: G8's and G9's carrier halves *were* the question and are now
+  discharged, but each is held by a further fact — a manual-only tail, an unreplaced trust
+  citation — that no re-render can move, and G12 and G13 were never carrier-form questions at
+  all.
 - **2026-08-21 — node created (T-3, task 67).** First alignment node for this repo, written
   against `upstream.sha 683c541` with `audited_up_to f81a8e1`. Not a reconcile run: no project
   content was judged against the register and nothing was changed on that basis, because the

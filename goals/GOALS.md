@@ -103,8 +103,9 @@ does not resolve):
    directly, the cell says so and grades on that.
    **2026-08-21 — the render landed, and three cells moved.** Task 64's record (probes 21–24,
    all `confirmed`, indexed as the `cc-project-*` rows) measured the shipped project-resident
-   form directly, so G1 (hook-delivered brief), G5 (the agent-def roster) and G6 (commands +
-   repo-relative def-directed reads) upgrade from `provisional` to `verified` on those rows —
+   form directly, so G1 (hook-delivered brief), G5 (the agent-def roster) and G6 (command
+   *exposure* + repo-relative def-directed reads — not command execution) upgrade from
+   `provisional` to `verified` on those rows —
    task 68's pass over all thirteen CC cells. The other ten are unchanged: six were already
    `verified` on mechanisms that never depended on the carrier form, and four stay below it for
    reasons each cell now names (G8, G9, G12, G13). §8-C12 is discharged for exactly the four
@@ -215,7 +216,7 @@ already executing the def) and user-typed commands (the human fired it).
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | verified | Project-resident `.claude/commands/`, whose namespace comes from the directory the file sits in — which is what keeps `/opinionate:audit` and `/opinionate:handoff` reachable under the names the corpus cites — plus repo-relative def-directed doc reads, the replacement for the retired plugin-root token. **Upgraded 2026-08-21** (§8-C12 named this pair as the least-evidenced part of the inlining ruling; both halves are now measured in the shipped form). Two residuals, neither project-form-measured and neither load-bearing here: argument expansion at command execution is a plugin-form measurement, and model-invocability — the proactive-firing half of CMD-handoff — is `manual-only` | `cc-project-command-namespace-from-path`, `cc-project-def-directed-relative-read`, `cc-plugin-commands-args-and-root`, `cc-commands-model-invocable-manual` (caveat) |
+| Claude Code | verified | Project-resident `.claude/commands/`, whose namespace comes from the directory the file sits in — which is what keeps `/opinionate:audit` and `/opinionate:handoff` reachable under the names the corpus cites — plus repo-relative def-directed doc reads, the replacement for the retired plugin-root token. **Upgraded 2026-08-21 on two project-form legs and no more:** a command *exposed* under its cited name, and a def-directed read resolving. Command **execution** is not one of them — `$ARGUMENTS` expansion is measured on the retired plugin form only, reading rule 1 forbids transferring it, and it is live in the shipped audit command, so it is a named open gap, not a footnote (its plugin-form row is dropped from the evidence for the same reason its plugin-root twin was: that row's own currency note records it as no longer load-bearing for opinionate). The grade rests on the two measured legs because this goal's claim is that these surfaces are *reached* rather than chosen — an exposed command is one the human can type, a def-directed read is one the def already executes — whereas argument expansion is payload of an already-reached command, and it fails loudly on first use rather than silently, which is the failure mode M5 exists to prevent. Model-invocability, the proactive-firing half of CMD-handoff, stays `manual-only` | `cc-project-command-namespace-from-path`, `cc-project-def-directed-relative-read`, `cc-commands-model-invocable-manual` (caveat) |
 | Codex | degraded | The def-directed half binds cleanly (a routed-doc read instructed from the role's `developer_instructions`). The command half has no non-voluntary analogue: Codex's shipped surface is **skills**, which register from user- and two repo-level paths and surface headless — a listing, i.e. precisely the voluntary invocation M5 rejects, and standing context every session pays for. Repo skills register while the project is still untrusted | `cx#05-project-local-agent-roles`, `cx#15-skills-surface-headless` (TODO-mint: both) |
 | Grok | degraded | Same split, weaker floor: the def-directed half rides `.grok/agents/*.md` (provisional, see G5), and the skills surface — including a compat read of `.claude/skills/` and `.claude/commands/` — is again a listing, not a dispatch | `gk#02-claude-compat-bleed`, `gk-notes#07-agent-frontmatter-schema` (TODO-mint: both) |
 <!-- GOAL-BINDINGS:END -->
@@ -438,7 +439,10 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    project form "rests on task 49's guide research (docs-derived) for agents". It did not: the
    frontmatter probe wrote project-resident `.claude/agents/` defs and spawned them, and G3's
    Claude Code cell has always graded on that directly rather than inheriting a plugin-form fact.
-   As of 2026-08-21 the rest has landed too — the roster-scale render (G5) and the pair C12
-   called least-evidenced, commands and def-directed repo-relative reads (G6) — so C12 survives
-   only where no `cc-project-*` row reaches: the trust half of G9, and the manual-only tails of
-   G8, G12 and G13, which were never carrier-form questions.
+   As of 2026-08-21 most of the rest has landed — the roster-scale render (G5), and, of the pair
+   C12 called least-evidenced, def-directed repo-relative reads whole and commands as far as
+   *exposure* (G6). C12 stands where the record does not reach: command **execution** and its
+   `$ARGUMENTS` expansion, still plugin-form only though the shipped audit command depends on
+   them; the trust half of G9; and the tails of G8, G12 and G13 — those three never were
+   carrier-form questions, so no re-render will move them, while the command-execution gap is one
+   a probe could close.
