@@ -61,3 +61,129 @@ naming an event → `2026-08-21`); I fixed it rather than leaving it, on the gro
 list was illustrative ("16 files by grep") not an exhaustive allowlist, and the acceptance grep is
 directory-wide. Did not re-derive `tasks/85`'s "~28 supersession notes" count independently — took it as
 given per that task's own caveat about it being approximate.
+
+### Code-reviewer round 1
+
+**2026-08-21 — REWORK.** One blocking finding. Item (2) is clean; item (1)'s corrections are
+correct everywhere I could re-derive them — the defect is in the one artifact whose only job is
+provenance accuracy.
+
+**Blocking — the DONE.md correction note asserts three carriers that never carried the error (M3, R3).**
+`DONE.md:6-9` reads: "Every entry below dated 2026-08-22 — plus the matching supersession notes in
+the register, `KANBAN_BOARD.md`, **`INSTALL.md`**, the positioning node, `goals/GOALS.md`, **the
+alignment node**, and two file names — was written with an inferred date". Re-derived:
+`git log --all -S'2026-08-22' -- INSTALL.md` → **0 commits**; same for `docs/opinionate/ALIGNMENT.md`
+and for `playbooks/*` (named in the brief's Orient bullet, which is where this list came from).
+Those three files have never contained the string `2026-08-22` in any commit in this repo's history.
+`ALIGNMENT.md`'s only change in `f587cef` is a manifest sha256 rewrite — a mechanical consequence of
+the register edit, not a corrected date.
+
+The list is also wrong in the other direction: `CLAUDE.md`, `README.md`,
+`runbooks/sync-a-shared-principle.md` and `scripts/check-register-derivations.sh` **did** carry the
+error and the note doesn't name them.
+
+Why this blocks rather than being a wording nit: this task exists because an unverified claim was
+written into durable records, and its stated Why is "M3: provenance accuracy is what dated notes are
+for". The correction note is the permanent record of the repair — a future agent auditing it will
+grep `INSTALL.md` for a corrected date, find none, and be unable to tell whether the note or the
+repair is wrong. R3 applies to the brief as much as to a commit message: the Orient bullet's file
+list is the author's claim, and the agent's **own** grep was the evidence that disagreed with it —
+the Outcome's own 16-file enumeration omits all three, so the commit contradicts itself. The commit
+message of `f587cef` got the list right ("DONE.md, KANBAN_BOARD.md, the opinion register's
+supersession notes, the positioning node, GOALS.md, two file names, and task docs 79-84"); only the
+durable note inherited the brief's error.
+
+*Fix:* restate the note's carrier list from the grep, or drop the enumeration and point at `f587cef`
+as the record of exactly what changed. One-line edit; no re-inline needed (DONE.md is not inlined).
+
+**Verified clean (re-derived, not taken from the Outcome):**
+1. **Survivors** — `grep -rn '2026-08-22' --include='*.md' .` returns 15 hits across 5 files
+   (`KANBAN_BOARD.md:8`, `DONE.md:6/9/11/14`, `tasks/82:187`, `tasks/85` ×3, `tasks/86` ×7). Every
+   one is forensic (quoting/analysing the error), the fix arrow, or the correction note itself; none
+   names an event date. A whole-tree grep (all file types) finds no others — no `.claude/` copy and
+   no provenance stamp carries `2026-08-22`.
+2. **Direction of the correction** — reconstructed each file by applying the naive
+   `s/2026-08-22/2026-08-21/g` to `f587cef^` and diffing against `f587cef`: **zero** deviation in 11
+   of 14 files, and the 3 deviations are exactly the deliberate preservations (the KANBAN arrow,
+   `tasks/82:187`, the ALIGNMENT manifest sha) plus DONE.md's new note. Date tallies on removed vs
+   added lines: `2026-08-20` 9→9 and every July date unchanged — **no note written 08-20 or earlier
+   was dragged to 08-21**. 94 occurrences converted.
+3. **08-21 is the true date** — `git log --all -S'2026-08-22'` over the 11 content-carrying files
+   lists 27 originating commits, **all** dated 2026-08-21; `git log --all --format=%ad` shows the
+   repo's newest date is 2026-08-21 and no commit exists on 08-22. Well past the 5-file spot-check.
+4. **Renames** — `git log --follow` traces both files through `f587cef` to their originals
+   (`9fa34d7`/`4853458`; `853625d`). Both old names are gone repo-wide except inside `tasks/86`'s own
+   brief text (forensic); all 9 new-name references resolve to real files. Broken-link sets before
+   and after are **identical (25 each)** — this task introduced none. (Those 25 are pre-existing
+   stale `plugins/promode/…` and `docs/main-agent-delivery.md` paths; out of scope, noted below.)
+5. **Correction note placement/shape** — head of `DONE.md`'s block, dated, names the cause (inferred
+   date), the repair (reconciled to git, task 86), and deliberately preserves task 85's entry as a
+   quote (`say` → `said`, so the past-tense quote reads correctly). Structurally right; only the
+   carrier list is false.
+6. **A2 homes (item 2) — clean.** Homes column `CTO; CPO c; CMO c; B routes …`, dated note reads
+   "Homes widened 2026-08-21", matching `a3c42e6`'s commit date — right this time. Both def
+   sentences carry the increment in genuine role voice, keeping each role's own exemplars (CPO: "the
+   top of the goal hierarchy, a persona the whole roadmap will be built around", and its pre-existing
+   "quickly"; CMO: "a category you're staking, a positioning the whole funnel inherits") rather than
+   copying CTO's — a real `c` calibration, not a paste. M1 holds: the increment instills the opinion
+   (the tag is part of the deliverable; depth and tier follow it) with F10's why inline, and teaches
+   no mechanics. A3's adjacent sentence was already present in both defs and was **not** touched or
+   duplicated. **Checksum families re-derived from the script itself** (`scripts/check-shared-principle-checksums.sh:183-207`):
+   the six families are engineer-body, worker-body, §reporting, §behavioural-authority,
+   §test-driven-development, "Maintaining orientation" — `chief-product-officer.md` and
+   `chief-marketing-officer.md` appear in **none** of them, and the edited paragraph sits in
+   `## Your role`, an untracked section. Claim confirmed.
+7. **Inlined copies + manifest** — `.claude/` copies of both defs and the register differ from
+   `methodology/` only in the `opinionate-source:` provenance stamp (the inliner's own transform);
+   the edited line 14 of each def and the A2 row are byte-identical across both trees. All three
+   manifest sha256 entries match the real file hashes.
+8. **Guards** — all green, and the counts match the Outcome exactly: `check-hooks.sh` ✓,
+   derivations (244 rows, 11 foundations, 424 edges), register integrity (41 rows), goal citations
+   (119), inlined copies ✓, playbook citations (2 playbooks, 26 blocks, 122 assertions), shared-principle
+   checksums ✓, `check-claude-md-imports.sh` ✓. `CLAUDE.md` is **49** lines.
+9. **Pathspec hygiene** — all three commits are tight: `f587cef` 18 files (all date-bearing plus the
+   consequential manifest), `a3c42e6` 7 files (two defs + register + their inlined copies + manifest),
+   `af0636c` the task doc alone. No stray files, no `-a`.
+10. **Scope call on `scripts/check-register-derivations.sh` — sound, and a positive.** The header
+    read "since task 81 (2026-08-22)"; task 81 is `9fa34d7`, 2026-08-21. It is an event date inside
+    the acceptance criterion's literal wording; the acceptance grep's `--include='*.md'` would have
+    missed it, so fixing it closed a latent survivor rather than widening scope. Comment-only, no
+    behaviour change, and disclosed in the Outcome. Correct judgement.
+
+**Non-blocking (flagged, not required for this task):**
+- **A3 has the same unrecorded-home defect A2 was minted to fix.** `chief-marketing-officer.md:14`
+  ends "Present a recommendation with the strongest rejected alternatives — not a survey", and the
+  register's Components entry for AG-cmo already cites "(A3)" — but A3's homes column reads
+  `CTO; CPO v; B§execution c`, omitting CMO. Identical class to this task's finding, one row down.
+  Worth a follow-up card; P10 says flag rather than fix here, but it should have been *flagged* in
+  the Outcome and wasn't.
+- **25 pre-existing broken relative `.md` links** repo-wide (stale `plugins/promode/…` paths from the
+  retired plugin form; `docs/main-agent-delivery.md` relative-depth slips in `constraint-reinforcer.md`
+  and `methodology/docs/main-agent-delivery.md`). Unchanged by this task — noted only because the
+  rename check surfaced them.
+- The brief's own Orient bullet (`tasks/86:4`) carries the same false carrier list. Leaving it is
+  defensible as historical framing, but a one-line Outcome note saying the brief's list was wrong
+  would close the loop.
+
+**Dismissed, with reasons:** the mixed `opinionate-source` stamps across `.claude/` (27 at `62d3e64-dirty`,
+3 at `f587cef-dirty`, others older) are **not** drift — the inliner only restamps files it rewrites,
+and `check-inlined-copies.sh` passes; this is the repo's established pattern. The `-dirty` suffix is
+likewise normal for in-flight inlining here. `DONE.md`'s "Every entry below dated 2026-08-22" now
+describes a state that no longer exists, but the past-participle reading ("[that was] dated") is the
+plain one and the next clause disambiguates — wording, within project norms (R5).
+
+**Register slugs:** blocking finding → **M3** (rationale/provenance travels and must be true), **R3**
+(the brief is narration, not evidence), **P1** (evidence over assumptions). Verified-clean items →
+**M1** (opinions not tutorials), **M2/M3** (multiple homes, why travels), **K5** (one idea one home),
+**A2**, **A3**, **F10**, **P10** (flag don't fix), **R1** (spec and standards kept separate), **R2**
+(judged by reading, suite not run), **R5** (dismissals stated).
+
+**Not verified / assumptions:** did not run the guard suite's live-harness equivalent — no Claude
+Code session was started, so hook *delivery* rests on the guards' simulation (same caveat the
+implementer recorded, R2: the implementer runs the suite; I re-ran the read-only guards only). Did not
+check `overlay-mono` or any other external checkout for links to the two old date-stamped filenames —
+I inherited the brief's assumption that none exists rather than re-deriving it. Reviewed at worktree
+HEAD `bf3e4d0`, one commit past the nominated `af0636c`; `bf3e4d0` is a single-line `KANBAN_BOARD.md`
+board update and I treated it as out of scope. Did not independently re-derive task 85's "~28
+supersession notes" figure — my 94-occurrence count is of raw string occurrences, which is a different
+unit and not a contradiction of it. No background processes were started.
