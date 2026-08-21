@@ -5,8 +5,8 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — landed `f4ca9b2`: staged diff in the worktree (51 files, 0 commits) **awaiting owner review**; 13 defects logged; unprimed verifier replay running
 - Inliner orphan sweep deletes project-owned files (74 P-1) — [task 75](tasks/75-inliner-orphan-sweep-safety.md)
+- INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — after 75 + 76
 - Probe 25: 10k hook cap bytes vs chars + chunk-1 split (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
@@ -14,7 +14,7 @@ work in [DONE.md](DONE.md).
 - T-9a relayout + packaging removal — [task 63](tasks/63-relayout-packaging-removal.md) — after 62 · T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — after 63 (gates T-4b)
 - Grok playbook (T-6) — after the Grok record re-run (user-gated) · playbooks T-4b/5b → tasks 72/73 (Doing)
 - Promode archive pointer (T-0d) — after 59 + repo seeded
-- Real-consumer reconcile (T-7) — task 74 (Doing) · **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail (ruling-4 sync DONE as task 70; remaining carry-forwards only) · carries: `main-agent-delivery.md:54` link broken from the inlined home (70's reviewer); README harness table "2 confirmed" for the 2026-08-21 record (now 4) + the record's C12 paragraph reading the hook count as subagent-isolation corroboration (68's reviewer); `promode:auditor` at `managing-promode-retirement.md:36` (66's reviewer); architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66); brief chunk 1 at 9885/10000 — next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
+- Real-consumer reconcile (T-7) — task 74 DONE; **owner: review the staged diff** in the overlay-mono worktree (branch `opinionate/first-reconcile`) + answer which harnesses overlay-mono targets · **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail (ruling-4 sync DONE as task 70; remaining carry-forwards only) · carries: `main-agent-delivery.md:54` link broken from the inlined home (70's reviewer); README harness table "2 confirmed" for the 2026-08-21 record (now 4) + the record's C12 paragraph reading the hook count as subagent-isolation corroboration (68's reviewer); `promode:auditor` at `managing-promode-retirement.md:36` (66's reviewer); architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66); brief chunk 1 at 9885/10000 — next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
 
 
 ## Owner rulings 2026-08-20 — binding; being absorbed into the architecture draft (rev 5–7) and task 62
