@@ -5,8 +5,9 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md)
-- Goals extraction (T-2) — [task 65](tasks/65-goals-extraction.md)
+- T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — landed `78eebc8`, under review
+- Goals extraction (T-2) — [task 65](tasks/65-goals-extraction.md) — REWORK round 1 (guard parses only the first Serves line)
+- Bare agent dispatch names sweep (64's decision 1) — [task 66](tasks/66-bare-agent-names-sweep.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
