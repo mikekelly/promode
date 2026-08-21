@@ -29,11 +29,12 @@ that install wrote, and where each delivery goal stands on each targeted harness
    banner↔pin equality is a *playbook verify step* (architecture §6.4's guard inventory), and the
    Claude Code playbook that would run it is not written — so it is recorded here as a known gap
    rather than checked. `upstream.sha` records the newest of the three.
-3. **A `binding` grade below its `install` state is not a mistake.** G1, G5 and G6 read
-   `binding: provisional` because `goals/GOALS.md` still grades the Claude Code carrier on
-   pre-cutover evidence, while their `install` is `verified` from the 2026-08-21 live render of
-   *this* tree. The axes are orthogonal by design; re-grading `GOALS.md` against that record is a
-   separate, cited act.
+3. **A `binding` grade below its `install` state is not a mistake.** It means the mechanism is
+   less evidenced upstream than this tree's copy of it is here — G8, G9, G12 and G13 read that
+   way today. G1, G5 and G6 did too until task 68 re-graded `GOALS.md` against the same
+   2026-08-21 record, which is the separate, cited act this note always required; they now read
+   `verified` on both axes. The axes stay orthogonal: a future `install` regression would move
+   one without the other.
 
 ## State (machine section — reconciled by the entry runbook; hand-edits are drift)
 
@@ -49,12 +50,12 @@ audited_up_to: f81a8e1ecd8cc9f721c47d7cc429d5c25281efae
 targets: [claude-code]
 harness.claude-code.version_last_verified: 2.1.237
 goals:
-- {harness: claude-code, goal: G1, slug: main-brief-delivery, binding: provisional, install: verified}
+- {harness: claude-code, goal: G1, slug: main-brief-delivery, binding: verified, install: verified}
 - {harness: claude-code, goal: G2, slug: register-availability, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G3, slug: pre-baked-tier-ladder, binding: verified, install: verified}
 - {harness: claude-code, goal: G4, slug: knowledge-graph-root-loads, binding: verified, install: installed-unverified}
-- {harness: claude-code, goal: G5, slug: subagent-methodology-delivery, binding: provisional, install: verified}
-- {harness: claude-code, goal: G6, slug: non-voluntary-capability-surfaces, binding: provisional, install: verified}
+- {harness: claude-code, goal: G5, slug: subagent-methodology-delivery, binding: verified, install: verified}
+- {harness: claude-code, goal: G6, slug: non-voluntary-capability-surfaces, binding: verified, install: verified}
 - {harness: claude-code, goal: G7, slug: audit-runs-off-main-context, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G8, slug: occupancy-surfaces-at-bands, binding: provisional, install: installed-unverified}
 - {harness: claude-code, goal: G9, slug: install-hygiene-and-trust, binding: provisional, install: blocked-user-step, note: the harness trust dialog is the reserved human act and is machine-scoped, so it is never recorded as repo state}
@@ -129,6 +130,13 @@ step, which is the Claude Code playbook's (T-4b), not this node's.
 
 ## Log (append-only, newest first — supersede, don't overwrite)
 
+- **2026-08-21 — G1, G5 and G6 re-graded `binding: provisional` → `verified` (task 68).** Not a
+  reconcile and not a new measurement: `goals/GOALS.md` was re-graded against the *same*
+  2026-08-21 project-resident record this node's `install: verified` states already rested on,
+  now indexed as the `cc-project-*` harness-register rows, and this node mirrors the result.
+  Honesty note 3 above is amended accordingly. The four cells still below `verified` (G8, G9,
+  G12, G13) stay put, each for a reason `GOALS.md` names in the cell — none of them a
+  carrier-form question, so no future re-render moves them.
 - **2026-08-21 — node created (T-3, task 67).** First alignment node for this repo, written
   against `upstream.sha 683c541` with `audited_up_to f81a8e1`. Not a reconcile run: no project
   content was judged against the register and nothing was changed on that basis, because the

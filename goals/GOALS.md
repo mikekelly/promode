@@ -66,7 +66,7 @@ because §7 rule 2 permits only a committed-record `confirmed`/`diverged` verdic
 executable step. A `verified` cell must keep at least one unmarked citation — caveats alone
 verify nothing — and both halves are checked (`scripts/check-goal-citations.sh` reads each
 verdict from the register row for a slug, and from the record section's own `- **verdict:**`
-line for a raw id). Three cells use the marker today: G3, G7 and G10's Claude Code rows, each
+line for a raw id). Four cells use the marker today: G3, G6, G7 and G10's Claude Code rows, each
 resting on confirmed facts with one `manual-only` hazard cited alongside.
 
 **Citation rule (§2, hard rule).** An evidence cell cites **harness-register or model-register
@@ -98,9 +98,17 @@ does not resolve):
 1. **Claude Code's project-resident form is younger than its evidence.** The owner's 2026-08-20
    inlining ruling moved every CC carrier from the plugin form into project-resident `.claude/`
    files. Facts measured on the *plugin* form do not transfer (§8-C12), so a cell whose carrier
-   is the project form is `provisional` until task 64's live render lands as record — **never
-   upgraded from plugin-form evidence**. Where a fact was measured on the project form directly,
-   the cell says so and grades on that.
+   is the project form was `provisional` until that form's own live render landed as record —
+   **never upgraded from plugin-form evidence**. Where a fact was measured on the project form
+   directly, the cell says so and grades on that.
+   **2026-08-21 — the render landed, and three cells moved.** Task 64's record (probes 21–24,
+   all `confirmed`, indexed as the `cc-project-*` rows) measured the shipped project-resident
+   form directly, so G1 (hook-delivered brief), G5 (the agent-def roster) and G6 (commands +
+   repo-relative def-directed reads) upgrade from `provisional` to `verified` on those rows —
+   task 68's pass over all thirteen CC cells. The other ten are unchanged: six were already
+   `verified` on mechanisms that never depended on the carrier form, and four stay below it for
+   reasons each cell now names (G8, G9, G12, G13). §8-C12 is discharged for exactly the four
+   legs the record covers, and for nothing else.
 2. **Grok's rows are honest about their floor.** Grok's committed record carries three real
    verdicts; everything else was refused by the *account*, not the harness. Dev-run evidence
    (`gk-notes`) is `provisional` by construction and stays that way until T-1 re-runs the suite.
@@ -119,7 +127,7 @@ methodology. Isolation and completeness are therefore delivery properties, not a
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | Project-resident `SessionStart` hook declared in `.claude/settings.json`, running a repo-local script that emits the inlined brief in registered chunks. Isolation is structural — `SessionStart` never fires for a subagent's own session — and the chunking exists because oversized hook output loses its tail silently. **Provisional on the carrier only:** both mechanism facts were measured through a `--settings` file, not a project-resident `.claude/settings.json`; the live render of that form is task 64's record (§8-C12) | `cc-brief-gating-not-on-agent-id`, `cc-hook-output-10k-truncation` |
+| Claude Code | verified | Project-resident `SessionStart` hook declared in `.claude/settings.json`, running a repo-local script that emits the inlined brief in registered chunks. Isolation is structural — `SessionStart` never fires for a subagent's own session — and the chunking exists because oversized hook output loses its tail silently. **Upgraded 2026-08-21** (was `provisional` on the carrier only): the two mechanism facts were measured through a `--settings` file, and the shipped project-resident form has now been rendered live and indexed as its own row, so §8-C12's carrier caveat is discharged for this cell | `cc-project-resident-binding-delivers`, `cc-brief-gating-not-on-agent-id`, `cc-hook-output-10k-truncation` |
 | Codex | verified | `SessionStart` hook, main-session-only without needing an `agent_id` filter; the brief must additionally carry `additionalContextLimit: 0` on its handler, because default truncation elides the **middle** — quieter than a dropped tail, and opt-out-able per handler | `cx#03-sessionstart-fires-for-subagent`, `cx#09-additional-context-threshold` (TODO-mint: both) |
 | Grok | provisional | A primary-session agent definition is the only candidate carrier: `SessionStart` stdout is ignored entirely, so there is no injection channel to chunk into. Dev-run evidence only | `grok-primary-def-main-only-provisional`, `gk-notes#05-sessionstart-stdout-ignored` (TODO-mint: the stdout-ignored fact) |
 <!-- GOAL-BINDINGS:END -->
@@ -190,7 +198,7 @@ not load, and a role executing without its opinions is the failure the split exi
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | Project-resident `.claude/agents/*.md` definitions. A project-resident def demonstrably spawns and resolves its own frontmatter (that probe wrote `.claude/agents/`), so the carrier is not unevidenced — but the full roster rendering from `.claude/` alone is task 64's live-render record, and §8-C12 governs until it lands | `cc-frontmatter-model-and-effort-live` |
+| Claude Code | verified | Project-resident `.claude/agents/*.md` definitions, each resolving its own `model:`/`effort:` frontmatter. **Upgraded 2026-08-21** (was `provisional` pending the roster-scale render): the whole shipped roster now loads and dispatches from `.claude/` alone, which is what §8-C12 was waiting on for this cell. Two naming hazards the playbook inherits: project defs are exposed **bare**, in one flat list beside the harness's own built-ins, and a def whose `name:` carries a colon is not exposed at all and says nothing about it — so no plugin-style prefix can be restored on this roster | `cc-project-resident-binding-delivers`, `cc-project-agent-names-unnamespaced`, `cc-project-agent-name-colon-not-exposed`, `cc-frontmatter-model-and-effort-live` |
 | Codex | verified | Role `developer_instructions` carry the methodology, and a `SubagentStart` hook matched on `agent_type` gives Codex a genuine per-subagent injection channel with no Claude Code counterpart | `cx#05-project-local-agent-roles`, `cx#04-subagentstart-injection-is-subagent-only` (TODO-mint: both) |
 | Grok | provisional | `.grok/agents/*.md` definitions. Two install hazards from the dev run: frontmatter keys are camelCase and an unknown or misspelled key loads **without warning** (a silently inert def), and a definition parked under an orientation filename would be broadcast instead of scoped | `gk-notes#07-agent-frontmatter-schema` (TODO-mint) |
 <!-- GOAL-BINDINGS:END -->
@@ -207,7 +215,7 @@ already executing the def) and user-typed commands (the human fired it).
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | Project-resident `.claude/commands/` plus repo-relative def-directed doc reads. Both mechanisms are confirmed **in their plugin form only** — command execution with argument/root expansion, model-invocability, and root-token expansion inside a def — and §8-C12 names exactly this pair as the least-evidenced part of the inlining ruling: the project form rests on nothing yet. Not upgraded from the plugin-form rows | `cc-plugin-commands-args-and-root`, `cc-plugin-root-expands-in-agent-def`, `cc-commands-model-invocable-manual` |
+| Claude Code | verified | Project-resident `.claude/commands/`, whose namespace comes from the directory the file sits in — which is what keeps `/opinionate:audit` and `/opinionate:handoff` reachable under the names the corpus cites — plus repo-relative def-directed doc reads, the replacement for the retired plugin-root token. **Upgraded 2026-08-21** (§8-C12 named this pair as the least-evidenced part of the inlining ruling; both halves are now measured in the shipped form). Two residuals, neither project-form-measured and neither load-bearing here: argument expansion at command execution is a plugin-form measurement, and model-invocability — the proactive-firing half of CMD-handoff — is `manual-only` | `cc-project-command-namespace-from-path`, `cc-project-def-directed-relative-read`, `cc-plugin-commands-args-and-root`, `cc-commands-model-invocable-manual` (caveat) |
 | Codex | degraded | The def-directed half binds cleanly (a routed-doc read instructed from the role's `developer_instructions`). The command half has no non-voluntary analogue: Codex's shipped surface is **skills**, which register from user- and two repo-level paths and surface headless — a listing, i.e. precisely the voluntary invocation M5 rejects, and standing context every session pays for. Repo skills register while the project is still untrusted | `cx#05-project-local-agent-roles`, `cx#15-skills-surface-headless` (TODO-mint: both) |
 | Grok | degraded | Same split, weaker floor: the def-directed half rides `.grok/agents/*.md` (provisional, see G5), and the skills surface — including a compat read of `.claude/skills/` and `.claude/commands/` — is again a listing, not a dispatch | `gk#02-claude-compat-bleed`, `gk-notes#07-agent-frontmatter-schema` (TODO-mint: both) |
 <!-- GOAL-BINDINGS:END -->
@@ -241,7 +249,7 @@ does not lose the opinion, it loses the *automation* of it.
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | A `Stop` hook (main-agent-only; subagents fire `SubagentStop`) whose `additionalContext` forces a continuation turn and sets `stop_hook_active` on the following call — the loop-guard the monitor debounces against. Band arithmetic needs the per-model window, and the transcript-derived debounce needs the injection's persisted shape, the compaction boundary entry, and the genuine-prompt discriminator — all `manual-only` or docs-read, and the window row's own model labels predate this corpus's naming. **Provisional on the carrier** (project-resident `.claude/settings.json`, §8-C12) **and on that supporting tail** | `cc-stop-main-agent-only`, `cc-stop-injection-forces-continuation`, `cc-stop-injection-attachment-type-manual`, `cc-compact-boundary-entry-manual`, `cc-genuine-prompt-discriminator-manual`, `per-model-context-windows-manual` |
+| Claude Code | provisional | A `Stop` hook (main-agent-only; subagents fire `SubagentStop`) whose `additionalContext` forces a continuation turn and sets `stop_hook_active` on the following call — the loop-guard the monitor debounces against. Band arithmetic needs the per-model window, and the transcript-derived debounce needs the injection's persisted shape, the compaction boundary entry, and the genuine-prompt discriminator — all `manual-only` or docs-read, and the window row's own model labels predate this corpus's naming. **Not upgraded 2026-08-21:** the carrier half is no longer the blocker — hooks declared in the project's own `.claude/settings.json` demonstrably fire, and exactly those — but the supporting tail is untouched by that record and still sits below record grade, which §7 rule 2 puts below `verified` | `cc-project-resident-binding-delivers`, `cc-stop-main-agent-only`, `cc-stop-injection-forces-continuation`, `cc-stop-injection-attachment-type-manual`, `cc-compact-boundary-entry-manual`, `cc-genuine-prompt-discriminator-manual`, `per-model-context-windows-manual` |
 | Codex | degraded | `Stop` fires, and main-session-only — but its stdout is **not** a model-visible injection channel, unlike `SessionStart`/`SubagentStart`, and nothing forces a continuation. The advisory can fire once per session as intended; it must reach the user by some route other than injected context | `cx#14-stop-hook-injection-semantics` (TODO-mint) |
 | Grok | unbound | `Stop`/`SubagentStop` are documented as the stdout-consuming events, but no probe has run, and the one adjacent measured fact points the wrong way: `SessionStart` stdout is ignored outright in the dev run. No mechanism claimed | `gk-notes#05-sessionstart-stdout-ignored` (TODO-mint) |
 <!-- GOAL-BINDINGS:END -->
@@ -260,7 +268,7 @@ never approved (O11's structural human gate).
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | File-written, project-resident install; the interactive trust dialog is the one reserved human act. The enablement probe established that the dialog's record is a file an installer *could* write — which is exactly why the playbook must not, and why the check is "did it fire", not "is the file there". Provisional: measured against the retired plugin-enablement form, and the project-resident install's own live render is task 64's | `cc-enable#19-settings-declared-plugin-enablement` (TODO-mint) |
+| Claude Code | provisional | File-written, project-resident install; the interactive trust dialog is the one reserved human act. The enablement probe established that the dialog's record is a file an installer *could* write — which is exactly why the playbook must not, and why the check is "did it fire", not "is the file there". **Not upgraded 2026-08-21:** the record covers a file-written project-resident tree *taking effect* — the repo-scoping half — but neither of the two things that hold this cell down: the trust act's only citation is still the retired plugin-enablement form, which no `cc-project-*` row replaces, and idempotence is unmeasured on any form | `cc-project-resident-binding-delivers`, `cc-enable#19-settings-declared-plugin-enablement` (TODO-mint) |
 | Codex | verified | Two gates, both file-written: project-scoped `.codex/config.toml` and `.codex/hooks.json` are inert until `trust_level = "trusted"`, and hook trust is separately persistable — so an install can finish headless without the per-invocation bypass flag. Two scope caveats the playbook inherits: the hook-trust act is two-step and its hash must be **read back** from the harness (not derived by hashing the file), and it was measured for a user-level `hooks.json` only — the composition with the project gate is unmeasured | `codex-hook-trust-is-separate-act`, `cx#10-project-config-is-trust-gated`, `cx#11-project-hooks-are-trust-gated`, `cx#13-hook-trust-persisted-act` (TODO-mint: the three raw ids) |
 | Grok | provisional | `--trust` / `trusted_folders.toml`, with a canonical-path hazard the installer must resolve before writing. Dev-run evidence only | `gk-notes#09-project-hooks-trust-gated` (TODO-mint) |
 <!-- GOAL-BINDINGS:END -->
@@ -314,7 +322,7 @@ independents" to "serialise or accept collision risk", which is a playbook-visib
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | Per-dispatch worktree isolation honouring a `baseRef: head` setting, recommended into the project's `.claude/settings.json` by the install. Provisional: the supporting row is `manual-only`, which §7's authoring rule puts below the bar for a `verified` step | `cc-worktree-baseref-head-manual` |
+| Claude Code | provisional | Per-dispatch worktree isolation honouring a `baseRef: head` setting, recommended into the project's `.claude/settings.json` by the install. Provisional: the supporting row is `manual-only`, which §7's authoring rule puts below the bar for a `verified` step. **Not upgraded 2026-08-21:** no `cc-project-*` row bears on this cell — isolation is a dispatch-time feature, not a carrier-form question, so the project-form record leaves the `manual-only` row exactly where it was | `cc-worktree-baseref-head-manual` |
 | Codex | unbound | No isolation feature probed or recorded. The playbook step is a named gap; the opinion's "forbidden for chained work" half still applies unchanged, since it forbids rather than requires a mechanism | — |
 | Grok | unbound | Same: nothing probed, nothing documented in the record | — |
 <!-- GOAL-BINDINGS:END -->
@@ -332,7 +340,7 @@ honest if this goal's binding is stated per harness rather than assumed.
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | provisional | The harness's built-in `/verify` skill. The probe is `inconclusive` and settles nothing either way — the binary's string is equally consistent with a bundled skill and with a project-level one a project may override — so the verifier's "escalate if unavailable" clause is load-bearing today, not a fallback | `cc-verify-skill-bundling-inconclusive` |
+| Claude Code | provisional | The harness's built-in `/verify` skill. The probe is `inconclusive` and settles nothing either way — the binary's string is equally consistent with a bundled skill and with a project-level one a project may override — so the verifier's "escalate if unavailable" clause is load-bearing today, not a fallback. **Not upgraded 2026-08-21:** no `cc-project-*` row bears on skill bundling — it is a harness-provisioning question, not a carrier-form one — and the probe stays `inconclusive` until its named manual procedure runs | `cc-verify-skill-bundling-inconclusive` |
 | Codex | unbound | No verify-equivalent identified. The skills surface is the candidate carrier a future probe would test, not a binding | `cx#15-skills-surface-headless` (TODO-mint: candidate carrier only) |
 | Grok | unbound | Same, with the compat read of `.claude/skills/` as the candidate carrier | `gk#02-claude-compat-bleed` (TODO-mint: candidate carrier only) |
 <!-- GOAL-BINDINGS:END -->
@@ -426,9 +434,11 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    *goal* layer only, made because the inventory found two harness-pinned rows the seed left
    unaccounted for and both imply real playbook steps: a recommended-settings write (G12) and a
    capability check with a named escalation (G13).
-2. **§8-C12 understates the project-form evidence, in one direction only.** C12 says the project
-   form "rests on task 49's guide research (docs-derived) for agents". It does not: the
-   frontmatter probe wrote project-resident `.claude/agents/` defs and spawned them. G3's Claude
-   Code cell grades on that directly rather than inheriting a plugin-form fact; G5 stays
-   `provisional` because the *roster-scale* render is still task 64's. C12's other half —
-   commands and def-directed repo-relative reads resting on nothing — is unaffected and stands.
+2. **§8-C12 understated the project-form evidence, and is now largely discharged.** C12 said the
+   project form "rests on task 49's guide research (docs-derived) for agents". It did not: the
+   frontmatter probe wrote project-resident `.claude/agents/` defs and spawned them, and G3's
+   Claude Code cell has always graded on that directly rather than inheriting a plugin-form fact.
+   As of 2026-08-21 the rest has landed too — the roster-scale render (G5) and the pair C12
+   called least-evidenced, commands and def-directed repo-relative reads (G6) — so C12 survives
+   only where no `cc-project-*` row reaches: the trust half of G9, and the manual-only tails of
+   G8, G12 and G13, which were never carrier-form questions.
