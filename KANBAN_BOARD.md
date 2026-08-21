@@ -7,7 +7,6 @@ work in [DONE.md](DONE.md).
 ## Doing
 - Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md)
 - T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md)
-- Bare agent dispatch names sweep (64's decision 1) — [task 66](tasks/66-bare-agent-names-sweep.md) — REWORK round 1 (`f94c201`: guard's negative control is aggregate not per-path; no test companion; RED number not reproducible) · rework in flight (probe 23 confirmed the rationale as *not exposed*)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
