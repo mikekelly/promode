@@ -137,6 +137,37 @@ never through this map. Provenance stays in the log, never only there: the log i
 the reconcile's drift comparison is mechanical and runs before any human reads it, so log-only
 provenance is provenance the comparison cannot see (the rejected alternative, rev 8 §0.3).
 
+**The manifest<->map set-equality check applies in only one direction to a `derived` row.** Every
+path `scripts/inline-map.sh` names must still appear in the manifest, `copied` or `derived` — that
+direction is untouched. But a `derived` row is exempt from the *other* direction ("every manifest
+path must be one the map writes"): a derivation has no reference to have been copied from (C13),
+so it necessarily sits at a path the map does not name — that is what a *correct* `derived` row
+looks like, not a retired artifact left recorded (M6's stale-artifact rule is about `copied` claims
+the install no longer makes; it was never about paths the map never claimed in the first place).
+
+**`--write-manifest` never downgrades or drops an existing `derived` row.** The writer only knows
+how to copy — it walks `scripts/inline-map.sh` and regenerates a `realised: copied` row for every
+path the map names, on Claude Code. Left unguarded, regenerating the whole `artifacts:` block from
+that map alone would silently erase or re-tag any hand-written `derived` row, since by the rule
+above those rows sit at paths the map never mentions. That is the same false positive the tag
+exists to prevent, one documented post-inline step later: derive, run `--write-manifest`, lose the
+tag, read as drift, get "fixed" by a re-copy that clobbers the derivation. So the writer preserves
+every existing `realised: derived` row byte-for-byte — path, hash, and tag all untouched, the hash
+never recomputed against a non-existent upstream — merging it into the regenerated block rather
+than treating regeneration as a clean slate.
+
+**`realised:` is a self-asserted claim, not independently derived data.** Unlike the hash (checked
+against the file on disk) or the goal/binding pair (checked against `goals/GOALS.md`), nothing
+verifies that a row tagged `copied` was actually copied from a reference, or that a row tagged
+`derived` was actually derived rather than hand-edited after a copy. Flipping a row from `copied` to
+`derived` disables its drift detection by design — that is the whole point of the tag — which also
+means a mis-tagged `copied` row silently stops being checked. This repo carries a second,
+independent guard over the same claim: `scripts/check-inlined-copies.sh` compares every
+`methodology/`-mapped file to its `.claude/` copy directly, so a wrongly `derived`-tagged row here
+would still be caught there. A consumer project has no such second guard — the `realised:` tag is
+the only place that claim is recorded, and nothing enforces its truth beyond whoever writes the
+row.
+
 **The `audited_up_to` anchor must be an ancestor of HEAD.** It is what makes a later reconcile's
 narrowing deterministic (C10): diff the register between `upstream.sha` and the new upstream SHA,
 diff the project since `audited_up_to`, judge outward from the changed rows. An anchor off the

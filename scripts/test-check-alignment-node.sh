@@ -270,6 +270,39 @@ open(p, "w").write(s)
 PY
 expect_fail "manifest carries an entry the inlining map does not name" "$root" "which the inlining map does not write"
 
+# --- 15a (B1, round-2 REWORK). a `derived` row at a path scripts/inline-map.sh does NOT name
+# passes: a derived artifact has no reference to have been copied from (C13), so it necessarily
+# sits outside the map — that is what a correct derived row looks like, never a retired artifact
+# left recorded (M6 applies to COPIED claims). Fixture 20c used a MAPPED path, which is why the
+# suite did not catch this the first time: the manifest->map direction still flagged every
+# non-mapped path regardless of its realised tag.
+root="$(make_fixture_repo derived-entry-at-nonmapped-path)"
+printf -- '---\nname: orphan\n---\nderived content with no reference implementation to compare against\n' \
+  > "$root/.claude/agents/orphan.md"
+h="$(sha256_of "$root/.claude/agents/orphan.md")"
+python3 - "$root/docs/opinionate/ALIGNMENT.md" "$h" <<'PYEOF'
+import sys
+p, h = sys.argv[1], sys.argv[2]; s = open(p).read()
+s = s.replace("artifacts:\n", "artifacts:\n- {path: .claude/agents/orphan.md, sha256: %s, realised: derived}\n" % h)
+open(p, "w").write(s)
+PYEOF
+expect_pass "a derived row at a path the inlining map does not name" "$root"
+
+# --- 15b. ...but a `copied` row at that SAME non-mapped path still fails: only `derived` is
+# exempt from the manifest->map direction. The map->manifest direction (every mapped artifact
+# must be recorded) is untouched by either fixture.
+root="$(make_fixture_repo copied-entry-at-nonmapped-path)"
+printf -- '---\nname: orphan\n---\nderived content with no reference implementation to compare against\n' \
+  > "$root/.claude/agents/orphan.md"
+h="$(sha256_of "$root/.claude/agents/orphan.md")"
+python3 - "$root/docs/opinionate/ALIGNMENT.md" "$h" <<'PYEOF'
+import sys
+p, h = sys.argv[1], sys.argv[2]; s = open(p).read()
+s = s.replace("artifacts:\n", "artifacts:\n- {path: .claude/agents/orphan.md, sha256: %s, realised: copied}\n" % h)
+open(p, "w").write(s)
+PYEOF
+expect_fail "a copied row at a path the inlining map does not name still fails" "$root" "which the inlining map does not write"
+
 # --- 16. a manifest entry whose file does not exist at all ---
 root="$(make_fixture_repo manifest-file-gone)"
 rm -f "$root/.claude/agents/alpha.md"
@@ -374,7 +407,9 @@ expect_fail "an unquoted note carrying a comma (the round-1 defect)" "$root" "UN
 # What it asserts, per `goals:` entry: the parsed mapping's keys are exactly the five (or six, with
 # a note) the shape specifies — no spurious null key, which is what an unquoted comma produces —
 # and the note, if present, survives whole. That is the divergence round 1 shipped, stated in the
-# parser's own terms rather than in a proxy for them.
+# parser's own terms rather than in a proxy for them. Per `artifacts:` entry (added task 71 round
+# 2): the parsed mapping's keys are exactly `path`, `sha256`, `realised` — a real parser's read of
+# the same closed-key-vocabulary property the bash reader enforces on that block.
 yaml_oracle() {  # yaml_oracle <node-file> -> exit 0 if a real parser agrees with the spec'd shape
   ruby -ryaml -rdate -e '
     # Explicit UTF-8: this ruby defaults its external encoding to US-ASCII under the CI locale, and
@@ -401,6 +436,15 @@ yaml_oracle() {  # yaml_oracle <node-file> -> exit 0 if a real parser agrees wit
         abort "empty note in #{r.inspect}" if r["note"].to_s.strip.empty?
       end
       abort "null value in #{r.inspect}" if r.values.any?(&:nil?)
+    end
+    artifacts = doc["artifacts"] or abort "no artifacts key"
+    art_want = %w[path sha256 realised]
+    artifacts.each do |a|
+      keys = a.keys
+      extra = keys - art_want
+      abort "spurious key(s) #{extra.inspect} in artifact #{a.inspect}" unless extra.empty?
+      abort "missing key(s) in artifact #{a.inspect}" unless (art_want - keys).empty?
+      abort "null value in artifact #{a.inspect}" if a.values.any?(&:nil?)
     end
   ' "$1" 2>&1
 }
@@ -472,6 +516,34 @@ REPO_ROOT="$root" GOALS_FILE="$root/goals/GOALS.md" NODE_FILE="$root/docs/opinio
   METHODOLOGY_DIR="$root/methodology" CLAUDE_DIR="$root/.claude" \
   "$CHECK" --write-manifest >/dev/null 2>&1
 expect_pass "--write-manifest brings a stale manifest back to green" "$root"
+
+# --- 23f-bis (B2, round-2 REWORK). --write-manifest must never downgrade or drop an existing
+# `derived` row. The writer only knows how to copy (it walks scripts/inline-map.sh), so a
+# `derived` row — which by construction sits outside that map (15a/15b above) — must survive a
+# regenerate untouched: same path, same hash, same tag. Silently re-tagging it `copied` (the
+# defect measured on the shipped node) re-arms exactly the false-positive drift the tag exists to
+# prevent, one documented post-inline step later than the untagged case.
+root="$(make_fixture_repo write-manifest-preserves-derived-row)"
+printf -- '---\nname: orphan\n---\nderived content with no reference implementation to compare against\n' \
+  > "$root/.claude/agents/orphan.md"
+h="$(sha256_of "$root/.claude/agents/orphan.md")"
+python3 - "$root/docs/opinionate/ALIGNMENT.md" "$h" <<'PYEOF'
+import sys
+p, h = sys.argv[1], sys.argv[2]; s = open(p).read()
+s = s.replace("artifacts:\n", "artifacts:\n- {path: .claude/agents/orphan.md, sha256: %s, realised: derived}\n" % h)
+open(p, "w").write(s)
+PYEOF
+REPO_ROOT="$root" GOALS_FILE="$root/goals/GOALS.md" NODE_FILE="$root/docs/opinionate/ALIGNMENT.md" \
+  METHODOLOGY_DIR="$root/methodology" CLAUDE_DIR="$root/.claude" \
+  "$CHECK" --write-manifest >/dev/null 2>&1
+if grep -qxF -- "- {path: .claude/agents/orphan.md, sha256: $h, realised: derived}" "$root/docs/opinionate/ALIGNMENT.md"; then
+  printf 'ok    --write-manifest carries an existing derived row through untouched\n'
+else
+  printf 'FAIL  --write-manifest downgraded or dropped an existing derived row: %s\n' \
+    "$(grep 'orphan.md' "$root/docs/opinionate/ALIGNMENT.md")"
+  fail=1
+fi
+expect_pass "the node stays green after --write-manifest preserves the derived row" "$root"
 
 # --- 23g. INSTALL.md's grade summary must match GOALS.md (it rotted in under two hours once) ---
 root="$(make_fixture_repo install-summary-wrong-count)"

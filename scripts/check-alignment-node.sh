@@ -315,7 +315,7 @@ mapped_paths() {
 }
 
 write_manifest() {
-  local tmp blockfile
+  local tmp blockfile existing_derived
   # No anchor, no write. The awk below inserts AFTER an `artifacts:` line; without one it would
   # copy the file through unchanged and this function would print success over a no-op, leaving
   # whatever stale rows were there.
@@ -327,11 +327,18 @@ write_manifest() {
   # error on BSD awk and silently truncated the node the first time this ran.
   # Every path this map names is one this repo COPIES from a reference (§0.5 — this repo is the
   # probed point); `--write-manifest` therefore always emits `realised: copied`. A project that
-  # derives writes those rows by hand (or its own tooling), never through this map.
+  # derives writes those rows by hand (or its own tooling), never through this map — and this
+  # writer must never DOWNGRADE one of those hand-written rows. It only knows how to copy, so any
+  # `realised: derived` row already in the file is carried through byte-for-byte (path, hash, and
+  # tag all untouched, hash never recomputed against a non-existent upstream): silently re-tagging
+  # it `copied`, or dropping it because it sits outside the map, would re-arm the exact false
+  # positive the tag exists to prevent, one step later than the untagged case does (§0.3(a)).
+  existing_derived="$(grep -E '^- \{path: [^,{}]+, sha256: [0-9a-f]{64}, realised: derived\}$' "$NODE_FILE" || true)"
   blockfile="$(mktemp)"
   while IFS= read -r p; do
     printf -- '- {path: %s, sha256: %s, realised: copied}\n' "$p" "$(sha256_of "$REPO_ROOT/$p")"
   done < <(mapped_paths) > "$blockfile"
+  [ -n "$existing_derived" ] && printf '%s\n' "$existing_derived" >> "$blockfile"
   tmp="$(mktemp)"
   awk -v bf="$blockfile" '
     /^artifacts:$/ { print; while ((getline l < bf) > 0) print l; close(bf); inart = 1; next }
@@ -350,6 +357,10 @@ if [ "$MODE" = "--write-manifest" ]; then
 fi
 
 declare -a NODE_PATHS=()
+# bash 3.2 (macOS's shipped /bin/bash) has no associative arrays, so derived-path membership is
+# tracked the same way the rest of this script tracks membership sets (seen_pairs, TARGETS): a
+# newline-delimited string, tested with grep -qxF.
+DERIVED_PATHS=""
 for row in "${ART_ROWS[@]}"; do
   if [[ ! "$row" =~ ^-\ \{path:\ ([^,{}]+),\ sha256:\ ([^,{}]+),\ realised:\ ([^,{}]+)\}$ ]]; then
     case "$row" in
@@ -363,6 +374,8 @@ for row in "${ART_ROWS[@]}"; do
   p="${BASH_REMATCH[1]}"; h="${BASH_REMATCH[2]}"; realised="${BASH_REMATCH[3]}"
   pass
   NODE_PATHS+=("$p")
+  [ "$realised" = "derived" ] && DERIVED_PATHS="$DERIVED_PATHS
+$p"
   if [[ ! "$h" =~ ^[0-9a-f]{64}$ ]]; then
     flag "artifacts entry for $p carries '$h', which is not a sha256"
     continue
@@ -396,8 +409,16 @@ while IFS= read -r p; do
 done <<< "$MAPPED"
 while IFS= read -r p; do
   [ -n "$p" ] || continue
-  printf '%s\n' "$MAPPED" | grep -qxF -- "$p" || \
-    flag "the manifest records $p, which the inlining map does not write — a retired artifact left recorded (M6)"
+  printf '%s\n' "$MAPPED" | grep -qxF -- "$p" && continue
+  # A `derived` row necessarily sits at a path scripts/inline-map.sh does not name — it has no
+  # reference to have been copied from (C13), so "not in the map" is what a correct derived row
+  # looks like, never a retired-artifact finding. Only a `copied` row absent from the map is stale
+  # (M6): a claim to have copied something the install no longer copies.
+  if printf '%s\n' "$DERIVED_PATHS" | grep -qxF -- "$p"; then
+    pass
+    continue
+  fi
+  flag "the manifest records $p, which the inlining map does not write — a retired artifact left recorded (M6)"
 done <<< "$NODE_SORTED"
 
 # --- INSTALL.md's per-harness grade summary --------------------------------------------------

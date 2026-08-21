@@ -30,8 +30,10 @@
      tag, (b) one with an out-of-vocabulary value, (c) a `derived` entry whose on-disk bytes were
      deliberately mutated to disagree with the manifest hash — asserted to **pass**, the fixture the
      whole tag exists for; and (d) `install: blocked-provisional` — asserted **rejected** as a
-     retired token. Confirmed red for the right reason before implementing (old 2-field regex
-     rejected the 3-field shape with a generic mismatch message); green after.
+     retired token. Confirmed red for the right reason before implementing — fixture 20a (missing
+     tag) was red as "expected breakage to be flagged" (the pre-fix guard's 2-field regex matched
+     an untagged row cleanly and *accepted* it, no diagnostic at all — stronger red than a shape
+     mismatch); the other three were red with the stated diagnostic. Green after.
    - `docs/opinionate/alignment-node.md`: spec gained the `realised:` field in the fence example, a
      new subsection explaining why the field exists and what it does (copied vs. derived drift
      rules, why untagged-derived reads as false-positive drift, why `--write-manifest` always emits
@@ -164,3 +166,70 @@ re-tagged. Plus a fixture.
 harness-register rows those cite; I did not run the probe suites. The claim that no consumer node
 has ever carried `blocked-provisional` was accepted on the same "no consumer exists yet" basis the
 brief gave it (P16). No background processes were started.
+
+### Round 2 — 2026-08-21 — REWORK addressed
+
+Both blockers fixed, TDD, red confirmed against `5fcca92`'s guard via `git stash` (guard reverted,
+tests run, guard restored) before applying either fix — not assumed from the round-1 finding text.
+
+**B1 fixed** — `scripts/check-alignment-node.sh`: the manifest→map direction of the set-equality
+check (`the manifest records $p, which the inlining map does not write`) now skips any path whose
+row is tagged `realised: derived` (tracked via a newline-delimited `DERIVED_PATHS` string, not a
+bash associative array — this repo's `/bin/bash` is 3.2, which has none). The map→manifest
+direction (every mapped path must be recorded) is untouched. Two new fixtures at a real,
+non-mapped path (`.claude/agents/orphan.md`, a file on disk with no `methodology/agents/orphan.md`
+twin): a `derived` row there now **passes**; a `copied` row at the identical path still **fails**
+with the original M6 diagnostic — isolating the fix to the tag, not the path.
+
+**B2 fixed** — `write_manifest()`: before regenerating the block from `scripts/inline-map.sh`, it
+now captures every existing `realised: derived` row verbatim (`grep -E`) and appends those lines,
+untouched, to the freshly computed `copied` rows — path, hash, and tag survive a regenerate
+byte-for-byte, hash never recomputed against a non-existent upstream. New fixture: inject a
+`derived` row at a non-mapped path, run `--write-manifest`, assert the exact original line is still
+present. (Debugging note, not a defect in the fix: the assertion's own `grep -qxF "pattern" file`
+call was missing `--`, so BSD grep on this machine read the pattern's leading `- ` as an option and
+errored — caught because the diagnostic branch's separate, unanchored `grep 'orphan.md'` showed the
+row plainly present while the anchored check still reported failure; fixed by adding `--`. The
+guard's actual behaviour was already correct at that point — verified by inspecting the written
+file directly before touching the test.)
+
+**Spec** (`docs/opinionate/alignment-node.md`) gained three paragraphs: the manifest↔map
+one-directional exemption and its why (B1), the writer's never-downgrade rule and its why (B2), and
+N1's self-asserted-claim caveat (`realised:` is unchecked against reality; `copied`↔`derived` both
+silently disable/enable drift detection; this repo has `check-inlined-copies.sh` as an independent
+second guard on the same claim, a consumer project does not).
+
+**N2 addressed** — the Psych oracle (`yaml_oracle` in the test) now also asserts `artifacts:` row
+shape: exact key set `path`/`sha256`/`realised`, no spurious or missing keys, no null values —
+mirrors the existing `goals:` row assertion.
+
+**N3 addressed** — `INSTALL.md`'s `provisional` grade note no longer claims §9 "no longer names"
+`blocked-provisional`; it now says §9 cites the token only to state its retirement, never as a
+state to report — true of both sides now.
+
+**N4 addressed** — corrected in place in the Outcome above (not left as a standing inaccuracy):
+fixture 20a's original red was the guard *accepting* the untagged row outright (no diagnostic to
+mismatch), not a shape-mismatch message. Recorded here per R3 rather than only silently fixed,
+since the round-1 finding named it as evidence not weighed.
+
+**N5 — left, not fixed, as offered.** The "template" wording in `scripts/inline-map.sh`,
+`scripts/inline-methodology.sh`, `check-inlined-copies.sh` (13 occurrences across three files,
+prose and printed diagnostics) and `methodology/hooks/opinionate-main-context.sh` (2 comment lines,
+a shipped reference implementation requiring re-inline + manifest regen to change) is not a trivial
+comment-only edit at this scope — it is a multi-file wording sweep the architecture's own §6.6
+inventory scoped to task 70, not to this task's banner-text row. Left for that task, as the review
+offered.
+
+**Verification (round 2):** `./scripts/check-alignment-node.sh` (82 claims, 46 artifacts) and
+`./scripts/test-check-alignment-node.sh` (all fixtures, including 4 new: B1's derived/copied pair
+at a non-mapped path, B2's write-manifest-preserves-derived-row, and the extended Psych oracle)
+green. `./scripts/check-hooks.sh` green. Pathspec-only diff: `INSTALL.md`,
+`docs/opinionate/alignment-node.md`, `scripts/check-alignment-node.sh`,
+`scripts/test-check-alignment-node.sh`, this task doc — nothing in `playbooks/`, `.github/`, or
+`check-hooks.sh` touched, per the standing constraint that tasks 72/73 own those in this shared
+tree. No background processes were started this round; none to kill.
+
+**Not verified / assumptions (round 2):** did not re-derive the B1/B2 findings independently before
+reading them — took the reviewer's measured repro steps as given and re-confirmed them via my own
+stash-based red check rather than trusting the description alone. Did not audit whether any other
+guard besides `check-inlined-copies.sh` incidentally depends on `realised:` being truthful.
