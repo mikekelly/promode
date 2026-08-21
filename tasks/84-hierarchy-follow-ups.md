@@ -14,3 +14,43 @@
 - **Pending goals / next step** — dispatch
 
 ## Outcome
+
+All four items landed, one pathspec commit each, all guards green.
+
+1. **A2 reworded** (`30152fc`): Architecture-block head restated at its own altitude — what F10
+   demands of a design draft (tag every decision with its reversibility class; depth and tier
+   follow the tag; the tag is part of the deliverable, never assumed). `derives-from: F10`
+   unchanged, slug unchanged, dated supersession note (2026-08-22, M3) quotes the old statement
+   verbatim. `check-register-derivations.sh`: 244 rows / 11 foundations / 424 edges, still a clean
+   DAG.
+2. **README §Fork it** (`4e711d7`): one sentence naming the Foundations block + the `derives-from`
+   field as the level a fork disagrees at, citing the decision node.
+3. **GOALS.md inventory** (`664ca71`): one row added to the "Ruled out — with why" table — F1–F10
+   are premises other rows derive from, not delivery mechanics, so they carry no goal.
+   `check-goal-citations.sh`: 119/119 resolve.
+4. **Brief chunk 3** (`3d78549`): broadcast-safety bullet reworded so the principle is stated
+   role-generically (any role's execution method hoisted into shared orientation reaches every
+   role) with the main-agent brief named as the sharpest instance, per task 82's reviewer /
+   M2(a). Chunk 3 size: **8098 → 8242 chars** (headroom now 1758, was 1902) — no new chunk;
+   `check-hook-output-limits.sh` reports all 7 outputs within the 10000 cap.
+
+Every `methodology/` edit (items 1 and 4) was re-inlined (`./scripts/inline-methodology.sh`) and
+the manifest rewritten (`./scripts/check-alignment-node.sh --write-manifest`) in the same commit.
+
+**Guards run and green:** `check-hooks.sh` (full suite, exit 0 — includes output-limits,
+agent-gating, chunk-registration, and all probe/lib test suites), `check-register-derivations.sh`,
+`check-goal-citations.sh`, `check-register-integrity.sh`, `check-claude-md-imports.sh`,
+`check-inlined-copies.sh` (all 46 inlined files aligned, settings.json hook fragments match).
+Root `CLAUDE.md` untouched (only `@`-import target `methodology/docs/opinion-register.md`
+changed, which the import resolves live).
+
+No `git stash` used. No background processes were started or left running (`jobs -l` empty).
+Task 83's round 2 activity (`b14f41b`, board-only) landed concurrently and was left alone —
+confirmed via `git diff HEAD~4..HEAD` that KANBAN_BOARD.md's change came from that commit, not
+from this task's edits.
+
+**Not verified / assumptions:** did not re-run the marketing/product-lane test suites (out of
+scope — no rows there were touched). Assumed the CTO's follow-up-0 wording shape in the decision
+node was final and did not need re-ratification, per the task brief's framing ("the CTO's
+recommended shape"). A fresh `code-reviewer` pass (requested in the brief) was not run by this
+agent — flagging for the dispatcher to spawn it unprimed.
