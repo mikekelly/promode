@@ -1,0 +1,19 @@
+# Task 62 — Apply the three owner rulings across the corpus (wording sweep)
+
+## Brief
+
+- **Orient** — Spec: the architecture draft `docs/design/2026-08-20-multiharness-architecture.md` **rev 5–7** (commits `975e4e9`, `4745a57`, `8d0c4a3`) — its **§6.5 hands you the exact wording** for each home; read §6.3/§6.4 for the rulings and the head changelog for provenance. The rulings verbatim are on `KANBAN_BOARD.md` ("Owner rulings 2026-08-20") and task 61's Brief. Sync discipline: `runbooks/sync-a-shared-principle.md` (rationale travels; supersede with a dated pointer, never delete).
+- **Specify** — Apply, as one sweep on CURRENT paths (the `methodology/` relayout is a later task — do not move files): (1) **Ruling 1, text-inlined everywhere** — dated supersession notes on `docs/decisions/2026-07-activate-command-rejection.md` and `plugins/opinionate/docs/main-agent-delivery.md` (the never-copy rule); M6 restated per §6.5 ("project-resident and reconciled… no packaging on any harness"); root `CLAUDE.md`'s "never puts its methodology in the project's CLAUDE.md (that's the hook's job)" line and "Where the brief + hook live" section re-worded per §6.5; README's "without being copied into the project" sentence and install section per §6.4/§6.5 (install = inline via the CC playbook — designed, not yet built: say so). (2) **Ruling 2, judgement-driven alignment** — K1 restated per §6.5 across ALL its homes (register row, root `CLAUDE.md` "never clobbered", brief §agent-knowledge, the **checksum-guarded** SE/ME/DBG/SPD "Maintaining orientation" family — edit all four identically and re-run `check-shared-principle-checksums.sh` — plus CTO/EM/CPO/CMO variants, CRF lines per §6.5, `agent-knowledge-wiki.md`, the auditor's CLAUDE.md-health check); remove task 61's M6 "effect not text" interpretation note; the audit's purpose restated as opinionate's central operation (auditor def, brief §opinionate-audit, `commands/audit.md`, README) with the diff-gate (C9) and first-run-unnarrowed (C10) caveats. (3) **Ruling 3, no plugin** — wording only (no file moves/deletions): supersession note on rev 5 §6.4 is done in-draft; add the dated notes §6.5 names for skills-elimination / context-monitor / activate-command nodes; mark harness-register plugin-root rows *not load-bearing* (currency note, not deletion); README/`CLAUDE.md` "Claude Code plugin is the only install path" → "inline via the CC playbook (designed)". Success: `check-hooks.sh` green (chunk caps after brief edits; checksum families re-synced), an O16-style inventory in the Outcome (each rule the cut/changed text carried → its surviving home), grep evidence that no living surface still states never-copy or never-clobber as a rule.
+- **Why** — Live orientation (root `CLAUDE.md:16`, CRF, K1's family) currently states rules the owner has reversed; every session trains on them until this lands. Ruling 3's path moves are deliberately separate so wording and relayout never collide.
+- **Verified vs assumed** — Verified: rev 5–7 ratified by owner rulings; §6.5's wording is the CTO's drafted text for these exact homes. Assumed: §6.5's home lists are complete — find homes by grep, not by the list.
+- **Not / exit** — NOT the relayout (T-9a) or any file move/deletion; NOT goals extraction; dated records get supersession NOTES only. Exit: committed with **explicit pathspecs** (`git commit -- <paths>`), suites green, Outcome inventory recorded. A review (CR) follows.
+
+## State (Active-State Index)
+
+- **Unresolved errors** — none · **Open constraints** — checksum families; chunk caps; pathspec commits; the 61 reviewer may still be reading (read-only)
+- **Established facts** — rev 7 is the current draft; rulings recorded on the board
+- **Pending goals / next step** — CR review → T-9a relayout → T-9b cutover → T-2 goals
+
+## Outcome
+
+(filled by the agent on completion)

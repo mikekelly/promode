@@ -5,11 +5,13 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Root-goal restatement (M0) + coherence sweep — review pending; CRF "inlined" ruling with owner — [task 61](tasks/61-root-goal-coherence.md)
+- Root-goal restatement (M0) + coherence sweep — closure verification — [task 61](tasks/61-root-goal-coherence.md)
+- Apply the three owner rulings across the corpus (wording sweep, §6.5) — [task 62](tasks/62-rulings-wording-sweep.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
-- Goals extraction (T-2) — after T-2b
+- T-9a relayout + packaging removal — after 62 · T-9b this-repo cutover as first consumer — after T-9a (gates T-4b)
+- Goals extraction (T-2) — after 62
 - CC + Codex playbooks (T-4b/5b) — after 57/58 + T-2
 - Promode archive pointer (T-0d) — after 59 + repo seeded
 - Real-consumer reconcile (T-7) — **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises never-clobber + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail
@@ -18,7 +20,7 @@ work in [DONE.md](DONE.md).
 ## Owner rulings 2026-08-20 — binding; being absorbed into the architecture draft (rev 5–7) and task 62
 1. **Text-inlined everywhere** — methodology text (brief, defs, delivery machinery) is copied into project files on every harness, Claude Code included; supersedes the 2026-07-10 never-copy rule (dated supersession notes required, never deletion). Absorbed: rev 5 (`975e4e9`).
 2. **Never-clobber → judgement-driven alignment** — "there won't always be a clear delineation about what is opinionate vs what is project … the purpose of the opinion register and the audit is for agents to proactively align the current state of the repo against the principles, using its judgement." Replaces the file-ownership fence with a conduct rule: change anything that conflicts; provenance-preserving; reviewable as a diff; non-destructive of non-conflicting knowledge; narrowed by the register diff between audited-up-to SHA and HEAD. Amends K1. Absorbed: rev 6 (in flight).
-3. **No plugin at all** — "it can simply be a repo with an entry point for the audit instructions (and links to relevant other docs in the repo expanding on various areas)." No plugin packaging; hook/defs/commands become inlining templates; this repo is its own first consumer (T-9 grows: retirement + packaging removal + relayout + cutover). Absorbed: rev 6/7 (queued — verify receipt).
+3. **No plugin at all** — "it can simply be a repo with an entry point for the audit instructions (and links to relevant other docs in the repo expanding on various areas)." No plugin packaging; hook/defs/commands become inlining templates; this repo is its own first consumer (T-9 grows: retirement + packaging removal + relayout + cutover). Absorbed: rev 7 (`8d0c4a3`) — T-9 split into T-9a relayout (`plugins/opinionate/` → `methodology/`, packaging removal) and T-9b this-repo cutover.
 
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
