@@ -48,6 +48,30 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$DIR/.." && pwd)"
 . "$DIR/inline-map.sh"
 
+# This script takes NO arguments — the source/dest trees are overridden for testing via the
+# METHODOLOGY_DIR / CLAUDE_DIR env vars (see the note above), never via a flag. An unrecognised
+# argument used to be silently ignored (79's reviewer): `inline-methodology.sh --write-manifest`
+# ran the inliner and reported success while never touching the alignment-node manifest that
+# flag actually belongs to (scripts/check-alignment-node.sh), which is the worst shape a typo can
+# take — a plausible-looking command that quietly did something else. Reject it loud instead, and
+# name the real two-command procedure so the exit message is also the fix.
+if [ "$#" -gt 0 ]; then
+  cat >&2 <<USAGE
+usage: $(basename "${BASH_SOURCE[0]}")
+  Takes no arguments. Writes methodology/ templates into .claude/ and merges the hook fragment
+  into .claude/settings.json (see the header of this file for what it does and does not do).
+
+  Unrecognised argument(s): $*
+
+  This is ONE HALF of the re-inline procedure (RUNBOOKS.md:33). The two commands, in order:
+      ./scripts/inline-methodology.sh
+      ./scripts/check-alignment-node.sh --write-manifest
+  The second command owns --write-manifest and every other alignment-node flag; this script
+  owns none.
+USAGE
+  exit 2
+fi
+
 # Overrides exist for the test harness (scripts/test-inline-methodology-merge.sh), which must
 # be able to drive the real merge logic without writing into the real tree; defaults are the
 # real tree. Testing a copy of the logic would test the copy.
@@ -183,6 +207,7 @@ tmp="$(mktemp)"
 # …". That is the worst shape an install failure can take: the brief is never delivered, and the
 # run reports success. Held red-first by scripts/test-inline-methodology-merge.sh, which also
 # asserts the file is left exactly as it was rather than half-written.
+jqerr="$(mktemp)"
 if ! jq --slurpfile frag "$FRAGMENT" '
   def fill_absent_leaves($src):
     reduce ($src | paths(scalars)) as $p (.;
@@ -190,14 +215,35 @@ if ! jq --slurpfile frag "$FRAGMENT" '
   .hooks = ((.hooks // {}) + $frag[0].hooks)
   | fill_absent_leaves($frag[0].recommended // {})
   | del(.enabledPlugins)
-' "$SETTINGS" > "$tmp"; then
+' "$SETTINGS" > "$tmp" 2>"$jqerr"; then
   rm -f "$tmp"
-  echo "FATAL: could not merge $FRAGMENT into $SETTINGS — one of them is not valid JSON." >&2
+  # NAME THE REACHABLE CAUSE FIRST, JSON VALIDITY SECOND. Both files being syntactically valid
+  # JSON does not make the merge possible: `fill_absent_leaves` walks the fragment's
+  # `recommended` leaves and calls `setpath` through the consumer's matching path, and a leaf
+  # the fragment expects as an object — `worktree`, say — being a scalar or array in the
+  # consumer's settings.json is a real, reachable jq runtime error ("Cannot index string with
+  # string ..."), not a parse failure. Saying "not valid JSON" here sends the reader to check
+  # syntax that was never broken, past the file that actually needs a decision (rename the
+  # colliding key, or drop the leaf). So: check each file's own validity first, and only blame
+  # validity for the file that is actually invalid; when both parse cleanly, name the type
+  # collision as the likely cause and hand back jq's own error, which usually names the leaf.
+  if ! jq -e . "$SETTINGS" >/dev/null 2>&1; then
+    echo "FATAL: could not merge $FRAGMENT into $SETTINGS — $SETTINGS is not valid JSON." >&2
+  elif ! jq -e . "$FRAGMENT" >/dev/null 2>&1; then
+    echo "FATAL: could not merge $FRAGMENT into $SETTINGS — $FRAGMENT is not valid JSON." >&2
+  else
+    echo "FATAL: could not merge $FRAGMENT into $SETTINGS — both files are valid JSON. The" >&2
+    echo "       likely cause is a TYPE COLLISION: a key the fragment expects to fill as an" >&2
+    echo "       object (e.g. \`worktree\`) is a scalar or array in $SETTINGS, or vice versa." >&2
+    echo "       jq's own error: $(cat "$jqerr")" >&2
+  fi
+  rm -f "$jqerr"
   echo "       NOTHING was written to $SETTINGS, so no hook is registered and the brief will not" >&2
-  echo "       be delivered. Fix the JSON and re-run; do not read the file copies above as a" >&2
-  echo "       successful install." >&2
+  echo "       be delivered. Fix the colliding key (or the JSON) and re-run; do not read the" >&2
+  echo "       file copies above as a successful install." >&2
   exit 1
 fi
+rm -f "$jqerr"
 mv "$tmp" "$SETTINGS"
 
 echo "inlined $n file(s) into ${C#$REPO/} ($((n - kept)) written/re-stamped, $kept already current) + merged hook registrations into ${SETTINGS#$REPO/}"

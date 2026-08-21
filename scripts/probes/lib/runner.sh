@@ -90,9 +90,32 @@ runner_exit_code() {
 # have. Rule 2 (an inference is not an observation) applies to the renderer too.
 # Renders the findings record. The header stamps WHICH binary at WHICH version on WHICH
 # date — a findings file without those three is evidence about an unknown system.
+#
+# PRESERVED NOTES SURVIVE A RE-RUN. This writer used to be `> "$out"` -- a bare overwrite -- and a
+# dated correction hand-added to a record (task 78's items 7/8 added two to
+# 2026-08-21-claude-code-2.1.237-project-resident-binding.md, each explaining where an earlier
+# probe's own `claim:` line over-reached its `observed:` line) would vanish the moment the suite
+# was re-run, with nothing left to say it had ever been there. The convention: a human (or an
+# agent, never a probe) may wrap hand-added notes anywhere in the existing record in a
+# `<!-- PRESERVED-NOTES:START -->` / `<!-- PRESERVED-NOTES:END -->` block; before writing, this
+# function reads that block out of whatever `$out` already contains and re-emits it VERBATIM, in
+# the same position -- right after the header table, before the generated body -- so a re-run
+# folds the machine-generated record back around the human correction instead of erasing it. No
+# markers in the existing file (the common case: a fresh record, or one with no notes yet) means
+# nothing is added -- this is opt-in, not a permanent empty scaffold on every record.
 runner_write_record() {
   local results="$1" out="$2" harness="$3" version="$4" binary="$5" date="$6"
   mkdir -p "$(dirname "$out")"
+
+  local preserved=""
+  if [ -f "$out" ]; then
+    preserved="$(awk '
+      /<!-- PRESERVED-NOTES:START -->/ { inblock = 1; next }
+      /<!-- PRESERVED-NOTES:END -->/   { inblock = 0; next }
+      inblock { print }
+    ' "$out")"
+  fi
+
   {
     printf '# Harness probe findings — %s %s\n\n' "$harness" "$version"
     printf '| | |\n|---|---|\n'
@@ -101,6 +124,13 @@ runner_write_record() {
     printf '| **Binary** | `%s` |\n' "$binary"
     printf '| **Run date** | %s |\n' "$date"
     printf '| **Suite** | `scripts/probes/%s/` |\n\n' "$harness"
+
+    if [ -n "$preserved" ]; then
+      printf '<!-- PRESERVED-NOTES:START -->\n'
+      printf '%s\n' "$preserved"
+      printf '<!-- PRESERVED-NOTES:END -->\n\n'
+    fi
+
     printf 'Produced by `scripts/probes/%s/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).\n\n' "$harness"
 
     printf '## Summary\n\n| probe | register | verdict | observed |\n|---|---|---|---|\n'

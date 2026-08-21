@@ -175,8 +175,8 @@ fi
 # Task 78's item 12a widened the surface that can trip it — the merge now reads a `recommended`
 # block as well as `.hooks` — so both inputs get a fixture. Three assertions each, because
 # "exited non-zero" alone would pass for a script that failed AFTER clobbering the file.
-merge_fatal_case() { # <label> <settings-content> <fragment-content>
-  local label="$1" scontent="$2" fcontent="$3"
+merge_fatal_case() { # <label> <settings-content> <fragment-content> [expect-substr] [forbid-substr]
+  local label="$1" scontent="$2" fcontent="$3" expect="${4:-}" forbid="${5:-}"
   local root="$tmproot/fatal-$RANDOM" m="" c=""
   m="$root/methodology"; c="$root/.claude"
   mkdir -p "$m/hooks" "$c"
@@ -196,13 +196,40 @@ merge_fatal_case() { # <label> <settings-content> <fragment-content>
   esac
   chk "$label — settings.json is left exactly as it was, never half-written" \
     "$before" "$(cat "$c/settings.json")"
+  if [ -n "$expect" ]; then
+    case "$out" in
+      *"$expect"*) ok "$label — message names the reachable cause ('$expect')" ;;
+      *) bad "$label — message does not contain '$expect' — got: $out" ;;
+    esac
+  fi
+  if [ -n "$forbid" ]; then
+    case "$out" in
+      *"$forbid"*) bad "$label — message wrongly claims '$forbid'" ;;
+      *) ok "$label — message does not misattribute the cause as '$forbid'" ;;
+    esac
+  fi
 }
 merge_fatal_case "a consumer settings.json that is not valid JSON" \
   '{ this is not json' \
-  '{"hooks":{"Stop":[]},"recommended":{"a":1}}'
+  '{"hooks":{"Stop":[]},"recommended":{"a":1}}' \
+  "settings.json is not valid JSON" "TYPE COLLISION"
 merge_fatal_case "a settings FRAGMENT that is not valid JSON (12a widened what can trip this)" \
   '{"hooks":{}}' \
-  '{"hooks":{"Stop":[]},"recommended":{"a":1}'
+  '{"hooks":{"Stop":[]},"recommended":{"a":1}' \
+  "settings.hooks.json is not valid JSON" "TYPE COLLISION"
+
+# --- BOTH FILES VALID JSON, MERGE STILL FAILS: a TYPE COLLISION, not an invalid-JSON claim -------
+# `fill_absent_leaves` walks the fragment's `recommended` leaves and `setpath`s through the
+# consumer's matching path. Both files here are syntactically valid JSON — jq parses each on its
+# own without complaint — but the consumer's `worktree` is a STRING where the fragment expects an
+# object to fill `worktree.baseRef` into, which is a real, reachable jq runtime error ("Cannot
+# index string with string ..."), never a parse failure. The old message ("one of them is not
+# valid JSON") sent the reader to check syntax that was never broken, past the file that actually
+# needs a decision. The fixed message names the collision first and hands back jq's own error.
+merge_fatal_case "a consumer settings.json with a TYPE COLLISION on a recommended leaf (both files parse fine)" \
+  '{"worktree":"not-an-object"}' \
+  '{"hooks":{"Stop":[]},"recommended":{"worktree":{"baseRef":"head"}}}' \
+  "both files are valid JSON" "is not valid JSON"
 
 # --- the orphan sweep: OWNERSHIP IS THE BANNER, NEVER THE DIRECTORY --------------------
 # The sweep used to delete every file in an owned dir the map does not name. The first
@@ -347,6 +374,28 @@ if [ "$sneg" -eq 5 ]; then
 else
   bad "negative control: only $sneg of 5 sweep assertions reacted — they are not measuring what they claim"
 fi
+
+# --- an unrecognised argument is rejected loud, not silently ignored (79's reviewer) -------------
+# `inline-methodology.sh --write-manifest` used to run the whole inliner and report success while
+# never touching the alignment-node manifest that flag actually belongs to
+# (scripts/check-alignment-node.sh) — a plausible-looking command that quietly did the wrong
+# thing. It must now refuse with usage and exit 2, and the usage must name the REAL two-command
+# procedure (RUNBOOKS.md:33) so a reader who typed the wrong command sees the right one.
+root="$tmproot/argcheck"; m="$root/methodology"; c="$root/.claude"
+mkdir -p "$m/hooks" "$c"
+printf '{"hooks":{"Stop":[]}}' > "$m/hooks/settings.hooks.json"
+printf '{}' > "$c/settings.json"
+before="$(cat "$c/settings.json")"
+out="$(METHODOLOGY_DIR="$m" CLAUDE_DIR="$c" "$INLINER" --write-manifest 2>&1)"; rc=$?
+chk "an unrecognised argument exits 2 (usage, not success/failure)" "2" "$rc"
+case "$out" in
+  *"inline-methodology.sh"*"check-alignment-node.sh --write-manifest"*) \
+    ok "usage names both commands of the real two-command procedure" ;;
+  *"check-alignment-node.sh"*) ok "usage names both commands of the real two-command procedure" ;;
+  *) bad "usage does not name the two-command procedure (RUNBOOKS.md:33) — got: $out" ;;
+esac
+chk "settings.json is left untouched — an unknown argument must not run the inliner at all" \
+  "$before" "$(cat "$c/settings.json")"
 
 echo
 if [ "$fail" -ne 0 ]; then echo "✗ inline-methodology.sh merge tests FAILED"; exit 1; fi

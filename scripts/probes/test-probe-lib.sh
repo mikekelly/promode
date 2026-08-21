@@ -15,7 +15,7 @@
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB="$DIR/lib/probe.sh"
-RUNNER_LIB="$DIR/lib/runner.sh"
+RUNNER_LIB="${RUNNER_LIB:-$DIR/lib/runner.sh}"
 
 fail=0
 tmproot="$(mktemp -d)"
@@ -213,6 +213,57 @@ for needle in "2.1.237" "/path/to/claude" "2026-08-20" "20-silent" "inconclusive
   if grep -qF "$needle" "$rec"; then ok "record: carries '$needle'"; else
     bad "record: missing '$needle'"; fi
 done
+
+# --- preserved notes survive a re-run --------------------------------------------------------
+# `runner_write_record` used to be `> "$out"`, a bare overwrite: a dated correction hand-added to
+# a real findings record (task 78 items 7/8, on
+# 2026-08-21-claude-code-2.1.237-project-resident-binding.md) would vanish the moment the suite
+# re-ran, with nothing left to say it had ever existed. The fixed convention: a
+# `<!-- PRESERVED-NOTES:START -->` / `<!-- PRESERVED-NOTES:END -->` block anywhere in the
+# existing record is read back out and re-emitted verbatim on the next write, landing right
+# after the header table.
+notes_rec="$tmproot/notes-record.md"
+runner_write_record "$results" "$notes_rec" "claude-code" "2.1.237" "/path/to/claude" "2026-08-20"
+# Hand-add a dated note the way a human/agent would, wrapped in the preserved-notes markers.
+cat >> "$tmproot/hand-note.txt" <<'NOTE'
+<!-- PRESERVED-NOTES:START -->
+
+> **Dated note (2026-08-20, by hand).** This correction must survive a re-run of the suite.
+
+<!-- PRESERVED-NOTES:END -->
+NOTE
+# Splice the note in right after the header table (before "## Summary"), mimicking how a human
+# edits a real record — not re-implementing the writer's own layout logic.
+awk '
+  { print }
+  /\*\*Suite\*\*/ { while ((getline line < "'"$tmproot"'/hand-note.txt") > 0) print line }
+' "$notes_rec" > "$notes_rec.edited"
+mv "$notes_rec.edited" "$notes_rec"
+grep -qF "This correction must survive a re-run" "$notes_rec" || \
+  bad "preserved-notes fixture: the hand-added note did not land in the record before re-running"
+
+# Re-run the writer against the SAME out path, as a fresh suite run would.
+runner_write_record "$results" "$notes_rec" "claude-code" "2.1.237" "/path/to/claude" "2026-08-21"
+if grep -qF "This correction must survive a re-run" "$notes_rec"; then
+  ok "preserved notes: a hand-added dated note survives a re-run of runner_write_record"
+else
+  bad "preserved notes: a hand-added dated note was ERASED by a re-run — the exact defect task 78's notes hit"
+fi
+# The re-run still updated the generated parts (new run date), so this is folding, not freezing.
+if grep -qF "2026-08-21" "$notes_rec"; then
+  ok "preserved notes: the generated body still updates on re-run (this is not a frozen record)"
+else
+  bad "preserved notes: the re-run did not update the generated run date"
+fi
+# A record with NO markers (the common case) gets none added — opt-in, not a permanent scaffold.
+plain_rec="$tmproot/plain-record.md"
+runner_write_record "$results" "$plain_rec" "claude-code" "2.1.237" "/path/to/claude" "2026-08-20"
+runner_write_record "$results" "$plain_rec" "claude-code" "2.1.237" "/path/to/claude" "2026-08-21"
+if grep -qF "PRESERVED-NOTES" "$plain_rec"; then
+  bad "preserved notes: an empty marker scaffold was added to a record that never had one"
+else
+  ok "preserved notes: a record with no notes gets no marker scaffold added"
+fi
 
 echo
 if [ "$fail" -ne 0 ]; then

@@ -278,6 +278,40 @@ root="$(make_fixture_repo wrapped-citation-typod)"
 sed -i.bak 's/^- `demo-solid-fact` — the installer loses the tail without noticing\./- `demo-solid-\n  fakt` — the installer loses the tail without noticing./' "$root/playbooks/demo.md"
 expect_fail "a MISTYPED citation hard-wrapped inside its backticks (the wrap must not hide it)" "$root"
 
+# --- a wrap landing BEFORE the hyphen instead of after it ----------------------------------------
+# THE DIRECTION IS THE DISCRIMINATOR (above) assumes a hard wrap always breaks AFTER a hyphen —
+# `demo-solid- fact` — and treats a space immediately followed by a hyphen as a FLAG
+# (`--version`), never a wrap, so it is deliberately left untouched rather than normalised. Nothing
+# guarantees the wrap always lands on that side: a break landing one character earlier produces
+# `demo-solid -fact` — indistinguishable BY SHAPE from a flag — and the guard used to read it as
+# prose. On a block that carries other real citations beside it (every fixture below does), the
+# cites>0 rule was satisfied by the others and the broken one was never resolved, never flagged,
+# and never mentioned: a silent pass, the mirror image of the codex-cli residual pinned below (that
+# one flags loudly on plain prose; this one says nothing about a real citation).
+#
+# CLOSED for the case that matters most: a VALID slug broken this way. `normalise_span` now tries
+# the fully-collapsed (whitespace-stripped) form against the KNOWN ROW SET first, and only falls
+# back to the flag-preserving heuristic when that resolution fails. A real row is unambiguous, so
+# recognising one never reopens the `codex --version` false positive from THE DIRECTION IS THE
+# DISCRIMINATOR — an ordinary flag does not collapse onto a real slug.
+root="$(make_fixture_repo wrapped-before-hyphen-valid-resolves)"
+sed -i.bak 's/^- `dm#01-solid-probe` — a fact with no register row of its own yet\./- `demo-solid\n  -fact` — the tail landed just past the wrap point./' "$root/playbooks/demo.md"
+expect_pass "a valid slug hard-wrapped BEFORE its hyphen (space-then-hyphen) now resolves as the block's citation, not as an unresolved flag-shaped span" "$root"
+
+# NOT closed for a MISTYPED citation wrapped the same way: `demo-solid -fakt` collapses to
+# `demo-solid-fakt`, which resolves to no row — so the fix above does not fire — and because it
+# still carries the internal space it is not slug-shaped enough to hit the
+# "namespace-shaped-but-unresolved" branch either (that branch requires no whitespace). It is
+# prose to the guard, exactly as before the fix. Closing this corner would mean dropping the
+# space-then-hyphen guard entirely, which is precisely the `codex --version` regression THE
+# DIRECTION IS THE DISCRIMINATOR exists to prevent — so it stays an ACCEPTED RESIDUAL, pinned here
+# so it reads as a decision and not an oversight: it is beside `demo-solid-fact` (already valid, so
+# the fixture proves this specific block still passes for OTHER reasons), never the block's only
+# provenance, which is what makes it silent rather than a `cites no register slug` failure.
+root="$(make_fixture_repo wrapped-before-hyphen-typo-residual)"
+sed -i.bak 's/^- `demo-solid-fact` — the installer loses the tail without noticing\./- `demo-solid\n  -fakt` — the installer loses the tail without noticing./' "$root/playbooks/demo.md"
+expect_pass "ACCEPTED RESIDUAL: a MISTYPED slug hard-wrapped BEFORE its hyphen sits beside other valid citations and is never resolved, checked, or flagged — a silent miss" "$root"
+
 # --- THE MISSING NEGATIVE CONTROL: a backticked shell invocation is not a citation ---------------
 # Round 1 normalised away ALL internal whitespace, so `codex --version` collapsed to
 # `codex--version` — slug-shaped in a derived namespace, resolving to no row, FAIL. Neither change

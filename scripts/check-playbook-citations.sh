@@ -78,6 +78,19 @@
 # the exemption to short spans would retire typo detection for short slugs, so it is not done.
 # Pinned by a fixture in the test, so the next reader knows it was a call.
 #
+# A SECOND, NARROWER RESIDUAL, mirror-image of the one above: a slug split BEFORE its hyphen by
+# the 100-column hard wrap (`demo-solid -fact` — the same shape as a flag) reads as prose and used
+# to pass with NO signal at all, even for a real citation, as long as the block carried other real
+# citations beside it (the codex-cli residual above at least fails loudly; this one said nothing).
+# CLOSED for the case that matters most — a VALID slug broken this way now resolves, by trying the
+# collapsed form against the known row set before falling back to the flag-preserving heuristic
+# (see `normalise_span`'s own comment for the mechanism and why it cannot reopen the
+# `codex --version` false positive). NOT closed for a MISTYPED citation wrapped the same way:
+# closing that would mean giving up the space-then-hyphen guard entirely, which is the exact
+# regression the shell-invocation negative control below exists to prevent — so a typo that lands
+# on a before-hyphen wrap still passes silently, unlike every other typo class this file catches.
+# Pinned by two fixtures in the test: one now resolves, one still doesn't.
+#
 # Generic over `playbooks/*.md` by construction: a per-harness checker would be three checkers
 # rotting at three rates. The goal set is read from goals/GOALS.md and the slug set from the two
 # analysis registers — nothing is hardcoded here, so a renumbered goal or a renamed row fails
@@ -259,9 +272,35 @@ opinion_slug_known() {
 # a hyphen AFTER whitespace (see the header). A span carrying whitespace-then-hyphen is a shell
 # invocation, not a split slug, and is returned untouched — spaces and all — so it matches nothing
 # and reads as prose.
+#
+# THAT ASSUMPTION HAS A NAMED, PARTLY-CLOSED GAP: nothing guarantees a wrap always lands AFTER a
+# hyphen. One landing one character earlier produces the identical shape as a flag —
+# `demo-solid -fact`, indistinguishable by shape from `--version` — so the space-then-hyphen guard
+# above was, until now, also swallowing a genuinely wrapped, still-valid citation as an unresolved
+# miss: on a block that carried other real citations beside it, the cites>0 rule passed on the
+# others and the broken one was never flagged, silently. CLOSED for the case that matters most —
+# resolve the fully-collapsed (whitespace-stripped) form against the KNOWN ROW SET first, and only
+# fall back to the flag-preserving heuristic when that resolution fails. A real row is unambiguous:
+# recognising one can never reopen the `codex --version` false positive above, because an ordinary
+# flag never happens to collapse onto a real slug. NOT closed for a MISTYPED citation wrapped the
+# same way (`demo-solid -fakt` collapses to `demo-solid-fakt`, which resolves to no row, so this
+# fallback never fires for it, and it still carries the internal space so it never reaches the
+# namespace-shaped-but-unresolved branch either) — closing that corner would mean dropping the
+# space-then-hyphen guard entirely, which is exactly the regression this file's own negative
+# control exists to prevent. Accepted, pinned by fixtures in
+# scripts/test-check-playbook-citations.sh (one closed, one still open).
 normalise_span() {
   case "$1" in
-    *[[:space:]]-*) printf '%s' "$1"; return 0 ;;
+    *[[:space:]]-*)
+      local collapsed
+      collapsed="$(printf '%s' "$1" | tr -d '[:space:]')"
+      if slug_known "$collapsed"; then
+        printf '%s' "$collapsed"
+        return 0
+      fi
+      printf '%s' "$1"
+      return 0
+      ;;
   esac
   printf '%s' "$1" | tr -d '[:space:]'
 }

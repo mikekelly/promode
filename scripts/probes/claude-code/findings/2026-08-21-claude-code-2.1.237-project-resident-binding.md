@@ -8,6 +8,8 @@
 | **Run date** | 2026-08-21 |
 | **Suite** | `scripts/probes/claude-code/` |
 
+<!-- PRESERVED-NOTES:START -->
+
 > **Targeted run of four new probes, not a suite run.** Probes 21–24 only, added by task 64
 > (T-9b), on the same binary as the 2026-08-20 records — which predate them and are not
 > superseded by this file. Nothing else was re-measured here.
@@ -120,6 +122,8 @@
 > the same over-claim in a worse place. The scripts now carry the corrected wording, and the next
 > run of this suite renders it; until then this note is the correction, and the `observed:` lines
 > below have always been accurate.
+
+<!-- PRESERVED-NOTES:END -->
 
 Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).
 
