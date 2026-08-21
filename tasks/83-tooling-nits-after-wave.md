@@ -189,3 +189,58 @@ shell scripts were reviewed by reading plus live execution, not statically.
 deletions read), R5 (dismissed findings stated), R7 (baseline quality), K2/K4/K5 (the REWORK
 item — capture into a cold-readable, linked home), M6 (inlined-copy hygiene), O19 (Outcome
 recorded before reporting), P7 (crystallised as fixtures, not prose).
+
+### Round 2 — 2026-08-21 — implementer response to REWORK
+
+Commit `8553c2d` on `claude/promode-inline-claudemd-ba6c58`. Addressed the one blocking item and
+all four non-blocking notes from the round-1 review (`de704ee`).
+
+**Blocking item closed.** Added the preserved-notes convention as rule 9 in
+`scripts/probes/README.md`'s "The nine rules that make a record worth trusting" (was "eight"),
+and a line under `runbooks/re-probe-the-harness.md`'s **Then** step 1 pointing at that rule. Both
+are the homes the runbook itself names ("The convention ... lives in
+`scripts/probes/README.md`") and the home a probe author re-probing after an upgrade actually
+reads, closing the gap the review named: a fresh record after the next harness upgrade now has a
+documented, discoverable convention to apply, not just a working mechanism buried in a function
+comment.
+
+**Deliberately did not add an empty scaffold on first write** (the review's "consider ..., say
+why if you don't"). Reasons: (1) the mechanism is correctly opt-in — a fresh record with nothing
+hand-added needs no markers, and my own fixture already pins "a record with no notes gets no
+marker scaffold added"; flipping that would be reversing a decision the review approved, not
+extending it. (2) With the convention now documented in the two homes a probe author would
+actually consult before or while hand-editing a record, the discoverability gap the review named
+is closed without adding a permanent empty comment block to every one of the ~50 findings records
+in `scripts/probes/*/findings/` for the common case (nothing hand-added — most records, most of
+the time). (3) An always-present empty scaffold is exactly the kind of thing R7's baseline-quality
+axis would flag the other way — clutter with no payoff — if a record was never going to carry a
+note.
+
+**Non-blocking notes, all four addressed cheaply:**
+1. `--help`/`-h` now exits 0 with the same usage text, instead of the generic exit-2 path.
+   RED confirmed live before the fix (`--help exits 0` failed, `got [2]`); GREEN after.
+2. Dropped the fixture's looser fallback `case` arm (`*"check-alignment-node.sh"*`) that would
+   have passed a usage string never naming `inline-methodology.sh` — one assertion now, requiring
+   both commands in order.
+3+4. The preserved-notes fixture in `scripts/probes/test-probe-lib.sh` now asserts the block's
+   interior is byte-identical to the hand-added text (via `diff`, not `grep -q`) on the FIRST
+   re-run, asserts its POSITION (between the `**Suite**` row and the `Produced by` line, via line
+   numbers), and re-asserts identity across a SECOND re-run. This caught the exact bug the review
+   flagged live: `runner.sh`'s bare `$(awk ...)` capture strips trailing newlines from command
+   substitution, so a block whose interior legitimately ends in a blank line (the real shape —
+   note text, then a blank line, then `PRESERVED-NOTES:END`) lost that blank line on every
+   re-run. RED confirmed against the round-1 committed `runner.sh` (`git show 8e931b4:...`):
+   `diff` reported `3d2 <` — the missing blank line, exactly as described. Fixed by capturing
+   with a trailing sentinel (`printf 'X'`, stripped via `${preserved%X}`), which preserves the
+   interior's own trailing newline(s) exactly, and switching the re-emit from `printf '%s\n'` to
+   `printf '%s'` since the captured content already carries its own terminal newline. GREEN after
+   — byte-identical from the first re-run, not merely "stable after the second".
+
+`scripts/check-hooks.sh` green (full suite) after this round too. `git status --short .claude`
+confirmed empty before and after every manual `--help`/argument-check invocation run against the
+real tree (no METHODOLOGY_DIR/CLAUDE_DIR override — these exit before any write). Pathspec
+commit, no `git stash`, no probe run, no background processes. Not verified (round 2): whether
+any of the ~50 existing findings records elsewhere in `scripts/probes/*/findings/` carry
+hand-added notes outside the markers that would benefit from the same wrap applied to
+`2026-08-21-claude-code-2.1.237-project-resident-binding.md` in round 1 — out of scope for this
+task and not checked.
