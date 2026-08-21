@@ -201,3 +201,88 @@ preamble widened to cover the mirror direction (an opinion whose mechanism no go
 **Row length:** 3,200 → **2,723** chars. **Chunk sizes:** chunk 3 8,965 → **9,093** (carve-out in,
 trim out); chunk 4 **7,988** unchanged; others unchanged. All under the 9,950 WARN bound.
 Re-inlined + manifest rewritten in the same commit; all eight guards green.
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed `50a7e20` (plus the banked addendum at `ebbfa71`) against round 1's three blocking items.
+All three are closed, and I re-ran every check rather than reading the claims.
+
+**Blocking 1 — derives-from direction: fixed, and fixed the stronger way.** O49 is now the
+Orchestration block head with `derives-from: F4`; `O18 → F4, O49` and `O42 → F4, F10, O49`; the
+"sits above" sentence is gone because the field now says it. `check-register-derivations.sh`:
+**246 rows, 11 foundations, 431 edges, DAG in file order** — one fewer edge than round 1, as
+expected (four parents replaced by one, two children gaining one each: 432 − 4 + 1 + 2 = 431).
+**One parent is enough here** — three ways: the checker requires ≥1; placement rule 3 names the
+foundation-only case explicitly; and single-foundation parentage is the register's norm for rows
+that ground a family (`PD1 → F9`, `A2 → F10`, `R4 → F8`, `V1 → F8`, `V5 → F8`). More importantly it
+is the *right* one under the field's own definition: reject F4 — the main agent as the user's
+conduit, carrying their cognitive load — and O49 has nothing to stand on; reject F9 or F10 and the
+row is merely unbounded, not unfounded, which is exactly why they belong in the carve-out prose and
+not in the field. Dropping O48 was forced (rule 4) and costs nothing: the attention-scarcity why it
+was carrying is stated in F4 itself.
+
+**Blocking 2 — provenance: banked.** `ebbfa71` puts the verdict verbatim in `KANBAN_BOARD.md`
+ruling 8 as a dated same-day addendum — fuller than the round-1 relay ("this is very dense and
+lacks context, I don't think the ask a user a question tool does a good job here") — and the row
+now *paraphrases and points there* rather than holding the quote itself, which is the right way
+round (K5: the verbatim has one home). Fit-not-ban survives in both places.
+
+**Blocking 3 — carve-out reached the brief, and bounds exactly what the row bounds.** Compared
+clause by clause: row — "still few options, one thread, one next step (O48, F9), and a
+demonstration never stands in for the gate an irreversible action needs (F10)"; brief — "The
+carve-outs still bound it: few options, one thread, one next step, and a demonstration never stands
+in for the gate an irreversible action needs." Same two bounds, same order, slugs correctly dropped
+at the brief's altitude. §planning needs no copy: its clause already routes to §clarifying-outcomes.
+
+**Mechanics re-read: clean.** "one panel per option" is out of both row and brief; the five-form
+list is out of the row. What remains is opinion or its why. "Earns a rendered page" stays the one
+substrate-flavoured phrase, and it stays correctly quarantined — the harness forms live in the
+mechanism clause and the brief, the missing evidence is flagged not minted. Row 3,235 → 2,750 chars
+by my count (the commit's 3,200 → 2,723 differs by a constant ~30 — a measurement basis, not a
+discrepancy); no longer the register's longest.
+
+**No other row owes O49 an edge — checked, not assumed.** Scanned every row of the product,
+architecture, review, verification and marketing blocks. Two are genuine near-misses and both are
+convergent, not downstream: `PD10 reacting-beats-imagining` (its justification is O29 — a decision
+needing a reactable answer gets a prototype — plus product taste; delete O49 and PD10 stands
+unharmed, so "PD10's kin at the decision surface" in the row is the accurate relation and an edge
+would overstate it), and `mk-volume-then-curate` ("curate to 2–4 concepts for stakeholder approval
+— 10 is a menu nobody finishes"), whose stated why is F9 menu-fatigue, already its parent. `A3`,
+`O41` and `R6` all sit on the agent→orchestrator side of the conduit, not the orchestrator→user
+side O49 governs. Nothing to add.
+
+**Verified green by running:** `check-hooks.sh`, `check-register-derivations.sh` (above),
+`check-inlined-copies.sh` (46), `check-shared-principle-checksums.sh`, `check-register-integrity.sh`
+(41), `check-goal-citations.sh` (119), `check-claude-md-imports.sh`, `check-alignment-node.sh` (82
+claims). Chunk sizes measured: 6341 / 136 / 8341 / **9093** / 7988 / 6743 / 8067 — chunk 3 matches
+the claim, chunk 4 unchanged, all under the 10,000 cap and the 9,950 proven bound. 7 files, all in
+scope; `CLAUDE.md` untouched across `2883ecc..a2d93c6`; dates 2026-08-21 per `date`.
+
+**Non-blocking, for the owner's ratification rather than rework.**
+1. **Orchestration is now the register's only non-monotonic block** (`O49 O1 O2 …`; every other
+   block reads in id order). Placement rule 3 sanctions it and this is its first live application,
+   so ratifying the row also ratifies the reading convention that **id no longer implies position**
+   — worth being deliberate about (O22: a corpus-wide convention is decided at ratification time,
+   not discovered later). If it is ratified, a half-line in the Foundations placement rule saying
+   so would stop a future editor "restoring" id order; if it is not, the alternative is renumbering
+   the row, which costs a citable id.
+2. **The `O18 → O49` edge is looser than most.** O18 is a bundle and only its "with your
+   recommended answer" clause instantiates O49, so a fork rejecting O49 must *revisit* O18, not
+   drop it. That looseness has precedent (`O39 → F4, O13, F2` is the same shape) and needs no fix;
+   noting it so the fork-surface reading is not over-claimed.
+3. **§clarifying-outcomes is now the largest chunk at 9,093** — 857 characters below the proven
+   bound. The next principle that lands there will likely force a 7th marker; that is M4 working as
+   designed (split at a section boundary, never demote a principle), just worth knowing before the
+   next edit rather than during it.
+4. **Board ruling 8's absorption note still reads "(deriving from F4, O48)"** — the plan at ruling
+   time, now superseded by what landed (`F4`, with O48 as a prose bound). The owner's verbatim is
+   untouched and correct; only the author-written parenthetical is stale. A five-word amendment
+   when the row is ratified would keep the board honest.
+
+**Not verified:** no live session was run to confirm the two edited chunks are delivered whole (the
+size check is the proxy, as its own header states); inlined-copy equivalence rests on
+`check-inlined-copies.sh`'s hashes rather than an eyeball diff of `.claude/`; and I read the owner's
+addendum as banked text — I have no independent channel to the owner, so its accuracy as a record
+of what was said is the coordinator's claim, now at least citable and dated (which is what round 1
+asked for). Per R2 the repo's invariant checks are not a test suite; the change itself was judged
+by reading.
