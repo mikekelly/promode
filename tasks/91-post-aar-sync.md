@@ -79,3 +79,69 @@ letting the copies diverge silently. Both are reversible in either direction.
 - The board's Ready cards for the AAR proposals, the (f) proposal and the fence-tracker nit are now applied
   and can be closed; `KANBAN_BOARD.md` was left alone deliberately — the main agent was editing it
   concurrently in this shared tree (which is O6's new statement demonstrating itself).
+
+## Review verdict — code-reviewer, round 1 (2026-08-21): **REWORK**
+
+Guards re-run by the reviewer, all green: `check-shared-principle-checksums.sh` (6/6 families),
+`check-inlined-copies.sh` (46/46), `check-register-derivations.sh` (246 rows, 435 edges, DAG in
+file order), `check-register-integrity.sh` (41/41), `check-alignment-node.sh` (82 claims),
+`check-hooks.sh` (full suite), `check-hook-output-limits.sh` (7,221 / 8,341 / 9,412 / 7,988 /
+6,743 / 9,076 — matches the Outcome exactly), `CLAUDE.md` 49 lines, zero `Owner seed, verbatim:`
+leads. **Red-first re-verified independently**: fixture E run against `c3bc07d~1`'s guard fails with
+`marker sits inside a fenced code block (line 14)` — the real defect in the real subject (T2's new
+clause, satisfied by its own commit).
+
+**Blocking 1 — `methodology/docs/opinion-register.md:48` (P1 homes column) states something about
+the corpus that is not true, which is the very defect class this commit mints.** The new
+parenthetical reads "the c homes carry the row's **first sentence only**, pending the next audit
+pass". Measured across the ten `c` homes: `chief-technology-officer.md`, `agent-analyzer.md`,
+`chief-product-officer.md` and `senior-product-designer.md` carry **no** P1 copy at all — not the
+first sentence, not any of it (`constraint-reinforcer.md`'s only occurrence is inside the
+broadcast-safety bullet, naming "evidence over assumptions" as an *example* of a cross-cutting
+rule, not a P1 copy). Instrument shown able to report the positive: the same grep returns CR, VER,
+EM, DBG, GD. The stale `c` list itself pre-dates this task; the *claim about its contents* is new
+here. Traces to **P1 (i)** as written in this commit, and to **F8**. Fix is a wording change (say
+where the clause landed and that the `c` list is unaudited) — not a def sweep.
+
+**Blocking 2 — `docs/decisions/2026-08-21-register-derivation-hierarchy.md:3` and `:7` are left
+contradicting the register the same commit changed.** Both still assert F1–F7 are "the owner's
+seven seeds **verbatim**" and that "the seed is quoted inside the statement, so the generalisation
+is visible and reversible" — false after `b5567ea` moved every seed into a provenance note. `b5567ea`
+correctly repaired the register's own Foundations intro for exactly this reason, and `2d2102a`
+applied the amend-in-place convention to `docs/decisions/2026-07-context-monitor.md` ("a ratified
+node is amended in place with provenance, never left contradicting the register"). Same convention,
+same task, not applied here. Traces to **M3** and **K5**; also **P1 (i)**. Fix: one dated
+part-supersession note on the node (`DONE.md:23` is a historical entry and correctly stays as is).
+
+**Non-blocking (considered, stated per R5):**
+- `:89` **O6** and `:126` **O43** now carry statements their slugs no longer describe
+  (`worktree-isolation-conditional` is no longer conditional; `context-pressure-advisory` now
+  instructs rather than advises). The corpus convention for this is an in-row "slug retained as a
+  stable citable ID" note (M6, V6 — V6's even warns against re-introducing the mechanism to "match
+  the slug"). Both commit messages say the slug is deliberately kept; the rows do not. Not blocking:
+  the dated notes make the change legible and no citation breaks.
+- **O6's note cites `docs/audits/2026-08-21-wave-aar-evidence.md` §3 as its evidence**, but §3's
+  analyst reads the same two incidents the other way ("Structural fix the evidence supports: **not**
+  worktree isolation... the concrete gap is that nothing *serialised* the two edits"). The incidents
+  are cited accurately and owner ruling 9(c) is the authority, so the conclusion stands — but a
+  reader re-deriving from the cited source meets a disagreement the note does not name. One clause
+  would close it (R3/P1).
+- **O38's clause landed in SE/ME only**, while the row's homes stay `ME SE CTO c; WK c; GD c`.
+  Judged correct on the merits — CTO's A4 role *is* to hand execution on, so the receiver-side
+  clause would be wrong there, and the worker body already carries the idea in prose — but the
+  omission is undocumented, where the sibling P1 clause in the same commit documented its own. Not
+  blocking; a homes-column half-clause would make it symmetric.
+- The P1 homes note's "pending the next audit pass" is an open loop with no tracked home (not on
+  `KANBAN_BOARD.md` §Ready, not in this doc's Flagged section).
+
+**Judged and passed:** the two judgement calls the Outcome flags. (i) (b)+(e) as one P1 clause with
+two faces — correct: they are one standard (your own work) and F9 says the second row must earn
+itself. (ii) v-family-plus-brief and not the `c` homes — correct in direction, defeated only by the
+false claim in Blocking 1. Established-practice attributions in F1–F7 checked one by one and all
+hold: intrinsic-vs-extraneous cognitive load (F1, F4), policy/mechanism separation (F2), HATEOAS
+"follow your nose" + infrastructure-as-code (F3), separation of concerns / need-to-know (F5),
+expertise-reversal effect (F6), cohesion-vs-coupling + Brooks's communication paths (F7) — each
+named as a concept rather than cited to a specific source, which is the honest form. Ruling scope
+is correct: O48/O49/O5/F5's ruling-11 pass is deliberately deferred to task 92 and the board records
+it. `(f)`'s provenance verified against `tasks/89-chunk-boundary-guard.md:17`. Dates verified against
+`date '+%F'` and `git log --date=iso-strict` — every commit and every dated note is 2026-08-21.
