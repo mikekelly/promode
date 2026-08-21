@@ -151,3 +151,26 @@ live run.
   checkout until T-9b. Correct per rev 7 §6.4 (templates carry consumer paths natively), and the
   live roster here comes from elsewhere, so nothing regresses today.
 - The table's **new** "this-repo-is-aligned check" is T-9b's, not T-9a's — correctly absent.
+
+## Review — code-reviewer, round 2: **REWORK (fixes not landed on this branch)**
+
+The coordinator reported a fix commit on top of `0bfaca5` closing the blocking finding plus three
+non-blocking items. **No such commit exists in this worktree or anywhere in this repo's history**
+(narration verified against the tree, R3):
+
+- `git log --oneline --all` tip is `a5b1054` (my round-1 verdict commit) on `96275d8` → `0bfaca5`.
+  No commit between `0bfaca5` and the verdict, none after it. `git worktree list`: the other three
+  checkouts sit at `c653d04`/`125b9a8`, neither a descendant of this branch.
+- `git status --porcelain` is **clean** — the edits are not uncommitted-in-tree either.
+- Every text the report says was changed is unchanged: root `CLAUDE.md` line 43 still reads
+  *"Until then it still delivers straight out of `methodology/hooks/`"*; `.claude/README.md` lines
+  20/23 still carry both *"this stale entry is harmless (there is nothing left for Claude Code to
+  try to enable…)"* and *"they run from `methodology/` directly"*; `README.md` line 45 still says
+  "five chunks"; `runbooks/verify-hook-delivery.md` line 50 still cites
+  `scripts/probes/claude-code/probes/20-shipped-plugin-marketplace-load.sh`;
+  `check-hook-chunk-registration.sh` lines 4/16/40/59 still say "hooks.json".
+
+Nothing here judges the described edits — as described they would close the blocking finding
+exactly. They are simply not on `claude/promode-inline-claudemd-ba6c58`. Land them (explicit
+pathspecs) and re-request review; the round-1 checklist above is otherwise satisfied, so the
+re-review is scoped to those five texts plus `CLAUDE.md` ≤ 50 lines and `check-hooks.sh` green.
