@@ -11,3 +11,24 @@
 - **Unresolved errors** — none · **Open constraints** — altitude only; checksum families; M4 · **Established facts** — ruling 9; outcomes (a)–(f) · **Pending goals / next step** — dispatch
 
 ## Outcome
+
+### Item 4 — finding (d), receipt-confirmed steers: **no change** (outcome 1)
+
+Verdict recorded before the rest of the Outcome, since "no change" is a result that has to be
+written down to be a decision rather than an omission.
+
+- **Failing role: none.** (d) is the one AAR item that proposes *keeping* a practice, so ruling 9's
+  three outcomes resolve at (1) without an edit: the wave's own evidence is 24 receipt-confirmation
+  requests, 24 confirmations (`docs/audits/2026-08-21-wave-aar-evidence.md` §4), against 2 pre-wave
+  incidents (1 lost, 1 delivered-but-unacted) before the practice existed — a clean before/after that
+  says the gap it was designed for is closed.
+- **Nothing minted, nothing sharpened.** The mechanism it guards against is already banked as a
+  harness fact (`harness-register.md` row `cc-sendmessage-queued-to-running-agent-lost-manual`, cited
+  from O5's mechanism clause) and the brief's §background-delegation already states the queued-to-next-
+  tool-round behaviour. A register row saying "ask for receipt confirmation" would be the procedure
+  ruling 9 forbids — the opinion above it (O5: re-use established context; F8: the confirmation is the
+  evidence that the steer landed) is already stated and already reaches the orchestrator.
+- **Deliberately not taken:** the evidence pass's §5 suggestion of a pointer from `B§background-delegation`
+  to "the wave AAR transcript-derived confirmation rate" as a citable precedent. It is a mechanism
+  pointer into a dated audit doc, it costs brief budget under M4, and the practice it would justify is
+  already the default behaviour — flagged here rather than added.
