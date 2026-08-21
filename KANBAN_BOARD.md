@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — round 2 landed (`4199b7e` probes 23/24 confirmed: colon-named def *not exposed*; `15c1ce6` merge test + per-event hooks guard) — under review round 2
+- Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md)
 - T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md)
 - Bare agent dispatch names sweep (64's decision 1) — [task 66](tasks/66-bare-agent-names-sweep.md) — REWORK round 1 (`f94c201`: guard's negative control is aggregate not per-path; no test companion; RED number not reproducible) · rework in flight (probe 23 confirmed the rationale as *not exposed*)
 
@@ -24,6 +24,7 @@ work in [DONE.md](DONE.md).
 
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
+- Probe 23/24 `claim:` strings → match `observed:` (one line each, in the probe scripts; regenerate the record) · orphan-hook-*event* check to complete `check-inlined-copies.sh` (64's reviewer)
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Fix M6 phantom home — drop "(migration note)" at opinion-register.md:18 (M6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Remove 2 stale worktrees: lucid-agnesi (safe), amazing-dirac (--force, needs confirm) (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
