@@ -10,7 +10,7 @@ work in [DONE.md](DONE.md).
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
 - T-9a relayout + packaging removal — [task 63](tasks/63-relayout-packaging-removal.md) — after 62 · T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — after 63 (gates T-4b)
-- Goals extraction (T-2) — after 62
+- Goals extraction (T-2) — [task 65](tasks/65-goals-extraction.md) — after 63 (parallel with 64)
 - CC + Codex playbooks (T-4b/5b) — after T-9b + T-2 · **must land C10** (first-run-unnarrowed reconcile; carried nowhere yet — reviewer of 62) and the CC trust-record decision (never forge the dialog — probe 19)
 - Promode archive pointer (T-0d) — after 59 + repo seeded
 - Real-consumer reconcile (T-7) — **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail
