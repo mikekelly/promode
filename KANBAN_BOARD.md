@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Date reconciliation (2026-08-22 → 2026-08-21 against git) + CPO/CMO A2 homes sync — [task 86](tasks/86-date-reconciliation-and-a2-homes.md)
+- Date reconciliation (2026-08-22 → 2026-08-21 against git) + CPO/CMO A2 homes sync — [task 86](tasks/86-date-reconciliation-and-a2-homes.md) — landed `f587cef`/`a3c42e6`/`af0636c`, under review
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
