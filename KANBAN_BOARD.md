@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Chunk-boundary guard (M4's boundary half, P7) — [task 89](tasks/89-chunk-boundary-guard.md) — landed `c0a07ce`, under review (author self-delegated in error — AAR finding)
+- Chunk-boundary guard (M4's boundary half, P7) — [task 89](tasks/89-chunk-boundary-guard.md) — REWORK round 1 (`5e78c19`: guard copies the hook pipeline instead of invoking it; README row has no break-case) — rework in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
