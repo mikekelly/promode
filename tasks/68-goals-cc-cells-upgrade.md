@@ -170,3 +170,70 @@ what it now reports.
 **Guards (working tree, post-rework):** `check-goal-citations.sh` green (119 citations — one
 fewer than round 1, the dropped plugin-form citation) · `check-alignment-node.sh` green (82
 claims) · `check-hooks.sh` green.
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed from a clean checkout of `da4a0fb`; guards re-run there independently:
+`check-goal-citations` **119**, `check-alignment-node` **82 claims**, `check-hooks` green — the
+counts the Outcome claims. All three round-1 findings are closed, and closed on their merits
+rather than by softening the prose.
+
+**Finding 1 (G6) — closed.** Pressed the survival argument rather than accepting it. *Drop vs
+`(caveat)` vs keep-unmarked* compared head-to-head: keep-unmarked is what round 1 rejected (this
+doc defines an unmarked citation as provenance a playbook step's `provenance:` line may cite,
+which would rest a project-form step on plugin-form evidence — reading rule 1's exact
+prohibition); `(caveat)` is defined here for a **verdict** below record grade, and
+`cc-plugin-commands-args-and-root` is `confirmed`, so marking it would assert something false
+about its verdict *and* silently give the marker a second, undocumented meaning no reader or
+checker separates; dropping is what the twin got for the identical currency note. **Dropping is
+the honest handling**, and V5 is satisfied because the gap moved into prose, which is where the
+binding column belongs (the evidence column's own rule is "citations only — no prose claims"):
+it is now named in the cell *and* in "Flagged for the owner" item 2 as a gap a probe could close.
+Re-checked the cell clause by clause — every factual claim is measured: exposure by directory
+(probe 24), `/opinionate:audit`+`/opinionate:handoff` in the session inventory (probe 21), the
+def-directed read (probe 22), `$ARGUMENTS` still live in `.claude/commands/opinionate/audit.md`
+(verified in the tree), the dropped row's currency note verbatim. The grade itself is defensible
+under §7 rule 2 because the cell narrows the *binding* to what was measured instead of narrowing
+the evidence to fit the grade — the reverse of the laundering this layer exists to catch. Two
+unmarked citations remain, so the one-unmarked rule holds; four `(caveat)` cells still, count
+sentence correct; the row is now cited nowhere in `GOALS.md`, matching its twin.
+
+**Finding 2 (note 3) — closed, re-checked against the actual row values,** not against the prose:
+G8 `installed-unverified`, G12 `installed-unverified`, G9 `blocked-user-step`, G13
+`blocked-provisional` — each stated as it reads, and G13 correctly identified as the one genuinely
+coupled row. Swept all thirteen rows for a binding-below-install case: none, so "after it, no row
+is graded below its install state" is true. The log entry now carries decision (a)'s wording and
+is accurate for G8/G9. Task 67 round 2 (`2198095`) survived intact — diffed `2198095..da4a0fb` on
+the node: it touches note 3 and task 68's own log entry and nothing else, so G3's
+`installed-unverified`, the quoted `note:` values, the re-stamped `audited_up_to` and 67's log
+entry are all untouched, and the log's newest-first order is right.
+
+**Finding 3 — closed better than asked.** Not only is `INSTALL.md:73` now 9/4: `check-alignment-node.sh`
+**derives** the summary from `GOALS.md` and fails on a mismatch, with a message naming this
+incident ("a dated summary nobody re-derives is a summary that lies"). A finding hardened into a
+deterministic check is the outcome P7 wants; it retires the whole class, not the instance.
+
+**Non-blocking, considered (R5):**
+- "**fails loudly on first use**" is the one unmeasured claim left in the G6 cell — a prediction
+  about behaviour no probe has run. The likelier shape is quieter: an unexpanded `$ARGUMENTS`
+  still runs the audit and loses only the user's focus string. Not blocking, because the grade
+  rests on the reach-vs-payload distinction and not on this clause, and it is offered as argument
+  rather than measurement — but "fails at the point of use rather than silently" would say only
+  what is defensible.
+- "Flagged for the owner" item 2 still lists C12's stronghold and three never-carrier-form tails
+  in one series; the distinguishing clause is present in the same sentence, so it no longer
+  misleads. A one-word fix ("those three tails") would remove the residual ambiguity.
+- Round 2 edited task 68's existing log entry in place rather than appending a correction. Within
+  norms: "supersede, don't overwrite" protects the record of a past *act*, and the act did not
+  change — only its description became accurate, in-flight.
+- **Hand-off, pre-existing, not this commit's:** `methodology/docs/opinion-register.md:391` (and
+  its inlined copy) still reads "The M5 delivery surfaces rest on ... `cc-plugin-commands-args-and-root`
+  (probe P3 — plugin `commands/` execute as user-typed flows) ... `cc-plugin-root-expands-in-agent-def`
+  (probe P5)". That is now the last surface asserting the plugin→project transfer `GOALS.md` has
+  twice refused, and the register outranks the goals layer. Belongs to the T-9a knock-on list /
+  task 70 corpus sync; flagging it so it is not lost.
+
+**Not verified:** no probes or live sessions run — probe verdicts taken from the committed record
+(R2). The six already-`verified` cells, the Codex/Grok rows, and task 67's own round-2 scope were
+not re-audited. Guards were run in a clean clone of `da4a0fb`, not the working tree (which carries
+the CTO's rev-8 draft and 67's round-3 work, neither reviewed here).
