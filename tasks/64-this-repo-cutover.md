@@ -159,3 +159,95 @@ it) — green is from a clean clone at `78eebc8`. Probes 21/22 were read, not re
 their recorded evidence supports both `confirmed` verdicts, but note probe 21's own evidence line
 says `.claude dirty vs HEAD`, so the probed artifact is not byte-identical to the committed one.
 Grok's real hook payload shape is unmeasured, here and everywhere in the repo.
+
+---
+
+## Outcome — round 2 (2026-08-21)
+
+REWORK round 1 (`c35d8c1`) addressed. Both must-fixes done, all four also-dos done, suite green.
+
+### Must fix 1 — the claim that outran its evidence: **probed, and it held**
+
+`23-project-agent-name-with-colon` — verdict **confirmed**. Verbatim:
+
+> OBSERVED: with both defs in the same directory, the harness exposed the bare-named control
+> (probe23-bare-SENT_0JLK8BPFUY) and did NOT expose the colon-named def under any name — the
+> colon in a project def's `name:` makes it undispatchable, so a plugin-style prefix cannot be
+> restored on a project-resident roster
+
+Two defs, same directory, same shape, same `model: haiku` pin, differing only in the colon. The
+bare control appeared in `init.agents`; the colon-named def appeared under **no** name — not
+renamed, not truncated — and the dispatch aimed at the name as written returned `NO_SUCH_AGENT`.
+The bare control is what makes the null result mean something: had neither loaded, the probe
+reports `inconclusive` rather than blaming the colon.
+
+**One nuance the evidence forced into the wording everywhere.** `stderr` carried no complaint
+about the name. What is measured is that the def is **not exposed, silently** — whether the
+loader parses and refuses it or never considers it is *not* distinguished. So every corrected
+site now says "not exposed", not "rejects". The reviewer's contingency ("if the colon is in fact
+accepted, say so plainly") does not arise: it is not accepted. **The bare-names ruling is not
+vindicated by this probe, only unblocked** — the probe says a prefixed name cannot work, not that
+bare names are the right design; that still rests on the non-harness grounds (plugin artifact,
+plugin retired) and remains the maintainer's call.
+
+The circularity is broken: `scripts/inline-map.sh` now cites harness-register row
+`cc-project-agent-name-colon-not-exposed`, which cites the probe, which measured it.
+
+**Second claim, same class, also probed rather than downgraded.** The reviewer offered "make it
+provisional, or probe it too". `24-project-command-namespacing` — verdict **confirmed**:
+
+> OBSERVED: the nested fixture was exposed as 'probens:nested24' and the flat one as plain
+> 'flat24' with no prefix — a project command's namespace comes from its directory
+
+The flat command is the discriminator (a harness that namespaced *every* project command would
+read identically without it). Inventory field is `slash_commands`. `inline-map.sh`'s grade is now
+earned rather than asserted, and the claim has a red-capable probe behind it instead of a
+sighting made while asking a different question.
+
+**Corrected sites (six named + two found):** `scripts/inline-map.sh` (both claims),
+`methodology/OPINIONATE_MAIN_AGENT.md` §delegation-map (and its inlined copy),
+`scripts/check-no-plugin-prefixed-agent-names.sh` (header rationale **and** its failure message —
+the message is what a future agent actually reads), the findings record's C12 note,
+`probes/21-…` (header + inline comment), `retired/README.md`. Two harness-register rows added.
+`tasks/66-…` is a dispatch brief I did not author and is left untouched; probe 23's own header
+quotes the wrong claim deliberately — that is its subject.
+
+### Must fix 2 — the settings merge: tested, and now guarded
+
+- **`scripts/test-inline-methodology-merge.sh`** (new, wired into `check-hooks.sh` + CI) drives
+  the **real** inliner through new `METHODOLOGY_DIR`/`CLAUDE_DIR` overrides against a consumer
+  fixture that already has a life of its own — its own `permissions`, its own `PreToolUse` hook,
+  a *stale* `SessionStart` entry, and a retired `enabledPlugins`. Asserts: fragment events land
+  verbatim, the stale entry is replaced not appended, both chunks survive, the consumer's own
+  hook event and non-hook keys survive, `enabledPlugins` is dropped, and re-running is
+  byte-identical (desired-state — a merge that accumulated would grow the file every reconcile).
+  **Honest framing:** this is characterization of previously-untested behaviour, not a red-first
+  fix — all twelve properties already held. The red-equivalent is the built-in negative control:
+  the same assertions re-run against a deliberately broken merge, which must fail three ways, or
+  the test is measuring nothing.
+- **`check-inlined-copies.sh` extended** to compare `.claude/settings.json`'s hooks back to the
+  fragment — **per event, not whole-file**, because a consumer's settings file is its own and
+  whole-file equality would be unkeepable in any real repo. Plus: settings must exist, parse
+  (the harness *silently ignores* a settings file that fails validation), and carry no
+  `enabledPlugins`. Six red-first fixtures in `test-check-inlined-copies.sh` — dropped chunk,
+  dropped event, edited arg, missing file, leftover plugin entry — and a negative control that a
+  project's **own** keys and **own** hook events are left alone. The reviewer's exact scenario (a
+  hand-edit dropping chunk 6 while the guard prints "all 46 match") now fails.
+
+### Also-dos
+
+- **Symlink fixture** added (the branch existed, untested; a symlink passes a byte comparison
+  while defeating the dogfood — §8-C11 rejected it explicitly).
+- **The false "checking one checks both"** in `check-hook-output-limits.sh` replaced with what is
+  actually true, *including the residual it does not close*: the copy's chunk-1 header carries
+  the stamped banner, so its delivered length differs from the template's by the placeholder/stamp
+  difference. Probe 21 is what measures the copy's real chunk sizes against the cap.
+- **The two sweep misses** fixed (`opinion-register.md` routed-docs heading →
+  `.claude/opinionate/docs/`; `agent-knowledge-wiki.md` → `.claude/agents/*.md` with the upstream
+  path in parens), then re-inlined. `main-agent-delivery.md:47`'s plugin-ships-the-hook paragraph
+  was left alone — the board assigns it to T-8.
+- **`.claude/README.md`** now states that `-dirty` is structurally constant here (copies are
+  generated from the working tree, so they always predate the commit containing them) and that
+  C8 staleness reads from the sha, never the suffix.
+- **The off-harness discriminator is unchanged** and its disclosure stands. No Grok payload shape
+  was invented.
