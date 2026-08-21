@@ -5,7 +5,8 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Positioning sweep for ruling 5 (drop dotfiles/per-user framing; people + organisations; project-first; harness roll-call) — [task 79](tasks/79-positioning-people-and-organisations.md)
+- Positioning sweep for ruling 5 (drop dotfiles/per-user framing; people + organisations; project-first; harness roll-call) — [task 79](tasks/79-positioning-people-and-organisations.md) — running
+- Register harness-neutrality: opinions only, mechanisms → goals/registers (owner finding: M2 names the hook) — [task 80](tasks/80-register-harness-neutrality.md) — after 79 (shared file)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
