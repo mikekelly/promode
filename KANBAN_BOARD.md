@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — landed `83f3c8f` (+ `check-playbook-citations.sh`), under review
-- T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — REWORK round 1 (`4dd3359`: "every row is derived" absolute retires drift detection on verbatim harness-free files) — rework in flight
+- T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — round 2 landed `c3d8de1` (`realised:` per entry; mixed manifests stated) — under review round 2
 - T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md) — round 2 landed `d46bc79` (derived rows exempt from manifest→map only; writer carries derived rows through) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
