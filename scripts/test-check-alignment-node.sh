@@ -471,6 +471,10 @@ root="$(make_fixture_repo install-summary-no-markers)"
 sed -i.bak '/HARNESS-SUMMARY:/d' "$root/INSTALL.md"
 expect_fail "the summary block carries no delimiting markers" "$root" "carries no <!-- HARNESS-SUMMARY:START -->"
 
+root="$(make_fixture_repo install-summary-alignment-separator)"
+sed -i.bak 's/^|---|---|---|$/|:---|:---|:---|/' "$root/INSTALL.md"
+expect_fail "an alignment-colon table separator in the summary block" "$root" "separator row this checker does not recognise"
+
 # --- 24. the real, shipped node in this repo must be green ---
 if "$CHECK" >/dev/null 2>&1; then
   printf 'ok    passed: real shipped docs/opinionate/ALIGNMENT.md\n'

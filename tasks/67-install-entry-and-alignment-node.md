@@ -524,3 +524,49 @@ reasoned rather than observed; nothing live-rendered, so every `install:` state 
 2026-08-21 probe record; INSTALL.md's §6 was read as a runbook, not executed against a foreign
 project; the working tree's task-70 files were deliberately not consulted beyond a read-only check
 of the banner stamps and the guard's exit status at HEAD.
+
+### Round 4 — 2026-08-21 — rework
+
+**Blocking — honesty note 2 no longer carries a number it cannot keep.** The note claimed "three
+different `-dirty` stamps" and that `upstream.sha` "records the newest of the three". It was wrong
+at `43355c7` (five stamps, and `683c541` was not newest) and wronger at HEAD (six) — and my own
+round-3 commit rewrote seven hashes in that file while leaving the sentence alone, which is the
+sharper finding: the note sat next to the data that falsified it. **The fix is not a new number.**
+It now says the copies carry *several distinct* mid-flight stamps, that every re-inline adds
+another, and that `upstream.sha` is **not guaranteed to be the newest** until a clean re-inline
+stamps the whole tree at one commit — with one sentence saying *why* the count is deliberately
+absent (it was wrong twice, each time because a re-inline landed after it was written). Kept: the
+banner↔pin equality is a playbook verify step, not this guard's. Added: what *is* checked — the
+manifest hashes always describe the copies on disk, whatever they are stamped with. Stable under
+any number of further re-inlines, because it asserts a direction rather than a count.
+
+The dated **log** entries still say "three" where they were written. That is deliberate: the log
+is an append-only record of what was true on a date (M3/K3), and back-dating it would falsify
+provenance. Only the standing honesty note had to be true *now*.
+
+**Non-blocking, both done.**
+
+- **Alignment-colon separator rows are rejected by what they are.** `|:---|` is legitimate markdown
+  but not the form this checker reads, and it used to reach the label branch as a harness named
+  `':---'` — a diagnostic that sends the reader hunting for a harness nobody wrote. It now names
+  the separator and says which form to use. Negative-controlled on the live tree, and fixture
+  added.
+- **CI installs ruby explicitly** and prints `ruby -v` plus the Psych version before the checks
+  run. The oracle FAILS rather than skips when ruby is absent, so its dependency must be
+  deterministic rather than inherited from whatever the runner image happens to ship — this closes
+  round 3's own not-verified line, which flagged exactly this as the round's new CI risk. The
+  workflow diff was re-checked for foreign hunks immediately before committing: mine only.
+- `audited_up_to` refreshed to `bfb5c78`.
+
+**Task 70's four commits (`83aaece`…`5555e71`) needed no manifest change.** Re-ran
+`--write-manifest`: it rewrote nothing, so the hashes committed at `43355c7` already described the
+re-inlined tree. The node is green at 82 claims.
+
+**Not verified / assumptions (round 4)** — the CI ruby step is **still unobserved**: no workflow run
+has executed it, so "ruby is installable on ubuntu-latest via apt" is reasoned, not measured (the
+`command -v` guard means a runner that already ships ruby skips the install either way). Nothing
+live-rendered, so every `install:` grade continues to rest on the 2026-08-21 probe record.
+`INSTALL.md` remains specified-not-exercised — no end-to-end run against a foreign project. Rev 8's
+three named `INSTALL.md` changes stay task 70's. Note 2's new wording was checked against the tree
+at this commit; it is designed to need no re-check, which is the property being claimed and the one
+thing a future re-inline could still disprove.

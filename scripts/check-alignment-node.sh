@@ -404,6 +404,14 @@ else
     [ "$in_summary" -eq 1 ] || continue
     case "$line" in '|'*) : ;; *) continue ;; esac
     case "$line" in *'| target |'*|*'|---'*) continue ;; esac
+    # A markdown alignment separator (`|:---|`, `|---:|`, `|:---:|`) is legitimate table syntax but
+    # is NOT the one form this checker recognises, and it reaches the label branch looking like a
+    # harness row named ':---'. Reject it saying what it is, not what it was mistaken for: a
+    # diagnostic that names the wrong thing sends the reader hunting for a harness they never wrote.
+    if [[ "$line" =~ ^\|[[:space:]:|-]+\|[[:space:]]*$ ]] && [[ "$line" == *-* ]]; then
+      flag "$INSTALL_FILE's summary block has a table separator row this checker does not recognise: '$line'. It reads the plain \`|---|---|---|\` form only; an alignment-colon separator must be rewritten to it so the block stays machine-read"
+      continue
+    fi
 
     hlabel="$(trim "$(printf '%s' "$line" | cut -d'|' -f2)")"
     key="$(printf '%s' "$hlabel" | tr '[:upper:] ' '[:lower:]-')"

@@ -26,6 +26,15 @@ jobs:
           fetch-depth: 0
       - name: Ensure jq
         run: command -v jq >/dev/null || sudo apt-get update && sudo apt-get install -y jq
+      # test-check-alignment-node.sh uses ruby's Psych as the YAML oracle that proves the alignment
+      # node's fence parses the way its spec says — and that test FAILS if ruby is absent rather
+      # than skipping, because a skipped oracle is not a passing one. Installing it explicitly
+      # makes the dependency deterministic instead of an assumption about what the runner image
+      # happens to ship.
+      - name: Ensure ruby (YAML oracle for the alignment-node test)
+        run: command -v ruby >/dev/null || sudo apt-get update && sudo apt-get install -y ruby
+      - name: Show ruby version
+        run: ruby -v && ruby -ryaml -e 'puts "Psych #{Psych::VERSION}"'
       - name: Check hook-delivery invariants
         run: ./scripts/check-hooks.sh
       # Unit-test the checkers themselves: a regression in checker LOGIC (a check that

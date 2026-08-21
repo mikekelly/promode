@@ -24,11 +24,15 @@ that install wrote, and where each delivery goal stands on each targeted harness
    is seeded by a user-gated act (architecture §6.1, T-0a) that has not happened; today's remote
    still carries the predecessor name. The load-bearing field is `upstream.sha`, which is a real
    commit in this history.
-2. **The inlined provenance banners do not all agree with `upstream.sha`.** The 46 copies carry
-   three different `-dirty` stamps from mid-flight re-inline runs during the T-9b cutover. The
-   banner↔pin equality is a *playbook verify step* (architecture §6.4's guard inventory), and the
-   Claude Code playbook that would run it is not written — so it is recorded here as a known gap
-   rather than checked. `upstream.sha` records the newest of the three.
+2. **The inlined provenance banners do not all agree with `upstream.sha`.** The copies carry
+   several distinct `-dirty` stamps from mid-flight re-inline runs, and every re-inline adds
+   another — so `upstream.sha` is **not guaranteed to be the newest of them** until a clean
+   re-inline stamps the whole tree at one commit. Deliberately stated without a count: this note
+   was wrong twice by carrying one, each time because a re-inline landed after it was written.
+   The banner↔pin equality is a *playbook verify step* (architecture §6.4's guard inventory) and
+   the Claude Code playbook that would run it is not written, so the disagreement is recorded here
+   as a known gap rather than checked. What *is* checked is the manifest: the hashes below always
+   describe the copies on disk, whatever they are stamped with.
 3. **The two axes are not one ladder, and today no row disagrees in the direction people
    expect.** `binding` is upstream's knowledge about the harness; `install` is this project's
    state. Until task 68 re-graded `GOALS.md` against the same 2026-08-21 record these rows'
@@ -53,7 +57,7 @@ upstream.ref: main
 upstream.tag: none
 upstream.sha: 683c54188583af89cc598692f6c2a8cb075469d5
 upstream.reconciled_at: 2026-08-21
-audited_up_to: 83aaecebe4fd14675306d78b721f57d28af055db
+audited_up_to: bfb5c789e566571e30ff3cc61333b230e49a0858
 targets: [claude-code]
 harness.claude-code.version_last_verified: 2.1.237
 goals:
