@@ -2,7 +2,7 @@
 # Guardrail: the opinion register is an explicit derivation DAG — every row stacks on something
 # earlier, and the Foundations block is what everything else stacks on.
 #
-# WHY: since task 81 (2026-08-22) every row of methodology/docs/opinion-register.md carries a
+# WHY: since task 81 (2026-08-21) every row of methodology/docs/opinion-register.md carries a
 # `derives-from` field — "what you would have to reject first to reject this row" — so the
 # register reads as one argument rather than ~150 rules that each justify themselves in isolation
 # (the register's own "The derivation hierarchy" paragraph). An argument rots the same way a

@@ -187,5 +187,5 @@ version in the same commit (see [cut-a-release.md](cut-a-release.md)).
 
 - `CLAUDE.md` — "Principles are deliberately duplicated …" (M2(b)) and "Placing anything new — decide
   its altitude first" (the rule M2(a) cites). *(The old citation here quoted "Principles live in two
-  places by design", wording `CLAUDE.md` no longer carries; corrected 2026-08-22.)*
+  places by design", wording `CLAUDE.md` no longer carries; corrected 2026-08-21.)*
 - Hub: [`RUNBOOKS.md`](../RUNBOOKS.md)

@@ -361,7 +361,7 @@ The audit §2's seed table did not do: every row carrying a decay-axis label tha
 **harness** or **model** change, accounted for. `market-pinned` rows are out of scope by
 construction — they decay against platforms, not harnesses, and carry no delivery mechanism.
 
-*2026-08-22 (task 80, register harness-neutrality — a dated note, the cells below are left as the
+*2026-08-21 (task 80, register harness-neutrality — a dated note, the cells below are left as the
 extraction recorded them):* the register's statements were generalised to opinions, mechanisms
 cited from the homes column. The `harness-pinned` label was **dropped** from O4, O6, O14, O43, T23
 and V6 — only their wording was pinned; the opinion stands on any harness and the goal (or, for the
@@ -398,7 +398,7 @@ K6, whose opinions exist *because of* a harness fact. Read an "axis" cell below 
 | M5 `no-voluntary-invocation` | — | decomposed *into* G6 (and G5) rather than ruled out — listed here only because it is an M-block row that is not itself a mechanism: it is the constraint the surfaces in G5/G6 must satisfy |
 | M7 `sections-are-headings` | — | a corpus formatting convention; nothing installs it |
 | `mk-*` rows | market-pinned | out of scope by construction: they decay against advertising platforms and answer engines, carry no delivery mechanism, and travel inside the marketing role prompts and routed docs |
-| F1–F10 (Foundations block) | — | *2026-08-22 (task 84):* premises the other rows derive from (`docs/decisions/2026-08-22-register-derivation-hierarchy.md`), not delivery mechanics of their own — a foundation is what a dependant row's justification stacks on, and its delivery already lands wherever that dependant lands. F2 `substrate-varies-and-decays` is the *reason* the harness-pinned/model-pinned labels exist, not itself a pinned row |
+| F1–F10 (Foundations block) | — | *2026-08-21 (task 84):* premises the other rows derive from (`docs/decisions/2026-08-21-register-derivation-hierarchy.md`), not delivery mechanics of their own — a foundation is what a dependant row's justification stacks on, and its delivery already lands wherever that dependant lands. F2 `substrate-varies-and-decays` is the *reason* the harness-pinned/model-pinned labels exist, not itself a pinned row |
 
 ### Delivery-surface rows that are not decay-labelled but land in a goal
 
@@ -479,7 +479,7 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    them; the trust half of G9; and the tails of G8, G12 and G13 — those three never were
    carrier-form questions, so no re-render will move them, while the command-execution gap is one
    a probe could close.
-4. **A mechanics row with no goal to point at: O7's reference inspector** (raised 2026-08-22, task
+4. **A mechanics row with no goal to point at: O7's reference inspector** (raised 2026-08-21, task
    80). O7 `transcript-recovery-via-inspector` is now stated harness-free (never read a transcript
    whole; inspect it through tooling that extracts only what the question needs), but its reference
    implementation — `methodology/scripts/inspect-agent.sh`, carried by the `agent-analyzer`

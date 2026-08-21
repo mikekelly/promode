@@ -16,7 +16,7 @@
 
 ## Outcome
 
-**Done 2026-08-22.** One reviewed sweep applying owner ruling 5 (board §Owner rulings item 5).
+**Done 2026-08-21.** One reviewed sweep applying owner ruling 5 (board §Owner rulings item 5).
 Guards green before and after (`scripts/check-hooks.sh`, both runs full-suite); root `CLAUDE.md`
 still 49 lines; `methodology/` edit re-inlined and the alignment manifest rewritten in the same
 commit.
@@ -52,7 +52,7 @@ commit.
 | # | Surface | Replaced text (gist) | Rules it carried | Where each survives |
 |---|---|---|---|---|
 | 1 | register **M0** (`methodology/docs/opinion-register.md:15`) | "how a person **tracks their opinions on methodology** and ensures those opinions are **applied across projects**" | (a) opinions are tracked and evolve; (b) they are applied across projects; (c) evolution drives the prompting/tools | (a)+(b) in M0's new clause — "**people and organisations** establish and maintain their opinions … the one register is **applied across every project they own**"; (c) verbatim ("its evolution driving the prompting/tools that carry it"); the old wording is **quoted** in M0's dated supersession note (M3), not deleted |
-| 2 | root `CLAUDE.md:5` (= `AGENTS.md`, symlink) | "the tracked, evolving record of one person's opinions on methodology, kept once and applied **across every project they own**" | (a) tracked + evolving; (b) kept once; (c) applied across every project | all three kept, widened: "the opinions a person **or an organisation** holds on how AI software development should work, kept once and built directly into **every project they own**", dated `(owner ruling 5, 2026-08-22: not a per-user preference set)` |
+| 2 | root `CLAUDE.md:5` (= `AGENTS.md`, symlink) | "the tracked, evolving record of one person's opinions on methodology, kept once and applied **across every project they own**" | (a) tracked + evolving; (b) kept once; (c) applied across every project | all three kept, widened: "the opinions a person **or an organisation** holds on how AI software development should work, kept once and built directly into **every project they own**", dated `(owner ruling 5, 2026-08-21: not a per-user preference set)` |
 | 3 | root `CLAUDE.md:10` | "**intended to be forked per user, then re-applied to every repo you own**" | fork-then-reapply lifecycle; methodology is taste; this repo is the mikekelly fork | lifecycle unchanged, who widened: "**forked by a person or an organisation, then re-applied to every repo they own**"; taste clause and mikekelly-fork provenance untouched |
 | 4 | `INSTALL.md:9-13` | "the tracked, evolving record of one person's opinions on methodology, kept once and applied across every project they own" | same three as #2, plus the M0 row citation and the structural-delivery sentence | rewritten to the M0 wording family; M0 citation kept (moved earlier in the sentence so the two parentheticals don't collide); structural-delivery sentence kept verbatim; gains the harness clause + the never-claim-past-the-grades rule |
 | 5 | `README.md:11` (the dotfiles paragraph) | "Think dotfiles, for how your agents work: one versioned, personal set of preferences you carry from machine to machine — here, from project to project. Forkable, inspectable, and nobody pretends their dotfiles are objectively correct." | (a) versioned; (b) travels across projects; (c) forkable + inspectable; (d) taste-not-truth ("nobody pretends…") | (a) "versioned and reviewed like the rest of it"; (b) recast per the ruling as *built into the repo* — the travel is the register's, not a person's, and the across-projects promise now sits in the goal sentence (`README:7`) and the Fork-it section; (c) "Forkable, inspectable" verbatim; (d) "nobody pretends these particular opinions are objectively correct — that is what the fork is for". The analogy itself is **retired**, recorded in the positioning node (§2 bullet note + the dated block) |
@@ -60,7 +60,7 @@ commit.
 | 7 | `README.md:~17` (harness-support lead) | "The other harnesses are **probed, not yet installable**" | the not-installable status | unchanged status, harnesses now named ("Codex and Grok Build"), plus the CLI-naming knit |
 | 8 | `README.md:138` (Fork it) | "This repository is the mikekelly fork; … Where your **taste** differs, fork it rather than fight it." | (a) forking is the adoption model; (b) methodology is mostly taste; (c) mikekelly-fork provenance; (d) install-as-is is a good default | all four kept verbatim or near-verbatim; one sentence added: "A fork belongs to whoever maintains it — one person, or an organisation setting a single standard across its repos and reviewing changes to it like any other code"; "your taste differs" → "your standards differ" |
 | 9 | `README.md:175` (honesty ledger) | "**The fork-per-user adoption model** is an assumption. One person maintains one fork." | (a) the adoption model is an assumption, not evidence; (b) nobody else has been observed doing it (self-assessment A3) | both kept and made honest about *what* is assumed: "**The fork-and-maintain adoption model** is an assumption — and the assumption is about *maintenance*, not headcount … nobody outside this repo has been observed paying it" |
-| 10 | positioning node §2 analogy bullet + §4 audience sentence | *(nothing deleted)* | the ratified reasoning for the analogy; the n=1 audience assumption | both bodies left intact; each gains a dated note (retired / re-stated) pointing at the new 2026-08-22 owner-refinement block |
+| 10 | positioning node §2 analogy bullet + §4 audience sentence | *(nothing deleted)* | the ratified reasoning for the analogy; the n=1 audience assumption | both bodies left intact; each gains a dated note (retired / re-stated) pointing at the new 2026-08-21 owner-refinement block |
 
 ### Residual grep — living surfaces, every survivor justified
 
@@ -81,7 +81,7 @@ AGENTS.md RUNBOOKS.md IDEAS.md goals playbooks runbooks methodology scripts docs
 
 No living surface calls opinionate a personal or per-user preference.
 
-### Round 2 — 2026-08-22 (REWORK `db5e4f4`, addressed)
+### Round 2 — 2026-08-21 (REWORK `db5e4f4`, addressed)
 
 **Verdict acted on:** the widened *who* was inconsistent. Two survivors used a bare "a person"
 that round 1's grep pattern could not see (it had no `a person\b` term), and one of them —
@@ -131,14 +131,14 @@ who-framing inconsistency is the register preamble, owned by task 80.
   for that path was rewritten by `check-alignment-node.sh --write-manifest`. Both ride the same
   commit as the `methodology/` edit.
 
-### Code-reviewer round 1 — 2026-08-22 — **REWORK**
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
 
 Reviewed `cfb3d41` from a clean detached worktree. Spec and standards axes kept separate (R1);
 narration weighted zero, every claim re-derived from the diff (R3).
 
 **What holds up (re-derived, not taken on trust).**
 
-- **Ruling verbatim, byte-compared.** The positioning node's 2026-08-22 quotation is byte-identical
+- **Ruling verbatim, byte-compared.** The positioning node's 2026-08-21 quotation is byte-identical
   to `KANBAN_BOARD.md` §Owner rulings item 5 (python string compare, not eyeball). M3 satisfied.
 - **Positioning node body untouched.** Exactly three hunks: the new dated block, an appended
   parenthetical on §2's analogy bullet, an inserted parenthetical in §4. No ratified sentence
@@ -229,7 +229,7 @@ Rendered README/INSTALL appearance not viewed. `goals/GOALS.md`'s harness vocabu
 records behind the grades were read only where the label-derivation claim required it. Task 80's
 in-flight working-tree changes were out of scope and not examined.
 
-### Code-reviewer round 2 — 2026-08-22 — **APPROVED**
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
 
 Reviewed `70068b3` from a clean detached worktree (working tree clean, so task 80's uncommitted
 register edits were **not** in play — the author's own caveat on the round-2 guard run is closed by

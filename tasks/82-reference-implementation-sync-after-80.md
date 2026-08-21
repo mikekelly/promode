@@ -15,7 +15,7 @@
 
 ## Outcome
 
-**Done 2026-08-22.** M2(a) landed in every derived M2 home; the register's inventory blocks gained one dated
+**Done 2026-08-21.** M2(a) landed in every derived M2 home; the register's inventory blocks gained one dated
 reference-implementation-naming convention. No register row *statement* changed.
 
 ### Home list derived for M2 (and how)
@@ -65,7 +65,7 @@ chunk 1 cannot absorb it — that needs a new CHUNK at a section boundary regist
 
 ### Components convention chosen — one dated note at the block head
 
-Chosen: a single dated note (2026-08-22) at the head of §Components, scoped explicitly to **three** inventory blocks —
+Chosen: a single dated note (2026-08-21) at the head of §Components, scoped explicitly to **three** inventory blocks —
 the Home keys legend, Components, and Documented calibrations — with one-line back-pointers added at the other two so
 a reader landing there finds it. Rejected: re-wording each of the ~14 inventoried lines with "realised on Claude Code
 as …". Why:
