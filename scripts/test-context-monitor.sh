@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fixture tests for plugins/opinionate/hooks/context-monitor.sh (the production
+# Fixture tests for methodology/hooks/context-monitor.sh (the production
 # main-agent context-pressure advisory Stop hook).
 #
 # Testable here (and only here): the PURE logic — occupancy %, band boundaries,
@@ -21,7 +21,7 @@
 # calibrated to the code. Self-contained temp fixtures. Run directly.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT="$DIR/../plugins/opinionate/hooks/context-monitor.sh"
+SCRIPT="$DIR/../methodology/hooks/context-monitor.sh"
 
 fail=0
 pass=0

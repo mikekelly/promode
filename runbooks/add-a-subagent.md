@@ -8,7 +8,7 @@ either unjustified, undiscoverable, or undelegated.
 
 **Start from the opinion, not the file.** A subagent is itself an opinion — the claim that this
 need is real and earns a dedicated component — so it needs an `AG-` row in the
-[opinion register](../plugins/opinionate/docs/opinion-register.md) §Components saying why it exists
+[opinion register](../methodology/docs/opinion-register.md) §Components saying why it exists
 and how it coordinates, exactly as every clause in a def must serve a register item (root
 `CLAUDE.md`). Without the row the component is dead weight a fork can't evaluate when it modifies
 the opinions and re-applies them (M0). Add the row first: it is the thing being decided; the files
@@ -23,14 +23,14 @@ the main agent delegates from it. The
 
 ## Checklist (touch all of these)
 
-1. **Opinion register — an `AG-` row** — `plugins/opinionate/docs/opinion-register.md` §Components →
+1. **Opinion register — an `AG-` row** — `methodology/docs/opinion-register.md` §Components →
    Agents. Two columns: *why it exists* (the need it claims is real, citing the register items it
    serves) and *coordination* (who dispatches it, what it returns, where it escalates). Cite, never
    duplicate — the brief's §delegation-map stays canonical for routing, the def for mechanics. Do
    this **first**: if you cannot write the why-column without restating the def, the component
    probably has not earned its existence, and that is the cheapest moment to find out.
 
-2. **Create the definition** — `plugins/opinionate/agents/<name>.md`.
+2. **Create the definition** — `methodology/agents/<name>.md`.
    - YAML frontmatter: `name`, `description`, `model` (e.g. `sonnet` for routine work; `inherit` for hard/judgement-heavy work — never name the top-tier model, it goes stale), and `effort`
      (`low|medium|high|xhigh|max` or an integer; omit for Haiku models, which have no effort control).
    - **`effort` MUST be pinned here, in the frontmatter — it is the *only* lever that works.** The
@@ -47,16 +47,16 @@ the main agent delegates from it. The
      silently diverges is drift the check exists to catch.
    - Body carries the agent's own methodology (it gets nothing from `CLAUDE.md`'s methodology — see
      the existing agents for the section shape: §reporting, §your-role, principles, etc.).
-   - Match an existing sibling in `plugins/opinionate/agents/` for structure.
+   - Match an existing sibling in `methodology/agents/` for structure.
 
-3. **Brief — §delegation-map** — `plugins/opinionate/OPINIONATE_MAIN_AGENT.md`.
+3. **Brief — §delegation-map** — `methodology/OPINIONATE_MAIN_AGENT.md`.
    - Add a routing line under §delegation-map. This is the load-bearing one — it is how the main
      agent learns to delegate to the agent. Without it the agent is defined but never dispatched.
      (The brief carries no agent *table*; routing is the map. The descriptive mirrors live in
      `CLAUDE.md` — the agents bullet list — and `README.md`'s table, below.)
    - If you change the brief, re-run `./scripts/check-hooks.sh` (the added text must keep each chunk
      under the 10k cap; add/move a `<!-- CHUNK -->` marker if a chunk goes red, and register the new
-     chunk count in `hooks.json`). See [verify-hook-delivery.md](verify-hook-delivery.md).
+     chunk count in `settings.hooks.json`). See [verify-hook-delivery.md](verify-hook-delivery.md).
 
 4. **`README.md` agent table** — the human-facing doc.
    - Add a row to the `| Agent | Job |` table, plain register, no `opinionate:` prefix (README omits it).
@@ -71,5 +71,5 @@ the main agent delegates from it. The
 
 ## See also
 
-- Existing agents: `plugins/opinionate/agents/`
+- Existing agents: `methodology/agents/`
 - Hub: [`RUNBOOKS.md`](../RUNBOOKS.md)

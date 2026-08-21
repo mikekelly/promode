@@ -16,4 +16,35 @@
 
 ## Outcome
 
-(filled by the agent on completion)
+**Done.** `git mv plugins/opinionate methodology` executed; all plugin packaging deleted; `hooks.json` → `hooks/settings.hooks.json` (a template fragment, `${CLAUDE_PLUGIN_ROOT}` args replaced with native `.claude/opinionate/...` paths, non-schema `description` key dropped); every living `${CLAUDE_PLUGIN_ROOT}` in agent defs/docs replaced with `.claude/opinionate/...`; every living `plugins/opinionate` reference retargeted to `methodology`; all seven guards + `check-hooks.sh` (16 sibling checks) green; `check-shared-principle-checksums.sh` confirms the SE/ME body and other checksum families stayed byte-identical after the path edits. Committed with explicit pathspecs (no `git add -A`).
+
+**Discrepancy from the brief, resolved and recorded:** rev 7's text claims "no root `marketplace.json` exists". False — `.claude-plugin/marketplace.json` *did* exist at the repo root and was deleted as packaging (git `rm`), same as `methodology/.claude-plugin/plugin.json`. `docs/design/2026-08-20-multiharness-architecture.md` is a dated record (untouched per kept-rule) so it still asserts the file's absence; flagging here rather than silently "fixing" a ratified spec.
+
+**O16 inventory — every retired guard/file → surviving home or dated retirement note:**
+
+| retired item | fate |
+|---|---|
+| `.claude-plugin/marketplace.json` (root) | deleted — no packaging on any harness |
+| `methodology/.claude-plugin/plugin.json` | deleted — no packaging on any harness |
+| `methodology/hooks/hooks.json` | renamed to `methodology/hooks/settings.hooks.json` (template fragment, content reshaped) |
+| `scripts/bump-version.sh` | deleted — no manifest field to bump; `runbooks/cut-a-release.md` rewritten to tag-based (`git tag -a vX.Y.Z`) versioning, `RUNBOOKS.md` index entry updated to match |
+| `scripts/check-version-in-context.sh`'s plugin.json-version check | narrowed to a template-side "source: banner placeholder exists" check (no manifest to compare against); the real SHA-matches-node check is a T-4b playbook verify-step, named in the script's own header |
+| `methodology/hooks/opinionate-main-context.sh`'s plugin.json version read | replaced with an honest `source: unstamped (template — not yet inlined; see T-4b/T-9b)` placeholder banner — never a fabricated version |
+| `scripts/check-component-frontmatter.sh`'s skills-dir leg (`SKILLS_DIR`) | retired — no `methodology/skills/` has existed since the skills-elimination migration (M5); `scripts/test-check-component-frontmatter.sh` rewritten in step (skills fixtures/cases removed, 2-arg `run_check`/`expect_*` signatures) |
+| `scripts/check-json-valid.sh`'s `plugin.json`/`marketplace.json` manifest entries | removed — only `methodology/hooks/settings.hooks.json` remains to validate |
+| `scripts/probes/claude-code/probes/20-shipped-plugin-marketplace-load.sh` | retired to `scripts/probes/claude-code/retired/20-shipped-plugin-marketplace-load.sh.retired` (kept, dated, out of `run.sh`'s `*.sh` glob) — retirement rationale + successor path (T-9b's live-render check, later T-4b's verify-step) recorded in the new `scripts/probes/claude-code/retired/README.md` |
+| `runbooks/verify-hook-delivery.md`'s "Live probe" (`--plugin-dir`) section | replaced with a "Live-load lane — RETIRED" section, dated, naming the successor (T-9b exit check, T-4b verify-step) |
+| `methodology/docs/managing-promode-retirement.md` | dated record — banner-only supersession note added at top (owner ruling 3 / rev 7 §6.4), body text kept verbatim per kept-rule |
+| `.claude/settings.json`'s stale `enabledPlugins: {"opinionate@opinionate": true}` entry | left in place, NOT half-fixed — new `.claude/README.md` records why (nothing left for it to resolve against) and names T-9b as the task that removes it as part of a real cutover |
+| README.md's plugin-install instructions (`/plugin marketplace add`/`/plugin install`) | replaced — "no working install for consumer projects" stated honestly, pointing at T-9b/T-4b; harness-support table row and two other stale "plugin" mentions (line ~43, ~165 pre-edit) corrected |
+| `methodology/agents/auditor.md`'s "still deliver via the plugin's own SessionStart hook" claim | corrected — plugin form is fully gone (T-9a), this repo runs `methodology/hooks/` directly pending T-9b |
+
+**Not retired (checked, correctly left as-is):** `scripts/probes/claude-code/probes/11-*`, `12-*`, `19-*.sh` and `lib/cc.sh` — these build their own synthetic plugin fixtures to test the Claude Code *harness's* generic plugin mechanism (still real, unrelated to opinionate's own packaging), not this repo's shipped plugin; `harness-register.md` rows `cc-plugin-root-expands-in-agent-def`/`cc-plugin-commands-args-and-root` — already carry task-62 currency notes ("no longer load-bearing for opinionate"), correctly left untouched; `methodology/docs/opinion-register.md` line 388 — a historical citation of probe P5's finding, left untouched; `docs/decisions/2026-07-skills-elimination.md` — dated record, untouched.
+
+**Self-caught error:** the first blanket `plugins/opinionate` → `methodology` sed corrupted `KANBAN_BOARD.md`'s "T-9a relayout (`plugins/opinionate/` → `methodology/`...)" line into a no-op "methodology → methodology" — caught by a post-sed grep sweep for `X → X` self-references and fixed by hand (with a "— LANDED" note). Ran the same sweep across every bulk-sed'd file; no other instance found.
+
+**Verified:** full `scripts/check-hooks.sh` (16 sibling checks incl. all probe-lib self-tests) green; `check-shared-principle-checksums.sh` green (checksum families intact); the four hook-delivery guards + `check-version-in-context.sh` individually green; grep-clean of `plugins/opinionate`, `CLAUDE_PLUGIN_ROOT`, `.claude-plugin`, `marketplace` on living surfaces (kept-list: `tasks/`, `DONE.md`, `docs/decisions/`, `docs/design/`, `docs/audits/`, `docs/research/`, `findings/`, plus the deliberately-preserved-with-banner `managing-promode-retirement.md`). Committed across the diff with explicit pathspecs in three `git add` batches (no `-A`/`.`).
+
+**Not verified / assumptions:** did not spin up a live Claude Code session to confirm `settings.hooks.json` actually registers hooks once inlined (that's T-9b's job — this repo still runs `methodology/hooks/` directly, unchanged mechanism, confirmed only via the simulated guard scripts); did not verify the root `marketplace.json` discrepancy against any earlier commit history beyond confirming the file existed and was tracked; assumed (per the brief) that no external consumer depends on the retired `/plugin marketplace add mikekelly/opinionate` flow — the README now says so but no attempt was made to check for real installs elsewhere.
+
+No background processes left running.

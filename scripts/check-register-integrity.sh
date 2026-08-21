@@ -32,8 +32,8 @@
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${REPO_ROOT:-$(cd "$DIR/.." && pwd)}"
-HARNESS_REGISTER="${HARNESS_REGISTER:-$REPO_ROOT/plugins/opinionate/docs/harness-register.md}"
-MODEL_REGISTER="${MODEL_REGISTER:-$REPO_ROOT/plugins/opinionate/docs/model-register.md}"
+HARNESS_REGISTER="${HARNESS_REGISTER:-$REPO_ROOT/methodology/docs/harness-register.md}"
+MODEL_REGISTER="${MODEL_REGISTER:-$REPO_ROOT/methodology/docs/model-register.md}"
 
 VERDICT_VOCAB="confirmed diverged inconclusive manual-only provisional"
 CLASS_VOCAB="mechanism performance docs-read calibration"

@@ -56,7 +56,7 @@
 # defaults to the plugin's agents dir. Exit 1 on any drift.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-AGENTS_DIR="${AGENTS_DIR:-$REPO/plugins/opinionate/agents}"
+AGENTS_DIR="${AGENTS_DIR:-$REPO/methodology/agents}"
 
 fail=0
 

@@ -36,7 +36,7 @@ record.
    precisely so the inventory does not quietly shrink to whatever was easy to automate.
 4. **Update the harness/model register rows the currency lane covers.** A re-probe that
    *re-confirms* an existing claim is the currency lane (architecture spec §2a) — mechanical,
-   no ratification needed: find the row in `plugins/opinionate/docs/harness-register.md` (or
+   no ratification needed: find the row in `methodology/docs/harness-register.md` (or
    `model-register.md`) by its slug, point its citation at the new findings file, and update
    only `verified-as-of` + `verdict` — the slug and claim text must stay byte-unchanged, or it's
    the semantic lane instead (a wording change or a verdict flip like `confirmed`→`diverged`

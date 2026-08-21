@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Is `Stop` main-agent-only, with subagents firing `SubagentStop` instead?
 #
-# O43 fact (a). The context-pressure advisory (plugins/opinionate/hooks/context-monitor.sh) is
+# O43 fact (a). The context-pressure advisory (methodology/hooks/context-monitor.sh) is
 # registered on `Stop` alone and does no agent gating of its own — its main-agent-only
 # behaviour is *structural*, inherited entirely from this harness fact. If `Stop` ever began
 # firing inside subagents, every subagent would start receiving context-occupancy advisories

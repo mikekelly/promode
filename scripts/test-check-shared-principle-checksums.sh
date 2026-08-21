@@ -32,7 +32,7 @@ set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$DIR/.." && pwd)"
 CHECK="$DIR/check-shared-principle-checksums.sh"
-SRC="$REPO/plugins/opinionate/agents"
+SRC="$REPO/methodology/agents"
 
 fail=0
 tmproot="$(mktemp -d)"

@@ -8,8 +8,8 @@
 # blind spot. Requires jq. Exit 1 on violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/plugins/opinionate"
-HOOKS="$PLUGIN_ROOT/hooks/hooks.json"
+PLUGIN_ROOT="$REPO/methodology"
+HOOKS="$PLUGIN_ROOT/hooks/settings.hooks.json"
 BRIEF="$PLUGIN_ROOT/OPINIONATE_MAIN_AGENT.md"
 fail=0
 

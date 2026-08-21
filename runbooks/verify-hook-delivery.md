@@ -1,7 +1,7 @@
 # Runbook: Verify hook delivery (10k cap + isolation + chunk registration)
 
 What this is: how to confirm the main-agent brief still ships correctly after editing the brief
-(`plugins/opinionate/OPINIONATE_MAIN_AGENT.md`) or the hooks (`plugins/opinionate/hooks/`). This runbook
+(`methodology/OPINIONATE_MAIN_AGENT.md`) or the hooks (`methodology/hooks/`). This runbook
 defers to a script — the script *is* the check.
 
 ## The one command
@@ -30,44 +30,33 @@ violation):
    check still asserts that: it is belt-and-braces against a regression of undocumented behaviour,
    so read a green here as "the second layer holds", not as the proof of isolation.
 3. **Chunk registration** — [`scripts/check-hook-chunk-registration.sh`](../scripts/check-hook-chunk-registration.sh):
-   every `<!-- CHUNK -->`-delimited part is registered in `hooks.json` (chunks `1..N`, where
-   N = number of markers + 1, in each matcher). Miss one and the tail is silently dropped while the
-   size check still passes — so this check exists to catch that gap.
+   every `<!-- CHUNK -->`-delimited part is registered in `settings.hooks.json` (chunks `1..N`,
+   where N = number of markers + 1, in each matcher). Miss one and the tail is silently dropped
+   while the size check still passes — so this check exists to catch that gap.
 
 ## When to run it
 
-- After any edit to the brief or to anything under `plugins/opinionate/hooks/`.
+- After any edit to the brief or to anything under `methodology/hooks/`.
 - As the verify step in [cut-a-release.md](cut-a-release.md), [add-a-subagent.md](add-a-subagent.md),
   and [sync-a-shared-principle.md](sync-a-shared-principle.md) when those touch the brief.
 
-## Live probe (when the script isn't enough)
+## Live-load lane — RETIRED (T-9a, 2026-08-20, rev 7 §6.4)
 
-The script *simulates* delivery by running the hook the way Claude Code would; after a structural
-change (chunk count, `hooks.json` matchers, plugin layout) also confirm delivery in a **real
-session**. Mechanics pinned live on Claude Code 2.1.201 (2026-07-07, skills-migration checkpoint):
+This section used to drive a real session against the shipped plugin via `--plugin-dir` /
+`plugin@marketplace` (probe 20's manual twin) to confirm delivery beyond what the script
+simulates. Rev 7's owner ruling removed all plugin packaging — there is no `.claude-plugin/`,
+no marketplace pairing, and no `--plugin-dir` target any more, so this lane retires *as a lane*
+(record kept here, dated, per M3 — not silently deleted). The scripted probe it mirrored,
+`scripts/probes/claude-code/probes/20-shipped-plugin-marketplace-load.sh`, retires alongside it
+for the same reason (see the probe's own retirement note).
 
-```bash
-cd "$(mktemp -d)" && git init -q .   # scratch project, not this repo
-claude --plugin-dir /path/to/opinionate/plugins/opinionate \
-  -p 'How many opinionate brief parts arrived in your context? List their opening section headings.' \
-  --output-format json | jq '.[-1].result'
-```
-
-- **`--plugin-dir` takes the plugin directory itself** (`…/plugins/opinionate` — the dir containing
-  `.claude-plugin/`), not the repo root or a marketplace dir. The plugin loads as `opinionate@inline`;
-  the **init event's `plugins` array naming it is the deterministic loaded-check** — assert on that
-  before trusting anything downstream.
-- **`-p --output-format json` returns an ARRAY of events**, not a single object — extract the
-  model's reply with `jq '.[-1].result'` (the last event carries the result).
-- **The hook's `systemMessage` is invisible in headless output** — it renders in interactive
-  sessions only. Headless probing verifies the *model-facing* side (`additionalContext` reaching the
-  model — ask the model what arrived, as above); checking the user-facing banner requires an
-  interactive session.
-- Subagent isolation can be probed in the same session: spawn a trivial subagent and ask whether it
-  received the brief (it must not). The scripted version is
-  [`scripts/probes/claude-code/probes/04-sessionstart-subagent-gating.sh`](../scripts/probes/claude-code/probes/04-sessionstart-subagent-gating.sh),
-  which measures which hook events a subagent session actually fires — run it on a harness upgrade
-  (see [re-probe-the-harness.md](re-probe-the-harness.md)).
+The underlying need — confirm delivery in a **real session**, not just the script's simulation —
+does not go away; it moves. T-9b (this repo's own cutover into `.claude/`) is where a real
+project-resident copy first exists to probe, and the live-render assertion (brief chunks
+delivered, roster exposed, from the project-resident form) becomes T-9b's own exit check and,
+later, the Claude Code playbook's (T-4b) primary verify-step. Until T-9b lands, this runbook's
+live-session confirmation is `blocked-provisional` (§7 vocabulary) — the scripted check above is
+the only delivery evidence this repo has.
 
 ## See also
 

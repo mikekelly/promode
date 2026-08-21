@@ -2,7 +2,7 @@
 # Does an `@`-imported file's CONTENT reach a subagent, or only the importing CLAUDE.md?
 #
 # opinionate's opinion register is delivered to every agent in this repo by a single
-# `@plugins/opinionate/docs/opinion-register.md` line in the root CLAUDE.md. If the import
+# `@methodology/docs/opinion-register.md` line in the root CLAUDE.md. If the import
 # were main-agent-only, every subagent would be reasoning without the shared vocabulary its
 # definition assumes, and nothing in the repo would notice — the checked-in guard
 # (scripts/check-claude-md-imports.sh) only proves the TARGET exists, never that it lands.

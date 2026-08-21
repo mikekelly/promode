@@ -2,7 +2,7 @@
 # Does SessionStart fire for a SUBAGENT, and if so does its stdin carry `agent_id`?
 #
 # This is the single most load-bearing harness fact in the opinionate corpus. The whole
-# main-agent-brief design (root CLAUDE.md; plugins/opinionate/hooks/opinionate-main-context.sh)
+# main-agent-brief design (root CLAUDE.md; methodology/hooks/opinionate-main-context.sh)
 # rests on it: the brief is injected at SessionStart and withheld "whenever stdin carries an
 # agent_id", so that "delegate everything, never do the work yourself" never reaches the
 # subagents that exist to do the work. scripts/check-hook-agent-gating.sh proves the HOOK

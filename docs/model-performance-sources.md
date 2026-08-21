@@ -1,6 +1,6 @@
 # Model performance & cost-performance sources
 
-**Dated: 2026-08-20.** A knowledge-graph node (conventions: [agent-knowledge-wiki.md](../plugins/opinionate/docs/agent-knowledge-wiki.md)). This is the curated **source list** this project orients on when choosing models for agent roster rungs (O13's model+effort ladder, O44's frontier-lift, O45's per-def pinning). It is a list of *where to look*, with the rationale for each choice — **not** a register of performance facts, and not a design for one.
+**Dated: 2026-08-20.** A knowledge-graph node (conventions: [agent-knowledge-wiki.md](../methodology/docs/agent-knowledge-wiki.md)). This is the curated **source list** this project orients on when choosing models for agent roster rungs (O13's model+effort ladder, O44's frontier-lift, O45's per-def pinning). It is a list of *where to look*, with the rationale for each choice — **not** a register of performance facts, and not a design for one.
 
 ## The provenance rule this doc serves
 

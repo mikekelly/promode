@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
-# The main agent must be able to answer "what opinionate version is running": chunk 1's
+# T-9a (rev 7, §6.4): retired IN THIS FORM — there is no plugin.json any more, so this can no
+# longer check the banner against a manifest version. Narrowed to a TEMPLATE-side check: the
+# main agent must be able to answer "what opinionate revision is running", so chunk 1's
 # additionalContext (model-visible — unlike systemMessage, which only the user sees) must
-# carry "Opinionate v<version>" matching plugin.json. Guards against the banner regressing to
-# user-visible-only, or drifting from the real version.
+# carry a "source:" banner placeholder. The real check — that an INLINED copy's stamped
+# banner SHA equals the alignment node's upstream.sha — is a CC playbook verify-step (T-4b),
+# not scriptable here: this template has no consumer copy yet to compare against.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN="$(cd "$DIR/../plugins/opinionate" && pwd)"
-
-ver=$(jq -r '.version // empty' "$PLUGIN/.claude-plugin/plugin.json")
-if [ -z "$ver" ]; then
-  echo "✗ no version in plugin.json"
-  exit 1
-fi
+METHODOLOGY="$(cd "$DIR/../methodology" && pwd)"
 
 ctx=$(printf '{"source":"startup"}' \
-  | bash "$PLUGIN/hooks/opinionate-main-context.sh" "$PLUGIN/OPINIONATE_MAIN_AGENT.md" 1 \
+  | bash "$METHODOLOGY/hooks/opinionate-main-context.sh" "$METHODOLOGY/OPINIONATE_MAIN_AGENT.md" 1 \
   | jq -r '.hookSpecificOutput.additionalContext // empty')
 
-if printf '%s' "$ctx" | grep -qF "Opinionate v$ver"; then
-  echo "ok    chunk 1 additionalContext carries \"Opinionate v$ver\""
+if printf '%s' "$ctx" | grep -qF "source:"; then
+  echo "ok    chunk 1 additionalContext carries a \"source:\" banner placeholder"
   echo
-  echo "✓ version banner is model-visible and matches plugin.json"
+  echo "✓ version/source banner is model-visible (template placeholder — real stamp is a T-4b playbook verify-step)"
 else
-  echo "✗ chunk 1 additionalContext does not contain \"Opinionate v$ver\" (model can't answer its opinionate version)"
+  echo "✗ chunk 1 additionalContext carries no \"source:\" banner (model can't answer its opinionate revision)"
   exit 1
 fi

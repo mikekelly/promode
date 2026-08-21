@@ -4,7 +4,7 @@
 # in tasks/10-opinion-register.md): a missing import target drops SILENTLY (exit 0, no
 # warning), and a target outside the project dir — even an existing file, ~/ included —
 # silently fails to resolve. Without this check the opinion register import
-# (plugins/opinionate/docs/opinion-register.md) could vanish from every agent's context with no signal;
+# (methodology/docs/opinion-register.md) could vanish from every agent's context with no signal;
 # this check is what makes the @-imported register a real guarantee.
 #
 # Re-verified and REFINED on Claude Code 2.1.237 (2026-08-20, probes 03 + 17 in

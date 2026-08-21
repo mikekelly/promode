@@ -5,15 +5,15 @@ This is the runbook hub for the opinionate repo — the single node, reachable i
 crystallises a recurring how-to that previously lived only in commit history or heads, so a future
 agent reaches it from the knowledge-graph root instead of rediscovering it. Where a procedure can be
 automated, the runbook defers to a script and links to it (per the agent-knowledge conventions in
-`plugins/opinionate/docs/agent-knowledge-wiki.md`).
+`methodology/docs/agent-knowledge-wiki.md`).
 
 Each runbook is a separate file under [`runbooks/`](runbooks/) — kept apart so each stays
 cold-readable and states one idea in one home.
 
 ## Index
 
-- [Cut a release / bump the version](runbooks/cut-a-release.md) — where the version lives, and the
-  bump → commit → push flow. Defers to [`scripts/bump-version.sh`](scripts/bump-version.sh).
+- [Cut a release / bump the version](runbooks/cut-a-release.md) — the opinion corpus is versioned
+  by an annotated git tag (no manifest field — no plugin.json any more, T-9a); the tag → push flow.
 - [Add a new subagent](runbooks/add-a-subagent.md) — the complete checklist of files to touch (the
   new `agents/<name>.md`, the brief's §delegation-map, the `CLAUDE.md` agents bullet list, the `README.md` table).
 - [Sync a shared principle across its homes](runbooks/sync-a-shared-principle.md) — keeping the

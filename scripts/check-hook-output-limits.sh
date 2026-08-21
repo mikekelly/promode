@@ -17,19 +17,23 @@
 set -uo pipefail
 CAP=10000
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/plugins/opinionate"
-HOOKS="$PLUGIN_ROOT/hooks/hooks.json"
+METHODOLOGY="$REPO/methodology"
+HOOKS="$METHODOLOGY/hooks/settings.hooks.json"
 STDIN='{"source":"startup","hook_event_name":"SessionStart"}'   # main agent (no agent_id)
 fail=0; checked=0
 
-[ -f "$HOOKS" ] || { echo "no hooks.json — nothing to check ($HOOKS)"; exit 0; }
+[ -f "$HOOKS" ] || { echo "no settings.hooks.json — nothing to check ($HOOKS)"; exit 0; }
 
 while IFS=$'\t' read -r event command argsjson; do
-  cmd="${command//\$\{CLAUDE_PLUGIN_ROOT\}/$PLUGIN_ROOT}"
+  # Template args carry the consumer-facing ".claude/opinionate/..." path (T-9a, §6.4 — no
+  # more ${CLAUDE_PLUGIN_ROOT} rewrite). To exercise the template ITSELF (this checkout has no
+  # inlined .claude/opinionate/ copy yet — that's T-9b), swap that consumer prefix for this
+  # tree's real methodology/ location, checking the template's own property rather than a copy.
+  cmd="${command}"
   args=()
-  while IFS= read -r a; do args+=("${a//\$\{CLAUDE_PLUGIN_ROOT\}/$PLUGIN_ROOT}"); done \
+  while IFS= read -r a; do args+=("${a/#.claude\/opinionate/$METHODOLOGY}"); done \
     < <(printf '%s' "$argsjson" | jq -r '.[]?')
-  out="$(printf '%s' "$STDIN" | CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" "$cmd" "${args[@]}" 2>/dev/null)"
+  out="$(printf '%s' "$STDIN" | "$cmd" "${args[@]}" 2>/dev/null)"
   checked=$((checked + 1))
   is_brief=0
   printf '%s' "$argsjson" | grep -q 'OPINIONATE_MAIN_AGENT.md' && is_brief=1

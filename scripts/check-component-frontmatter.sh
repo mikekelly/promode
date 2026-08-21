@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
-# Guardrail: every plugin component's frontmatter must be valid, because the harness
+# Guardrail: every template component's frontmatter must be valid, because the harness
 # discovers agents and commands purely from that frontmatter (`name`/`description` feed the
 # delegation listing and the command listing; `model` pins an agent's tier). Malformed
 # frontmatter = a silently-broken component (it just never routes). Nothing else parses
 # these files, so this is the only automated guard on them.
 #
+# T-9a (rev 7, §6.4): reframed as "template frontmatter", not "plugin component" — no plugin
+# any more, these are inlining templates the CC playbook copies into a consumer's `.claude/`.
+# The skills leg RETIRES here (M5: opinionate ships no skills, and no `methodology/skills/`
+# dir has existed since the skills-elimination migration) — covers narrows to agents/commands.
+#
 # Covers (each dir validated when present):
-#   - plugins/opinionate/agents/*.md    — REQUIRED to exist and be non-empty (the plugin ships agents)
-#   - plugins/opinionate/commands/*.md  — optional dir (added by the skills-elimination migration)
-#   - plugins/opinionate/skills/*/SKILL.md — legacy dir, validated while it still exists;
-#     its ABSENCE is fine (the migration deletes it), so the check works on both pre- and
-#     post-migration trees (CI runs it on the merged result).
+#   - methodology/agents/*.md    — REQUIRED to exist and be non-empty (the corpus ships agents)
+#   - methodology/commands/*.md  — optional dir (added by the skills-elimination migration)
 #
 # HIGH-VALUE invariants only (deliberately NOT brittle):
 #   1. A frontmatter block exists, properly delimited: opening `---` on line 1, a closing `---`.
 #   2. It parses as valid (flat) YAML.
-#   3. Non-empty `description`; non-empty `name` for agents/skills (commands take their name
+#   3. Non-empty `description`; non-empty `name` for agents (commands take their name
 #      from the filename, so `name` is only checked there when present).
-#   4. `name` equals the filename (agents/commands) or directory name (skills) — a mismatch
+#   4. `name` equals the filename (agents/commands) — a mismatch
 #      makes routing references point at nothing.
 #   5. Agents only: `model` is validated only where pinned — if the key is present its value
 #      must be non-empty (an empty pin silently falls back to the default tier). Value is NOT
@@ -38,9 +40,8 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Dir overrides exist for the test harness; defaults are the real tree.
-AGENTS_DIR="${AGENTS_DIR:-$REPO/plugins/opinionate/agents}"
-COMMANDS_DIR="${COMMANDS_DIR:-$REPO/plugins/opinionate/commands}"
-SKILLS_DIR="${SKILLS_DIR:-$REPO/plugins/opinionate/skills}"
+AGENTS_DIR="${AGENTS_DIR:-$REPO/methodology/agents}"
+COMMANDS_DIR="${COMMANDS_DIR:-$REPO/methodology/commands}"
 
 fail=0
 
@@ -166,24 +167,10 @@ if [ -d "$COMMANDS_DIR" ]; then
   fi
 fi
 
-# ---------- skills: legacy dir; validated while present, absence is fine ----------
-skills_checked=0
-if [ -d "$SKILLS_DIR" ]; then
-  for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
-    skills_checked=$((skills_checked + 1))
-    skillname="$(basename "$(dirname "$skill_md")")"
-    check_file "$skill_md" "skill/$skillname" "$skillname" yes no
-  done
-  if [ "$skills_checked" -eq 0 ]; then
-    echo "FAIL  skills dir exists but holds no SKILL.md files: $SKILLS_DIR"
-    fail=1
-  fi
-fi
-
 echo
 if [ "$fail" -ne 0 ]; then
   echo "✗ one or more components have invalid frontmatter — they will silently fail to route."
   exit 1
 fi
-total=$((agents_checked + commands_checked + skills_checked))
-echo "✓ all ${total} component(s) have valid frontmatter (${agents_checked} agent, ${commands_checked} command, ${skills_checked} skill)"
+total=$((agents_checked + commands_checked))
+echo "✓ all ${total} component(s) have valid frontmatter (${agents_checked} agent, ${commands_checked} command)"

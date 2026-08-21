@@ -3,7 +3,7 @@
 #
 # THE SHARED-FILE PROBLEM, in its sharpest form. Grok reads `CLAUDE.md` (probe 02), so a repo
 # with a Claude Code install hands Grok the same root orientation file. On Claude Code that
-# file's `@plugins/opinionate/docs/opinion-register.md` line transcludes the entire opinion
+# file's `@methodology/docs/opinion-register.md` line transcludes the entire opinion
 # register into every agent's context — a load-bearing mechanism guarded by
 # scripts/check-claude-md-imports.sh. If Grok renders the file verbatim instead, a Grok agent
 # reading "the register is imported below" gets the SENTENCE and not the register: the file

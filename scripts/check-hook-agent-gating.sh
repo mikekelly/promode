@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Guardrail: the main-agent brief must reach the MAIN agent only, never a subagent.
-# The delivery hook (plugins/opinionate/hooks/opinionate-main-context.sh) exits silently when
+# The delivery hook (methodology/hooks/opinionate-main-context.sh) exits silently when
 # stdin carries an "agent_id" field, which Claude Code includes on a SUBAGENT hook call
 # and omits for the main agent.
 #
@@ -30,23 +30,26 @@
 # violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/plugins/opinionate"
-HOOKS="$PLUGIN_ROOT/hooks/hooks.json"
+METHODOLOGY="$REPO/methodology"
+HOOKS="$METHODOLOGY/hooks/settings.hooks.json"
 MAIN_STDIN='{"source":"startup","hook_event_name":"SessionStart"}'
 SUB_STDIN='{"source":"startup","hook_event_name":"SessionStart","agent_id":"abc123"}'
 fail=0; checked=0
 
-[ -f "$HOOKS" ] || { echo "no hooks.json — nothing to check ($HOOKS)"; exit 0; }
+[ -f "$HOOKS" ] || { echo "no settings.hooks.json — nothing to check ($HOOKS)"; exit 0; }
 
 run_hook() {  # $1=stdin  rest=cmd+args ; echoes char count of stdout
   local stdin="$1"; shift
-  printf '%s' "$stdin" | CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" "$@" 2>/dev/null | wc -m | tr -d ' '
+  printf '%s' "$stdin" | "$@" 2>/dev/null | wc -m | tr -d ' '
 }
 
 while IFS=$'\t' read -r event command argsjson; do
-  cmd="${command//\$\{CLAUDE_PLUGIN_ROOT\}/$PLUGIN_ROOT}"
+  # Template args carry the consumer-facing ".claude/opinionate/..." path (T-9a, §6.4 — no
+  # more ${CLAUDE_PLUGIN_ROOT} rewrite). Swap that prefix for this tree's real methodology/
+  # location so the check exercises the template itself (no inlined copy exists yet, T-9b).
+  cmd="${command}"
   args=()
-  while IFS= read -r a; do args+=("${a//\$\{CLAUDE_PLUGIN_ROOT\}/$PLUGIN_ROOT}"); done \
+  while IFS= read -r a; do args+=("${a/#.claude\/opinionate/$METHODOLOGY}"); done \
     < <(printf '%s' "$argsjson" | jq -r '.[]?')
   checked=$((checked + 1))
   label="$event ${args[*]:-}"

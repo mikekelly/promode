@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# Guardrail: every JSON manifest the plugin ships must be well-formed. A typo in any of
-# these silently breaks plugin loading / hook registration / marketplace discovery, and
-# none of the other checks parse them as a whole — so a stray comma here is invisible
-# until it bites at runtime. This is cheap regression insurance: `jq -e .` on each file.
-# Requires jq. Exit 1 on violation.
+# Guardrail: every JSON template/fragment the corpus ships must be well-formed. A typo here
+# silently breaks hook registration at inline time, and none of the other checks parse them
+# as a whole — so a stray comma here is invisible until it bites at runtime. This is cheap
+# regression insurance: `jq -e .` on each file. Requires jq. Exit 1 on violation.
+#
+# T-9a (rev 7, §6.4): NARROWED — no plugin.json, no marketplace.json any more (no packaging
+# on any harness); the only JSON template left is the settings-fragment the CC playbook
+# copies into a consumer's `.claude/settings.json`.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0; checked=0
 
 manifests=(
-  "$REPO/plugins/opinionate/hooks/hooks.json"
-  "$REPO/plugins/opinionate/.claude-plugin/plugin.json"
-  "$REPO/.claude-plugin/marketplace.json"
+  "$REPO/methodology/hooks/settings.hooks.json"
 )
 
 for f in "${manifests[@]}"; do
@@ -28,7 +29,7 @@ done
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✗ one or more JSON manifests are malformed or missing — plugin loading will break."
+  echo "✗ one or more JSON templates are malformed or missing — hook registration will break at inline time."
   exit 1
 fi
-echo "✓ all ${checked} JSON manifest(s) are well-formed"
+echo "✓ all ${checked} JSON template(s) are well-formed"

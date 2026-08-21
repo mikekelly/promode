@@ -1,0 +1,43 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup", "hooks": [
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "1"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "2"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "3"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "4"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "5"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "6"] }
+      ] },
+      { "matcher": "resume", "hooks": [
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "1"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "2"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "3"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "4"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "5"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "6"] }
+      ] },
+      { "matcher": "clear", "hooks": [
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "1"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "2"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "3"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "4"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "5"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "6"] }
+      ] },
+      { "matcher": "compact", "hooks": [
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "1"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "2"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "3"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "4"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "5"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/opinionate-main-context.sh", ".claude/opinionate/OPINIONATE_MAIN_AGENT.md", "6"] }
+      ] }
+    ],
+    "Stop": [
+      { "matcher": "", "hooks": [
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/context-monitor.sh"] }
+      ] }
+    ]
+  }
+}
