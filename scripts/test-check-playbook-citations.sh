@@ -94,6 +94,7 @@ REC
 | demo-soft-fact-manual | A thing nobody drove headlessly. | `rec/demo-findings.md#50-manual-probe` | demo 1.0.0 | manual-only |
 | demo-flaky-inconclusive | A thing the evidence does not settle. | `rec/demo-findings.md#51-flaky-probe` | demo 1.0.0 | inconclusive |
 | demo-second-soft-manual | Another thing nobody drove headlessly. | `rec/demo-findings.md#50-manual-probe` | demo 1.0.0 | manual-only |
+| codex-real-fact | A fact in a namespace that is ordinary English elsewhere. | `rec/demo-findings.md#01-solid-probe` | demo 1.0.0 | confirmed |
 <!-- REGISTER-ROWS:END -->
 HR
 
@@ -115,6 +116,7 @@ MR
 
 **Known hazards.**
 - `demo-solid-fact` — the installer loses the tail without noticing.
+- `codex-real-fact` — a row whose namespace prefix is also ordinary English in this corpus.
 - `demo-soft-fact-manual` (manual-only) — nobody has driven this headlessly.
 - `demo-second-soft-manual` and `demo-soft-fact-manual` share one disclosure in this bullet, which
   is legitimate: `manual-only` on both, one sentence, one act of disclosure.
@@ -181,7 +183,7 @@ printf '\n### G1 `first-objective` — a second answer\n\n**Known hazards.** `de
 expect_fail "two blocks for one goal" "$root"
 
 root="$(make_fixture_repo renamed-away-slug)"
-sed -i.bak 's/`demo-[a-z-]*`/`demo-renamed-fact`/g' "$root/playbooks/demo.md"
+sed -i.bak -e 's/`demo-[a-z-]*`/`demo-renamed-fact`/g' -e 's/`codex-[a-z-]*`/`demo-renamed-fact`/g' "$root/playbooks/demo.md"
 expect_fail "a block whose every register citation was renamed out from under it" "$root"
 
 root="$(make_fixture_repo unmarked-below-record-slug)"
@@ -209,7 +211,10 @@ sed -i.bak 's/`demo-solid-fact` — the installer/`cx-agent-nesting-unavailable`
 expect_fail "a slug-shaped span in a register namespace that resolves to no row, beside valid citations" "$root"
 
 root="$(make_fixture_repo family-glob-as-citation)"
-sed -i.bak 's/`demo-model-fact`/`cc-import-*` rows/' "$root/playbooks/demo.md"
+# The glob must sit in one of THIS fixture's own namespaces: the namespace set is derived from the
+# rows the registers carry (never a hardcoded `cc-`/`cx-`/`gk-` list), so a glob over a prefix no
+# row uses is prose here, exactly as it would be in a real repo that had no such rows.
+sed -i.bak 's/`demo-model-fact`/`demo-flaky-*` rows/' "$root/playbooks/demo.md"
 expect_fail "a family glob offered as provenance (it carries no verdict and no currency stamp)" "$root"
 
 root="$(make_fixture_repo self-satisfying-verdict-word)"
@@ -240,6 +245,39 @@ root="$(make_fixture_repo empty-registers)"
 printf '# Harness register\n' > "$root/methodology/docs/harness-register.md"
 printf '# Model register\n' > "$root/methodology/docs/model-register.md"
 expect_fail "empty registers (every citation would resolve vacuously)" "$root"
+
+# --- a citation hard-wrapped inside its own backticks ---------------------------------------------
+# This corpus hard-wraps at 100 columns, and a long slug can land across the wrap INSIDE the
+# backticks (playbooks/codex.md:101-102 already carries a span in exactly that shape). The unit
+# folder joins continuation lines with a space, so the span arrived as `demo-soft-fact- manual` —
+# matching no row and no namespace pattern, and falling through to "ordinary inline code". Both
+# consequences were wrong: a broken citation stopped being caught, and a below-record one stopped
+# needing its disclosure. Both directions are asserted, because normalising whitespace must make
+# the wrapped span a CITATION, not merely make it disappear differently.
+root="$(make_fixture_repo wrapped-below-record-unmarked)"
+sed -i.bak 's/^- `demo-soft-fact-manual` (manual-only) — nobody has driven this headlessly\./- `demo-soft-\n  fact-manual` — nobody has driven this headlessly./' "$root/playbooks/demo.md"
+expect_fail "a below-record citation hard-wrapped inside its backticks, with its marker dropped" "$root"
+
+root="$(make_fixture_repo wrapped-below-record-marked)"
+sed -i.bak 's/^- `demo-soft-fact-manual` (manual-only) — nobody has driven this headlessly\./- `demo-soft-\n  fact-manual` (manual-only) — nobody has driven this headlessly./' "$root/playbooks/demo.md"
+expect_pass "the same wrapped citation, disclosed — the wrap must not cost a good block its pass" "$root"
+
+root="$(make_fixture_repo wrapped-citation-typod)"
+sed -i.bak 's/^- `demo-solid-fact` — the installer loses the tail without noticing\./- `demo-solid-\n  fakt` — the installer loses the tail without noticing./' "$root/playbooks/demo.md"
+expect_fail "a MISTYPED citation hard-wrapped inside its backticks (the wrap must not hide it)" "$root"
+
+# --- the namespace set is derived from the rows, not hardcoded ------------------------------------
+# Round 1 pattern-matched `cc-`/`cx-`/`gk-` only, so a mistyped `codex-` slug — and both real
+# `codex-*` rows ARE cited, in playbooks/codex.md — was skipped as prose and caught only when it
+# happened to be a block's last citation. Deriving the namespaces from the register rows makes a
+# renamed row in any namespace fail loudly, and needs no edit here when a harness is added.
+root="$(make_fixture_repo typod-codex-slug)"
+sed -i.bak 's/`codex-real-fact`/`codex-reel-fact`/' "$root/playbooks/demo.md"
+expect_fail "a mistyped slug in the codex- namespace, beside valid citations" "$root"
+
+root="$(make_fixture_repo typod-model-register-slug)"
+sed -i.bak 's/`demo-model-fact`/`demo-modle-fact`/' "$root/playbooks/demo.md"
+expect_fail "a mistyped model-register slug, beside valid citations" "$root"
 
 # --- no playbooks yet is a pass, and says so ------------------------------------------------------
 root="$(make_fixture_repo no-playbooks)"

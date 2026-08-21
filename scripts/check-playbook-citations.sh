@@ -25,12 +25,26 @@
 # and the thing actually worth mechanising is the citation integrity above. The five-part shape
 # stays a review matter.
 #
-# KNOWN RESIDUAL, stated rather than left to be discovered: the slug-shape rule covers the `cc-`,
-# `cx-` and `gk-` namespaces only. A renamed `codex-`/`grok-` row, or a mistyped model-register
-# slug, is still skipped as prose — those prefixes are ordinary hyphenated English in this corpus
-# and a guard that fails on writing gets switched off. Such a citation is caught only when it was
-# the block's last one (the cites>0 rule). Widening the pattern is a change to make when a real
-# rename bites, not before.
+# THE NAMESPACE SET IS DERIVED, NOT LISTED (task 78 item 3; task 72's reviewer). Round 1 pattern-
+# matched `cc-`/`cx-`/`gk-` only and declined to widen, on the grounds that `codex-`/`grok-`/`per-`
+# are also ordinary hyphenated English and a guard that fails on writing gets switched off. Two
+# things made that trade wrong: both real `codex-*` rows ARE cited (playbooks/codex.md), and so are
+# `grok-`, `haiku-`, `sonnet-` and `per-model-…` rows — so the un-covered namespaces were not a
+# hypothetical corner, they were most of the register that is not Claude Code. The set is now the
+# first hyphen-token of every slug the two registers actually carry, plus `cx-`/`gk-` reserved for
+# the record namespaces that have no rows yet. That inverts the maintenance cost: adding a harness
+# needs no edit here, and the English-collision worry is answered by measurement rather than by
+# assumption — every backticked `codex-`/`grok-`/`haiku-`/`sonnet-`/`per-` span in the shipped
+# playbooks today is a real row (checked), and one that is not is a citation nobody can resolve,
+# which is the thing this guard exists to say out loud.
+#
+# WHITESPACE INSIDE A CITATION IS NORMALISED FIRST. This corpus hard-wraps at 100 columns and a
+# long slug can land across the wrap INSIDE its own backticks (playbooks/codex.md:101-102 carries a
+# span in exactly that shape). The unit folder joins continuation lines with a space, so such a
+# citation arrived as `cc-import-silent- drop-missing-target` — matching no row and no namespace
+# pattern, and falling through to "ordinary inline code". A broken one then stopped being caught
+# and a below-record one stopped needing its disclosure, both because of where a line happened to
+# end. Markdown renders that break as a space; the guard removes it before matching.
 #
 # Generic over `playbooks/*.md` by construction: a per-harness checker would be three checkers
 # rotting at three rates. The goal set is read from goals/GOALS.md and the slug set from the two
@@ -180,6 +194,20 @@ slug_known() {
   printf '%s\n' "$REGISTER_ROWS" | awk -F'\t' -v s="$1" '$1 == s { found = 1 } END { exit !found }'
 }
 
+# The namespace prefixes a slug-shaped span is judged against: every first hyphen-token the two
+# registers actually use, plus the two record namespaces that have no rows yet (`cx-`, `gk-`) so a
+# planted `cx-…` is still caught. Emitted as an alternation for one grep -E.
+namespace_pattern() {
+  printf '%s\n' "$REGISTER_ROWS" | cut -f1 | sed -E 's/-.*//' | grep -E '^[a-z0-9]+$' \
+    | cat - <(printf 'cx\ngk\n') | sort -u | paste -sd'|' -
+}
+
+# A citation with internal whitespace is one the 100-column wrap split; markdown renders that break
+# as a space and the slug never contained one. Strip it before every match — resolution, namespace
+# shape, glob shape and record-id split all read the normalised form, or the wrap decides which
+# rule applies.
+normalise_span() { printf '%s' "$1" | tr -d '[:space:]'; }
+
 [ -f "$GOALS_FILE" ] || { echo "FAIL  goals file does not exist — $GOALS_FILE"; exit 1; }
 GOAL_PAIRS="$(goal_pairs)"
 SHORTHANDS="$(record_shorthands)"
@@ -189,6 +217,8 @@ REGISTER_ROWS="$(register_rows)"
 # reader cannot distinguish from a real green. Refuse to run rather than report one.
 [ -n "$GOAL_PAIRS" ] || { echo "FAIL  no goals parsed from $GOALS_FILE — every block would resolve vacuously"; exit 1; }
 [ -n "$REGISTER_ROWS" ] || { echo "FAIL  no register rows parsed — every citation would resolve vacuously"; exit 1; }
+NS="$(namespace_pattern)"
+[ -n "$NS" ] || { echo "FAIL  derived no register namespaces — every slug-shaped span would read as prose"; exit 1; }
 
 slug_for_goal() {
   printf '%s\n' "$GOAL_PAIRS" | awk -F'\t' -v id="$1" '$1 == id { print $2; exit }'
@@ -275,32 +305,35 @@ for pb in "${playbooks[@]}"; do
         fi
         i=$((i + 1))
         [ -n "$span" ] || continue
-        if slug_known "$span"; then
+        # The wrap-normalised form is what every rule below reads (see the header): a citation
+        # split across the 100-column wrap is the same citation.
+        nspan="$(normalise_span "$span")"
+        [ -n "$nspan" ] || { scrubbed="$scrubbed $span"; continue; }
+        if slug_known "$nspan"; then
           cites=$((cites + 1))
-          cited_spans+=("$span"); cited_verdicts+=("$(verdict_of "$span")")
-        elif printf '%s' "$span" | grep -qE '^(cc|cx|gk)-[a-z0-9-]*\*$'; then
+          cited_spans+=("$nspan"); cited_verdicts+=("$(verdict_of "$nspan")")
+        elif printf '%s' "$nspan" | grep -qE "^($NS)-[a-z0-9-]*\*\$"; then
           # A FAMILY GLOB offered as provenance — `cc-import-*`. It names no row, so it inherits no
           # currency stamp and no verdict, while reading exactly like a citation; the rows it gestures
           # at may have been renamed, split or flipped and the glob still "resolves" to the eye.
           # Cite the rows.
           checked=$((checked + 1))
-          flag "$rel's $gid block cites \`$span\`, a family glob rather than a row — a glob carries no verdict and no currency stamp; name the rows it stands for"
-        elif printf '%s' "$span" | grep -qE '^(cc|cx|gk)-[a-z0-9-]+$'; then
-          # A span in a harness-register NAMESPACE that resolves to no row. Round 1 skipped these
+          flag "$rel's $gid block cites \`$nspan\`, a family glob rather than a row — a glob carries no verdict and no currency stamp; name the rows it stands for"
+        elif printf '%s' "$nspan" | grep -qE "^($NS)-[a-z0-9-]+\$"; then
+          # A span in a register NAMESPACE that resolves to no row. Round 1 skipped these
           # silently, so a block failed only when EVERY citation broke — a planted
           # `cx-agent-nesting-unavailable` (no `cx-` row exists at all) sat in a block beside two
           # good slugs and the guard stayed green. A slug-shaped span is a claim of provenance by
           # its shape, exactly as a resolvable record shorthand is, and an unresolvable one is the
-          # worst kind of citation: it reads as checked. The three prefixes are the harness
-          # namespaces the corpus actually uses; `codex-`/`grok-`/`per-` are deliberately NOT in
-          # the pattern because they are also ordinary hyphenated English in this corpus, and a
-          # guard that fails on prose gets disabled.
+          # worst kind of citation: it reads as checked. The namespaces are derived from the rows
+          # themselves (see the header), so a mistyped `codex-`/`grok-`/model-register slug lands
+          # here too rather than passing as prose.
           checked=$((checked + 1))
-          flag "$rel's $gid block cites \`$span\`, which is slug-shaped in a harness-register namespace but resolves to no row — a renamed, mistyped or invented slug reads as provenance and is not"
-        elif [ "${span#*#}" != "$span" ]; then
+          flag "$rel's $gid block cites \`$nspan\`, which is slug-shaped in a register namespace but resolves to no row — a renamed, mistyped or invented slug reads as provenance and is not"
+        elif [ "${nspan#*#}" != "$nspan" ]; then
           # A raw record citation. Resolve it the way the goals layer resolves one: the record must
           # exist and must literally contain the probe id.
-          key="${span%%#*}"; frag="${span#*#}"
+          key="${nspan%%#*}"; frag="${nspan#*#}"
           path="$(lookup_shorthand "$key")"
           # An unknown key is not a broken citation, it is prose that happens to contain a `#` — a
           # GitHub issue reference, a URL fragment, an anchor. Only a key the shorthand map knows
@@ -309,14 +342,14 @@ for pb in "${playbooks[@]}"; do
           if [ -n "$path" ]; then
             checked=$((checked + 1))
             if [ ! -f "$REPO_ROOT/$path" ]; then
-              flag "$rel's $gid block cites '$span' — the record $path does not exist"
+              flag "$rel's $gid block cites '$nspan' — the record $path does not exist"
             elif ! grep -qF -- "$frag" "$REPO_ROOT/$path"; then
               flag "$rel's $gid block cites probe id '$frag', which does not appear in $path (record superseded, or the citation typo'd)"
             else
               cites=$((cites + 1))
               rv="$(record_verdict "$REPO_ROOT/$path" "$frag")"
               # A run-notes id has no verdict section: below record by construction.
-              cited_spans+=("$span"); cited_verdicts+=("${rv:-dev-run}")
+              cited_spans+=("$nspan"); cited_verdicts+=("${rv:-dev-run}")
             fi
           else
             scrubbed="$scrubbed $span"
