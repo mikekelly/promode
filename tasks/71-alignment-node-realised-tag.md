@@ -79,3 +79,88 @@ re-derived. I discovered mid-task that this worktree is shared with other concur
 (commits from tasks 70/72/73 landed interleaved with mine); my two commits were unaffected and the
 guard stayed green throughout, but flagging it since the task brief's "task 70 is running read-only
 in this tree" framing undersold that other write activity was happening concurrently.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Reviewed from a clean detached checkout of `5a15515`. Two axes kept separate (R1).
+
+**Standards axis: passes.** All six guards green at `5a15515` (`check-alignment-node.sh` 82 claims /
+46 artifacts, `test-check-alignment-node.sh`, `check-hooks.sh`, `check-goal-citations.sh`,
+`check-inlined-copies.sh`, `check-shared-principle-checksums.sh`, `check-register-integrity.sh`,
+`check-claude-md-imports.sh`). Pathspec hygiene clean — no `.claude/` file touched by any of the
+three commits. The new fixtures are real, not tautological: four mutants of the guard
+(derived-skip removed, `REALISED_VOCAB` check removed, `blocked-provisional` restored to
+`INSTALL_VOCAB`, missing-tag diagnostic reworded) were each killed by exactly the intended fixture
+and nothing else. Red was replayed independently by running the new tests against
+`5fcca92^`'s guard; the fixtures' expected-diagnostic substrings do distinguish the new behaviour
+from an unrelated failure. G13's restatement to `installed-unverified` is what its GOALS.md row
+facts support: the carrier the row names is a `provisional` *binding* question, and
+`.claude/agents/verifier.md` is installed (manifest row) and routes to `/verify` (def line 18),
+unexercised here — the same shape as G8/G12. Spec's why and P16 note are honest as far as they go
+(see B2). Banner relabel re-verified live, not taken on the author's word: re-ran
+`./scripts/inline-methodology.sh` (0 re-stamped / 46 already current), `--write-manifest` (no
+diff), `check-inlined-copies.sh` (green); mechanism confirmed — `INLINE_BANNER_RE` strips the whole
+`opinionate-source:` line from both the re-stamp decision and the drift comparison, and
+`INLINE_PLACEHOLDER` is the literal `unstamped`, not the reworded parenthetical, so no detector was
+broken by the relabel.
+
+**Spec axis: two blocking gaps — the `derived` lane, as shipped, cannot record a real derivation
+and cannot survive the repo's own regeneration command.**
+
+**B1 — the manifest set-equality leg was not generalised, and the omission is silent (V5, M6).**
+Architecture §6.4's rev-8 guard-scope table assigns this leg to this task by name: *"its manifest
+set-equality against `inline-map.sh` is this-repo-scoped (it assumes every artifact is a mapped
+copy — **T-3b generalises it for `realised: derived`**)"*. It is untouched. Measured: adding
+`- {path: .claude/agents/derived-local.md, sha256: …, realised: derived}` for a file that exists on
+disk fails with *"the manifest records … which the inlining map does not write — a retired artifact
+left recorded (M6)"*. A derived artifact is by definition one with no reference, so it necessarily
+sits at a path the copy-map does not name — which is exactly the row the guard rejects. The only
+`derived` row the guard accepts is one at a **mapped** path, i.e. one that is a copy by
+construction. Fixture 20c is at a mapped path (`alpha.md`), which is why the suite does not reveal
+this: the fixture "the whole tag exists for" pins the hash-skip but never exercises a real
+derivation. Fix: exempt `realised: derived` rows from the manifest→map direction of the
+set-equality check (keep the map→manifest direction intact — every mapped path must still be
+recorded, or a copy goes invisible to drift detection), with a fixture at a non-mapped path. If the
+deferral is deliberate instead, record it in the spec + task doc with its reason and a named
+follow-up — §6.4 named T-3b, so silence reads as a miss.
+
+**B2 — `--write-manifest` silently re-tags a `derived` row `copied` (C13's exact hazard).**
+Measured on the shipped node: flip one row to `realised: derived`, run
+`./scripts/check-alignment-node.sh --write-manifest`, and the row comes back `realised: copied` —
+no warning, no test, no spec note. That is the task's own Why re-armed one step later: derive → run
+the documented post-inline regeneration step → tag lost → next check hash-compares → `drifted` →
+re-copy → the deliberate derivation is clobbered. The only thing standing between a fork and that
+sequence is a comment in a script whose own header states *"Prose discipline alone is what failed
+every time this repo turned a rule into a check"* (P7). Fix, compatible with the brief's "the writer
+emits `realised: copied` for everything `inline-map.sh` maps": additionally never *downgrade* — either
+carry an existing `realised: derived` through, or exit non-zero naming the rows that would be
+re-tagged. Plus a fixture.
+
+**Non-blocking (R5 — considered, stated, not blocking):**
+- **N1.** Flipping a genuine `copied` row to `derived` disables drift detection for that row and the
+  alignment guard stays green — measured. Not a code finding: the exemption is what §0.3(a)
+  ratified, and in this repo `check-inlined-copies.sh` catches the mutated file anyway. But a
+  consumer has no such second guard, so the spec should say plainly that `realised:` is a
+  self-asserted claim the node cannot check, alongside the existing why.
+- **N2.** The Psych oracle asserts the key set of `goals:` rows only; `artifacts:` rows have never
+  been parser-checked, and the `realised:` field is the first artifacts-shape change since the
+  oracle landed (T7). Low risk here — closed vocabulary, no flow-mapping metacharacters — but the
+  oracle exists precisely to catch guard-vs-parser divergence on a shape change.
+- **N3.** `INSTALL.md` §5 now claims "§9 below no longer names it"; §9 does still name
+  `blocked-provisional`, inside its retirement parenthetical. One-word fix: "no longer names it *as
+  a gap*".
+- **N4.** R3, recorded not weighed: the Outcome states red was "the old 2-field regex rejected the
+  3-field shape with a generic mismatch message". Replay against `5fcca92^` shows fixture 20a was
+  red as a *missing flag* — the old guard **accepted** the untagged row — which is stronger red than
+  claimed, but the Outcome states it inaccurately.
+- **N5.** "template" survives in `scripts/inline-map.sh`, `scripts/inline-methodology.sh` and
+  `check-inlined-copies.sh` prose/output, and in the shipped
+  `methodology/hooks/opinionate-main-context.sh` (lines 48, 90 — "uninlined template"). §6.6's
+  inventory row scoped this task to the banner text, so this is task-70 carry-forward, not a
+  finding against this diff — flagged because one home is inside a `methodology/` reference
+  implementation that ships.
+
+**Not verified:** I did not re-derive rev 8's ratification, the G8/G9/G12 carrier facts, or the
+harness-register rows those cite; I did not run the probe suites. The claim that no consumer node
+has ever carried `blocked-provisional` was accepted on the same "no consumer exists yet" basis the
+brief gave it (P16). No background processes were started.
