@@ -7,7 +7,6 @@ work in [DONE.md](DONE.md).
 ## Doing
 - T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — landed `83f3c8f` (+ `check-playbook-citations.sh`), under review
 - T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — round 2 landed `c3d8de1` (`realised:` per entry; mixed manifests stated) — under review round 2
-- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md) — round 2 landed `d46bc79` (derived rows exempt from manifest→map only; writer carries derived rows through) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
@@ -27,6 +26,7 @@ work in [DONE.md](DONE.md).
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Probe 23/24 `claim:` strings → match `observed:` (one line each, in the probe scripts; regenerate the record) · orphan-hook-*event* check to complete `check-inlined-copies.sh` (64's reviewer)
+- `check-alignment-node.sh`: add a duplicate-path check on artifact rows (71's reviewer NB1) · the oracle's negative control covers `goals:` only (NB2) · "template" residue in `inline-map.sh`/`inline-methodology.sh`/`check-inlined-copies.sh` output/`opinionate-main-context.sh:48,90`
 - CI workflow: `command -v X || apt install … && …` precedence runs the jq/ruby installs unconditionally — `if ! command -v …; then …; fi` (67's reviewer)
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Fix M6 phantom home — drop "(migration note)" at opinion-register.md:18 (M6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
