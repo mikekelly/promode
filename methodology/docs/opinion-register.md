@@ -342,7 +342,7 @@ Each subagent, command, and routed mechanics doc is itself an opinion — the cl
 | CMD-handoff | When a session must end, its context survives as a durable doc rather than being re-derived (session-scale kin of O19/K2) | Typed by the user (`/opinionate:handoff`) or fired proactively by the main agent — the *decision* lives in B§handoff (about to `/clear`, or context pressure ending the session), so triggering never depends on listing luck; the residual description tax is bought deliberately for that proactive trigger (M5) |
 | CMD-audit | The audit keeps its user-typed slash form (`/opinionate:audit`) after moving to a dedicated agent | Thin shim: dispatches AUD, then the main agent ratifies the prioritisation, delivers, and offers capture — B§opinionate-audit stays the canonical routing (O36, O2) |
 
-### Docs (routed mechanics — def-directed conditional reads from `methodology/docs/`, probe P5)
+### Docs (routed mechanics — def-directed conditional reads from `.claude/opinionate/docs/`, the inlined home; authored upstream as `methodology/docs/` — probe P5)
 
 | id | why it exists | coordination |
 |---|---|---|

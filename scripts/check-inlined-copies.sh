@@ -23,6 +23,21 @@
 #      (a template retired upstream must not leave its copy behind — M6's stale-artifact rule
 #      applied to this repo).
 #
+# AND ONE ARTIFACT THAT IS NOT A FILE COPY — the merged `.claude/settings.json`. It is the
+# only inlined thing produced by MERGING rather than copying, so every byte comparison above
+# walks straight past it, and its worst failure mode is silent: delete one chunk's
+# registration and the brief's tail simply stops being delivered, while this guard prints
+# "all N match" and check-hook-output-limits.sh still passes because every surviving chunk is
+# individually under the cap. So, for each hook event the template fragment declares, the
+# consumer's settings must carry that event's registrations EXACTLY — and `enabledPlugins`
+# (the retired plugin form's leftover) must be gone (M6).
+#
+# The comparison is deliberately PER EVENT, not whole-file: a consumer's settings.json is its
+# own file, carrying its own keys and possibly its own hook events. Demanding whole-file
+# equality with the fragment would be unusable in any real consumer and would make this guard
+# something no one could keep green. What opinionate owns is the events it declares; the rest
+# of the file is the project's.
+#
 # Overrides METHODOLOGY_DIR / CLAUDE_DIR exist for the test harness
 # (scripts/test-check-inlined-copies.sh); defaults are the real tree. Exit 1 on violation.
 set -uo pipefail
@@ -82,6 +97,31 @@ for d in "${INLINE_OWNED_DIRS[@]}"; do
   done < <(find "$CLAUDE_DIR/$d" -type f -o -type l | sort)
 done
 
+# --- the merged settings.json (see the header note) -------------------------------------
+FRAGMENT="$METHODOLOGY_DIR/hooks/settings.hooks.json"
+SETTINGS="$CLAUDE_DIR/settings.json"
+if [ ! -f "$FRAGMENT" ]; then
+  printf 'FAIL  %-46s missing — nothing declares the hook registrations\n' "hooks/settings.hooks.json"; fail=1
+elif [ ! -f "$SETTINGS" ]; then
+  printf 'FAIL  %-46s missing — no hooks are registered, so the brief is never delivered\n' "settings.json"; fail=1
+elif ! jq -e . "$SETTINGS" >/dev/null 2>&1; then
+  printf 'FAIL  %-46s not valid JSON (Claude Code silently ignores a settings file that fails validation)\n' "settings.json"; fail=1
+else
+  if jq -e 'has("enabledPlugins")' "$SETTINGS" >/dev/null 2>&1; then
+    printf 'FAIL  %-46s carries a retired plugin-form `enabledPlugins` entry (M6 stale artifact)\n' "settings.json"; fail=1
+  fi
+  while IFS= read -r evt; do
+    [ -n "$evt" ] || continue
+    if jq -e --arg e "$evt" --slurpfile f "$FRAGMENT" \
+         '(.hooks[$e] // null) == $f[0].hooks[$e]' "$SETTINGS" >/dev/null 2>&1; then
+      printf 'ok    %-46s hooks.%s matches the template fragment\n' "settings.json" "$evt"
+    else
+      printf 'FAIL  %-46s hooks.%s DIFFERS from the template fragment — a registration was\n' "settings.json" "$evt"
+      printf '      changed or dropped; if it is a brief chunk, that part of the brief is silently undelivered\n'; fail=1
+    fi
+  done < <(jq -r '.hooks | keys[]?' "$FRAGMENT" 2>/dev/null)
+fi
+
 echo
 if [ "$fail" -ne 0 ]; then
   echo "✗ this repo's .claude/ has drifted from methodology/ — it is no longer running the"
@@ -89,4 +129,5 @@ if [ "$fail" -ne 0 ]; then
   echo "  edit in methodology/, never in .claude/ — see §8-C11)."
   exit 1
 fi
-echo "✓ all ${checked} inlined file(s) match their methodology/ template (modulo the source banner)"
+echo "✓ all ${checked} inlined file(s) match their methodology/ template (modulo the source banner),"
+echo "  and settings.json carries the fragment's hook registrations verbatim"

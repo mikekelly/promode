@@ -45,6 +45,14 @@ symlinks. That friction is deliberate — the first consumer must never be the o
 The retired plugin form left an `enabledPlugins` entry in `settings.json` pointing at a
 pairing whose manifests no longer exist; the cutover removed it.
 
+**On the `-dirty` suffix in these banners.** Most stamps here read `<sha>-dirty`, and that is
+structural rather than a warning: this repo generates its copies from its own *working tree*,
+so the copy is always taken before the commit that contains it exists. In a consumer the
+suffix would be meaningful (someone reconciled from a modified checkout); here it is constant
+and carries no signal. **Read C8 staleness from the sha, never from the suffix** — the sha
+names the upstream state a file was actually copied from, and a file keeps its own stamp until
+its body changes, so a stale copy shows an old sha rather than an old suffix.
+
 ## Evidence that this actually works
 
 Not asserted — measured, in a real session:

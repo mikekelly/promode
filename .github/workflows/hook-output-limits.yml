@@ -34,6 +34,7 @@ jobs:
           ./scripts/test-check-register-integrity.sh
           ./scripts/test-check-goal-citations.sh
           ./scripts/test-check-inlined-copies.sh
+          ./scripts/test-inline-methodology-merge.sh
       # Same rationale, for the harness probe suites: the probe lib/runner must report
       # `inconclusive` (never a pass) when a probe observes nothing, or a findings record
       # would launder assumption as evidence. No API calls — negative controls only.

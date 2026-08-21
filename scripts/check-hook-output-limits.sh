@@ -28,9 +28,17 @@ while IFS=$'\t' read -r event command argsjson; do
   # Template args carry the consumer-facing ".claude/opinionate/..." path (T-9a, §6.4 — no
   # more ${CLAUDE_PLUGIN_ROOT} rewrite). Swap that consumer prefix for this tree's real
   # methodology/ location so the check exercises the TEMPLATE — deliberately, even though an
-  # inlined copy now exists (T-9b): the template is the source of truth, and the copy is held
-  # byte-identical to it by check-inlined-copies.sh, so checking one checks both. Pointing
-  # this at the copy instead would let a template regression hide behind a stale inline.
+  # inlined copy now exists (T-9b): the template is the source of truth, and pointing this at
+  # the copy would let a template regression hide behind a stale inline.
+  #
+  # WHAT THIS DOES *NOT* PROVE, stated because it is easy to assume otherwise: a green here is
+  # not a measurement of the inlined copy's output. check-inlined-copies.sh holds the copy
+  # byte-identical to the template EXCEPT for the one `opinionate-source:` banner line, and
+  # chunk 1's delivered header carries that banner's text — so the copy's chunk 1 differs in
+  # length from the template's by the difference between the placeholder and the real stamp.
+  # That difference is one short line and the measured headroom is far larger, but it is a
+  # residual this check does not close. The live-render probe (21) is what measures the
+  # copy's actual delivered chunk sizes against the cap.
   cmd="${command}"
   args=()
   while IFS= read -r a; do args+=("${a/#.claude\/opinionate/$METHODOLOGY}"); done \

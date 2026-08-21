@@ -21,7 +21,11 @@
 # quiet decay the registers exist to catch (§8-C6). `test-check-goal-citations.sh` is the same
 # pattern one layer down the traceability spine: the goals layer (goals/GOALS.md, §2) is all
 # citations, and a resolver that silently matched nothing would report every goal traceable
-# while a renamed register slug or a superseded probe id sat unnoticed in a binding cell. `test-check-inlined-copies.sh` is the same
+# while a renamed register slug or a superseded probe id sat unnoticed in a binding cell.
+# `test-inline-methodology-merge.sh` covers the one inlined artifact that is NOT a byte copy —
+# the merged `.claude/settings.json` — where the failure modes (clobbering a consumer's own
+# keys or hook events, leaving the retired `enabledPlugins` entry behind) are all silent and
+# invisible to a file comparison. `test-check-inlined-copies.sh` is the same
 # pattern for the this-repo-is-aligned guard (§8-C11): that guard is the only thing standing
 # between this repo's inlined `.claude/` copy and silent drift from its `methodology/` source,
 # and a checker whose mapping or strip regex quietly matched nothing would report "aligned"
@@ -46,6 +50,7 @@ for check in \
   test-check-goal-citations.sh \
   check-inlined-copies.sh \
   test-check-inlined-copies.sh \
+  test-inline-methodology-merge.sh \
   check-no-plugin-prefixed-agent-names.sh \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \

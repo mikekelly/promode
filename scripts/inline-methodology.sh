@@ -35,8 +35,11 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$DIR/.." && pwd)"
 . "$DIR/inline-map.sh"
 
-M="$REPO/methodology"
-C="$REPO/.claude"
+# Overrides exist for the test harness (scripts/test-inline-methodology-merge.sh), which must
+# be able to drive the real merge logic without writing into the real tree; defaults are the
+# real tree. Testing a copy of the logic would test the copy.
+M="${METHODOLOGY_DIR:-$REPO/methodology}"
+C="${CLAUDE_DIR:-$REPO/.claude}"
 FRAGMENT="$M/hooks/settings.hooks.json"
 SETTINGS="$C/settings.json"
 

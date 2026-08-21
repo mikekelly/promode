@@ -48,8 +48,27 @@ make_case() {
   # hook script
   printf '#!/usr/bin/env bash\n# opinionate-source: unstamped (template)\necho hi\n' > "$m/hooks/h.sh"
   printf '#!/usr/bin/env bash\n# opinionate-source: v0 (abc1234, 2026-08-21)\necho hi\n' > "$d/opinionate/hooks/h.sh"
-  # settings fragment — deliberately NOT copied (it is merged into settings.json)
-  printf '{"hooks":{}}\n' > "$m/hooks/settings.hooks.json"
+  # settings fragment — deliberately NOT copied beside the tree (it is MERGED into
+  # settings.json), so every case carries both the fragment and the merged result. A fixture
+  # whose fragment was an empty {"hooks":{}} could not tell a guard that compares the two from
+  # a guard that compares nothing.
+  cat > "$m/hooks/settings.hooks.json" <<'JSON'
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup", "hooks": [
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/h.sh", "1"] },
+        { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/h.sh", "2"] }
+      ] }
+    ],
+    "Stop": [
+      { "matcher": "", "hooks": [ { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/ctx.sh"] } ] }
+    ]
+  }
+}
+JSON
+  # the merged consumer settings: the fragment's hooks verbatim, plus this project's own keys
+  jq '{worktree:{baseRef:"head"}, autoMemoryEnabled:true} + .' "$m/hooks/settings.hooks.json" > "$d/settings.json"
   # routed doc
   printf '<!-- opinionate-source: unstamped (template) -->\n# Doc\n' > "$m/docs/d.md"
   printf '<!-- opinionate-source: v0 (abc1234, 2026-08-21) -->\n# Doc\n' > "$d/opinionate/docs/d.md"
@@ -118,6 +137,52 @@ make_case fragment
 mkdir -p "$tmproot/fragment/.claude/opinionate/hooks"
 printf '{"hooks":{}}\n' > "$tmproot/fragment/.claude/opinionate/hooks/settings.hooks.json"
 expect_fail "settings fragment copied into the tree (it is merged, not inlined)" fragment
+
+# ===========================================================================
+# The MERGED settings file — the one inlined artifact that is not a file copy.
+# A hand-edit here is invisible to every byte comparison above, and its worst form is
+# silent: drop chunk 6's registration and the brief's tail simply stops being delivered,
+# while the copy guard prints "all 46 match" and the size guard still passes because each
+# surviving chunk is individually under cap.
+# ===========================================================================
+make_case hooksdrift
+jq 'del(.hooks.SessionStart[0].hooks[1])' "$tmproot/hooksdrift/.claude/settings.json" > "$tmproot/hooksdrift/.claude/settings.json.tmp"
+mv "$tmproot/hooksdrift/.claude/settings.json.tmp" "$tmproot/hooksdrift/.claude/settings.json"
+expect_fail "a registered chunk deleted from the merged settings.json" hooksdrift
+
+make_case hookevtmissing
+jq 'del(.hooks.Stop)' "$tmproot/hookevtmissing/.claude/settings.json" > "$tmproot/hookevtmissing/.claude/settings.json.tmp"
+mv "$tmproot/hookevtmissing/.claude/settings.json.tmp" "$tmproot/hookevtmissing/.claude/settings.json"
+expect_fail "a whole hook event dropped from the merged settings.json" hookevtmissing
+
+make_case hookargdrift
+jq '.hooks.SessionStart[0].hooks[0].args[0] = ".claude/opinionate/hooks/WRONG.sh"' "$tmproot/hookargdrift/.claude/settings.json" > "$tmproot/hookargdrift/.claude/settings.json.tmp"
+mv "$tmproot/hookargdrift/.claude/settings.json.tmp" "$tmproot/hookargdrift/.claude/settings.json"
+expect_fail "a hook arg edited in the merged settings.json" hookargdrift
+
+make_case nosettings
+rm "$tmproot/nosettings/.claude/settings.json"
+expect_fail "no settings.json at all (nothing registers the hooks)" nosettings
+
+make_case plugleftover
+jq '. + {enabledPlugins:{"opinionate@opinionate":true}}' "$tmproot/plugleftover/.claude/settings.json" > "$tmproot/plugleftover/.claude/settings.json.tmp"
+mv "$tmproot/plugleftover/.claude/settings.json.tmp" "$tmproot/plugleftover/.claude/settings.json"
+expect_fail "a retired plugin-form enabledPlugins entry left in settings.json (M6 stale artifact)" plugleftover
+
+# NEGATIVE CONTROL on the settings comparison: a project's OWN keys and its OWN extra hook
+# events must NOT be flagged. A guard that demanded whole-file equality with the fragment
+# would fail here — and would be unusable in any real consumer, which has settings of its own.
+make_case ownkeys
+jq '. + {permissions:{allow:["Bash(ls:*)"]}} | .hooks.PreToolUse = [{matcher:"Bash",hooks:[{type:"command",command:"bash",args:["./mine.sh"]}]}]'   "$tmproot/ownkeys/.claude/settings.json" > "$tmproot/ownkeys/.claude/settings.json.tmp"
+mv "$tmproot/ownkeys/.claude/settings.json.tmp" "$tmproot/ownkeys/.claude/settings.json"
+expect_pass "the project's own settings keys and own hook events are left alone" ownkeys
+
+# --- symlinked copy: the branch existed but nothing exercised it, and a symlink passes a
+#     byte comparison while defeating the entire point of the dogfood (§8-C11 rejected it) ---
+make_case symlinked
+rm "$tmproot/symlinked/.claude/opinionate/docs/d.md"
+ln -s "$tmproot/symlinked/methodology/docs/d.md" "$tmproot/symlinked/.claude/opinionate/docs/d.md"
+expect_fail "an inlined copy replaced by a symlink to its template" symlinked
 
 echo
 # --- finally: the real repo must be aligned ---
