@@ -159,7 +159,7 @@ single-line Serves block — which is finding 1.
 task 64's now-landed `cc-project-*` rows would upgrade the CC `provisional` cells — that is task
 64's promotion path, correctly out of scope here.
 
-### Round 2 (2026-08-21) — REWORK addressed, commit `PLACEHOLDER`
+### Round 2 (2026-08-21) — REWORK addressed, commit `0b1ac96`
 
 Blocking item and all four ruled-in should-fixes closed. Guard grew from 10 fixtures to 21, and
 from 92 to 113 checked citations on the shipped doc.
