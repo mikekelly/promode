@@ -95,3 +95,6 @@ Reviewed `b7f85bb` from a clean detached worktree. Both round-1 blockers are fix
 **Verdict: APPROVED** — ready for main-agent ratification as a draft.
 
 **Not verified:** no live session exercised the brief, so the addendum's actual effect on main-agent output remains unmeasured — the over-correction finding is a reading of the text, not an observation of behaviour. Behaviour classification beyond the rows I spot-checked is the author's judgement. I did not re-run the guards' own self-tests (`test-*.sh`), only the guards.
+
+### Main-agent ratification — 2026-08-21
+Ratified at `b7f85bb` (owner ruling 6; wording reviewed two rounds). O48 `adhd-friendly-user-interaction` stands with its orchestrator adaptation (the closing next step is the user's; cost is what they wait on); the brief §user-communication addendum is delivered text (chunk 3, 9,085 chars). The reviewer's residual — a pure-orchestration turn has no user step to close on — is deliberately left to judgement (F6/M1: spelling it out is the tutorial trap). Carried as nits: rows 1/10 of the source note carry near-verbatim wording (MIT, notice present — scope the claim); "the carve-outs above" points cross-chunk.
