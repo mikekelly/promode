@@ -238,6 +238,23 @@ sed -i.bak 's/install: absent}/install: blocked-provisional, note: "was: whether
   "$root/docs/opinionate/ALIGNMENT.md"
 expect_fail "install: blocked-provisional is rejected as a retired token" "$root" "install state 'blocked-provisional'"
 
+# --- 10b. `install: met-no-artifact` (task 77, closing task 74's finding I-7): a goal realised
+# here with NOTHING installed to carry it. The playbook tells a consumer to record G2 exactly
+# that way — "met by the audit's fetch lane, with a note:" — and the closed vocabulary had no
+# word for it, so the first real consumer wrote `installed-unverified`, which claims a carrier is
+# in place awaiting verification when nothing is in place and nothing is pending.
+root="$(make_fixture_repo met-no-artifact)"
+sed -i.bak 's/install: absent}/install: met-no-artifact, note: "met by the audit fetch lane at the pinned SHA; a consumer installs no register artifact"}/' \
+  "$root/docs/opinionate/ALIGNMENT.md"
+expect_pass "install: met-no-artifact with a note" "$root"
+
+# --- 10c. ...and it carries the same mandatory-note rule as blocked-user-step, for the same
+# reason: a goal claimed met with no artifact to point at and no sentence saying what meets it is
+# an unfalsifiable claim the next reconcile inherits.
+root="$(make_fixture_repo met-no-artifact-unnoted)"
+sed -i.bak 's/install: absent}/install: met-no-artifact}/' "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "install: met-no-artifact with no note" "$root" "records install 'met-no-artifact' with no note"
+
 # --- 11. a target with no row for one of the goals: omission reads as not-applicable (V5) ---
 root="$(make_fixture_repo missing-goal-row)"
 sed -i.bak '/goal: G2, slug: second-objective/d' "$root/docs/opinionate/ALIGNMENT.md"

@@ -36,12 +36,30 @@ not copied here — the playbook carries them, and a fork of provenance rots.
 | axis | whose knowledge | vocabulary |
 |---|---|---|
 | `binding` | **upstream's** knowledge about the harness — copied verbatim from `goals/GOALS.md` | `verified` · `provisional` · `degraded` · `unbound` |
-| `install` | **this project's** state | `absent` · `installed-unverified` · `verified` · `blocked-user-step` · `drifted` · `stale` |
+| `install` | **this project's** state | `absent` · `installed-unverified` · `verified` · `blocked-user-step` · `met-no-artifact` · `drifted` · `stale` |
 
 Conflating them is how "we installed it" gets read as "we know it works". They move
 independently and often disagree: a goal can be `binding: provisional` (upstream's evidence for
 the mechanism is below record grade) while its `install: verified` (a verify step exercised it
 here), and the reverse is just as common.
+
+**`met-no-artifact` — the goal is realised here and nothing was installed to carry it** (added
+2026-08-21, task 77, closing task 74's finding I-7). Some goals are met by how the project works
+rather than by a file: the Claude Code playbook tells a *consumer* to record G2
+`register-availability` as met by the audit's own fetch of the register at the pinned SHA —
+"derive nothing and copy nothing" — and there is no artifact to point at, by design. The
+vocabulary had no word for that, so the first real consumer recorded `installed-unverified`,
+which claims a carrier is in place and merely unexercised when nothing is in place and nothing is
+pending. The token takes the **same mandatory `note:`** as `blocked-user-step`, for the same
+reason: a goal claimed met with no artifact and no sentence naming what meets it is an
+unfalsifiable claim that the next reconcile inherits and cannot re-derive.
+
+**Not-applicable is deliberately NOT a second token.** A goal whose mechanism this project does
+not use (G12 `isolated-parallel-work` in a project that never dispatches isolated work) is
+`absent` **plus a note saying why nothing needs to install it** — already expressible, and the
+honest reading: nothing here realises it. Reaching for `met-no-artifact` there would claim a
+realisation that did not happen, which is the same conflation of the two axes this section exists
+to prevent, one word further on.
 
 **`install: blocked-provisional` is retired (rev 8 §0.3(b), task 71).** Under owner ruling 4 a
 reference's grade no longer gates a project: a `provisional` reference is copied-or-derived and
@@ -96,9 +114,9 @@ quietly stops being recorded while the node still looks complete. Required: `sch
 rename on the other into a build failure instead of a silent mis-citation. Coverage is **complete**:
 every declared target × every goal in `GOALS.md`. An omitted row reads as "not applicable" where
 the honest answer is a state word, so omission is a failure (V5). An optional `note:` tail carries
-one clause of context; a `blocked-user-step` row **must** carry one,
-because a blocked state that does not name what blocks it hands the next reconcile an unexplained
-stop.
+one clause of context; a `blocked-user-step` row and a `met-no-artifact` row **must** each carry
+one, because a blocked state that does not name what blocks it — or a met state that names nothing
+that meets it — hands the next reconcile an unexplained stop or an unfalsifiable claim.
 
 **A `note:` value is always a double-quoted scalar** — `note: "…"` — and that is the one place the
 "real YAML" claim above was nearly lost. Inside a flow mapping a bare `,` is an entry separator, so

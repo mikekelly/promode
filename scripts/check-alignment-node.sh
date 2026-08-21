@@ -53,7 +53,17 @@ esac
 # grade any more — a provisional reference is copied-or-derived and then externally verified like
 # any other — so the token is no longer legal here; its cases are covered by
 # `installed-unverified` plus the mandatory `note:`.
-INSTALL_VOCAB="absent installed-unverified verified blocked-user-step drifted stale"
+# `met-no-artifact` (task 77, closing task 74's finding I-7) is the word for a goal REALISED here
+# with nothing installed to carry it — the playbook's own instruction for a consumer's G2 ("record
+# the goal as met by the audit's fetch lane, with a `note:`"). Without it the first real consumer
+# had to write `installed-unverified`, which says a carrier is in place and unexercised when
+# nothing is in place and nothing is pending: the two-axis rule (§3) reduced to a shrug. It takes
+# the same mandatory `note:` as `blocked-user-step`, for the same reason — a goal claimed met with
+# no artifact to point at and no sentence naming what meets it is an unfalsifiable claim.
+# NOT-APPLICABLE is deliberately NOT a second new token: a goal whose mechanism this project does
+# not use is `absent` plus a note saying why nothing needs to install it — already expressible,
+# and honest (nothing here realises it), where `met-no-artifact` would claim a realisation.
+INSTALL_VOCAB="absent installed-unverified verified blocked-user-step met-no-artifact drifted stale"
 # The two ways a manifest entry can have been produced (rev 8 §0.3(a)): `copied` from a matching
 # reference (compared against it — reference moved -> re-copy, or the project edited it -> a
 # finding) or `derived` from the goal/hazards/register when no reference matches this project's
@@ -257,6 +267,9 @@ for row in "${GOAL_ROWS[@]}"; do
   case "$install" in
     blocked-user-step)
       [ -n "$note" ] || flag "$gid/$h records install '$install' with no note — a blocked state must name what blocks it, or the next reconcile inherits an unexplained stop"
+      ;;
+    met-no-artifact)
+      [ -n "$note" ] || flag "$gid/$h records install '$install' with no note — a goal claimed met with no artifact to point at must name what meets it, or the claim is unfalsifiable and the next reconcile inherits it"
       ;;
   esac
 
