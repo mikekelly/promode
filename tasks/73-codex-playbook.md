@@ -228,3 +228,91 @@ the registers and records; (3) the rollback/remove section was read for stuck-po
 self-consistent (it reserves home-config edits symmetrically with the grant rule, and G9 supplies
 `blocked-user-step` for the no-human case), but no install was executed; (4) task 71's landed node
 spec was read at `dbabaf5`, matching what the Outcome assumed.
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed `c3d8de1` from a clean archive checkout (task 72's review and 71's round 2 are
+concurrent; neither was read as part of this review). The three round-1 items are addressed;
+each was re-derived rather than taken from the rework note.
+
+**B1 — fixed, and fixed at the right altitude.** The absolute at the node-records section is
+replaced by the per-entry rule keyed on the operative question — *is there a reference whose bytes
+this file is supposed to equal?* — with carriers (hook scripts, role files, `AGENTS.md` content)
+`derived` and standalone harness-free files placed byte-for-byte `copied`, and the consequence of
+getting it wrong stated inline (the checker skips hash comparison entirely for `derived` rows).
+That matches rev 8 §0.3(a) ("written by whichever step produced the file") and
+`docs/opinionate/alignment-node.md`'s `realised:` section, which I re-read. The four collateral
+lines were genuinely narrowed: header rule 1 now says "realised by deriving its **carrier**" and
+carries the explicit not-about-every-file clause, the blocks preamble says "tagging each file it
+writes per entry, not per harness", and G1/G6 name the mixed case at the point of use.
+
+**Re-ran the every/all grep myself** — line-based grep is unreliable here (the file wraps mid-
+sentence), so I reflowed and scanned at sentence level for `realis|deriv|copie|copy` × `every|all|
+always|never|none|no`. Eleven hits, all correctly scoped: the surviving universals are "No Codex
+reference implementation exists" (true — verified against the tree), "every goal below is realised
+by deriving its **carrier**", "Every goal has a block" (13, verified), G4's "None to copy on any
+harness", G8's "never a gate", and "Every **carrier** on this harness is `derived`" with its three
+members enumerated. No blanket claim about files survives.
+
+**The copied/derived rule is stated as a condition, not as assumed practice** — this was the thing
+most likely to be over-corrected, and it wasn't. The node section frames it as a question to ask
+per file; G1 is explicitly hypothetical ("**if** the handler reads the brief from a file placed
+byte-for-byte…"); G6 carries the condition inline ("each routed doc **placed byte-for-byte** from
+`methodology/docs/`"). Nothing mandates copying, so §0.4's never-mandated rung is intact and a
+project that rewrites a routed doc for Codex still tags it `derived`.
+
+**The §3a disagreement paragraph is fair in substance** — it quotes verbatim, keeps the
+"for the user-level surface" qualifier, concedes the reading is fair, isolates the disagreement to
+the conclusion rather than the measurement, and routes ratification to the owner while naming
+itself (not the record) as the thing that changes. See N4 for the one clause it drops.
+
+**N1 verified accurate.** The record's `observed:` line records one write and one `untrusted` →
+`trusted` flip; the `modified`-on-edit behaviour appears only in that probe's manual-procedure
+line and run-notes §3a(ii). The playbook now says exactly that, and its quoted fragment
+("re-run after ANY `hooks.json` edit") is verbatim.
+
+**N2 verified accurate.** The header claims one opinion and names it. Cross-checked the other two
+recorded decisions — the grade reading and the carrier/file split — and both are readings of
+ratified spec (§0.2, §0.3(a)) rather than new positions, so "one" holds.
+
+**Standards.** `check-hooks.sh` green at `c3d8de1` (exit 0, git worktree); task 72's
+`check-playbook-citations.sh` green (2 playbooks, 26 blocks, 122 assertions). All 26 register
+slugs still resolve, all `cx#`/`gk#` ids resolve, the 13 goal ids remain byte-identical to
+`goals/GOALS.md`'s headings, every date is still `2026-08-20` and every stamp `0.148.0`/`2.1.237`
+(no laundering). Surface is `playbooks/codex.md` + this task doc; `INSTALL.md` untouched;
+pathspec commit. 711 lines, +32 over round 1 — all of it the fix and its two attributions.
+
+**Non-blocking, recorded so the trail exists.**
+- **N4 — the §3a quote drops the clause that makes §3a consequential.** The run notes read
+  "…does **not** have to become Codex's — **for the user-level surface**, *which is the surface the
+  brief-delivery hook would use*." The playbook quotes through "for the user-level surface" and
+  stops. The omitted clause is what establishes that §3a's exemption covers the single most
+  important hook in the install, not a corner case. The paragraph is otherwise fair and does not
+  misrepresent §3a, so this is a one-phrase improvement, not a defect: restoring the trailing
+  clause makes the disagreement harder rather than easier for the playbook, which is the direction
+  this section is already choosing.
+- **N5 — "a routed doc from `methodology/docs/`" is a slightly loose exemplar for "harness-free".**
+  Checked the actual routed-doc set (d2d + `ui-state-graph-edt` + `operator-seam-and-agent-tools`,
+  refcon, gherkin, the ten `marketing-*`): harness-free apart from two mentions of `CLAUDE.md` as
+  the knowledge-graph root filename, which on Codex is `AGENTS.md`. So the exemplar is materially
+  right. The loose part is that `methodology/docs/` also holds `agent-knowledge-wiki.md` (29 CC-
+  specific hits) and `main-agent-delivery.md` (22) — not routed docs, so not files an install
+  places, but an installer reading G6's directory-level phrasing literally has only the
+  "harness-free" qualifier in the node section to stop it. Cheap hardening if the file is touched
+  again; not worth a commit on its own.
+- **N6 — G1's brief-file conditional is near-dead in practice.** `OPINIONATE_MAIN_AGENT.md` carries
+  5 `<!-- CHUNK -->` markers and 22 CC-specific references, and G1's own realisation rule says the
+  chunking does not port — so the honest expectation on Codex is a derived brief and the `copied`
+  branch will rarely fire. The rule it states is correct *if* the condition holds, and it is
+  written conditionally, so nothing is wrong; noted only because the two sentences sit adjacent.
+- **Considered, not blocking:** N3 stands closed — the bare `cx#10`/`cx#11` form at `:584` is
+  cosmetic only, resolved by the now-committed guard.
+
+**Not verified / assumptions:** (1) no Codex binary was run and no install was executed — every
+Codex fact was checked against the committed record and run notes; (2) round-1's clause-by-clause
+sampling (G1/G2/G5/G7/G9/G11 against the record's `observed:` lines) was **not** repeated in full
+— the diff touches the header, the trust section and four realisation rules, and the unchanged
+blocks were re-checked only at the citation-resolution level; (3) the harness-free judgement in N5
+is grep-derived over four token patterns (`.claude/`, `CLAUDE.md`, `CLAUDE_PLUGIN_ROOT`,
+"Claude Code"), so a CC-specific passage using none of those would be missed; (4) task 72's guard
+was run but not itself reviewed here — task 72's review is concurrent and separate.
