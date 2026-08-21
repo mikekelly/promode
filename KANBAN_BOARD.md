@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md)
-- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md)
+- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — landed `57e34a1`, under review · node grades must track GOALS.md (68 steered to carry `ALIGNMENT.md`)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
