@@ -76,16 +76,16 @@ there; this document deliberately carries none of it.**
 | Grok CLI | [`playbooks/grok.md`](playbooks/grok.md) | 1 `verified`, 2 `degraded`, 5 `provisional`, 5 `unbound` |
 <!-- HARNESS-SUMMARY:END -->
 
-> **None of the three playbooks is written yet.** The paths above are where they will live; today
-> they do not exist, and there is no install path you can run to completion for any harness. That
-> is the honest state of this repo as of 2026-08-21, tracked as T-4b/T-5b/T-6 in
+> **The Grok playbook is not written yet** (the Claude Code and Codex playbooks landed 2026-08-21,
+> tasks 72/73). `playbooks/grok.md` is where it will live; today it does not exist, and there is no
+> install path you can run to completion for that harness — T-6 in
 > [`docs/design/2026-08-20-multiharness-architecture.md`](docs/design/2026-08-20-multiharness-architecture.md)
-> §9. If you reached this line, **tell the human that the entry point exists and the playbooks do
-> not**, and say what that costs: without a playbook you have no trust-gate list, no install steps
-> and no verify steps for this harness. What you may still do is step 6 — the alignment pass runs
-> on the goals, not on a playbook — in **propose-only** form: read, judge, and stage a diff for
-> review. What you may **not** do is invent this harness's trust gates or its verify lane, or
-> report a partial install as an install.
+> §9, gated on a re-run of the Grok probe record. If you reached this line targeting Grok, **tell
+> the human that the entry point exists and that harness's playbook does not**, and say what that
+> costs: no trust-gate list, no realisation blocks, no verify lane. What you may still do is step 6
+> — the alignment pass runs on the goals, not on a playbook — in **propose-only** form: read, judge,
+> and stage a diff for review. What you may **not** do is invent that harness's trust gates or its
+> verify lane, or report a partial install as an install.
 >
 > The grade counts in the table are a **dated summary** (2026-08-21) of what `goals/GOALS.md`
 > states per harness. `goals/GOALS.md` is canonical and carries the per-goal evidence: re-read it
