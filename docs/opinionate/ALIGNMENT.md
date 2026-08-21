@@ -97,7 +97,7 @@ goals:
 - {harness: claude-code, goal: G12, slug: isolated-parallel-work, binding: provisional, install: installed-unverified}
 - {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: installed-unverified, note: "the verifier def is installed and routes to the harness's built-in /verify skill (V6); nothing has exercised that carrier here, and ruling 4 retired blocked-provisional so a provisional binding no longer blocks the install state"}
 artifacts:
-- {path: .claude/agents/agent-analyzer.md, sha256: 8a4e7f978c36c8a3ffcf5a3894eb56de632b0bc1fc8ac321ec267aa726d4db94, realised: copied}
+- {path: .claude/agents/agent-analyzer.md, sha256: 05bbe02513fbf7bddecc0d9a48eccd364fc7349f94dd78363af5ae11d183f188, realised: copied}
 - {path: .claude/agents/auditor.md, sha256: bb39e308b0f936c4f9d655da7ff3368b3bdd34d124f9a48ac411269ca7089143, realised: copied}
 - {path: .claude/agents/cheap-worker.md, sha256: fdfd7dd8d2e240628e309b77ab1698a189f1953f90282c0ec9ec6411787d3c8c, realised: copied}
 - {path: .claude/agents/chief-marketing-officer.md, sha256: a14e59035cec3991f83632317ed8b8b01392f0f7edfa7d000eb4dca249552b01, realised: copied}
@@ -118,7 +118,7 @@ artifacts:
 - {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d, realised: copied}
 - {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1, realised: copied}
 - {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4, realised: copied}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 809e443d7b2d241fd556dc8b69f00e76b7cac7a985fc8fad17042496646227ae, realised: copied}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: e9289e0a4f3e36c8d75821536a34d2aca716dbe11166e00bf4eda0d3d1ac620f, realised: copied}
 - {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
 - {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
@@ -137,7 +137,7 @@ artifacts:
 - {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2, realised: copied}
 - {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479, realised: copied}
 - {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e, realised: copied}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: 1a27d5ab930b78e77c46034183d5ec758501dd5c12d13fb784ef961e4952216d, realised: copied}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: bffb0c1cf433b6270e6f5a703b0d6b12a97c1cf2c923e6607c0806bd25064e73, realised: copied}
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f, realised: copied}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3, realised: copied}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a, realised: copied}
