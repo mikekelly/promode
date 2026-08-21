@@ -45,6 +45,7 @@ jobs:
         run: |
           ./scripts/test-check-claude-md-imports.sh
           ./scripts/test-check-component-frontmatter.sh
+          ./scripts/test-check-hook-output-limits.sh
           ./scripts/test-check-shared-principle-checksums.sh
           ./scripts/test-check-register-integrity.sh
           ./scripts/test-check-goal-citations.sh

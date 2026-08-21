@@ -33,6 +33,11 @@
 # the alignment node (§3): that node is the only record of which upstream SHA this repo was
 # reconciled against and what the install wrote, so a guard whose fence extractor or manifest
 # comparison silently matched nothing would report every claim sound while checking none.
+# `test-check-hook-output-limits.sh` is the guard's guard for the cap check itself: its
+# correctness rests on the UNIT it counts in (characters, not bytes — probe 25) and on both of its
+# counting branches, and neither is visible from a green line. The fixtures straddle the cap in
+# each unit and run in both a UTF-8 locale and `LC_ALL=C`, because the plain-stdout branch's old
+# `wc -m` silently counted bytes under one of them.
 # `test-guards-consumer-interface.sh` is a different question about the same guards: not "does
 # this check catch its defect" but "can a consumer's project be checked at all". The playbook
 # names six guards as the crystallised half of its verification steps, a consumer receives none of
@@ -53,6 +58,7 @@ for check in \
   check-json-valid.sh \
   check-component-frontmatter.sh \
   check-hook-output-limits.sh \
+  test-check-hook-output-limits.sh \
   check-hook-agent-gating.sh \
   check-hook-chunk-registration.sh \
   check-hook-on-harness-guard.sh \

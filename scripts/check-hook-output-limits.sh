@@ -12,17 +12,23 @@
 # over 10k BYTES: on the byte reading this guard would have been green while the most
 # load-bearing chunk of every consumer's brief was already being replaced by a preview — the
 # exact silent failure M4 exists to prevent, hiding behind the check written to prevent it.
-# Probe 25 settled it live on 2.1.237 by straddling the cap in each unit (9,600 chars / 10,300
-# bytes arrived whole; 10,400 chars / 10,400 bytes lost its tail): harness-register row
+# Probe 25 settled it live on 2.1.237 (9,600 chars / 12,600 bytes arrived whole; 10,400 chars /
+# 10,400 bytes lost its tail — so a byte threshold would have to be both above 12,600 and at
+# most 10,400): harness-register row
 # `cc-hook-output-10k-truncation`, record
 # scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-hook-output-cap-unit.md.
-# Re-verify on a Claude Code upgrade like any other harness-pinned fact.
+# The UNIT is what that probe settles; the CAP constant below is still the documentation's
+# 10,000, bracketed by measurement at 9,950 (survives) / 10,400 (does not) and not pinned — a
+# 9,950-character sample built to dominate a real chunk-1 emission on all four measures arrived
+# whole, which is what licenses the brief's current chunking. Re-verify on a Claude Code upgrade
+# like any other harness-pinned fact.
 #
 # Both counting branches below therefore use jq's `length`, which counts codepoints. The
 # plain-stdout branch used `wc -m`, and that was a latent unit bug of exactly the class this
 # header now rules on: `wc -m` counts CHARACTERS under a UTF-8 locale and BYTES under LC_ALL=C
-# (`a—b` reads 4 and 6 respectively), so the guard's unit silently depended on the environment
-# it ran in — and under C it would have failed a payload the harness delivers whole.
+# (`printf 'a—b' | wc -m` reads 3 and 5 respectively), so the guard's unit silently depended on
+# the environment it ran in — and under C it would have failed a payload the harness delivers
+# whole.
 #
 # Runs each registered command-hook on the main-agent SessionStart path and fails
 # fast if any capped field exceeds the limit, so this can't recur inadvertently
@@ -103,6 +109,16 @@ done < <(jq -r '
   .hooks | to_entries[] as $e | $e.value[]? as $entry | $entry.hooks[]?
   | select(.type == "command") | [$e.key, .command, ((.args // []) | @json)] | @tsv
 ' "$HOOKS" | sort -u)
+
+# A registrations file that declares no command hooks must FAIL, never pass. "✓ all 0 hook
+# output(s) non-empty and within the cap" is a green line for a project where nothing delivers the
+# brief at all — and it is indistinguishable from a real one, which is the whole failure class
+# this guard exists inside (task 77, red-first in scripts/test-check-hook-output-limits.sh).
+if [ "$checked" -eq 0 ]; then
+  echo "FAIL  $HOOKS declares no command hooks — this guard would be checking nothing, and would"
+  echo "      report that as a pass"
+  fail=1
+fi
 
 echo
 if [ "$fail" -ne 0 ]; then
