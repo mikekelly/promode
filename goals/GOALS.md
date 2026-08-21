@@ -445,7 +445,7 @@ ones the strongest candidates:
 
 ## Flagged for the owner
 
-Neither item is decided here — a goal needing an opinion the register does not carry is a flag,
+None of these items is decided here — a goal needing an opinion the register does not carry is a flag,
 never a mint (root `CLAUDE.md`'s two-way fix).
 
 1. **No goal below required a missing opinion.** G12 and G13 extend §2's ratified seed table with
