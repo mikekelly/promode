@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - Positioning sweep for ruling 5 (drop dotfiles/per-user framing; people + organisations; project-first; harness roll-call) — [task 79](tasks/79-positioning-people-and-organisations.md) — round 2 landed `70068b3` (INSTALL.md:342; preamble deferred to 80 by name) — under review round 2
-- Register harness-neutrality: opinions only, mechanisms → goals/registers (owner finding: M2 names the hook) — [task 80](tasks/80-register-harness-neutrality.md) — running (elite-worker; draft for main-agent ratification)
+- Register harness-neutrality: opinions only, mechanisms → goals/registers (owner finding: M2 names the hook) — [task 80](tasks/80-register-harness-neutrality.md) — draft landed `db63ed3` (21 rows generalised; M0 roll-call → homes column, flagged for owner) — under review, then ratification
 - Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — CTO draft, after 80 is ratified
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
