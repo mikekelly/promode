@@ -3,13 +3,14 @@
 Completed work, newest first — one line per item; detail lives in git history (versions map to
 commits) and task docs where they exist.
 
-*Dated correction (2026-08-21, task 86).* Every entry below dated 2026-08-22 — plus the matching
-supersession notes in the register, `KANBAN_BOARD.md`, `INSTALL.md`, the positioning node,
-`goals/GOALS.md`, the alignment node, and two file names — was written with an inferred date, not
-the clock: git shows nothing in this repo committed on 2026-08-22, and `date` never read that day.
-Reconciled against `git log --date=short` in task 86 (M3: the error and the repair both stay
-readable — task 85's DONE entry above keeps its original "2026-08-22" as a quote of the mistake it
-found, on purpose).
+*Dated correction (2026-08-21, task 86).* Every entry below dated 2026-08-22 was written with an
+inferred date, not the clock: git shows nothing in this repo committed on 2026-08-22, and `date`
+never read that day. The full carrier list is `f587cef`'s own diff — not re-enumerated here, since
+an earlier draft of this note miscounted it (named `INSTALL.md`, the alignment node, and the
+playbooks, none of which ever carried the string per `git log --all -S'2026-08-22'`, and missed four
+files that did) — see that commit for exactly what changed. Reconciled against `git log --date=short`
+in task 86 (M3: the error and the repair both stay readable — task 85's DONE entry above keeps its
+original "2026-08-22" as a quote of the mistake it found, on purpose).
 
 - 2026-08-21 — CTO def A2 sync (task [85](tasks/85-cto-def-a2-sync.md)): `chief-technology-officer.md:14` carries A2's re-worded increment in the def's own voice (tag every decision's reversibility class; the tag is part of the deliverable; depth and tier follow it; F10's why inline); A2's duplicated "never assumed" dropped (F10 carries it; the def's "not a private judgement call" is the enforcement); README count-free. **APPROVED** round 1 (`b4b33b8`; verdict `f1e60c2`). Reviewer findings: `chief-product-officer.md:14` and `chief-marketing-officer.md:14` are calibrated copies of the CTO's *old* sentence — unrecorded A2 homes → main-agent ruling: they are A2 homes (homes column amend + sync, task 86); and **the date cluster** — the system date is 2026-08-21, yet DONE entries, board ruling 5, ~28 supersession notes and two file names since task 74 said 2026-08-22 (orchestrator error, inferred from elapsed time) → reconciled against git in task 86.
 - 2026-08-21 — tooling nits after the wave (task [83](tasks/83-tooling-nits-after-wave.md)): `inline-methodology.sh` rejects unknown arguments with usage naming the two-command procedure (`--help` exit 0); `check-playbook-citations.sh` resolves a valid slug hard-wrapped *before* its hyphen against the known-row set (a mistyped one so wrapped stays a named residual — closing it would reopen the `codex --version` false positive); the merge FATAL message names the type-collision cause first (reproduced end-to-end: a scalar `worktree` vs the fragment's object); `runner_write_record` preserves a `<!-- PRESERVED-NOTES:START/END -->` block on re-run, byte-identical and idempotent, documented as README rule 9 + the runbook's Then step 1, and applied to all four generated records carrying hand-added notes (incl. the probe-25 correction) — every wrap provably content-neutral, every interior round-tripped. Three rounds: the convention was first undocumented, then three records were still unwrapped and a "~50 records" figure was 9; **APPROVED** (`5fe40b2`, `8553c2d`, `633cac3`; verdicts `de704ee`/`2187e43`/`0cfa4ad`). Lesson banked: the one `ls` that corrects a count is the one that surfaces the other instances.
