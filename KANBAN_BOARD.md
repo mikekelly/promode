@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - Hierarchy follow-ups: A2 re-word as Architecture head; README Fork-it line; GOALS inventory line; brief chunk-3 broadcast-safety words — [task 84](tasks/84-hierarchy-follow-ups.md) — landed `30152fc`/`4e711d7`/`664ca71`/`3d78549` (chunk 3 → 8,242), under review
-- Tooling nits after the wave (inliner args; citation residual; FATAL message; record preamble) — [task 83](tasks/83-tooling-nits-after-wave.md) — REWORK round 2 (`2187e43`: three more records with unwrapped notes; "~50" was 9) — round 3 in flight
+- Tooling nits after the wave (inliner args; citation residual; FATAL message; record preamble) — [task 83](tasks/83-tooling-nits-after-wave.md) — round 3 landed `633cac3` (three records wrapped, round-tripped; figure corrected) — under review round 3
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
