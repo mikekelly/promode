@@ -4,7 +4,7 @@
 - **Orient** — `tasks/64-this-repo-cutover.md` Outcome (decision 1: the harness reserves `:` for plugin-scoped identifiers and rejects a project def whose `name:` contains one — docs + binary-verified on 2.1.237); the inlined install under `.claude/` (defs exposed flat under bare names); `scripts/inline-methodology.sh` / `scripts/check-inlined-copies.sh`; `scripts/check-hooks.sh` (the whole guard suite, incl. hook output limits and the shared-principle checksum families); `runbooks/sync-a-shared-principle.md`.
 - **Specify** — one sweep: every *dispatch reference* to an opinionate agent in the methodology corpus and its consumer-facing docs reads the **bare def name** (`senior-engineer`, `code-reviewer`, …), never `opinionate:<agent>`. Surface: `methodology/OPINIONATE_MAIN_AGENT.md` (§delegation-map and every in-prose reference), `methodology/agents/*.md` (auditor, agent-analyzer, constraint-reinforcer — and any other def found by grep), `methodology/commands/audit.md`, `methodology/docs/*.md` (d2d, ui-state-graph-edt, main-agent-delivery, opinion-register, and any other), `README.md`, `CLAUDE.md`, `.claude/README.md`, `scripts/inline-map.sh` if it carries names, then re-run `scripts/inline-methodology.sh` so the `.claude/` copies follow. Acceptance: (1) `grep -rn 'opinionate:[a-z]' methodology/ README.md CLAUDE.md .claude/` returns **only** the two command names `/opinionate:audit` and `/opinionate:handoff`; (2) `scripts/check-hooks.sh` fully green (checksum families stay byte-identical because the same replacement hits every home; chunk sizes only shrink); (3) a one-line note in the brief's §delegation-map or `main-agent-delivery.md` — wherever the naming is explained — states *why* names are bare (harness reserves `:` for plugins; the prefix was a plugin-namespace artifact; commands keep theirs because `.claude/commands/opinionate/` namespaces them) with the 2.1.237 date; (4) a deterministic guard: extend an existing check (or add `scripts/check-no-plugin-prefixed-agent-names.sh` wired into `check-hooks.sh` + CI) that fails on any `opinionate:<name>` in the corpus surface that is not one of the two commands — write it red-first against the current tree.
 - **Why** — a dispatch name that the harness cannot resolve is a silent routing failure: the main agent asks for `opinionate:code-reviewer`, gets "unknown agent", and either falls back to `general-purpose` (no methodology) or does the work itself — exactly the leak the roster exists to prevent (register O13/M0: the tier recommendation is structural, not forgettable). Bare names were ruled (orchestrator, 2026-08-21) over an `opinionate-` hyphen prefix: the harness exposes project defs under their bare `name:`, the roster names are distinctive enough that collision with a project's own defs is unlikely, and where one occurs the reconcile's judgement rule handles it; the source banner — not the name — is what identifies an opinionate file.
-- **Verified vs assumed** — *Verified:* `:` rejected in a project def `name:` (task 64, docs + binary). Commands under `.claude/commands/opinionate/` keep `/opinionate:audit` (observed in a session inventory, recorded `provisional` — do not touch the command names). *Assumed:* no def, script, or test keys off the prefixed form at runtime — grep `scripts/` to confirm, and report if one does.
+- **Verified vs assumed** — *Verified:* a project def whose `name:` contains a colon is **not exposed** in the session roster under any name, and a dispatch aimed at it finds no such agent — silently, no load-time diagnostic, measured against a bare-named control in the same directory (probe 23, Claude Code 2.1.237, 2026-08-21; harness-register row `cc-project-agent-name-colon-not-exposed`). Command namespacing comes from the directory, which is why the two commands keep their prefix (probe 24; row `cc-project-command-namespace-from-path`). Read both as "not exposed", never as "rejects" — the probe saw absence from the roster, not a loader complaint. Commands under `.claude/commands/opinionate/` keep `/opinionate:audit` (observed in a session inventory, recorded `provisional` — do not touch the command names). *Assumed:* no def, script, or test keys off the prefixed form at runtime — grep `scripts/` to confirm, and report if one does.
 - **Not / exit** — Do NOT touch dated records: anything under `scripts/probes/*/findings/`, `docs/decisions/`, `docs/design/*` dated drafts, `DONE.md`, `tasks/` (other than your own Outcome), or the harness/model registers' *verified-as-of* rows (kept-rule — history is left as written; if a register row's *statement* cites a prefixed dispatch name as current advice, supersede with a dated note rather than rewriting). Do NOT rename the two command names. Do NOT edit `.claude/` directly — edit `methodology/` then re-run the inliner. Commit with explicit pathspecs only (`git commit -- <paths>`; another agent is working in this tree on `goals/` + `scripts/check-goal-citations.sh` — never sweep its files into your commit). Kill any background process before reporting. Exit: acceptance 1–4 green, changes committed, Outcome recorded below.
 
 ## State (Active-State Index)
@@ -147,3 +147,51 @@ a constraint (next chunk-1 edit needs a new `<!-- CHUNK -->` marker + its regist
 **Not verified:** I did not run the guard suite on Linux/CI (macOS bash + BSD grep only), did not
 exercise `inline-methodology.sh` (I checked its output via `check-inlined-copies.sh`), and did not
 re-probe any harness fact — provenance was checked against the repo's dated records, not live.
+
+### Round 2 — 2026-08-21 (REWORK from `f94c201`)
+
+Both blocking findings were on the guard; the sweep itself was unchanged (the reviewer proved
+it exact by diffing a mechanical substitution against the templates).
+
+**Blocking 1 — the negative control was aggregate, so a moved tree read as clean.** `grep -r`
+skips a path that does not exist and carries on, so counting files across the whole surface at
+once stayed healthy while a subtree dropped out of the scan; the reviewer demonstrated it by
+moving `.claude/` aside with an `opinionate:auditor` planted inside — "✓ across 56 files",
+exit 0. Now **every `SURFACE` entry must exist and contribute at least one readable file**,
+and a missing one is named in the failure. This is not a hypothetical hazard here: T-9a already
+relocated the source tree once, which is exactly the event the old shape could not survive.
+
+**Blocking 2 — the guard had no guard.** Added
+`scripts/test-check-no-plugin-prefixed-agent-names.sh`, wired into `scripts/check-hooks.sh`
+and the CI "Test the checkers" step. It builds structurally-real fixture corpora and points the
+check at them with a new **`CORPUS_ROOT`** override (the `METHODOLOGY_DIR`/`CLAUDE_DIR` idiom
+from `check-inlined-copies.sh`). Nine cases: two the guard must accept (a swept corpus; prose
+that names the forbidden prefix with no agent name after it — a guard that flagged its own
+documentation would train people to disable it), seven it must reject (prefixed name in the
+brief; the `<agent>` placeholder variant; a defect present only in the inlined copy; **a moved
+surface entry**; an empty surface entry; no commands on disk to derive the allow-list from; a
+corpus citing none of its own commands), then the live repo.
+
+**Red evidence:** run against a guard carrying `CORPUS_ROOT` but the round-1 aggregate count,
+exactly two cases failed — "a surface entry that no longer exists (hiding a planted defect)"
+and "a surface entry present but empty" — with the other seven green. That isolation is the
+point: the harness fails for the regression it was written for, not for incidental reasons.
+
+**Re-derivable RED for acceptance 4** (round 1 reported 145/15 — wrong on both counts; it
+counted `FAIL` lines from a draft whose match class still lacked `<`/`>`). The reproducible
+figure, **138 hits across 16 files**, comes from one command needing no checkout:
+
+```
+git grep -I -n -o -E 'opinionate:[A-Za-z0-9_<>-]+' 10f46be \
+  -- methodology README.md CLAUDE.md .claude runbooks goals \
+  | grep -vE 'opinionate:(audit|handoff)$' | wc -l
+```
+
+**Also done:** removed the dead `SELF` self-exemption (`scripts/` is not on the surface, and the
+reason is now stated in the header — a check that exempts itself from its own rule is one
+exemption away from exempting a real defect); cited
+`cc-project-command-namespace-from-path` (probe 24) beside the agent-name row in the guard's
+WHY; corrected the last "the harness rejects a `:`" wording I had left in
+`runbooks/add-a-subagent.md:62` to the probed "not exposed, silently"; updated this doc's own
+Brief *Verified* line to cite probe 23 + the register rows instead of "task 64, docs + binary".
+`managing-promode-retirement.md:36` left alone — routed to T-8.

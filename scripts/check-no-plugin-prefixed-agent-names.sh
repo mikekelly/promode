@@ -19,8 +19,10 @@
 # roster exists to prevent (register O13 tier-recommendation-is-structural, M0).
 #
 # COMMANDS ARE THE EXCEPTION, and they are not an exception to the harness rule — they obey a
-# different one. A project command's invocation name comes from its PATH:
-# `.claude/commands/opinionate/audit.md` is typed `/opinionate:audit`. So the allow-list here
+# different one, equally measured (harness-register row `cc-project-command-namespace-from-path`,
+# probe 24): a project command's namespace comes from its DIRECTORY, so
+# `.claude/commands/opinionate/audit.md` is exposed as `/opinionate:audit` and a flat
+# `.claude/commands/audit.md` would be plain `/audit`. So the allow-list here
 # is DERIVED from `methodology/commands/*.md` rather than hardcoded: add a command and its
 # name is permitted automatically; retire one and its stale mentions start failing. That
 # derivation is the whole reason this check cannot rot into a hardcoded pair.
@@ -30,15 +32,28 @@
 # `opinionate:<agent>` executor, a generator of prefixed dispatch names that a word-character
 # class walks straight past.
 #
-# NEGATIVE CONTROL: a grep-based guard's characteristic failure is scanning nothing — a bad
-# path list or a regex that matches no bytes reports "clean" forever. So the check asserts it
-# actually read files AND that it actually saw allowed `/opinionate:<command>` occurrences in
-# them. If the corpus stops mentioning its own commands, that is a finding too.
+# NEGATIVE CONTROL, PER SURFACE ENTRY: a grep-based guard's characteristic failure is scanning
+# nothing — and the dangerous shape of that failure is PARTIAL. `grep -r` skips a path that
+# does not exist and carries on with the rest, so an aggregate "I read N files" stays healthy
+# while one whole subtree silently drops out of the scan. This repo has already relocated its
+# trees once (T-9a moved the source tree to `methodology/`), so that is a live hazard, not a
+# hypothetical: with an aggregate count, moving `.claude/` away would leave the check reporting
+# clean forever over the surviving paths. So EVERY entry in SURFACE must exist and contribute
+# at least one readable file, and a missing one is named and fails. On top of that the check
+# asserts it actually saw allowed `/opinionate:<command>` occurrences — if the corpus stops
+# mentioning its own commands, that is a finding too.
+#
+# `scripts/` is deliberately NOT on the surface: this file and `inline-map.sh` quote the
+# forbidden form to explain it, and a check that has to exempt itself from its own rule is one
+# exemption away from exempting a real defect. Nothing under `scripts/` is a dispatch surface.
+#
+# CORPUS_ROOT overrides the scanned tree; it exists for the test harness
+# (test-check-no-plugin-prefixed-agent-names.sh), which points this check at fixture trees.
 #
 # Exit 1 on violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SELF="scripts/${BASH_SOURCE[0]##*/}"   # this file quotes the forbidden form; it cannot scan itself
+ROOT="${CORPUS_ROOT:-$REPO}"
 
 # The corpus surface: the methodology templates, their inlined `.claude/` copies, and the
 # consumer-facing docs that tell a human or an agent what to dispatch. Deliberately EXCLUDED:
@@ -48,7 +63,7 @@ SELF="scripts/${BASH_SOURCE[0]##*/}"   # this file quotes the forbidden form; it
 SURFACE=(methodology README.md CLAUDE.md .claude runbooks goals)
 
 allowed=()
-for f in "$REPO"/methodology/commands/*.md; do
+for f in "$ROOT"/methodology/commands/*.md; do
   [ -e "$f" ] || continue
   n="${f##*/}"; allowed+=("${n%.md}")
 done
@@ -59,14 +74,25 @@ if [ "${#allowed[@]}" -eq 0 ]; then
 fi
 allowed_re="$(IFS='|'; printf '%s' "${allowed[*]}")"
 
-hits="$(cd "$REPO" && grep -rIn -o -E 'opinionate:[A-Za-z0-9_<>-]+' "${SURFACE[@]}" 2>/dev/null \
-        | grep -v "^${SELF}:" || true)"
-scanned="$(cd "$REPO" && grep -rIl '' "${SURFACE[@]}" 2>/dev/null | wc -l | tr -d ' ')"
+# --- per-entry surface assertion (see NEGATIVE CONTROL above) ---------------------------
+scanned=0
+for entry in "${SURFACE[@]}"; do
+  if [ ! -e "$ROOT/$entry" ]; then
+    echo "✗ surface entry '$entry' does not exist under $ROOT — grep would skip it in silence"
+    echo "  and this check would report clean over whatever is left. Fix the path or the SURFACE"
+    echo "  list; a moved tree must break the guard, not slip past it."
+    exit 1
+  fi
+  n="$(cd "$ROOT" && grep -rIl "" "$entry" 2>/dev/null | wc -l | tr -d ' ')"
+  if [ "${n:-0}" -eq 0 ]; then
+    echo "✗ surface entry '$entry' contributed 0 readable files — it exists but is empty or"
+    echo "  unreadable, so its share of the scan is silently missing."
+    exit 1
+  fi
+  scanned=$((scanned + n))
+done
 
-if [ "${scanned:-0}" -eq 0 ]; then
-  echo "✗ scanned 0 files — the surface paths are wrong, so a clean result means nothing."
-  exit 1
-fi
+hits="$(cd "$ROOT" && grep -rIn -o -E 'opinionate:[A-Za-z0-9_<>-]+' "${SURFACE[@]}" || true)"
 
 bad="$(printf '%s\n' "$hits" | grep -v -E ":opinionate:(${allowed_re})$" | grep . || true)"
 ok_count="$(printf '%s\n' "$hits" | grep -c -E ":opinionate:(${allowed_re})$" || true)"

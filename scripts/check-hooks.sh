@@ -52,6 +52,7 @@ for check in \
   test-check-inlined-copies.sh \
   test-inline-methodology-merge.sh \
   check-no-plugin-prefixed-agent-names.sh \
+  test-check-no-plugin-prefixed-agent-names.sh \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \
   probes/codex/test-codex-lib.sh \

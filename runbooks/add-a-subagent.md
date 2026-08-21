@@ -59,7 +59,7 @@ the main agent delegates from it. The
      chunk count in `settings.hooks.json`). See [verify-hook-delivery.md](verify-hook-delivery.md).
 
 4. **`README.md` agent table** — the human-facing doc.
-   - Add a row to the `| Agent | Job |` table, plain register, bare def name — no `opinionate:` prefix anywhere, in the table or in any dispatch reference (the harness rejects a `:` in a project def name; see the brief's §delegation-map note).
+   - Add a row to the `| Agent | Job |` table, plain register, bare def name — no `opinionate:` prefix anywhere, in the table or in any dispatch reference (a project def whose `name:` carries a colon is not exposed in the roster at all, silently — probe 23, 2.1.237; see the brief's §delegation-map note).
 
 ## Verify
 
