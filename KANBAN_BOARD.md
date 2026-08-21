@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Wave carry-forwards sweep (12 review-derived items) — [task 78](tasks/78-wave-carry-forwards-sweep.md) — **all twelve closed, awaiting fresh code-reviewer**
+- Wave carry-forwards sweep (12 review-derived items) — [task 78](tasks/78-wave-carry-forwards-sweep.md) — all twelve closed, under review
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
