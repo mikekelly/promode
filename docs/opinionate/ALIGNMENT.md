@@ -53,7 +53,7 @@ upstream.ref: main
 upstream.tag: none
 upstream.sha: 683c54188583af89cc598692f6c2a8cb075469d5
 upstream.reconciled_at: 2026-08-21
-audited_up_to: 742bd1b83527287a88d872873c777892199af763
+audited_up_to: 83aaecebe4fd14675306d78b721f57d28af055db
 targets: [claude-code]
 harness.claude-code.version_last_verified: 2.1.237
 goals:

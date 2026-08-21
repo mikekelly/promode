@@ -50,6 +50,9 @@ esac
 # §3's two vocabularies. `binding` is not listed here: it is never authored in the node, only
 # copied from goals/GOALS.md, and this guard compares it there.
 INSTALL_VOCAB="absent installed-unverified verified blocked-user-step blocked-provisional drifted stale"
+# The binding grades, for the entry runbook's summary leg only — the node itself never authors a
+# binding grade, it copies one from goals/GOALS.md and this guard compares it there.
+GRADE_VOCAB="verified provisional degraded unbound"
 SCALAR_KEYS="schema upstream.url upstream.runbook upstream.ref upstream.tag upstream.sha upstream.reconciled_at audited_up_to targets"
 REQUIRED_KEYS="schema upstream.url upstream.ref upstream.sha upstream.reconciled_at audited_up_to targets"
 
@@ -217,8 +220,11 @@ for row in "${GOAL_ROWS[@]}"; do
   # truncated note plus a spurious null key — the bash reader and a YAML consumer would then
   # disagree about recorded state, and the closed-key property would silently not hold on the YAML
   # side. Quoting fixes that for every flow-mapping metacharacter at once (`,` `:` `{` `}`), where
-  # banning one character would only fix the instance someone happened to find.
-  if [[ ! "$row" =~ ^-\ \{harness:\ ([a-z0-9-]+),\ goal:\ (G[0-9]+),\ slug:\ ([a-z0-9-]+),\ binding:\ ([a-z-]+),\ install:\ ([a-z-]+)(,\ note:\ \"[^\"{}]*\")?\}$ ]]; then
+  # banning one character would only fix the instance someone happened to find. The backslash is
+  # excluded for the same reason one layer down: `note: "use the \q flag"` satisfies a naive
+  # quoted-scalar match but is an invalid escape to a real YAML parser, so the guard and the
+  # parser would disagree again — this time on whether the document parses at all.
+  if [[ ! "$row" =~ ^-\ \{harness:\ ([a-z0-9-]+),\ goal:\ (G[0-9]+),\ slug:\ ([a-z0-9-]+),\ binding:\ ([a-z-]+),\ install:\ ([a-z-]+)(,\ note:\ \"[^\"{}\\]*\")?\}$ ]]; then
     case "$row" in
       *', note: '*)
         case "$row" in
@@ -370,25 +376,66 @@ done <<< "$NODE_SORTED"
 # task 68 re-graded three Claude Code cells the same morning INSTALL.md shipped, and the summary
 # read 6/7 against a doc that said 9/4. A derived number a human must remember to re-derive is a
 # number that lies; deriving it in CI is cheaper than the correction was.
-if [ -f "$INSTALL_FILE" ]; then
+#
+# ROUND-2 REVIEW: the first version of this leg FALSE-CLOSED three ways, and all three were the
+# same defect — a row that failed to match a target hit a silent `continue`, so the leg checked
+# whatever it happened to recognise and reported success over what it did not. Renaming a label
+# ("Codex CLI" -> "Codex CLI tool"), deleting a row outright, and pointing INSTALL_FILE at a
+# missing path each passed while the claim count silently dropped. So the leg is now bounded by
+# markers and asserts COVERAGE, not recognition: the file must exist, the block must exist, every
+# row in it must resolve to a harness, and every harness goals/GOALS.md binds must be matched
+# exactly once. Anything unrecognised is a failure, never a skip — the fix for "I did not
+# understand this row" is to say so, not to move on.
+SUMMARY_START='<!-- HARNESS-SUMMARY:START -->'
+SUMMARY_END='<!-- HARNESS-SUMMARY:END -->'
+
+if [ ! -f "$INSTALL_FILE" ]; then
+  flag "no entry runbook at $INSTALL_FILE — its per-harness grade summary is a checked claim, and a missing file silently removes the whole check"
+elif ! grep -qF -- "$SUMMARY_START" "$INSTALL_FILE" || ! grep -qF -- "$SUMMARY_END" "$INSTALL_FILE"; then
+  flag "$INSTALL_FILE carries no $SUMMARY_START … $SUMMARY_END block — the summary must be delimited so the checker reads the whole of it and knows when it has"
+else
+  seen_summary_rows=""
+  in_summary=0
   while IFS= read -r line; do
-    case "$line" in '| '*) : ;; *) continue ;; esac
+    case "$line" in
+      *"$SUMMARY_START"*) in_summary=1; continue ;;
+      *"$SUMMARY_END"*)   in_summary=0; continue ;;
+    esac
+    [ "$in_summary" -eq 1 ] || continue
+    case "$line" in '|'*) : ;; *) continue ;; esac
+    case "$line" in *'| target |'*|*'|---'*) continue ;; esac
+
     hlabel="$(trim "$(printf '%s' "$line" | cut -d'|' -f2)")"
     key="$(printf '%s' "$hlabel" | tr '[:upper:] ' '[:lower:]-')"
     # The runbook names products ("Codex CLI"), goals/GOALS.md names harnesses ("Codex"). Try the
-    # label as written, then without a trailing `-cli`; anything still unmatched is not a harness
-    # row and is skipped. Without this the two CLI rows silently went unchecked.
+    # label as written, then without a trailing `-cli`. An unmatched row is a FAILURE: inside this
+    # block every row is a harness claim by construction.
     vocab_has "$key" "$TARGET_VOCAB" || key="${key%-cli}"
-    vocab_has "$key" "$TARGET_VOCAB" || continue
+    if ! vocab_has "$key" "$TARGET_VOCAB"; then
+      flag "$INSTALL_FILE's summary has a row labelled '$hlabel', which matches no harness goals/GOALS.md binds (known: $TARGET_VOCAB) — a renamed label must break the build, not quietly unhook the row from its check"
+      continue
+    fi
+    case " $seen_summary_rows " in
+      *" $key "*) flag "$INSTALL_FILE's summary has more than one row for '$key'" ;;
+    esac
+    seen_summary_rows="$seen_summary_rows $key"
+
     cell="$(printf '%s' "$line" | cut -d'|' -f4)"
     # `N \`grade\`` pairs only: "of 13 goals:" carries no backticked grade and is ignored.
     claimed="$(printf '%s\n' "$cell" | grep -oE '[0-9]+ `[a-z]+`' | tr -d '`')"
-    [ -n "$claimed" ] || continue
+    if [ -z "$claimed" ]; then
+      flag "$INSTALL_FILE's summary row for '$hlabel' states no '<n> \`grade\`' counts at all — an empty claim is not a passing one"
+      continue
+    fi
     claimed_total=0
     while read -r n g; do
       [ -n "${g:-}" ] || continue
       checked=$((checked + 1))
       claimed_total=$((claimed_total + n))
+      if ! vocab_has "$g" "$GRADE_VOCAB"; then
+        flag "$INSTALL_FILE's summary for $hlabel counts '$g', which is not a binding grade ($GRADE_VOCAB)"
+        continue
+      fi
       actual="$(printf '%s\n' "$GOAL_GRADES" | awk -F'\t' -v h="$key" -v g="$g" '$2 == h && $3 == g' | wc -l | tr -d ' ')"
       [ "$n" = "$actual" ] || \
         flag "$INSTALL_FILE claims $n '$g' goal(s) for $hlabel; goals/GOALS.md has $actual — a dated summary nobody re-derives is a summary that lies"
@@ -397,6 +444,15 @@ if [ -f "$INSTALL_FILE" ]; then
     [ "$claimed_total" = "$goal_total" ] || \
       flag "$INSTALL_FILE's summary for $hlabel accounts for $claimed_total goal(s); goals/GOALS.md binds $goal_total — a grade omitted from the summary reads as zero"
   done < "$INSTALL_FILE"
+
+  # Coverage, the half whose absence let a deleted row pass: recognising the rows that are present
+  # says nothing about the ones that are not.
+  for t in $TARGET_VOCAB; do
+    case " $seen_summary_rows " in
+      *" $t "*) : ;;
+      *) flag "$INSTALL_FILE's summary has no row for '$t', which goals/GOALS.md binds — a target the entry runbook never mentions reads as one it does not support" ;;
+    esac
+  done
 fi
 
 echo

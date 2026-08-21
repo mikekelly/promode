@@ -68,11 +68,13 @@ For each target from Q1, read that harness's playbook and follow it: it carries 
 the install steps, the verify steps, and the rollback path. **Everything harness-specific lives
 there; this document deliberately carries none of it.**
 
+<!-- HARNESS-SUMMARY:START -->
 | target | playbook | goal bindings today (see [`goals/GOALS.md`](goals/GOALS.md), which is canonical) |
 |---|---|---|
 | Claude Code | [`playbooks/claude-code.md`](playbooks/claude-code.md) | of 13 goals: 9 `verified`, 4 `provisional` — no gaps |
 | Codex CLI | [`playbooks/codex.md`](playbooks/codex.md) | 6 `verified`, 4 `degraded`, 3 `unbound` |
 | Grok CLI | [`playbooks/grok.md`](playbooks/grok.md) | 1 `verified`, 2 `degraded`, 5 `provisional`, 5 `unbound` |
+<!-- HARNESS-SUMMARY:END -->
 
 > **None of the three playbooks is written yet.** The paths above are where they will live; today
 > they do not exist, and there is no install path you can run to completion for any harness. That
@@ -98,7 +100,9 @@ it is a marked, inert stub that the runbook **skips** and reports as `blocked-pr
 **A note on what these grades attach to.** They grade the **reference implementations** opinionate
 ships for the points it has probed — not the goals. A goal is realised in this project or it is
 not; a reference is one implementation of it. That is owner ruling 4 (`KANBAN_BOARD.md` §Owner
-rulings, 2026-08-21), which **rejected** the earlier "compiled defaults" reading — copy-by-default
+rulings, 2026-08-21, and its decision node
+[`2026-08-21-reference-implementations-not-compiled-defaults.md`](docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md)),
+which **rejected** the earlier "compiled defaults" reading — copy-by-default
 with adaptation only at unprobed points — in favour of step 6 below. The full corpus wording that
 implements the ruling lands with tasks 69–70; until it does, step 6 is the operative statement and
 this runbook is where the two must agree.
@@ -108,7 +112,8 @@ this runbook is where the two must agree.
 **This is the audit, and it is why the document is worth running twice.** Work through
 [`goals/GOALS.md`](goals/GOALS.md) goal by goal and **realise each goal in this project's
 context** — the deliverable is the goal met here, never a fixed artifact placed here. Owner ruling
-4 (`KANBAN_BOARD.md` §Owner rulings, 2026-08-21) governs this step:
+4 governs this step ([decision node](docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md);
+`KANBAN_BOARD.md` §Owner rulings, 2026-08-21):
 
 - **Copy a reference implementation where the point matches.** Opinionate ships references — agent
   definitions, the brief, hook scripts, probes — for the harness/model points it has probed. Where
@@ -132,6 +137,13 @@ context** — the deliverable is the goal met here, never a fixed artifact place
 
 On a **first** run this covers every goal and reads the whole project. On a **later** run, narrow
 first (§7 rule 5) and work outward from what changed.
+
+*Known tension, resolved elsewhere:* bullet 4 asks for external verification on a harness whose
+playbook §5 says does not exist yet. The playbook's per-goal-block shape settles it — goal, known
+hazards, how to verify by external evidence, reference implementation(s) with grade, realisation
+rule — so a playbook with no reference at some point still carries the verification
+([architecture](docs/design/2026-08-20-multiharness-architecture.md) §0.4, rev 8; task 70 applies
+it here).
 
 ## 7. Reconcile conduct — the rules that govern what you may change
 

@@ -372,3 +372,67 @@ live-rendered, so every `install:` state still rests on the 2026-08-21 probe rec
 read as a runbook and its §6 not executed end-to-end against a foreign project; ruling 4 was read
 from `KANBAN_BOARD.md` at `2198095` — task 69's decision node and architecture rev 8 are
 uncommitted in the working tree and were deliberately not consulted.
+
+### Round 3 — 2026-08-21 — rework
+
+**Blocking — the entry-runbook summary leg no longer false-closes.** The reviewer's three
+mutations all exited 0 because the leg checked *recognition*, not *coverage*: any row that failed
+to match a target hit a silent `continue`, and a missing file removed the leg entirely. Round 2's
+`key="${key%-cli}"` closed the instance, not the class — a fair hit. Rewritten:
+
+- the summary is now delimited by `<!-- HARNESS-SUMMARY:START/END -->` markers in `INSTALL.md`
+  (the repo's existing pattern — `GOAL-BINDINGS`, `RECORD-SHORTHANDS`), so the checker knows where
+  the block is and when it has read all of it, rather than pattern-guessing at rows;
+- **a missing `INSTALL_FILE` is a failure**, as is a missing marker block;
+- **every row inside the block must resolve to a harness** — an unmatched label is a failure with
+  the known vocabulary printed, never a skip;
+- **every harness `goals/GOALS.md` binds must be matched exactly once** — the coverage half, whose
+  absence is what let a deleted row pass. Duplicate rows are flagged too;
+- a row stating no counts at all, and a count naming a non-grade, are both failures.
+
+All three reviewer mutations re-run by hand against the live tree: renamed label + `99 verified`
+→ 2 FAILs (unresolved row *and* uncovered `codex`); deleted `| Grok CLI |` row → FAIL naming
+`grok`; `INSTALL_FILE=/nonexistent` → FAIL. Fixtures 23i–23l cover renamed label, deleted row,
+missing file and missing markers.
+
+**Non-blocking, all done.**
+
+- **Backslash excluded from the note charset** (`[^"{}\]*`). Confirmed the hazard against the
+  oracle first: `note: "use the \q flag"` makes Psych raise `Psych::SyntaxError`, so the guard and
+  a real parser would have disagreed on whether the document parses at all. Fixture 23c-bis.
+- **The 23c negative control is real and in the diff now**, and the oracle is a real parser rather
+  than a proxy. Ruby is installed (`Psych 3.1.0`) — the round-2 note that no YAML parser was
+  available was **wrong**, PyYAML's absence is not YAML's absence, and the reviewer was right to
+  check. `yaml_oracle()` extracts the fence, `safe_load`s it and asserts each `goals:` entry has
+  exactly the specified keys, no null values, and an intact note. It **passes** on the shipped node
+  and **fails** on a reconstructed round-1 node, reporting
+  `spurious key(s) ["and is machine-scoped"]` — the exact divergence round 1 shipped. Two bugs were
+  found and fixed while building it, both of which would have made the control pass for the wrong
+  reason: ruby's external encoding defaults to US-ASCII here (the node is full of em dashes), and
+  `safe_load` refuses to instantiate the `Date` that `reconciled_at:` types to. No ruby on PATH is
+  now itself a FAIL, not a skip.
+- `audited_up_to` refreshed to `83aaece`.
+- The §6-bullet-4 / §5 tension is left as a one-line note pointing at the playbook's per-goal-block
+  shape (architecture §0.4, rev 8), which resolves it; task 70 applies it here.
+- Ruling 4's **decision node** now exists
+  (`docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md`, task 69), so
+  both `INSTALL.md` citations name it alongside the board item — closing round 2's
+  provenance-searched-none-found note.
+
+**Not verified / assumptions (round 3)** — still nothing live-rendered: every `install:` grade rests
+on the 2026-08-21 probe record. `INSTALL.md` was again read as a runbook, never executed against a
+foreign project, so §6's pass is specified, not exercised. No CI run, so `fetch-depth: 0` stays
+reasoned — and the YAML oracle's `command -v ruby` guard is now a FAIL-if-absent, which is
+**untested on the CI image**: if ubuntu-latest ships no ruby, this test will fail there and the
+guard (which does not use ruby) will not. Rev 8's three named changes to `INSTALL.md` (§5's
+closing paragraph, step 6's restatement, step 8's copied-vs-derived reporting) are **task 70's**
+and are deliberately not made here. `docs/design/…` and `docs/decisions/…` were read, never
+written.
+
+**Live coupling at commit time (flag for the orchestrator).** Task 70's corpus sync was mid-flight
+in this tree when round 3 committed: `methodology/` and the re-inlined `.claude/` copies were
+dirty. The manifest was regenerated *after* those edits landed on disk, so the node is green as
+committed — but it now records hashes for content task 70 has not committed yet. **If task 70
+re-inlines again, `./scripts/check-alignment-node.sh --write-manifest` must run in the same
+commit**, or CI goes red on hashes that describe a tree that moved. That is the guard working, not
+a defect; it is flagged because the fix belongs to whoever lands that re-inline, not to this task.

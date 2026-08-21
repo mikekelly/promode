@@ -104,11 +104,13 @@ GOALS
   cat > "$root/INSTALL.md" <<'INST'
 # Install
 
+<!-- HARNESS-SUMMARY:START -->
 | target | playbook | goal bindings today |
 |---|---|---|
 | Claude Code | `playbooks/claude-code.md` | of 2 goals: 1 `verified`, 1 `degraded` |
 | Codex CLI | `playbooks/codex.md` | 1 `provisional`, 1 `unbound` |
 | Grok CLI | `playbooks/grok.md` | 2 `unbound` |
+<!-- HARNESS-SUMMARY:END -->
 INST
 
   printf '# brief\nopinionate-source: v0 (deadbee, 2026-08-21)\nbody\n' \
@@ -329,27 +331,82 @@ sed -i.bak 's/install: absent}/install: blocked-user-step, note: the trust dialo
   "$root/docs/opinionate/ALIGNMENT.md"
 expect_fail "an unquoted note carrying a comma (the round-1 defect)" "$root" "UNQUOTED note"
 
-# --- 23c. no flow-mapping line in the shipped node may carry a bare comma outside a quoted note ---
-# A property check over the real file rather than a fixture: it is what would have caught round 1
-# without anyone thinking to write a fixture for it. PyYAML is not installed in this repo's
-# toolchain and this test does not add the dependency, so the property is asserted structurally —
-# every comma in a goals entry must be either one of the four separators or inside the quoted note.
-bad_commas="$(awk '
-  /^goals:/ { ing = 1; next }
-  /^artifacts:/ { ing = 0 }
-  ing && /^- \{/ {
-    line = $0
-    sub(/, note: "[^"]*"/, "", line)          # drop the quoted note wholesale
-    n = gsub(/,/, ",", line)
-    if (n != 4) print NR ": " $0
-  }
-' "$REPO/docs/opinionate/ALIGNMENT.md")"
-if [ -n "$bad_commas" ]; then
-  printf 'FAIL  the shipped node has a goals entry whose commas are not exactly the four separators plus a quoted note:\n%s\n' "$bad_commas"
-  fail=1
+# --- 23c. a REAL YAML parser must read the shipped fence exactly as this guard does ---
+# Round 2 shipped a structural proxy for this and a commit message claiming a negative control that
+# was not in the diff. Both are fixed here: the oracle is ruby's Psych (installed at /usr/bin/ruby
+# — PyYAML is not, and this suite still does not add it), and the control is a mutated copy the
+# oracle must REJECT. Without the failing half, an oracle that silently stopped parsing anything
+# would report agreement forever.
+#
+# What it asserts, per `goals:` entry: the parsed mapping's keys are exactly the five (or six, with
+# a note) the shape specifies — no spurious null key, which is what an unquoted comma produces —
+# and the note, if present, survives whole. That is the divergence round 1 shipped, stated in the
+# parser's own terms rather than in a proxy for them.
+yaml_oracle() {  # yaml_oracle <node-file> -> exit 0 if a real parser agrees with the spec'd shape
+  ruby -ryaml -rdate -e '
+    # Explicit UTF-8: this ruby defaults its external encoding to US-ASCII under the CI locale, and
+    # the node is full of em dashes — without this the oracle dies on the encoding and "rejects"
+    # every input, which would make its negative control pass for the wrong reason.
+    src = File.read(ARGV[0], encoding: "UTF-8")
+    fence = src[/^```yaml opinionate-alignment\n(.*?)^```/m, 1] or abort "no fence"
+    # `reconciled_at:` is an unquoted ISO date, which YAML types as a Date — safe_load refuses to
+    # instantiate one unless it is permitted. Permitting it (rather than quoting the date to dodge
+    # the issue) keeps the oracle reading the file the corpus actually ships.
+    doc = begin
+      YAML.safe_load(fence, permitted_classes: [Date])
+    rescue ArgumentError
+      YAML.safe_load(fence, [Date])
+    end
+    rows = doc["goals"] or abort "no goals key"
+    want = %w[harness goal slug binding install]
+    rows.each do |r|
+      keys = r.keys
+      extra = keys - (want + ["note"])
+      abort "spurious key(s) #{extra.inspect} in #{r.inspect}" unless extra.empty?
+      abort "missing key(s) in #{r.inspect}" unless (want - keys).empty?
+      if r.key?("note")
+        abort "empty note in #{r.inspect}" if r["note"].to_s.strip.empty?
+      end
+      abort "null value in #{r.inspect}" if r.values.any?(&:nil?)
+    end
+  ' "$1" 2>&1
+}
+
+if command -v ruby >/dev/null 2>&1; then
+  if out="$(yaml_oracle "$REPO/docs/opinionate/ALIGNMENT.md")" && [ -z "$out" ]; then
+    printf 'ok    a real YAML parser (Psych) reads the shipped fence as the spec describes\n'
+  else
+    printf 'FAIL  Psych disagrees with the spec on the shipped fence: %s\n' "$out"; fail=1
+  fi
+
+  # The negative control, in the diff this time: reconstruct the round-1 defect (an UNQUOTED note
+  # carrying a comma) and require the oracle to reject it. An oracle that passes this is broken.
+  ctl="$tmproot/round1-defect.md"
+  sed 's/note: "the harness trust dialog is the reserved human act, and is machine-scoped, so it is never recorded as repo state"/note: the harness trust dialog is the reserved human act, and is machine-scoped/' \
+    "$REPO/docs/opinionate/ALIGNMENT.md" > "$ctl"
+  if [ "$ctl" != "$REPO/docs/opinionate/ALIGNMENT.md" ] && ! grep -q 'note: the harness trust dialog' "$ctl"; then
+    printf 'FAIL  the negative control did not actually reconstruct the round-1 defect\n'; fail=1
+  elif out="$(yaml_oracle "$ctl")" && [ -z "$out" ]; then
+    printf 'FAIL  the YAML oracle ACCEPTED a reconstructed round-1 node (unquoted note with a comma) — it proves nothing\n'; fail=1
+  else
+    printf 'ok    the YAML oracle rejects a reconstructed round-1 node (%s)\n' "$(printf '%s' "$out" | head -1 | cut -c1-60)"
+  fi
+
+  # ...and the guard itself must refuse that same file, so the two readers agree on refusal too.
+  root="$(make_fixture_repo round1-defect-guard)"
+  sed -i.bak 's/install: absent}/install: blocked-user-step, note: unquoted, with a comma}/' \
+    "$root/docs/opinionate/ALIGNMENT.md"
+  expect_fail "the guard refuses what Psych mis-parses" "$root" "UNQUOTED note"
 else
-  printf 'ok    every goals entry in the shipped node keeps its commas inside the flow-mapping grammar\n'
+  printf 'FAIL  no ruby on PATH — the YAML oracle did not run, and a skipped oracle is not a passing one\n'
+  fail=1
 fi
+
+# --- 23c-bis. a backslash in a note is refused: it satisfies a naive quoted match, and breaks Psych ---
+root="$(make_fixture_repo backslash-note)"
+sed -i.bak 's/install: absent}/install: blocked-user-step, note: "use the \\q flag"}/' \
+  "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "a note containing a backslash" "$root" "does not match the specified shape"
 
 # --- 23d. an unrecognised argument must FAIL, never fall through to check mode ---
 root="$(make_fixture_repo unknown-argument)"
@@ -392,6 +449,27 @@ expect_fail "the entry runbook's grade count disagrees with GOALS.md" "$root" "g
 root="$(make_fixture_repo install-summary-missing-grade)"
 sed -i.bak 's/| 1 `provisional`, 1 `unbound` |/| 1 `provisional` |/' "$root/INSTALL.md"
 expect_fail "the entry runbook's summary omits a grade" "$root" "accounts for 1 goal(s)"
+
+# --- 23i–23l. the entry runbook's summary leg must not FALSE-CLOSE ---
+# Round 2's version checked whatever it recognised and reported success over what it did not, so
+# all four of these passed. The class, not the instances: an unresolved row, an absent row, and an
+# absent file are each a failure now, because "I did not understand this" is a finding.
+root="$(make_fixture_repo install-summary-renamed-label)"
+sed -i.bak 's/| Codex CLI | `playbooks\/codex.md` | 1 `provisional`, 1 `unbound` |/| Codex CLI tool | `playbooks\/codex.md` | 99 `verified`, 1 `degraded` |/' \
+  "$root/INSTALL.md"
+expect_fail "a renamed summary label unhooks its row from the check" "$root" "matches no harness"
+
+root="$(make_fixture_repo install-summary-deleted-row)"
+sed -i.bak '/^| Grok CLI |/d' "$root/INSTALL.md"
+expect_fail "a summary row deleted outright" "$root" "has no row for 'grok'"
+
+root="$(make_fixture_repo install-summary-file-missing)"
+rm -f "$root/INSTALL.md"
+expect_fail "the entry runbook is missing entirely" "$root" "no entry runbook at"
+
+root="$(make_fixture_repo install-summary-no-markers)"
+sed -i.bak '/HARNESS-SUMMARY:/d' "$root/INSTALL.md"
+expect_fail "the summary block carries no delimiting markers" "$root" "carries no <!-- HARNESS-SUMMARY:START -->"
 
 # --- 24. the real, shipped node in this repo must be green ---
 if "$CHECK" >/dev/null 2>&1; then
