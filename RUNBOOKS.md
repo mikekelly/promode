@@ -28,6 +28,9 @@ cold-readable and states one idea in one home.
   The one-page why-and-where is [`.claude/README.md`](.claude/README.md); CI enforces it via
   [`scripts/check-inlined-copies.sh`](scripts/check-inlined-copies.sh). No separate runbook file:
   the procedure is one command, so the script + its README are the home (K4 — prefer the script).
+  **One follow-on command:** the inlined copies are hashed in this repo's alignment node, so after
+  re-inlining run `./scripts/check-alignment-node.sh --write-manifest` — otherwise the manifest
+  claims hashes the tree no longer has, and CI says so.
 - [Re-probe the harness after an upgrade](runbooks/re-probe-the-harness.md) — re-verifying the
   register's harness-pinned facts against the installed CLI, and what to do with a divergence.
   Defers to [`scripts/probes/claude-code/run.sh`](scripts/probes/claude-code/run.sh); the

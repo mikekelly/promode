@@ -29,7 +29,10 @@
 # pattern for the this-repo-is-aligned guard (§8-C11): that guard is the only thing standing
 # between this repo's inlined `.claude/` copy and silent drift from its `methodology/` source,
 # and a checker whose mapping or strip regex quietly matched nothing would report "aligned"
-# forever while the two trees diverged.
+# forever while the two trees diverged. `test-check-alignment-node.sh` closes the same loop on
+# the alignment node (§3): that node is the only record of which upstream SHA this repo was
+# reconciled against and what the install wrote, so a guard whose fence extractor or manifest
+# comparison silently matched nothing would report every claim sound while checking none.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -50,6 +53,8 @@ for check in \
   test-check-goal-citations.sh \
   check-inlined-copies.sh \
   test-check-inlined-copies.sh \
+  check-alignment-node.sh \
+  test-check-alignment-node.sh \
   test-inline-methodology-merge.sh \
   check-no-plugin-prefixed-agent-names.sh \
   test-check-no-plugin-prefixed-agent-names.sh \

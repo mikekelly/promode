@@ -48,6 +48,8 @@ The shipped pack is the author's own methodology, unhedged: **the framework's fi
 
 ## Install
 
+**The entry point exists: [`INSTALL.md`](INSTALL.md).** It is the URL an agent is pointed at to install or re-audit opinionate in a project — harness-free, the same document for the first install and every reconcile after it. What it cannot do yet is finish: it routes to a per-harness playbook, and none of the three playbooks is written (it says so, and stops).
+
 **Designed target (ratified, not yet built):** inline via the Claude Code playbook — a project-resident install with no plugin packaging, reconciled against the pinned upstream SHA on every re-run (`docs/design/2026-08-20-multiharness-architecture.md` §6.3–§6.4). Re-running the install *is* the audit (desired-state reconciliation).
 
 **Today, there is still no working install for *your* project.** T-9a (2026-08-20) relocated the source tree to `methodology/` and dropped every plugin manifest — the `/plugin marketplace add` / `/plugin install` flow this section used to document no longer works, because there is nothing left to marketplace-register. The *binding* those templates describe is no longer theoretical: T-9b (2026-08-21) inlined them into this repo's own `.claude/` and a real session was measured loading it. But the thing that would do that to a repo you own — the Claude Code playbook, driven from one URL — is T-4b, and it is not written. Track progress in [`docs/design/2026-08-20-multiharness-architecture.md`](docs/design/2026-08-20-multiharness-architecture.md) §9.

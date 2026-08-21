@@ -1,0 +1,340 @@
+#!/usr/bin/env bash
+# Guardrail: every claim in this repo's alignment node is true right now.
+#
+# WHY: the alignment node (docs/opinionate/ALIGNMENT.md, spec in docs/opinionate/alignment-node.md,
+# design §3 of docs/design/2026-08-20-multiharness-architecture.md) is the ONLY place a later
+# reconcile learns two things it cannot re-derive: which upstream SHA this project was last
+# aligned against, and what the install actually wrote. Both claims rot silently —
+#   - a manifest hash goes stale the moment an inlined artifact is edited, and a stale manifest
+#     reports "no drift" for exactly the file that drifted, which is the failure M6's
+#     drift-is-a-finding rule exists to prevent;
+#   - a goal's binding grade copied out of goals/GOALS.md and then left behind while GOALS.md
+#     moved is worse than no grade: it reads as current provenance and is not (§3's two-axis
+#     rule — `binding` is upstream knowledge, cited, never restated differently);
+#   - an `audited_up_to` anchor that is not an ancestor of HEAD makes C10's narrowing compute a
+#     diff over history that never happened, and the reconcile then judges the wrong rows.
+# Prose discipline alone is what failed every time this repo turned a rule into a check.
+#
+# The node's fence is deliberately FLAT (see the spec): dotted scalar keys, and the two
+# collections as column-0 sequences of one-line flow mappings. That is what makes a strict parser
+# 60 lines of awk-free bash with no yq dependency, while still being real YAML a consumer on
+# another toolchain can parse properly.
+#
+# MODES:
+#   (default)          check; exit 1 on any violation
+#   --write-manifest   regenerate the `artifacts:` block in place from scripts/inline-map.sh and
+#                      the files on disk, then exit. Run it after ./scripts/inline-methodology.sh
+#                      — re-inlining changes the copies, and the manifest is a claim about them.
+#
+# Overrides REPO_ROOT / GOALS_FILE / NODE_FILE / METHODOLOGY_DIR / CLAUDE_DIR exist for the test
+# harness (scripts/test-check-alignment-node.sh); defaults are the real tree.
+set -uo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="${REPO_ROOT:-$(cd "$DIR/.." && pwd)}"
+GOALS_FILE="${GOALS_FILE:-$REPO_ROOT/goals/GOALS.md}"
+NODE_FILE="${NODE_FILE:-$REPO_ROOT/docs/opinionate/ALIGNMENT.md}"
+METHODOLOGY_DIR="${METHODOLOGY_DIR:-$REPO_ROOT/methodology}"
+CLAUDE_DIR="${CLAUDE_DIR:-$REPO_ROOT/.claude}"
+. "$DIR/inline-map.sh"
+
+MODE="${1:-check}"
+
+# §3's two vocabularies. `binding` is not listed here: it is never authored in the node, only
+# copied from goals/GOALS.md, and this guard compares it there.
+INSTALL_VOCAB="absent installed-unverified verified blocked-user-step blocked-provisional drifted stale"
+SCALAR_KEYS="schema upstream.url upstream.runbook upstream.ref upstream.tag upstream.sha upstream.reconciled_at audited_up_to targets"
+REQUIRED_KEYS="schema upstream.url upstream.ref upstream.sha upstream.reconciled_at audited_up_to targets"
+
+fail=0
+checked=0
+flag() { printf 'FAIL  %s\n' "$1"; fail=1; }
+pass() { checked=$((checked + 1)); }
+
+sha256_of() {
+  if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
+  else sha256sum "$1" | cut -d' ' -f1; fi
+}
+
+vocab_has() { local n="$1" h="$2" w; for w in $h; do [ "$w" = "$n" ] && return 0; done; return 1; }
+
+# --- the fence ---------------------------------------------------------------------------------
+# Extracted fence-awarely: exactly one opening ```yaml opinionate-alignment, closed by the next
+# fence line. An unterminated fence is its own failure — silently reading to EOF would swallow the
+# prose and log below it and then "parse" them.
+extract_fence() {
+  awk '
+    /^```yaml opinionate-alignment[[:space:]]*$/ { opens++; infence = 1; next }
+    infence && /^```[[:space:]]*$/ { infence = 0; closed++; next }
+    infence { print }
+    END { if (opens != 1 || closed != 1) exit 3 }
+  ' "$NODE_FILE"
+}
+
+# --- goals/GOALS.md: the citable ids, their slugs, and their per-harness binding grades ---------
+goal_slugs() {
+  grep -E '^### G[0-9]+ `' "$GOALS_FILE" \
+    | sed -E 's/^### (G[0-9]+) `([^`]+)`.*/\1\t\2/'
+}
+goal_grades() {
+  awk -F'|' '
+    /^### G[0-9]+ `/ { split($0, a, " "); gid = a[2]; next }
+    /GOAL-BINDINGS:START/ { inrows = 1; next }
+    /GOAL-BINDINGS:END/   { inrows = 0; next }
+    inrows && /^\|/ && NF > 2 {
+      h = $2; g = $3
+      gsub(/^[ \t]+|[ \t]+$/, "", h); gsub(/^[ \t]+|[ \t]+$/, "", g)
+      if (h == "harness" || h ~ /^-*$/) next
+      gsub(/ /, "-", h)
+      print gid "\t" tolower(h) "\t" g
+    }
+  ' "$GOALS_FILE"
+}
+
+[ -f "$NODE_FILE" ] || { echo "FAIL  no alignment node at $NODE_FILE — a project with an install and no node has no reconcile anchors at all (§3)"; exit 1; }
+[ -f "$GOALS_FILE" ] || { echo "FAIL  no goals doc at $GOALS_FILE — every binding grade in the node is cited from it"; exit 1; }
+
+FENCE="$(extract_fence)" || {
+  echo "FAIL  $NODE_FILE has no single, closed \`\`\`yaml opinionate-alignment fence — the fence IS"
+  echo "      the deterministic surface; prose around it is not machine state (§3)"
+  exit 1
+}
+[ -n "$FENCE" ] || { echo "FAIL  the opinionate-alignment fence is empty"; exit 1; }
+
+GOAL_SLUGS="$(goal_slugs)"
+GOAL_GRADES="$(goal_grades)"
+[ -n "$GOAL_SLUGS" ] || { echo "FAIL  parsed no goals out of $GOALS_FILE — the checker would be comparing against an empty set"; exit 1; }
+
+# Target keys are DERIVED from GOALS.md's own harness rows, never hardcoded here: a harness added
+# there must not need an edit in a guard to become a legal target.
+TARGET_VOCAB="$(printf '%s\n' "$GOAL_GRADES" | cut -f2 | sort -u | tr '\n' ' ')"
+
+# --- parse the fence -----------------------------------------------------------------------------
+declare -a GOAL_ROWS=() ART_ROWS=()
+SEEN_KEYS=""
+section=""
+while IFS= read -r line; do
+  [ -n "${line//[[:space:]]/}" ] || continue
+  case "$line" in
+    'goals:') section=goals; SEEN_KEYS="$SEEN_KEYS goals"; continue ;;
+    'artifacts:') section=artifacts; SEEN_KEYS="$SEEN_KEYS artifacts"; continue ;;
+    '- '*)
+      case "$section" in
+        goals) GOAL_ROWS+=("$line") ;;
+        artifacts) ART_ROWS+=("$line") ;;
+        *) flag "fence carries a list entry before any \`goals:\` or \`artifacts:\` header: $line" ;;
+      esac
+      continue
+      ;;
+  esac
+  if [[ ! "$line" =~ ^([A-Za-z0-9._-]+):[[:space:]](.+)$ ]]; then
+    flag "fence line is neither a \`key: value\` scalar nor a \`- {...}\` entry: $line"
+    continue
+  fi
+  key="${BASH_REMATCH[1]}"; val="${BASH_REMATCH[2]}"
+  section=""
+  if vocab_has "$key" "$SCALAR_KEYS"; then
+    :
+  elif [[ "$key" =~ ^harness\.([a-z0-9-]+)\.version_last_verified$ ]]; then
+    :
+  else
+    flag "fence carries an unknown key '$key' — the vocabulary is closed precisely so a typo'd key is a build failure rather than state that quietly stopped being recorded"
+    continue
+  fi
+  case "$SEEN_KEYS" in *" $key "*|*" $key") flag "fence declares '$key' more than once" ;; esac
+  SEEN_KEYS="$SEEN_KEYS $key"
+  eval "VAL_${key//[.-]/_}=\"\$val\""
+  pass
+done <<< "$FENCE"
+
+for k in $REQUIRED_KEYS; do
+  case " $SEEN_KEYS " in
+    *" $k "*) : ;;
+    *) flag "fence omits required key '$k'" ;;
+  esac
+done
+
+# --- the two commit anchors ----------------------------------------------------------------------
+for k in upstream.sha audited_up_to; do
+  v="$(eval "printf '%s' \"\${VAL_${k//[.-]/_}:-}\"")"
+  [ -n "$v" ] || continue
+  pass
+  [[ "$v" =~ ^[0-9a-f]{40}$ ]] || flag "$k is '$v', not a full 40-hex commit id — an abbreviation is not a pin (it can become ambiguous as history grows)"
+done
+
+ANCHOR="${VAL_audited_up_to:-}"
+if [ -n "$ANCHOR" ] && [[ "$ANCHOR" =~ ^[0-9a-f]{40}$ ]]; then
+  pass
+  if ! git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    flag "$REPO_ROOT is not a git repository, so audited_up_to cannot be checked — the anchor is unverifiable here"
+  elif ! git -C "$REPO_ROOT" cat-file -e "${ANCHOR}^{commit}" 2>/dev/null; then
+    flag "audited_up_to ($ANCHOR) is not a commit this repository contains. On a shallow clone, deepen the checkout (fetch-depth: 0) — this check is NOT skipped when the object is missing, because a skip would make it vacuous in exactly the unattended environment it guards"
+  elif ! git -C "$REPO_ROOT" merge-base --is-ancestor "$ANCHOR" HEAD 2>/dev/null; then
+    flag "audited_up_to ($ANCHOR) is not an ancestor of HEAD — the project-side narrowing (C10) would diff history that never happened"
+  fi
+fi
+
+# --- targets --------------------------------------------------------------------------------------
+TARGETS=""
+raw="${VAL_targets:-}"
+if [ -n "$raw" ]; then
+  if [[ ! "$raw" =~ ^\[.*\]$ ]]; then
+    flag "targets is '$raw' — it must be a one-line flow sequence, e.g. [claude-code, codex]"
+  else
+    inner="${raw#[}"; inner="${inner%]}"
+    IFS=',' read -ra tlist <<< "$inner"
+    for t in "${tlist[@]}"; do
+      t="${t//[[:space:]]/}"
+      [ -n "$t" ] || continue
+      pass
+      if ! vocab_has "$t" "$TARGET_VOCAB"; then
+        flag "targets names '$t', which is not a harness goals/GOALS.md binds any goal on (known: $TARGET_VOCAB)"
+      else
+        TARGETS="$TARGETS $t"
+        case " $SEEN_KEYS " in
+          *" harness.$t.version_last_verified "*) : ;;
+          *) flag "target '$t' declares no harness.$t.version_last_verified — a 'verified' install status means verified ON a recorded harness version; without it the status is undated provenance" ;;
+        esac
+      fi
+    done
+  fi
+fi
+
+# --- goal rows ---------------------------------------------------------------------------------
+seen_pairs=""
+for row in "${GOAL_ROWS[@]}"; do
+  if [[ ! "$row" =~ ^-\ \{harness:\ ([a-z0-9-]+),\ goal:\ (G[0-9]+),\ slug:\ ([a-z0-9-]+),\ binding:\ ([a-z-]+),\ install:\ ([a-z-]+)(,\ note:\ [^{}]+)?\}$ ]]; then
+    flag "goals entry does not match the specified shape \`- {harness: h, goal: Gn, slug: s, binding: b, install: i[, note: ...]}\`: $row"
+    continue
+  fi
+  h="${BASH_REMATCH[1]}"; gid="${BASH_REMATCH[2]}"; slug="${BASH_REMATCH[3]}"
+  binding="${BASH_REMATCH[4]}"; install="${BASH_REMATCH[5]}"; note="${BASH_REMATCH[6]}"
+  pass
+
+  # A blocked state names a gap, and a gap with no name is the silence V5 forbids: "blocked" on
+  # its own tells the next reconcile nothing about what would unblock it.
+  case "$install" in
+    blocked-user-step|blocked-provisional)
+      [ -n "$note" ] || flag "$gid/$h records install '$install' with no note — a blocked state must name what blocks it, or the next reconcile inherits an unexplained stop"
+      ;;
+  esac
+
+  case " $TARGETS " in
+    *" $h "*) : ;;
+    *) flag "goals entry names target '$h', which is not in targets: — a status for a harness this project does not target is state nothing maintains" ;;
+  esac
+
+  want_slug="$(printf '%s\n' "$GOAL_SLUGS" | awk -F'\t' -v g="$gid" '$1 == g { print $2; exit }')"
+  if [ -z "$want_slug" ]; then
+    flag "goals entry cites '$gid', which goals/GOALS.md does not carry (renumbered, or invented)"
+    continue
+  fi
+  [ "$slug" = "$want_slug" ] || flag "goals entry gives $gid the slug '$slug'; goals/GOALS.md heads it '$want_slug' — citing both is what makes a rename on either side a build failure instead of a silent mis-citation"
+
+  want_grade="$(printf '%s\n' "$GOAL_GRADES" | awk -F'\t' -v g="$gid" -v h="$h" '$1 == g && $2 == h { print $3; exit }')"
+  if [ -z "$want_grade" ]; then
+    flag "goals/GOALS.md has no binding row for $gid on '$h', so the node's binding grade cites nothing"
+  elif [ "$binding" != "$want_grade" ]; then
+    flag "$gid/$h records binding '$binding'; goals/GOALS.md states '$want_grade' — the binding axis is upstream knowledge, cited and never restated differently (§3)"
+  fi
+
+  vocab_has "$install" "$INSTALL_VOCAB" || \
+    flag "$gid/$h records install state '$install', which is not one of: $INSTALL_VOCAB"
+
+  case " $seen_pairs " in
+    *" $h/$gid "*) flag "goals carries two entries for $gid on '$h'" ;;
+  esac
+  seen_pairs="$seen_pairs $h/$gid"
+done
+
+# Completeness: every declared target × every goal. An omitted row reads as "not applicable" where
+# the honest answer is a state word — the same V5 rule check-goal-citations.sh applies to an
+# omitted harness row in a binding table.
+for t in $TARGETS; do
+  while IFS=$'\t' read -r gid _; do
+    [ -n "$gid" ] || continue
+    case " $seen_pairs " in
+      *" $t/$gid "*) : ;;
+      *) flag "target '$t' has no goals entry for $gid — an omitted goal reads as not-applicable; record its real state (e.g. install: absent)" ;;
+    esac
+  done <<< "$GOAL_SLUGS"
+done
+
+# --- the artifact manifest ------------------------------------------------------------------------
+# Derived, never hand-typed: the map (scripts/inline-map.sh) is the single place that decides what
+# an install writes, so the manifest is checked to BE that set — missing entries and extra entries
+# are both findings (a retired artifact left recorded is M6's stale-artifact rule).
+CLAUDE_REL="${CLAUDE_DIR#$REPO_ROOT/}"
+
+mapped_paths() {
+  while IFS=$'\t' read -r src dst; do
+    [ -n "${src:-}" ] || continue
+    printf '%s/%s\n' "$CLAUDE_REL" "$dst"
+  done < <(inline_map "$METHODOLOGY_DIR") | sort
+}
+
+write_manifest() {
+  local tmp blockfile
+  # The block goes through a FILE, not `awk -v`: a -v assignment carrying newlines is a syntax
+  # error on BSD awk and silently truncated the node the first time this ran.
+  blockfile="$(mktemp)"
+  while IFS= read -r p; do
+    printf -- '- {path: %s, sha256: %s}\n' "$p" "$(sha256_of "$REPO_ROOT/$p")"
+  done < <(mapped_paths) > "$blockfile"
+  tmp="$(mktemp)"
+  awk -v bf="$blockfile" '
+    /^artifacts:$/ { print; while ((getline l < bf) > 0) print l; close(bf); inart = 1; next }
+    inart && /^- \{path: / { next }
+    inart { inart = 0 }
+    { print }
+  ' "$NODE_FILE" > "$tmp"
+  mv "$tmp" "$NODE_FILE"
+  rm -f "$blockfile"
+  echo "✓ rewrote the artifacts: manifest in $NODE_FILE from the inlining map + the files on disk"
+}
+
+if [ "$MODE" = "--write-manifest" ]; then
+  write_manifest
+  exit 0
+fi
+
+declare -a NODE_PATHS=()
+for row in "${ART_ROWS[@]}"; do
+  if [[ ! "$row" =~ ^-\ \{path:\ ([^,{}]+),\ sha256:\ ([^}[:space:]]+)\}$ ]]; then
+    flag "artifacts entry does not match the specified shape \`- {path: p, sha256: h}\`: $row"
+    continue
+  fi
+  p="${BASH_REMATCH[1]}"; h="${BASH_REMATCH[2]}"
+  pass
+  NODE_PATHS+=("$p")
+  if [[ ! "$h" =~ ^[0-9a-f]{64}$ ]]; then
+    flag "artifacts entry for $p carries '$h', which is not a sha256"
+    continue
+  fi
+  if [ ! -f "$REPO_ROOT/$p" ]; then
+    flag "manifest records $p, which is not on disk — the install's own record of what it wrote is wrong"
+    continue
+  fi
+  actual="$(sha256_of "$REPO_ROOT/$p")"
+  [ "$actual" = "$h" ] || \
+    flag "$p has drifted from its manifest hash (manifest ${h:0:12}…, on disk ${actual:0:12}…) — re-run ./scripts/inline-methodology.sh if the template moved, then $0 --write-manifest"
+done
+
+MAPPED="$(mapped_paths)"
+NODE_SORTED="$(printf '%s\n' "${NODE_PATHS[@]:-}" | grep -v '^$' | sort)"
+while IFS= read -r p; do
+  [ -n "$p" ] || continue
+  printf '%s\n' "$NODE_SORTED" | grep -qxF -- "$p" || \
+    flag "the inlining map writes $p, but the manifest does not record it — an unrecorded artifact is invisible to drift detection"
+done <<< "$MAPPED"
+while IFS= read -r p; do
+  [ -n "$p" ] || continue
+  printf '%s\n' "$MAPPED" | grep -qxF -- "$p" || \
+    flag "the manifest records $p, which the inlining map does not write — a retired artifact left recorded (M6)"
+done <<< "$NODE_SORTED"
+
+echo
+if [ "$fail" -ne 0 ]; then
+  echo "✗ the alignment node makes claims that are not true — fix the node (or the tree it describes)"
+  exit 1
+fi
+echo "✓ alignment node verified ($checked claim(s) checked: ${#GOAL_ROWS[@]} goal row(s), ${#ART_ROWS[@]} artifact(s))"

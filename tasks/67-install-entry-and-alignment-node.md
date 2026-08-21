@@ -14,7 +14,109 @@
 ## State (Active-State Index)
 - **Unresolved errors** — none
 - **Open constraints** — pathspec commits; shared-file rule for `check-hooks.sh` + CI; playbooks absent (link, don't write)
-- **Established facts** — 46 inlined artifacts per `inline-map.sh`; 13 goals; 21 checks in `check-hooks.sh`
-- **Pending goals / next step** — INSTALL.md → node spec + instance → guard (red-first) → link from README/CLAUDE.md → Outcome
+- **Established facts** — 46 inlined artifacts per `inline-map.sh`; 13 goals; `check-hooks.sh` now runs 23 checks (task 64 added two while this ran)
+- **Pending goals / next step** — done; see Outcome. Follow-ons for the orchestrator, not this task: re-grade GOALS.md's CC cells against the 2026-08-21 record (G1/G5/G6), and a clean re-inline so the 46 provenance banners agree with `upstream.sha`.
 
 ## Outcome
+
+**Status: complete (T-3).** Three deliverables landed; `scripts/check-hooks.sh` green (now 23
+checks), `scripts/test-check-alignment-node.sh` green on 23 fixtures.
+
+**Delivered**
+
+1. `INSTALL.md` (repo root) — the harness-free entry runbook: what it installs (M0 in one
+   sentence, citing the register), the instruction-source note, fetch check + cross-install
+   fallback, acquire-and-pin, read-state → reconcile-vs-fresh, the two identification questions
+   (Q1 recorded / Q2 per-session and capability-checked), the branch-to-playbook table, the §6.3
+   conduct rule verbatim in substance (C9 rules 1–4 + C10's narrowing), verify-the-current-lane,
+   and write-the-node-then-report. Linked from `README.md`'s Install section. The three playbook
+   paths are linked and stated **not written**, each with its dated grade summary from
+   `goals/GOALS.md`, and the runbook tells the reading agent to **stop and say so** rather than
+   improvise an install.
+2. The alignment node — spec at `docs/opinionate/alignment-node.md`, this repo's instance at
+   `docs/opinionate/ALIGNMENT.md` (13 goal rows × 1 target, 46 hashed artifacts), linked from root
+   `CLAUDE.md` (which stays at 49 lines — the link rides the existing project-resident-binding
+   sentence rather than adding a paragraph, which would have hit 51).
+3. `scripts/check-alignment-node.sh` + `scripts/test-check-alignment-node.sh`, wired into
+   `scripts/check-hooks.sh` and CI. Dependency-light (bash + git + shasum, no yq), in the style of
+   `check-goal-citations.sh`. The guard also has a `--write-manifest` mode, because the manifest
+   is *derived* from `scripts/inline-map.sh` and must never be hand-typed.
+
+**§3 tweakables settled (each with its why)**
+
+- **Node location** — `docs/opinionate/ALIGNMENT.md`, as recommended. Unchanged.
+- **Spec split out of the instance** — the field-by-field spec lives at
+  `docs/opinionate/alignment-node.md`; the instance carries a short prose head that links it.
+  *Why:* K5. Otherwise every consumer's node would carry a copy of the spec, and the spec would
+  fork the moment one consumer edited its own node.
+- **Fence layout: flat.** Dotted scalar keys (`upstream.sha:`), and the two collections as
+  column-0 sequences of one-line flow mappings. *Why:* strict-parseable by a page of bash with no
+  `yq`, while staying real YAML a consumer on another toolchain can parse properly. §3's nested
+  `installs: → <harness>: → goals:` shape would force a stateful, indentation-sensitive parser and
+  is where a hand-edit silently mis-indents.
+- **Closed key vocabulary, checked.** *Why:* a typo'd key that a lenient parser ignores is how
+  state quietly stops being recorded while the node still looks complete.
+- **Goal rows carry id AND slug** (`goal: G1, slug: main-brief-delivery`) rather than §3's fused
+  `G1-main-brief-delivery`. *Why:* the fused form is a third identifier that exists in neither
+  GOALS.md nor the node; carrying both halves separately makes a renumber on one side or a rename
+  on the other a build failure instead of a silent mis-citation.
+- **Per-goal `at:` dropped.** *Why:* unverifiable by construction and duplicated by both
+  `upstream.reconciled_at` and the log (K5). `harness.<target>.version_last_verified` carries the
+  version half that `verified` actually depends on, and is now **required per declared target**.
+- **Optional `note:` tail kept, and made mandatory for `blocked-*` states.** *Why:* §3's example
+  had it, and a blocked state that does not name what blocks it hands the next reconcile an
+  unexplained stop (V5).
+- **Goal coverage is complete: every declared target × every goal in GOALS.md.** *Why:* an omitted
+  row reads as "not applicable" where the honest answer is a state word — the same rule
+  `check-goal-citations.sh` already applies to an omitted harness row.
+- **Target vocabulary derived from GOALS.md's own harness rows**, not hardcoded in the guard.
+  *Why:* adding a harness upstream must not require editing a guard to make it a legal target.
+- **No per-artifact `goal:` tag** (§3's example had one). *Why:* it cannot be derived from
+  `inline-map.sh` — the one thing that keeps the manifest honest — and a hand-typed column rots
+  while reading as authoritative. Goal state is tracked in `goals:`; the manifest's one job is
+  drift.
+- **The merged `.claude/settings.json` is deliberately NOT a manifest artifact.** *Why:* it is
+  produced by merging a fragment into a file the project co-owns, so a whole-file hash would report
+  drift on every legitimate project edit. Its per-event equality is already
+  `check-inlined-copies.sh`'s job here and a playbook verify step in a consumer.
+- **`repo_head_at_audit` renamed `audited_up_to`** (the task doc's name). *Why:* it names what the
+  field *is* — the anchor C10 narrows from — rather than how it was obtained, and it reads
+  correctly in the ancestor assertion.
+- **Manifest stays inline at 46 entries**; the `ALIGNMENT-MANIFEST.md` sub-node is described in the
+  spec as the escape hatch if it outgrows readability, not minted now (T18/KISS).
+- **Missing-anchor is a failure, never a skip.** *Why:* a skip would make the ancestor check
+  vacuous in exactly the unattended environment it guards. Consequence: CI's checkout now sets
+  `fetch-depth: 0`.
+
+**Guard: red evidence per failure class.** `test-check-alignment-node.sh` asserts both the exit
+code and the **diagnostic text**, so a fixture that fails for an unrelated reason is caught rather
+than counted as evidence (that assertion immediately caught a quoting bug in the test itself).
+23 cases: well-formed baseline PASSES; no fence; unterminated fence; unparseable line; unknown key;
+missing required key; unknown goal id; goal slug ≠ GOALS.md heading; binding grade ≠ GOALS.md;
+install state outside the vocabulary; missing goal row for a target; goal row for an undeclared
+target; manifest hash ≠ disk; mapped artifact missing from manifest; manifest entry the map does
+not write; manifest entry whose file is gone; `audited_up_to` not an ancestor; `audited_up_to` not
+in the repo; abbreviated sha; malformed sha256; node absent; `blocked-*` with no note FAILS, with a
+note PASSES; and the real shipped node PASSES.
+
+**Two findings recorded in the node rather than papered over**
+
+1. The 46 inlined copies carry **three different `-dirty` provenance stamps** (`10f46be`,
+   `62d3e64`, `683c541`) from mid-flight re-inline runs, so no single `upstream.sha` describes all
+   of them. The banner↔pin equality is designated a *playbook* verify step (§6.4's guard
+   inventory), not this guard's, so it is recorded as a known gap. `upstream.sha` records the
+   newest of the three.
+2. G1/G5/G6 sit at `binding: provisional` with `install: verified` — `goals/GOALS.md` still grades
+   the Claude Code carrier on pre-cutover evidence while probe 21 named *this tree* as the binding
+   under test. Re-grading GOALS.md against that record is a separate, cited act (deliberately not
+   done here; GOALS.md was left untouched).
+
+**Not verified / assumptions** — nothing was live-rendered by this task: every `install: verified`
+rests on the 2026-08-21 probe record, not on a run of mine, and no session was started to confirm
+the new files change nothing about delivery. `upstream.url` records the ratified-but-not-yet-created
+`mikekelly/opinionate` (T-0a is user-gated; today's remote is still `mikekelly/promode`) — flagged
+in the node's prose. The compiled-defaults question was written *around*, not answered: `INSTALL.md`
+names it as open and routes it to each playbook's conduct section. The grade counts in
+`INSTALL.md`'s playbook table are a dated derivation from GOALS.md and are **not** guard-checked —
+they will drift when a grade changes, which the surrounding text says explicitly. `fetch-depth: 0`
+is reasoned, not observed: no CI run has executed it.

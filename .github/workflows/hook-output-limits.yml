@@ -18,6 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: check-alignment-node.sh asserts the node's `audited_up_to` anchor is an
+          # ancestor of HEAD, and on a shallow clone that commit is simply absent. The guard fails
+          # rather than skipping when the object is missing (a skip would make it vacuous exactly
+          # here), so the depth is load-bearing, not a convenience.
+          fetch-depth: 0
       - name: Ensure jq
         run: command -v jq >/dev/null || sudo apt-get update && sudo apt-get install -y jq
       - name: Check hook-delivery invariants
@@ -34,6 +40,7 @@ jobs:
           ./scripts/test-check-register-integrity.sh
           ./scripts/test-check-goal-citations.sh
           ./scripts/test-check-inlined-copies.sh
+          ./scripts/test-check-alignment-node.sh
           ./scripts/test-check-no-plugin-prefixed-agent-names.sh
           ./scripts/test-inline-methodology-merge.sh
       # Same rationale, for the harness probe suites: the probe lib/runner must report
