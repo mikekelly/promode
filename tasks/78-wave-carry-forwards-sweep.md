@@ -23,8 +23,8 @@
 ## State (Active-State Index)
 - **Unresolved errors** — none
 - **Open constraints** — dated notes never rewrites; guards green
-- **Established facts** — all twelve items closed; seven commits; full suite green
-- **Pending goals / next step** — fresh code-reviewer; owner call on the two worktrees (item 12c)
+- **Established facts** — round 1: twelve items closed, seven commits. Round 2: item 3 REWORK closed + four non-blocking follow-ups, two commits. Full suite green
+- **Pending goals / next step** — round-3 code-reviewer; owner call on the two worktrees (item 12c)
 
 ## Outcome
 
@@ -149,3 +149,66 @@ probe; item 1's bound is checked against the committed record, not re-measured. 
 `check-hook-chunk-registration.sh` only, not to every guard this task touched. The prospective
 collision measurement for item 3 covers `.md` files repo-wide; non-markdown carriers were not
 scanned.
+
+---
+
+## Round 2 (2026-08-21) — REWORK on item 3 closed, four non-blocking follow-ups done
+
+Verdict recorded at `bfee506`: **REWORK on item 3**; everything else re-derived clean (reds
+confirmed for 1/3/5/9/11, 12a within ratified scope, 32 checks green).
+
+### Blocking — item 3, closed
+
+**The defect, reproduced before fixing it.** Inserting ``Check the installed version with
+`codex --version` `` into `codex.md`'s G1 block gave
+`FAIL … cites \`codex--version\`, which is slug-shaped in a register namespace but resolves to no
+row`. Neither round-1 change did it alone: `normalise_span` stripped **all** whitespace, which
+manufactured the shape, and the widened namespace set recognised it. A repo-wide survey found the
+class is real and not hypothetical — 10 distinct spans, 32 occurrences, including `grok--help`,
+`grok--agent-profile`, `grok--trust--version`, `codex -v` and `per-area-mirror`. T-6's Grok
+playbook would have tripped it on day one, which is exactly the outcome task 72 declined the
+widening to avoid, arriving by the back door.
+
+**Fix 1 — direction is the discriminator, and it is structural rather than a heuristic.** A WRAP
+breaks *after* a hyphen (`demo-solid- fact` — the only place a long slug can legally split); a
+FLAG is a hyphen *after* whitespace (`--version`, `-v`, `--trust --print`). A span carrying
+whitespace-then-hyphen is therefore never a wrapped slug and is returned untouched, spaces and
+all, so it matches nothing and reads as prose. Everything else still normalises — which is what
+keeps round 1's property alive: **a mistyped slug split across the wrap is still caught**, and its
+fixture stays green.
+
+**Fix 2 — the third register, decided explicitly.** `per-area-mirror` (T25) is a real
+opinion-register slug whose first token the model register mints as a namespace via
+`per-model-context-windows-manual`. The guard now **resolves against the opinion register too**
+(233 slugs, read from the id column only; exactly one collides). A span resolving there is a name
+that exists, cited correctly — prose, and deliberately **not** counted toward the `cites>0` rule,
+because an opinion is not a hazard fact and a block resting on one still rests on no measurement.
+The rejected alternative is named in the header: excluding the `per-` namespace would have bought
+the same silence for a mistyped `per-model-…` row.
+
+**Accepted residual, pinned by a fixture so it reads as a call and not an oversight.** A span with
+NO whitespace whose first token is a namespace and which resolves to nothing still FAILS even when
+it is plainly prose — `codex-cli` is the live example, and it survives in `codex.md` today only
+because the version number beside it carries dots. By shape it is indistinguishable from a renamed
+row, which is what the branch exists to catch, and the author's fix is one keystroke (drop the
+backticks, or write "Codex CLI"). Widening the exemption to short spans would retire typo
+detection for short slugs, so it is not done.
+
+**Red evidence.** Two new pass-fixtures failed before the change: backticked shell invocations
+(single and double-flagged) inside a goal block, and an opinion slug in a colliding namespace.
+Four further fixtures pin that neither exemption became a hole — a shell invocation and an opinion
+slug each still fail the `cites>0` rule when they are a block's only "citation", a mistyped `per-`
+slug still flags, and the bare two-token residual still flags. Verified against a live goal block
+carrying every shape the review named: green.
+
+### Non-blocking, all four done
+
+| item | what landed |
+|---|---|
+| (a) | `inline-methodology.sh`'s merge failure is now **fatal**. `jq … > "$tmp" && mv …` hid it twice — `&&` short-circuits the `mv`, and a non-final `&&` member does not trip `set -e` — so an invalid consumer settings.json or fragment left the file untouched while the script exited 0 and printed "merged hook registrations into …": no hook registered, brief never delivered, run reporting success. Red first, **three** assertions per fixture (non-zero exit, no success claim, file byte-identical), because "exited non-zero" alone would pass for a script that failed *after* clobbering. Both inputs covered — 12a widened the merge to read `recommended` as well as `.hooks`. |
+| (b) | The generated record's probe 23/24 `claim:` lines get **item 7's treatment on the same file**: a dated preamble note naming both `###` sections and what each should read, plus why the lines are not edited — the record is machine-rendered from `results.jsonl`, so its claim lines are the scripts' `CLAIM=` strings *as they stood at run time*, and editing them would make the record disagree with the run that produced it. The note cites section ids, not line numbers, because adding it moved them. |
+| (c) | The cap guard no longer closes with an unqualified `✓` when a WARN fired. CI shows the last line and that sentence is the one a clean run prints, so a warning above it is a warning nobody reads. The summary now leads with `⚠`, names the count and both bounds, and states that nothing is over the cap so this is not a failure. Red first. |
+| (d) | The chunk-registration **skew twin**: first matcher short, second complete. A loop checking only the first matcher and one checking only the last each passed one of the two fixtures, so either alone left "every matcher, separately" resting on jq's output order. It passes with no production change — the gap was in the coverage, not the guard. |
+
+**Round-2 commits:** `f4fb625` (blocking, item 3) · `ebbc3f1` (non-blocking a–d) · plus this entry.
+
