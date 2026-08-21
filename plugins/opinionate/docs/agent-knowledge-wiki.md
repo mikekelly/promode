@@ -34,7 +34,7 @@ Knowledge lives in plain markdown docs that **link to one another** (and back to
 
 When an agent spends real effort uncovering something that **wasn't documented** and a **future agent will likely need** it — a non-obvious build/run step, an API gotcha, where a subsystem lives, *why* a thing is the way it is — it writes that as a linked doc and links it into the graph (from `CLAUDE.md`, or a doc reachable from it). It was learned by doing the work, so it's grounded.
 
-Agents **maintain the `CLAUDE.md` orientation hierarchy** — adding a doc and a link to the root or nearest relevant subtree orientation is expected. **Never clobber** existing orientation content; append and link. If a project has no `CLAUDE.md` yet, create a minimal one as the root.
+Agents **maintain the `CLAUDE.md` orientation hierarchy** — adding a doc and a link to the root or nearest relevant subtree orientation is expected. **Integrate, don't fence** (owner ruling, 2026-08-20 — supersedes the earlier never-clobber reading): append and link to extend existing orientation, and where content — the project's own included — conflicts with a register row, supersede it with a pointer to the row, never silently overwrite, never discard non-conflicting knowledge. The one hard limit is broadcast-safety: the main-agent brief never goes into an orientation file, because orientation reaches every subagent. If a project has no `CLAUDE.md` yet, create a minimal one as the root.
 
 What does **not** belong: things obvious from the code, one-off trivia, unverified speculation, or the main-agent orchestration brief (that's the hook's job).
 

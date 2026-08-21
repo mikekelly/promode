@@ -117,14 +117,13 @@ commands, the marketing / `discovery-to-determinism` / `reference-conformance` /
 `runbooks/verify-hook-delivery.md`, `runbooks/sync-a-shared-principle.md`, and `scripts/**` comments
 — Claude Code appears there only as harness mechanics.
 
-### Interpretation stated (confirm at review)
+### Interpretation stated (confirm at review) — OVERRULED 2026-08-20
 
-Fix 4 added to M6: *"This is not in tension with M0's 'inlined into a project': what gets inlined is
-the methodology's **effect** (and the knowledge graph the project owns), never a copied brief."*
-This is entailed jointly by two already-ratified decisions (the brief-out-of-`CLAUDE.md` delivery
-decision, and the architecture's "alignment state lives in the repo's knowledge graph"), so it is
-recorded as reconciliation rather than a new call — but it **is** an interpretation of the same
-"inlined" question flagged in item 1, so it should be confirmed (or overruled) at review.
+Fix 4's "effect not text" reading of M6 is superseded: the rev-5 owner ruling on the multi-harness
+architecture draft (`docs/design/2026-08-20-multiharness-architecture.md` §6.5) settled item 1's
+open question the other way — methodology text (brief, defs, delivery machinery) IS copied into
+project files on every harness, Claude Code included. M6 and its homes were restated accordingly by
+task 62.
 
 ### Not verified / assumptions
 

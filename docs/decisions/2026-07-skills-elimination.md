@@ -1,5 +1,7 @@
 # Decided: promode ships no skills (2026-07 skills elimination)
 
+**Supersession note (2026-08-20, owner ruling — rev 7, no plugin at all, M3):** the four-surface matrix's mechanics are re-platformed, not reversed. "Dedicated agent" and "def-directed doc read" now name **project-resident templates** the Claude Code playbook copies into a consumer's `.claude/agents/` and `docs/opinionate/` — not plugin-shipped components — per [`docs/design/2026-08-20-multiharness-architecture.md`](../design/2026-08-20-multiharness-architecture.md) §6.4. The four surfaces, their non-voluntary property, and the reasoning below are unaffected; only "ships with the plugin" reads as historical mechanics of the same surfaces now delivered by inlining.
+
 A decision node (conventions: [agent-knowledge-wiki.md](../../plugins/promode/docs/agent-knowledge-wiki.md) → decision/rejected-work capture). Maintainer-ratified 2026-07-07; executed as the 14a–14e migration. Canonical design + probe log: [`tasks/13-skills-elimination-design.md`](../../tasks/13-skills-elimination-design.md). Register opinion: **M5 `no-voluntary-invocation`**.
 
 ## What was decided

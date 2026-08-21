@@ -1,5 +1,9 @@
 # Why the main-agent brief is delivered by a hook
 
+**Supersession notes (2026-08-20, owner rulings, M3):**
+- **Rev 5 — text-inlined everywhere.** This doc's "nothing is copied into a project" / "never copied into the project" statements are superseded: methodology text (brief, defs, delivery machinery) IS copied into project files on every harness, Claude Code included — see [`docs/design/2026-08-20-multiharness-architecture.md`](../../../docs/design/2026-08-20-multiharness-architecture.md) §6.3. Per-repo copies are made safe by reconciling against the pinned upstream SHA on re-run, not by never copying at all.
+- **Rev 7 — no plugin at all.** This doc's "the plugin ships the hook" framing is superseded: the hook remains the Claude Code delivery *mechanism*, but as a project-resident template the CC playbook copies in, not a plugin-shipped hook (§6.4). The brief-isolation and why-a-hook arguments below are unaffected — the hook script is still what scopes the brief to the main agent only, whichever binding places it there.
+
 **Scope.** This doc explains the **Claude Code binding's** delivery mechanism. The *split* it implements — brief to the main agent only, subagents carrying their own methodology, `CLAUDE.md` left as the project's own file — is cross-harness doctrine that every supported harness must realise; the SessionStart hook is how Claude Code realises it, and another harness's playbook will use its own primitive. Read the reasoning below as "why a hook, given Claude Code's primitives", not as "why opinionate can only work this way".
 
 Opinionate keeps its **main-agent orchestration brief out of `CLAUDE.md`** and delivers it via a SessionStart hook instead. The split:

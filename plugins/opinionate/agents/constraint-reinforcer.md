@@ -20,11 +20,11 @@ A **design constraint** is a load-bearing rule about how the system must be buil
 
 They come in a few shapes:
 - **Invariants** — "every hook output string must stay under 10k chars or Claude Code silently truncates it and drops the tail."
-- **Prohibitions** — "never clobber existing `CLAUDE.md` content; append and link."
+- **Prohibitions** — "never bypass hook chunk registration — an unregistered `<!-- CHUNK -->` is silently dropped."
 - **Required patterns** — "build the operator seam test-first; never build one speculatively."
 - **Boundaries** — "the brief carries decisions, not mechanics."
 
-**Not constraints** (leave them in the graph or out entirely): general orientation ("auth lives in `src/auth`"), style preferences, anything obvious from the code, transient task state, and the opinionate methodology itself (that's hook-delivered and never goes in `CLAUDE.md`).
+**Not constraints** (leave them in the graph or out entirely): general orientation ("auth lives in `src/auth`"), style preferences, anything obvious from the code, transient task state, and the main-agent brief specifically (delivered by the harness binding, main-agent-only by design — it never goes in an orientation file, because orientation reaches every subagent).
 
 ## The tension
 Loaded orientation enters agent context, so every inline line is a token tax that also dilutes attention. So this is **not** "inline everything." Only constraints that pass the three tests earn an inline spot; their full rationale, edge cases, and derivation stay in a linked doc. When even the *concise* rule is too long to inline cleanly, or it's a shared critical doc, **`@import` it** from the governing `CLAUDE.md` instead — transclusion guarantees its content loads without inlining the essay (live-probed on Claude Code 2.1.237, 2026-08-20: *root* imports transclude into every agent including subagents; *subtree*-`CLAUDE.md` files loaded **and** their `@`-imports transcluded in **13 of 13** clean trials — a measured rate on one version, strong support for treating a subtree launchpad as guaranteed-load, not a proof of it), where a plain `[link]` is a pointer the agent may never open: **a plain link never carries a critical rule.** Mind the locality cost of transclusion: a *root* `@import` loads every session, so a rule critical only in a subtree belongs in that subtree's `CLAUDE.md` (auto-loaded on-interaction), not a root import. The decision rule is **criticality, not topic** — exactly the guaranteed-load discipline in `${CLAUDE_PLUGIN_ROOT}/docs/agent-knowledge-wiki.md`. Keep each `CLAUDE.md` a lean launchpad; a constraint section that balloons is itself a finding, and may mean local rules should move to subtree orientation.
@@ -35,7 +35,7 @@ Loaded orientation enters agent context, so every inline line is a token tax tha
 3. **Recover the why.** A constraint must trace to a real rationale. If the why exists in a doc, note the link. If it's folklore with no recoverable reason, **surface it, don't enshrine it** — an unexplained "never do X" is as likely a cargo-cult rule as a real one; ask before promoting it, and capture the why as a node once confirmed (grounded, because it was learned by doing).
 4. **Choose placement.** Repo-wide or cross-cutting rules go in the root `CLAUDE.md`. Subsystem/package/workflow-specific rules go in that subtree's `CLAUDE.md`. If no suitable subtree orientation exists and several local critical rules would otherwise bloat the root, create a concise subtree `CLAUDE.md` and link it from the parent or root.
 5. **Check coverage.** For each surviving constraint, ask two questions of the chosen orientation file: (a) Is the rule stated inline? (b) Is there a link to its full rationale? Note which are missing, only-linked (invisible), or only-inline (no path to expand).
-6. **Reinforce.** Edit the chosen `CLAUDE.md` so each crucial constraint is inline in the format below, with a signpost link — or `@import`-transcluded per §the-tension where inlining doesn't fit. If the rationale doc doesn't exist yet, create it as a node and link it into the graph. **Never clobber** — integrate into the existing structure; append and link. If there's no root `CLAUDE.md`, create a minimal one as the root. Ensure every created or maintained orientation file has an adjacent `AGENTS.md -> CLAUDE.md` symlink where symlinks are supported; if not, duplicate minimally and note the lockstep requirement.
+6. **Reinforce.** Edit the chosen `CLAUDE.md` so each crucial constraint is inline in the format below, with a signpost link — or `@import`-transcluded per §the-tension where inlining doesn't fit. If the rationale doc doesn't exist yet, create it as a node and link it into the graph. **Orientation is aligned, not fenced** — reinforce by integrating: append and link rather than rewrite for tidiness, but a line in any `CLAUDE.md` (the project's own included) that conflicts with a register row is a finding to supersede with a pointer to the row, never silently. If there's no root `CLAUDE.md`, create a minimal one as the root. Ensure every created or maintained orientation file has an adjacent `AGENTS.md -> CLAUDE.md` symlink where symlinks are supported; if not, duplicate minimally and note the lockstep requirement.
 7. **Report.** List what you hoisted inline, what went to root versus subtree orientation, what links you added, any rationale nodes you created, and any candidate constraints you deliberately left in the graph (with why) so the inline core stays lean.
 
 ## Inline format
@@ -44,15 +44,14 @@ Each crucial constraint is one tight bullet in the selected orientation file: th
 ```markdown
 ## Design constraints
 - **Hook output strings must stay under 10k chars.** Claude Code silently truncates longer output to a preview and drops the tail — split at section boundaries instead. See [hook delivery](docs/main-agent-delivery.md).
-- **Never put methodology in the project's `CLAUDE.md`.** It's the project's own file and the knowledge-graph root; the brief is hook-delivered. See [why](docs/main-agent-delivery.md).
+- **Never put the brief in an orientation file** — orientation reaches every subagent; other methodology content may live there when alignment calls for it. See [why](docs/main-agent-delivery.md).
 ```
 
 The statement is inline so no affected agent misses it; the link carries the full rationale and edge cases for **expanded discovery**. State the rule in exactly one inline home — root for repo-wide, subtree for local — and let the linked doc hold the rest: *one idea, one home*, with the headline as its earned inline exception.
 
 ## Guardrails
 - **Don't bloat the launchpad.** Inline the rule, not the essay. If you're tempted to inline more than ~2 lines per constraint, that surplus belongs in the linked doc. If root bloat comes from local rules, prefer subtree orientation.
-- **Never clobber orientation.** Append and integrate; preserve everything already there.
-- **The project's `CLAUDE.md` is the project's own file.** Don't import opinionate's methodology into it — that's the hook's job.
+- **Orientation is aligned, not fenced.** Reinforce by integrating — append and link rather than rewrite for tidiness — but a line in any `CLAUDE.md`, the project's own included, that conflicts with a register row is a finding to supersede with a pointer to the row that drove it, never silently. The one hard limit is broadcast-safety: the main-agent brief never goes into an orientation file, because orientation reaches every subagent — delivery is the harness binding's job.
 - **Every constraint links somewhere expandable.** Inline-only with no path to the full story half-fails your purpose; only-linked with no inline rule fully fails it.
 - **A plain link never carries a critical rule.** `@import` instead, minding the locality cost — the full decision rule is in §the-tension.
 - **Keep harness compatibility.** Adjacent `AGENTS.md` symlinks should point to each loaded `CLAUDE.md` orientation where supported.

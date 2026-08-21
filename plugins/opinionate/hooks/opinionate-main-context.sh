@@ -4,7 +4,13 @@
 # Shipped by the opinionate plugin (registered in plugins/opinionate/hooks/hooks.json as a
 # SessionStart hook), so it fires in every session where opinionate is enabled — no
 # per-project install of delivery machinery, and a plugin update delivers the new brief
-# automatically (read from the plugin's own install dir, never copied into the project).
+# automatically (read from the plugin's own install dir).
+# SUPERSESSION NOTE (2026-08-20, owner rulings, M3): the ratified design
+# (docs/design/2026-08-20-multiharness-architecture.md §6.3-6.4) replaces this plugin-shipped
+# form with a project-resident template the CC playbook copies into a consumer's
+# .claude/opinionate/ — "never copied into the project" no longer holds; per-repo copies are
+# made safe by reconciling against the pinned upstream SHA on re-run instead. This script
+# still runs today, ahead of that cutover (T-9a/T-9b, not yet run in this repo).
 # This is the CLAUDE CODE binding's delivery mechanism; the main-agent-only split it
 # implements is cross-harness doctrine, realised elsewhere by that harness's playbook.
 #

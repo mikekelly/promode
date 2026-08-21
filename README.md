@@ -10,7 +10,7 @@ It is an *opinion framework for coding agents*. What you probably do today is a 
 
 Think dotfiles, for how your agents work: one versioned, personal set of preferences you carry from machine to machine — here, from project to project. Forkable, inspectable, and nobody pretends their dotfiles are objectively correct.
 
-**How the register reaches your projects.** Your opinions live once, as rows in the [opinion register](plugins/opinionate/docs/opinion-register.md): a stable slug, a one-line statement, and the exact files that carry it. Those files *are* the working prompts — the main-agent brief, the agent definitions, the routed mechanics docs — so changing a row and syncing its homes is what changes how your agents behave, and the register stays a readable record of what you currently think. Enabled in a repo, that compiled methodology governs every session there — without being copied into the project — and `/opinionate:audit` reports where the project has drifted from it. Enablement is one settings entry per repo, gated on the project being trusted, and it goes live a session later ([probe 19](scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237-plugin-enablement.md)). Today that install is the Claude Code plugin. The designed next step — ratified, not yet built — is a one-URL install that reconciles any repo, on any supported harness, against the same register: see the [support table](#harness-support) below and the [honesty ledger](#whats-verified-and-what-isnt).
+**How the register reaches your projects.** Your opinions live once, as rows in the [opinion register](plugins/opinionate/docs/opinion-register.md): a stable slug, a one-line statement, and the exact files that carry it. Those files *are* the working prompts — the main-agent brief, the agent definitions, the routed mechanics docs — so changing a row and syncing its homes is what changes how your agents behave, and the register stays a readable record of what you currently think. **Installs are project-resident and reconciled, with no packaging on any harness** (owner ruling, 2026-08-20): the methodology text is copied into your project's own files, hashed and tracked, and `/opinionate:audit` reconciles drift against the pinned upstream on re-run — that per-repo reconcile is what makes copies safe. Enablement's one reserved human act per harness is its trust gate ([probe 19](scripts/probes/claude-code/findings/2026-08-20-claude-code-2.1.237-plugin-enablement.md) — trust is the reserved act; the enablement-mechanics half of that record is superseded by the ruling above). **Today, ahead of the inlining cutover, the working install is still the Claude Code plugin below** — designed, not yet built, is the one-URL inline-via-playbook install that reconciles any repo, on any supported harness, against the same register: see the [support table](#harness-support) below and the [honesty ledger](#whats-verified-and-what-isnt).
 
 ## Harness support
 
@@ -48,16 +48,18 @@ The shipped pack is the author's own methodology, unhedged: **the framework's fi
 
 ## Install
 
-Claude Code, from a checkout or from GitHub:
+**Designed target (ratified, not yet built):** inline via the Claude Code playbook — a project-resident install with no plugin packaging, reconciled against the pinned upstream SHA on every re-run (`docs/design/2026-08-20-multiharness-architecture.md` §6.3–§6.4). Re-running the install *is* the audit (desired-state reconciliation).
+
+**Today**, ahead of that cutover, Claude Code, from a checkout or from GitHub:
 
 ```
 /plugin marketplace add mikekelly/opinionate
 /plugin install opinionate
 ```
 
-Then `/reload-plugins` (or restart Claude Code), and run `/opinionate:audit` — it assesses the project against the methodology and returns a prioritised plan to bring it in line. Re-run it any time; the audit is the drift check.
+Then `/reload-plugins` (or restart Claude Code), and run `/opinionate:audit` — **the audit is opinionate's central operation, not a check**: it assesses the project against the methodology, proactively aligns content (opinionate's or the project's) that conflicts with a register row by superseding it with a pointer to that row, and delivers the result as a reviewable diff plus a prioritised plan for you to ratify. Re-run it any time; the audit is the drift check.
 
-Opinionate ships its own `SessionStart` hook, so the main-agent brief is delivered automatically in every session where the plugin is enabled (gated to the main agent only). **Nothing is copied into your project**, and updating the plugin updates the brief.
+Opinionate ships its own `SessionStart` hook, so the main-agent brief is delivered automatically in every session where the plugin is enabled (gated to the main agent only). This plugin form is a superseded delivery mechanism under the ratified design (methodology text is meant to be inlined into your project, not packaged) — it stays the working install only until the inlining cutover (T-9a/T-9b) lands.
 
 ### Optional: Codex as a peer engineer
 
@@ -114,7 +116,7 @@ Opinionate ships **no skills**. A skill's invocation is voluntary — the model 
 | `verifier` | Exercise the running app from the outside; PASS/FAIL with evidence |
 | `environment-manager` | Docker, services, health checks, scripts |
 | `agent-analyzer` | Evidence side of after-action reviews — verify an agent's self-debrief against its transcript, autopsy failed or oversized runs, cluster cross-session patterns |
-| `auditor` | Run the alignment audit — fan out parallel assessors (one per dimension), synthesise a prioritised improvement plan for the main agent to ratify |
+| `auditor` | Run the alignment audit — opinionate's central operation: fan out parallel assessors (one per dimension), synthesise a prioritised plan, and propose the reconciling diff for the main agent to ratify |
 | `constraint-reinforcer` | Hoist buried design constraints (ADRs, knowledge docs, tribal knowledge) into the nearest loaded `CLAUDE.md` orientation so agents can't miss them |
 
 ## The batteries
@@ -167,7 +169,7 @@ Opinionate holds its own claims to the standard it enforces on the projects it b
 
 **Designed and ratified, but not yet built** — do not read these as shipped:
 
-- The one-URL, any-harness install: an entry runbook where re-running the same URL *is* the audit (desired-state reconciliation), harness-free design goals, per-harness playbooks, and an alignment node recording per-goal status. Design: [`2026-08-20-multiharness-architecture.md`](docs/design/2026-08-20-multiharness-architecture.md). Today the only install path is the Claude Code plugin above.
+- The one-URL, any-harness install: an entry runbook where re-running the same URL *is* the audit (desired-state reconciliation), harness-free design goals, per-harness playbooks, and an alignment node recording per-goal status. Design: [`2026-08-20-multiharness-architecture.md`](docs/design/2026-08-20-multiharness-architecture.md). Ratified: inline via the CC playbook, no plugin packaging on any harness. Today, ahead of that cutover, the working install path is the Claude Code plugin above.
 - Codex and Grok playbooks. The Grok probe run is itself incomplete (account-limited).
 
 **Unvalidated hypotheses, stated as hypotheses:**
