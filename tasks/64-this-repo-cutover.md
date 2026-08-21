@@ -10,10 +10,41 @@
 
 ## State (Active-State Index)
 
-- **Unresolved errors** — none · **Open constraints** — blocked on task 63 APPROVED; pathspec commits; kill pollers before reporting
-- **Established facts** — rev 7 spec; 6-chunk brief (task 62); probe 19/20 evidence
-- **Pending goals / next step** — senior-engineer + CR; then T-2 goals extraction in parallel with T-3
+- **Unresolved errors** — none · **Open constraints** — pathspec commits; the corpus still writes `opinionate:<agent>` dispatch names that the project form does not expose (see Outcome, finding 1) — a decision the main agent owns, not settled here
+- **Established facts** — rev 7 spec; 6-chunk brief; probe 19/20 evidence; **and now** the project-resident binding is measured, not assumed (`scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md`)
+- **Pending goals / next step** — CR review; then T-4b (the CC playbook, which this cutover was the precondition for). The alignment node is deliberately NOT written here — see Outcome, item 6.
 
 ## Outcome
 
-(filled by the agent on completion)
+**Landed 2026-08-21.** Commits `b65fa1f` (cutover + guards), `aa65925` (probes + findings record), `096f34b` (accuracy sweep + runbook retarget), plus the README/task-doc close. Suite green throughout: `./scripts/check-hooks.sh` now runs 20 checks.
+
+### What was built
+
+1. **The install itself, by real copy.** `.claude/agents/` (19 defs), `.claude/commands/opinionate/` (2), `.claude/opinionate/{OPINIONATE_MAIN_AGENT.md,hooks/,docs/,scripts/}` (25) — 46 files, real copies of the `methodology/` templates, never symlinks. `.claude/settings.json` carries the merged 6-chunk × 4-matcher SessionStart registration plus the Stop context-monitor, and the retired plugin form's `enabledPlugins` entry is gone.
+2. **The C8 banner, made structural.** Every template carries exactly one `opinionate-source:` line — placeholder upstream, `<tag> (<short sha>, <date>)` in the copy. The delivery hook now **reads** its model-visible banner out of the brief file's own stamp rather than computing one: an inliner that copied a stale brief cannot be masked by a freshly-computed banner. The banner pattern is anchored (optional comment marker, then the token) precisely so prose *about* the banner and the code that *reads* it are not counted as banners.
+3. **`scripts/inline-methodology.sh` + `scripts/inline-map.sh`.** Desired-state, idempotent: copy, stamp, remove orphans, merge the settings fragment. A copy whose body already matches its template is left alone, banner included — re-stamping unchanged files made every commit produce a 46-file diff of nothing but SHAs, and claimed a refresh from a revision the file never saw.
+4. **The new CI check (`check-inlined-copies.sh` + red-first `test-check-inlined-copies.sh`).** `.claude/` byte-matches `methodology/` modulo the banner, with no missing copies, no orphans, no symlinks, no copy left unstamped. This is rev 7's this-repo-is-aligned check and C11's whole mitigation.
+5. **The on-harness guard (`check-hook-on-harness-guard.sh`), red-first on both scripts.** Inlining the machinery into `.claude/settings.json` makes §8-C3 concrete — Grok executes those hooks with no per-project opt-out — so both scripts now fail closed on a foreign payload. RED evidence: the brief hook emitted 10,212 chars of main-agent-only brief on a non-CC payload; the Stop hook emitted a 92% advisory. The check's second leg is a negative control, or a check reaching no script at all would report "fails closed" while measuring nothing.
+6. **Live evidence, not simulation** — probes `21-project-resident-inline-delivery` (successor to retired probe 20) and `22-project-agent-def-directed-read`, both **confirmed**, record `scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md`, indexed by three new harness-register rows. All 6 chunks delivered (longest 9,758 chars), all 19 defs dispatchable, exactly the 7 registered hooks and no others (isolation control), and a repo-relative def-directed doc read resolving. Trust: a scratch-only record for the probe's own scratch project — nothing was written for this repo or the user's config.
+7. **`runbooks/verify-hook-delivery.md` retargeted** to two explicit tiers (scripted / live-render), with the re-inline-then-verify two-step and the verify-on-firing-never-on-listing rule.
+
+### C12 status per leg (the honest ledger this task owed)
+
+| leg | grade | basis |
+|---|---|---|
+| brief delivery from a project-scoped SessionStart hook | **verified** | probe 21, confirmed |
+| `.claude/agents/` defs load and dispatch | **verified** | probe 21, confirmed (all 19 by name) |
+| def-directed repo-relative `.claude/opinionate/docs/…` reads | **verified** | probe 22, confirmed |
+| subagent isolation of the brief | **verified**, structurally | probe 04 (SessionStart never fires for a subagent's own session) + probe 21's hook count — exactly the registered hooks fired, none extra |
+| `.claude/commands/opinionate/<n>.md` → `/opinionate:<n>` | **provisional — observed, not probed** | the session inventory listed `opinionate:audit` and `opinionate:handoff`, but no probe *fails* if that stops being true. A command probe is the obvious next extension. |
+
+### Findings raised, deliberately NOT fixed here
+
+1. **The corpus's `opinionate:<agent>` dispatch names no longer match what a session exposes.** A project-resident def is exposed under its bare `name:`, flat beside the harness's built-ins; the harness reserves `:` for plugin-scoped identifiers and rejects a def whose name contains one, so the prefix cannot be restored — it was a plugin-namespace artifact and the plugin is retired. The corpus still writes `opinionate:<agent>` in **~74 places** across the brief's §delegation-map, `auditor.md`, `agent-analyzer.md`, `constraint-reinforcer.md`, three routed docs, `commands/audit.md`, README and `CLAUDE.md`. Commands are unaffected (the directory keeps their prefix). Left for a separate change because it is a corpus-wide naming convention decision (O22 — minted at plan time, not smuggled into an execution task), it touches the brief's chunk sizes and the checksum families, and folding it in would give the reviewer two questions on one surface (O23).
+2. **`.claude/README.md`, `CLAUDE.md`, `auditor.md`, README and two guard comments** all asserted the cutover had not happened. Corrected here (that is a defect, not a stale nicety), but the README's *positioning* prose was left alone — only its factual install-state claims were touched.
+
+### Item 6 of the brief: the alignment node — NOT instantiated, flagged for T-3
+
+§3's fence keys `installs.<harness>.goals` on goal ids (`G1-main-brief-delivery`, …) that do not exist yet: they are **T-2's** output, in flight right now as the sibling task 65. Instantiating the node here would mint a competing id set before the convention exists — the exact convention-after-content retrofit O22 forbids, and the second time this design has had to sequence around it. §3 is also still marked *(tweakable)*, and its template/spec **plus the fence-extraction guard** are T-3's own named deliverable, gated on T-2. Writing the fence now without that guard would produce exactly what §3 warns against: a hand-authored machine section with no parser keeping it honest.
+
+**What T-3 inherits, already done:** the artifact manifest is mechanically derivable — `scripts/inline-map.sh` names every artifact and `scripts/check-inlined-copies.sh` already performs the source↔copy drift comparison the manifest exists for, so the node's `artifacts:` block is a rendering step, not a new mechanism. `upstream.sha` for this repo is whatever `git rev-parse HEAD` reads at reconcile time, and the per-file banners already record which SHA each copy came from.
