@@ -218,3 +218,100 @@ index rot. `test-check-hook-output-limits.sh` was routed to task 77 and landed t
 `caa228b` while this rework was in flight, sweeping in the uncommitted round-2 header edits to
 that file (the `a—b` fix and the bracket wording). The content is correct and in the tree; it is
 simply attributed to 77's commits rather than to a task-76 one. Nothing was lost or reverted.
+
+### Code-reviewer round 2 — 2026-08-21 — APPROVED
+
+Reviewed from a clean detached worktree of `ff9d684`. **All guards green there**:
+`check-hooks.sh` exit 0, plus `check-register-integrity.sh`, `check-inlined-copies.sh`,
+`check-goal-citations.sh`, `check-playbook-citations.sh`; `scripts/inline-methodology.sh`
+re-run leaves the tree clean.
+
+**All three round-1 findings closed, two of them with real substance rather than wording.**
+
+1. **The byte reading is eliminated, and I re-derived it from the record's four payload sizes
+   rather than taking the prose.** A heavy 9,600c/12,600b survived; D over 10,400c/10,400b lost
+   its tail. A byte threshold T must satisfy T ≥ 12,600 (A survived) and T < 10,400 (D did not)
+   — contradiction, so the byte reading dies outright. The character reading survives with
+   T ∈ [9,950, 10,400), which is exactly the bracket reported. The one remaining assumption —
+   a single threshold in a single unit — is named in the verdict line, not buried. This is a
+   genuine upgrade on round 1, where a byte threshold in (10,300, 10,400] still fitted.
+2. **Chunk 1's delivery is now measured, and the author found the gap was wider than my review
+   stated.** I had reasoned only about the `additionalContext` field; chunk 1's *raw stdout* is
+   10,223 chars / 10,391 bytes because the hook also emits a `systemMessage`, so a bare
+   9,950-char ceiling (~10,051 raw) would still have sat below chunk 1 on the raw reading and
+   left it open on precisely the which-string-is-capped residual the probe declines to close.
+   The `ceiling` payload mirrors the hook's two-field shape and pads until it dominates on all
+   four measures. **I measured chunk 1 independently at `ff9d684` and confirmed every margin**:
+   field 9,909c/10,075b, raw 10,223c/10,391b, against ceiling 9,950/10,150 field and
+   10,575/10,774 raw — dominated on all four (margins 41 / 75 / 352 / 383). Ceiling arrived
+   head-and-tail intact, so chunk 1 is delivered whole whichever string the harness counts.
+   Correctly caught that this is what licenses "no split", and the split branch (`ct != 1` →
+   `diverged`, "split at a section boundary and re-measure") is live in the script and did not
+   fire — the no-split outcome is a result, not a default.
+3. **Both inferences carry `INFERRED (not measured here)`, `CHANNEL:` is in the verdict line of
+   every branch** (so the summary table can no longer read as a recorded measurement), and the
+   row keeps the tilde on the quantity that did not move: *"truncated past a cap of ~10,000 that
+   counts CHARACTERS, not bytes"*, unit measured by elimination, threshold bracketed and never
+   pinned. **"10,000" reads as the documentation's figure in every home** I checked — row,
+   record verdict line, probe header, guard header (*"the CAP constant below is still the
+   documentation's 10,000, bracketed by measurement at 9,950 (survives) / 10,400 (does not) and
+   not pinned"*), task doc. Nothing laundered.
+
+**Follow-up, not blocking — the dominance floors are hardcoded and the probe never reads the
+real brief.** `CEIL_CHARS=9950`, `CEIL_BYTES=10150`, `CEIL_RAW_CHARS_MIN=10400`,
+`CEIL_RAW_BYTES_MIN=10600` are constants commented *"measured on this repo at HEAD 2026-08-21"*
+— dated, but with no stated re-check trigger and no runtime derivation. Every fixture assertion
+checks the ceiling against those constants, never against the artifact it claims to dominate.
+So the CLAIM's parenthetical — *"longer than the brief's longest chunk"* — would silently become
+false if chunk 1 grew past 9,950, and the probe would still return `confirmed`. The exposure is
+real but narrow: **41 characters of headroom on the binding measure**, while
+`check-hook-output-limits.sh` permits growth to `CAP=10000`. So the brief can enter the
+9,950–10,000 band with *both* guards green and the dominance claim stale. The suite's own
+exemplar rules against this — probe 21: *"Every number is derived from the tree under test,
+never hardcoded, so this keeps measuring the binding across the next reshuffle instead of
+failing as a stale constant."*
+
+Not blocking, because: every claim on the record **today** is true and I verified all four
+margins myself; the guard header already discloses that `CAP` is the docs' figure and states the
+measured bracket beside it, so the gap is documented rather than hidden; and closing it inside
+the probe would need another paid run, which is disproportionate to a future-drift risk (P5,
+T18). **Cheapest durable fix is in the guard, not the probe**, and it needs no paid run: the
+guard already runs the real hook every CI run and knows chunk 1's true size, so give it a
+`PROVEN=9950` bound alongside `CAP=10000` and fail (or warn) when a brief chunk exceeds the
+*measured-safe* ceiling, commented with "re-run probe 25 with a higher ceiling to lift this".
+That converts the drift from silent to caught, and `test-check-hook-output-limits.sh`
+(`caa228b`) now exists to hold it. Route to task 77's guard batch.
+
+**Considered, not blocking (R5).**
+- *Attribution: task 77's `0541e87`/`caa228b` swept in this author's header edits to
+  `check-hook-output-limits.sh`.* Content verified correct — the header carries the 9,950/10,400
+  bracket matching the record, and the corrected `printf 'a—b' | wc -m` → 3 and 5, which I
+  reproduced. **It does not matter materially**: both commits cross-reference (`caa228b` says
+  "From task 76's reviewer"; `ff9d684` says the file "was swept into task 77's `caa228b`
+  mid-flight, so the fix is committed there, not here"), and under O19/O20 the task doc — not
+  the commit graph — is the canonical state, which both task docs now carry. The only cost is
+  that `git log --follow` on that file lands a future reader on a task-77 message for a
+  task-76 rationale; the cross-references pay that back.
+- *Probe 07 now cited by no row.* Round 1's flag is answered directly in the record's preamble,
+  with the reason (probe 25 measures both halves of the row's claim, probe 07 only the
+  truncation half) and an explicit instruction not to read the un-cited entry as index rot.
+  Probe 07 stays in the suite and its 2026-08-20 record still stands. Better than retiring it.
+- *`test-check-hook-output-limits.sh` landed in task 77, not here.* Correct routing — it guards
+  the guard, not this probe, and round 1 recommended exactly that.
+- *"a byte threshold would have to exceed 12,600"* is very slightly loose (survival at 12,600
+  licenses "at least 12,600"). Immaterial: either reading contradicts "at most 10,400".
+- *Single-probe record, not a suite run.* Stated in the preamble with the reproduce command and
+  an explicit note that the 2026-08-20/21 records are not superseded. Right call.
+
+**Not verified / assumptions.** I did not re-run the paid probe — the sentinel-survival table,
+the model's verbatim reply and the emitted-length line are taken as recorded, and I checked them
+only for internal consistency against the four built sizes (they agree). The harness's exact
+threshold remains unmeasured by design; I confirmed no home claims otherwise. Guards were run at
+`ff9d684` only, not at branch HEAD (`0418a06`). Task 77's own diff (`0541e87`/`caa228b`) was read
+only where it touches `check-hook-output-limits.sh`; it is under separate review.
+
+**Register slugs:** M4 (the cap / principle-complete brief), P1 (evidence over assumptions — the
+contradiction and all four margins re-derived, not taken from prose), P7 (crystallise discovery —
+the basis of the follow-up), P14 (assumptions noted), R1, R2, R3, R4 (consensus-audit: attacked
+the elimination and the dominance claim independently before approving), R5, T18
+(proportionality), O19/O20 (task doc is canonical state — the attribution dismissal).
