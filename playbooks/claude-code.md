@@ -468,7 +468,11 @@ retired template) are audit findings to remove, not residue to route around.
 
 **Reference implementation(s).** This repo's own realisation machinery —
 `scripts/inline-methodology.sh`, `scripts/inline-map.sh`, `scripts/check-inlined-copies.sh`, the
-alignment node and `scripts/check-alignment-node.sh`. Grade **`provisional`**: the trust act's only
+alignment node and `scripts/check-alignment-node.sh`. **The writer deletes only files carrying its
+own `opinionate-source:` banner** — ownership is the banner and never the directory, so a project's
+own files in a shared directory like `.claude/agents/` are left untouched and a banner-carrying file
+someone hand-edited is reported rather than removed (§7 rule 4; task 74's finding P-1 is what a
+directory-scoped sweep cost). Grade **`provisional`**: the trust act's only
 citation is still the retired plugin-enablement record, and idempotence is unmeasured. Point
 defined by `cc-project-resident-binding-delivers`. **Model half: not a factor.**
 
