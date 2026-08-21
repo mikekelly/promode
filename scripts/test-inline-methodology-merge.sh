@@ -62,6 +62,11 @@ cat > "$M/hooks/settings.hooks.json" <<'JSON'
     "Stop": [
       { "matcher": "", "hooks": [ { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/ctx.sh"] } ] }
     ]
+  },
+  "recommended": {
+    "worktree": { "baseRef": "head" },
+    "autoMemoryEnabled": true,
+    "autoMemoryDirectory": "./.opinionate/memory"
   }
 }
 JSON
@@ -71,7 +76,7 @@ JSON
 cat > "$C/settings.json" <<'JSON'
 {
   "enabledPlugins": { "opinionate@opinionate": true },
-  "worktree": { "baseRef": "head" },
+  "worktree": { "baseRef": "default", "keepMe": 1 },
   "permissions": { "allow": ["Bash(ls:*)"] },
   "hooks": {
     "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "bash", "args": ["./mine.sh"] } ] } ],
@@ -106,7 +111,13 @@ chk "the consumer's own PreToolUse hook survives" \
 
 # 3. the consumer's own non-hook keys are untouched
 chk "the consumer's own permissions key survives" "Bash(ls:*)" "$(jq -r '.permissions.allow[0]' "$S")"
-chk "the consumer's own worktree key survives"    "head"       "$(jq -r '.worktree.baseRef' "$S")"
+chk "the consumer's own worktree.baseRef is NOT clobbered by the recommendation" \
+  "default" "$(jq -r '.worktree.baseRef' "$S")"
+chk "a sibling key inside the same object survives the leaf-path fill" \
+  "1" "$(jq -r '.worktree.keepMe' "$S")"
+chk "a recommended leaf the consumer never set IS filled in" \
+  "./.opinionate/memory" "$(jq -r '.autoMemoryDirectory' "$S")"
+chk "and so is the other one" "true" "$(jq -r '.autoMemoryEnabled' "$S")"
 
 # 4. the retired plugin form's entry is dropped (M6)
 chk "enabledPlugins is removed" "false" "$(jq 'has("enabledPlugins")' "$S")"
@@ -116,6 +127,32 @@ chk "enabledPlugins is removed" "false" "$(jq 'has("enabledPlugins")' "$S")"
 before="$(jq -S . "$S")"
 METHODOLOGY_DIR="$M" CLAUDE_DIR="$C" "$INLINER" >/dev/null 2>&1
 chk "re-running the inliner leaves settings.json byte-identical" "$before" "$(jq -S . "$S")"
+
+# --- the RECOMMENDED block, on a consumer that has expressed no preference ------------------
+# `recommended` is the second thing in the fragment that is not a file copy, and its merge rule is
+# the OPPOSITE of the hooks rule: hook events opinionate declares are written verbatim, because a
+# half-registered brief is a broken install; recommended settings are filled in only where the
+# project has said nothing, because a project that set `baseRef: "default"` on purpose made a
+# choice and an install that silently flips it is the ownership violation the rev-6 conduct rule
+# exists to forbid, pointed the other way. The case above covers disagreement; this one covers
+# silence, and the two together are what make "fill, never clobber" a measured property rather
+# than a claim.
+C2="$tmproot/.claude2"; mkdir -p "$C2"
+printf '{}\n' > "$C2/settings.json"
+METHODOLOGY_DIR="$M" CLAUDE_DIR="$C2" "$INLINER" >/dev/null 2>&1
+S2="$C2/settings.json"
+chk "an empty consumer receives worktree.baseRef" "head" "$(jq -r '.worktree.baseRef' "$S2")"
+chk "an empty consumer receives autoMemoryEnabled" "true" "$(jq -r '.autoMemoryEnabled' "$S2")"
+chk "an empty consumer receives autoMemoryDirectory" "./.opinionate/memory" "$(jq -r '.autoMemoryDirectory' "$S2")"
+chk "the recommended block itself is NOT written into the consumer's settings" \
+  "false" "$(jq 'has("recommended")' "$S2")"
+# A consumer that turned a recommendation OFF on purpose: `false` is a decision, not an absence,
+# and a fill rule keyed on truthiness rather than on presence would silently re-enable it.
+C3="$tmproot/.claude3"; mkdir -p "$C3"
+printf '{"autoMemoryEnabled": false}\n' > "$C3/settings.json"
+METHODOLOGY_DIR="$M" CLAUDE_DIR="$C3" "$INLINER" >/dev/null 2>&1
+chk "a recommendation the consumer explicitly set to false stays false" \
+  "false" "$(jq -r '.autoMemoryEnabled' "$C3/settings.json")"
 
 # --- NEGATIVE CONTROL: the same assertions against a deliberately wrong file must FAIL ---
 W="$tmproot/wrong.json"

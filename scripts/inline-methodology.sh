@@ -152,10 +152,36 @@ for d in "${INLINE_OWNED_DIRS[@]}"; do
 done
 
 # --- 4: settings ------------------------------------------------------------
+# TWO BLOCKS, TWO OPPOSITE MERGE RULES, because they answer to different owners.
+#
+# `.hooks` — opinionate's, written VERBATIM per event it declares. A half-registered brief is a
+# broken install that announces nothing (the tail simply stops arriving), so there is no room here
+# for a project to hold a different opinion about which chunks get delivered. Events the fragment
+# does not name are left exactly as they are: they are the project's.
+#
+# `.recommended` — the project's, FILLED ONLY WHERE THE PROJECT HAS SAID NOTHING. These are the
+# settings README's "Recommended settings" section has always asked a human to paste in by hand:
+# `worktree.baseRef: "head"` (O6 — default worktrees fork from the repo's DEFAULT branch, a stale
+# tree missing your work) and the in-repo auto-memory keys (O35 — the capture buffer belongs in the
+# repo, versioned). An opinion a human has to remember to apply is not tracked, it is re-litigated
+# every session (M0), which is why they move into the install. But they are RECOMMENDED, and that
+# word has to survive contact with the merge: a project that set `baseRef: "default"` on purpose
+# made a choice, and an install that silently flipped it would be the file-ownership violation the
+# rev-6 conduct rule forbids, pointed the other way. Divergence is the audit's to judge and the
+# human's to settle — never the writer's to overwrite.
+#
+# The fill is per LEAF PATH, not per top-level key: a project with `worktree: {someOtherKey: 1}`
+# and no `baseRef` gets `baseRef` and keeps its key. Presence is the test, never truthiness — a
+# recommendation explicitly set to `false` is a decision, and a truthiness test would re-enable it
+# on every reconcile. Held by scripts/test-inline-methodology-merge.sh, both directions.
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 tmp="$(mktemp)"
 jq --slurpfile frag "$FRAGMENT" '
+  def fill_absent_leaves($src):
+    reduce ($src | paths(scalars)) as $p (.;
+      if getpath($p) == null then setpath($p; $src | getpath($p)) else . end);
   .hooks = ((.hooks // {}) + $frag[0].hooks)
+  | fill_absent_leaves($frag[0].recommended // {})
   | del(.enabledPlugins)
 ' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
 

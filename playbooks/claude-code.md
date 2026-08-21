@@ -156,6 +156,14 @@ only in `README.md` is a step an installer has to guess at.
 { "autoMemoryEnabled": true, "autoMemoryDirectory": "./.opinionate/memory" }
 ```
 
+These two, and G12's `worktree.baseRef: "head"`, are carried by the settings fragment's
+`recommended` block (`methodology/hooks/settings.hooks.json`), merged **leaf-path fill-if-absent**:
+a value the project already set is never overwritten, and a recommendation the project explicitly
+set to `false` stays `false` (presence is the test, never truthiness). Divergence from a
+recommendation is the audit's to raise and the human's to settle — a writer that silently corrected
+it would be the rev-6 conduct rule's own violation, pointed the other way (2026-08-21, task 78;
+held by `scripts/test-inline-methodology-merge.sh`).
+
 The directory must be **in the repo and committed**, not gitignored and not the harness default
 under `~/.claude/projects/…`: auto-memory is the capture buffer the after-action review promotes
 from and prunes (register row O35 `memory-as-capture-buffer`), and out-of-repo it is invisible to

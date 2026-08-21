@@ -179,7 +179,7 @@ Opinionate holds its own claims to the standard it enforces on the projects it b
 
 ## Recommended settings
 
-Optional, but they unlock two opinionate behaviours. Add to your project `.claude/settings.json` (settings take effect after you accept the workspace-trust prompt — relevant for unattended runs):
+Optional, but they unlock two opinionate behaviours. **Since 2026-08-21 (task 78) the Claude Code install writes them for you**, from the `recommended` block of `methodology/hooks/settings.hooks.json` — filled in only where your `.claude/settings.json` says nothing, never overwriting a value you chose (an opinion you have to remember to paste in is not tracked, it is re-litigated every session — M0; an install that flipped a setting you had deliberately set would be the ownership violation the rev-6 conduct rule forbids, pointed the other way). Add them by hand if you are not running the install (settings take effect after you accept the workspace-trust prompt — relevant for unattended runs):
 
 ```jsonc
 {

@@ -454,7 +454,11 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    step is named in the playbook (§"The other settings this install writes") with that status
    stated, and its write is recorded in the alignment node's log rather than as a goal row. What is
    *not* in question is the opinion — only whether the settings write is a delivery goal in its own
-   right or an implementation detail of one that already exists.
+   right or an implementation detail of one that already exists. **2026-08-21 (task 78) — carrier
+   changed, status unchanged:** the write moved out of README's paste-this-in section and into the
+   settings fragment's `recommended` block, so the install performs it instead of asking a human to
+   remember (M0). That is a change of mechanism, not of trace: the step still cites O35 and still
+   cites no goal, and it is still flagged here.
 3. **§8-C12 understated the project-form evidence, and is now largely discharged.** C12 said the
    project form "rests on task 49's guide research (docs-derived) for agents". It did not: the
    frontmatter probe wrote project-resident `.claude/agents/` defs and spawned them, and G3's

@@ -39,5 +39,10 @@
         { "type": "command", "command": "bash", "args": [".claude/opinionate/hooks/context-monitor.sh"] }
       ] }
     ]
+  },
+  "recommended": {
+    "worktree": { "baseRef": "head" },
+    "autoMemoryEnabled": true,
+    "autoMemoryDirectory": "./.opinionate/memory"
   }
 }
