@@ -16,3 +16,76 @@
 - **Verified:** direct run against the real brief reports 5 markers → 6 chunks, all six resolving to their actual `## ` headings (Role, Delegation map, Prompting subagents, Feature knowledge base, Execution, After action review) — matches the five markers found today. Full `scripts/check-hooks.sh` run is green end-to-end, including the two new entries.
 - **Coordination note.** A background sub-dispatch was made in error early in this task (the mid-level-engineer role executes its own brief, it does not orchestrate) — corrected mid-task per the coordinator's message. The stray child agent had independently produced a near-identical `test-check-hook-chunk-boundaries.sh` and the exact same `check-hooks.sh`/CI wiring before being caught mid-write; those wiring edits were verified correct and kept, the test fixtures' expected-diagnostic substrings were reconciled to the check script's actual (self-written, red-verified) messages, and the guard script itself is this session's own verified content (the child's initial draft was overwritten by a concurrent `Write` before any diagnosis). The child agent (id `a9b6747191c00d606`) could not be stopped via `TaskStop` (ownership mismatch) but produced no further changes after this point; not independently confirmed dead.
 - **Commit:** see `git log` — task doc + guard files landed together.
+
+### Code-reviewer round 1 — 2026-08-21 — REWORK
+
+Reviewed from a clean detached worktree of `c0a07ce`. Spec axis (R1) is clean: every acceptance
+criterion in the Brief is met, and the detection logic is correct — I re-derived the red evidence
+rather than taking the stub run's word for it (R3). Standards axis fails on two claims the
+artifacts make and do not hold.
+
+**Verified by mutation of the real brief** (stronger than the no-op-stub evidence, which showed
+only that the fixtures demand detection): mid-section marker → FAIL naming chunk 2 and printing the
+offending line; marker before a `### ` sub-heading → FAIL (correct under M4/M7 — a `###` split
+orphans the parent `##` section's tail, which is exactly the unordered-merge hazard); marker inside
+the fence at L197–215 immediately before the fenced `## Brief` → caught by check 1 while check 2
+passed it, so the two checks are genuinely complementary, not redundant; a fence *documenting* the
+literal marker → FAIL, which is correct, because the hook's `awk` split runs on the raw file
+*before* its `sed` comment strip, so a documented marker really would split the brief (the strip
+must NOT precede the fence scan, and the guard has that ordering right); marker inside the leading
+maintainer comment → FAIL; trailing marker (empty last chunk) → FAIL. Prose that merely mentions the
+marker inline is unaffected — only a whole-line match splits. All six chunks extracted by the guard
+are byte-identical to the live hook's `additionalContext` today.
+
+**REWORK-1 — the replayed pipeline can drift silently, and the header claims it cannot (P7, M3/P4).**
+`extract_chunk()` is a verbatim copy of the hook's `awk | sed | awk` pipeline, but the header states
+it is "replayed here rather than re-derived, so this guard breaks exactly when the hook's splitting
+behaviour and the check's model of it diverge." That is the inverse of the truth: if the hook's
+split changes, this guard keeps passing against its stale copy. Nothing else catches it —
+`check-hook-output-limits.sh` only measures size (a re-split brief is still under cap), and the test
+companion exercises only the guard's own copy. The repo's precedent one file away is to *invoke* the
+hook (`check-hook-output-limits.sh` runs the registered command and reads `additionalContext`), and
+the repo's convention for byte-identical duplicated content everywhere else is a checksum family
+plus a `Documented calibrations` entry; this has neither. Fix either way: (a) invoke the hook — it
+takes `$1`=brief path, `$2`=chunk, needs `{"hook_event_name":"SessionStart"}` on stdin, and chunk 1
+carries a two-line banner to skip (confirmed working against fixture paths); or (b) keep the copy
+and make the claim true — assert at runtime that the hook still contains the pipeline being
+replayed, and correct the comment. This is the task's own why (P7) applied to the guard's own copy.
+
+**REWORK-2 — the new `scripts/README.md` row advertises a consumer interface nothing holds.**
+The row was added to "Running these guards against a consumer project", but no case was added to
+`scripts/test-guards-consumer-interface.sh` — whose contract that same README states: it runs the
+documented invocation against a synthetic consumer, "then **breaks the consumer and asserts the
+guard fails** — without that half, a green line is equally consistent with a guard that ignored the
+overrides and re-checked this repo". Every other row in the table has a pass+break pair; this one
+does not. The break-half matters here concretely: pointed at a synthetic consumer whose brief is
+missing (the exact break the harness uses for `check-hook-output-limits.sh`), the documented
+invocation printed `no brief — nothing to check` and **exited 0** — a green line for a project it
+never opened, the class task 77 hardened `check-hook-output-limits.sh` against. In fairness,
+`check-hook-chunk-registration.sh` shares that exit-0, so the pattern is not novel — but the brief is
+this guard's *only* input, so a missing brief means it checked literally nothing, and the new README
+row is what puts it in front of a consumer. Add the pass+break case; make the missing-brief path
+fail, or record why exit-0 is right given the sibling.
+
+**Considered, not blocking (R5).** (i) The fence tracker only matches fences at column 0, so a marker
+inside an indented (list-nested) fence prints `ok no marker sits inside a fenced code block` — but
+check 2 still FAILs it on the fence content, so nothing escapes; only the diagnostic is less precise.
+A one-line comment noting the limit would keep the header's flat statement of the fence rule honest.
+Same for `~~~` fences (the brief uses backticks only). (ii) `set -uo pipefail` without `-e` matches
+the sibling guards' accumulate-`fail=1` style — within norms.
+
+**Green and clean.** Full `scripts/check-hooks.sh` in the clean worktree: 36 checks, exit 0, no
+FAIL/WARN, both new entries running. CI wiring correct — the check runs via the runner and the test
+is also listed in "Test the checkers", the same double-run the sibling chunk guards have. Pathspec
+hygiene clean: `c0a07ce` touches exactly its six files, `505c134` doc+board, `2b9b68e` board only;
+both scripts committed mode 755.
+
+**Provenance (stray child `a9b6747191c00d606`).** The live working tree is clean — `git status
+--porcelain --untracked-files=all` is empty, so there is no foreign uncommitted diff to report, and
+nothing of the child's survives outside the reviewed commit. The committed artifacts were judged on
+their own behaviour, not on the author's reconciliation account.
+
+**Not verified:** that the stray child agent is actually dead (no process carries that id, but
+absence of a matching process is not proof of termination); the guard's behaviour under a
+`CRLF`-line-ending or non-UTF-8 brief; that CI passes on the GitHub runner (judged by reading the
+workflow plus a local suite run — R2, the reviewer does not re-run the suite in CI).
