@@ -142,3 +142,38 @@ suite beyond `check-hooks.sh`, `check-playbook-citations.sh` and its test (R2). 
 (G2, G4, G6, G7, G10, G11, G12) were read but not line-by-line re-derived against GOALS.md cells;
 the six sampled were clean, so I did not widen. `playbooks/codex.md` is task 73's review — I used it
 only as the guard's second input.
+
+### Round 2 — 2026-08-21, REWORK scoped to the guard (playbook content approved at `930fc89`)
+
+Three holes closed in `scripts/check-playbook-citations.sh`, each with its own red-first control.
+The round-1 reds were real but were produced by an in-flight stricter revision that the shipped
+guard was then loosened past — the reviewer's hunk-revert test is what exposed that, and it is the
+standing lesson: **re-run the red against the guard you actually shipped, not the one you had when
+you saw it.**
+
+1. **Namespace slugs now resolve or fail.** A span matching `^(cc|cx|gk)-[a-z0-9-]+$` that names no
+   register row is a broken citation, full stop — the same reasoning already applied to record ids.
+   Round 1 skipped these, so a block failed only when *every* citation broke.
+2. **A family glob is not a citation.** `cc-import-*` names no row, so it carries no verdict and no
+   currency stamp while reading exactly like provenance.
+3. **The below-record marker is unit-scoped and citation-scrubbed.** Two changes, both load-bearing:
+   the search text is the enclosing bullet or paragraph (not the block), so one marker cannot
+   license citations elsewhere; and the text of every resolved citation is removed from it, so a row
+   whose verdict word sits inside its own slug — `cc-verify-skill-bundling-inconclusive`, which
+   carries G13's whole grade — can no longer mark itself.
+4. **`caveat` is accepted only in GOALS.md's ratified adjacent shape** `` `cite` (caveat) ``.
+   Inheriting a convention means inheriting its shape; the bare word loose in a sentence was the
+   round-1 loosening.
+
+**Scope calls worth knowing.** Strict same-line adjacency was tried first and rejected: it
+false-positived on the corpus's 100-column hard wrap, on markers set in code font, and on a
+comma-list of citations sharing one disclosure. Unit scope with wrapped-line folding is adjacency
+at the granularity markdown actually has. A documented residual stays: only the `cc-`/`cx-`/`gk-`
+namespaces are shape-guarded, because `codex-`/`grok-`/`per-` are also ordinary hyphenated English
+here and a guard that fails on prose gets switched off.
+
+**Two real defects the tightened guard found in `claude-code.md`, both fixed:** G8 cited
+`per-model-context-windows-manual` and G13 cited `cc-verify-skill-bundling-inconclusive` in their
+Reference paragraphs with no verdict marker there — G13 being exactly the self-satisfaction hole.
+`playbooks/codex.md` needed no change and stays green.
+

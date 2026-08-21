@@ -434,7 +434,7 @@ recorded in the alignment node's log. Do not round either up to `verified`.
 `methodology/hooks/settings.hooks.json`. Grade **`provisional`** — carrier verified at
 `cc-project-resident-binding-delivers`, band and debounce tail standing on the four below-record
 rows above. **Model half: a factor** — the band denominator rests on the model-register row
-`per-model-context-windows-manual`.
+`per-model-context-windows-manual` (manual-only).
 
 **Realisation rule.** Copy or derive at your discretion — a `provisional` grade blocks nothing —
 then **verify externally here and never copy-and-trust**. If your project cannot verify the tail,
@@ -593,7 +593,7 @@ failure this goal exists to prevent.
 
 **Reference implementation(s).** `methodology/agents/verifier.md`, whose escalation clause is the
 part that carries the goal when the surface is absent. Grade **`provisional`**, held there by
-`cc-verify-skill-bundling-inconclusive`. **Model half: not a factor.**
+`cc-verify-skill-bundling-inconclusive` (inconclusive). **Model half: not a factor.**
 
 **Realisation rule.** Copy or derive at your discretion, then verify here: this is exactly a
 `provisional` reference, so copy-and-trust is the one thing forbidden. Where your project has its

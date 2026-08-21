@@ -81,6 +81,8 @@ GOALS
 - **verdict:** confirmed
 ### 50-manual-probe
 - **verdict:** manual-only
+### 51-flaky-probe
+- **verdict:** inconclusive
 REC
 
   cat > "$root/methodology/docs/harness-register.md" <<'HR'
@@ -90,6 +92,8 @@ REC
 |---|---|---|---|---|
 | demo-solid-fact | A measured thing. | `rec/demo-findings.md#01-solid-probe` | demo 1.0.0 | confirmed |
 | demo-soft-fact-manual | A thing nobody drove headlessly. | `rec/demo-findings.md#50-manual-probe` | demo 1.0.0 | manual-only |
+| demo-flaky-inconclusive | A thing the evidence does not settle. | `rec/demo-findings.md#51-flaky-probe` | demo 1.0.0 | inconclusive |
+| demo-second-soft-manual | Another thing nobody drove headlessly. | `rec/demo-findings.md#50-manual-probe` | demo 1.0.0 | manual-only |
 <!-- REGISTER-ROWS:END -->
 HR
 
@@ -112,10 +116,13 @@ MR
 **Known hazards.**
 - `demo-solid-fact` — the installer loses the tail without noticing.
 - `demo-soft-fact-manual` (manual-only) — nobody has driven this headlessly.
+- `demo-second-soft-manual` and `demo-soft-fact-manual` share one disclosure in this bullet, which
+  is legitimate: `manual-only` on both, one sentence, one act of disclosure.
 
 **How to verify by external evidence.** A harness-recorded payload carrying a sentinel.
 
-**Reference implementation(s).** Graded verified at `demo-model-fact`. See also `openai/demo#4321`.
+**Reference implementation(s).** Graded verified at `demo-model-fact`, with
+`demo-flaky-inconclusive` (inconclusive) beside it. See also `openai/demo#4321`.
 
 **Realisation rule.** Copy where the point matches; derive otherwise; record `realised:`.
 
@@ -174,16 +181,16 @@ printf '\n### G1 `first-objective` — a second answer\n\n**Known hazards.** `de
 expect_fail "two blocks for one goal" "$root"
 
 root="$(make_fixture_repo renamed-away-slug)"
-sed -i.bak 's/`demo-solid-fact`/`demo-renamed-fact`/g; s/`demo-model-fact`/`demo-renamed-fact`/g; s/`demo-soft-fact-manual` (manual-only)/`demo-renamed-fact`/g' "$root/playbooks/demo.md"
+sed -i.bak 's/`demo-[a-z-]*`/`demo-renamed-fact`/g' "$root/playbooks/demo.md"
 expect_fail "a block whose every register citation was renamed out from under it" "$root"
 
 root="$(make_fixture_repo unmarked-below-record-slug)"
 sed -i.bak 's/`demo-soft-fact-manual` (manual-only)/`demo-soft-fact-manual`/' "$root/playbooks/demo.md"
 expect_fail "a below-record register slug cited with its verdict nowhere in the block" "$root"
 
-root="$(make_fixture_repo caveat-marked-below-record)"
-sed -i.bak 's/`demo-soft-fact-manual` (manual-only)/`demo-soft-fact-manual` (caveat)/' "$root/playbooks/demo.md"
-expect_pass "a below-record slug marked with the corpus's existing (caveat) marker" "$root"
+root="$(make_fixture_repo wrapped-bullet-fold)"
+sed -i.bak 's/`demo-soft-fact-manual` (manual-only) — nobody has driven this headlessly./`demo-soft-fact-manual` — nobody has driven\n  this headlessly, so it is manual-only./' "$root/playbooks/demo.md"
+expect_pass "a marker separated from its citation by the 100-column hard wrap, inside one bullet" "$root"
 
 root="$(make_fixture_repo bad-probe-id)"
 sed -i.bak 's/`dm#01-solid-probe`/`dm#99-no-such-probe`/' "$root/playbooks/demo.md"
@@ -196,6 +203,30 @@ expect_fail "a raw record citation the record grades manual-only, unmarked in th
 root="$(make_fixture_repo issue-ref-is-not-a-citation)"
 sed -i.bak 's/`dm#01-solid-probe`/`openai\/demo#4321`/' "$root/playbooks/demo.md"
 expect_fail "a GitHub-style ref counted as provenance (it must not be — the block then cites nothing)" "$root"
+
+root="$(make_fixture_repo namespace-slug-resolves-to-nothing)"
+sed -i.bak 's/`demo-solid-fact` — the installer/`cx-agent-nesting-unavailable` — the installer/' "$root/playbooks/demo.md"
+expect_fail "a slug-shaped span in a register namespace that resolves to no row, beside valid citations" "$root"
+
+root="$(make_fixture_repo family-glob-as-citation)"
+sed -i.bak 's/`demo-model-fact`/`cc-import-*` rows/' "$root/playbooks/demo.md"
+expect_fail "a family glob offered as provenance (it carries no verdict and no currency stamp)" "$root"
+
+root="$(make_fixture_repo self-satisfying-verdict-word)"
+sed -i.bak 's/`demo-flaky-inconclusive` (inconclusive) beside it/`demo-flaky-inconclusive` beside it/' "$root/playbooks/demo.md"
+expect_fail "a below-record row whose own slug contains its verdict word, otherwise undisclosed" "$root"
+
+root="$(make_fixture_repo marker-in-a-different-unit)"
+sed -i.bak 's/`demo-soft-fact-manual` (manual-only) — nobody/`demo-soft-fact-manual` — nobody/' "$root/playbooks/demo.md"
+expect_fail "a below-record citation relying on a marker that lives in another bullet/paragraph" "$root"
+
+root="$(make_fixture_repo bare-caveat-word)"
+sed -i.bak 's/`demo-soft-fact-manual` (manual-only) — nobody/`demo-soft-fact-manual` as its caveat — nobody/' "$root/playbooks/demo.md"
+expect_fail "the bare word 'caveat' in prose standing in for the ratified adjacent marker" "$root"
+
+root="$(make_fixture_repo ratified-caveat-adjacency)"
+sed -i.bak 's/`demo-soft-fact-manual` (manual-only) — nobody/`demo-soft-fact-manual` (caveat) — nobody/' "$root/playbooks/demo.md"
+expect_pass "goals/GOALS.md's ratified \`cite\` (caveat) marker, in its exact adjacent shape" "$root"
 
 root="$(make_fixture_repo blockless-playbook)"
 printf '# Demo playbook\n\nProse only, no blocks.\n' > "$root/playbooks/demo.md"

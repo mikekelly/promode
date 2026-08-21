@@ -25,6 +25,13 @@
 # and the thing actually worth mechanising is the citation integrity above. The five-part shape
 # stays a review matter.
 #
+# KNOWN RESIDUAL, stated rather than left to be discovered: the slug-shape rule covers the `cc-`,
+# `cx-` and `gk-` namespaces only. A renamed `codex-`/`grok-` row, or a mistyped model-register
+# slug, is still skipped as prose — those prefixes are ordinary hyphenated English in this corpus
+# and a guard that fails on writing gets switched off. Such a citation is caught only when it was
+# the block's last one (the cites>0 rule). Widening the pattern is a change to make when a real
+# rename bites, not before.
+#
 # Generic over `playbooks/*.md` by construction: a per-harness checker would be three checkers
 # rotting at three rates. The goal set is read from goals/GOALS.md and the slug set from the two
 # analysis registers — nothing is hardcoded here, so a renumbered goal or a renamed row fails
@@ -120,18 +127,53 @@ record_verdict() {
   ' "$1"
 }
 
-# below_record_is_marked <block> <citation> <verdict> — is the block honest about a citation the
-# evidence grades below record? Either the verdict word itself appears in the block, or the
-# corpus's existing marker for exactly this does: goals/GOALS.md marks such a citation `(caveat)`,
-# and a playbook inheriting that word is citing the convention, not minting a rival one (K5). The
-# check is block-scoped rather than line-scoped because the honest signal legitimately lands in
-# the hazards bullet, the reference line, or the verify paragraph depending on which of those the
-# fact bears on.
+# below_record_is_marked <scrubbed-unit-text> <verdict> <unit> <span> — is this citation disclosed
+# as below record, at the point it is cited? Two accepted forms, and no third: the verdict word
+# itself somewhere in the unit's non-citation prose, or goals/GOALS.md's ratified `(caveat)` marker
+# in the exact adjacent shape that doc's own guard requires. A playbook inheriting that marker is
+# citing the convention (K5); inheriting it in a looser shape is minting a rival one.
+#
+# WHAT THE SCOPE IS, AND WHY IT IS NOT THE BLOCK. The text searched is the enclosing markdown UNIT
+# — one bullet, or one paragraph — with the text of every resolved citation REMOVED. Three holes
+# in the round-1 block-wide search close on exactly those two properties:
+#   - removing the citations' own text is what stops a citation marking itself. Round 1 searched
+#     the whole block for the verdict word, and `cc-verify-skill-bundling-inconclusive` carries
+#     "inconclusive" *inside its own slug*, so the row that holds G13's entire grade could be
+#     cited with every hedge stripped out and the guard stayed green;
+#   - removing OTHER citations' text too stops one below-record slug supplying the marker word for
+#     a different one that has no disclosure of its own;
+#   - unit scope, not block scope, is what stops a single `(caveat)` in a reference paragraph
+#     licensing four unmarked `manual-only` citations in the hazards bullets above it. GOALS.md's
+#     rule is adjacency, and this is adjacency at the granularity markdown actually has.
+# Within one unit the marker is accepted before or after the citation, and one marker legitimately
+# covers a comma-list of citations that share a verdict — that is a single act of disclosure in a
+# single sentence, which is the thing the rule is asking for.
 below_record_is_marked() {
-  case "$1" in
-    *"$3"*|*caveat*) return 0 ;;
-    *) return 1 ;;
-  esac
+  local scrubbed="$1" verdict="$2" unit="$3" span="$4"
+  # The verdict word itself, anywhere in the unit's non-citation prose — the natural disclosure,
+  # in whatever wording and formatting the author chose ("(manual-only)", "is **`inconclusive`**").
+  case "$scrubbed" in *"$verdict"*) return 0 ;; esac
+  # Or goals/GOALS.md's ratified marker, in the exact adjacent form its own guard requires:
+  # `` `<cite>` (caveat) ``. Inheriting the convention means inheriting its shape too — the bare
+  # word "caveat" loose in a sentence was the round-1 loosening, and it let "with
+  # `cc-fanout-notification-bubbling-manual` as its caveat" pass while never naming the verdict a
+  # reader has to act on.
+  case "$unit" in *"\`$span\` (caveat)"*) return 0 ;; esac
+  return 1
+}
+
+# units <block> — the block re-emitted one UNIT per line: a bullet (with its wrapped continuation
+# lines folded in) or a paragraph. Folding is what keeps the 100-column hard wrap this corpus uses
+# from splitting a citation away from its own marker, which a line-scoped rule would misread as an
+# undisclosed fact.
+units() {
+  printf '%s\n' "$1" | awk '
+    function flush() { if (u != "") print u; u = "" }
+    /^[ \t]*$/                { flush(); next }
+    /^[ \t]*[-*] /            { flush(); u = $0; next }
+    { u = (u == "" ? $0 : u " " $0) }
+    END { flush() }
+  '
 }
 
 slug_known() {
@@ -213,51 +255,96 @@ for pb in "${playbooks[@]}"; do
     ' "$pb")"
     [ -n "$block" ] || continue
 
+    # Walked unit by unit, and within a unit span by span, because both the resolution rule and
+    # the marker rule are per-CITATION. Splitting a unit on the backtick gives alternating outside
+    # / inside fields, so every odd field is a candidate citation — no regex over the prose.
     cites=0
-    while IFS= read -r span; do
-      [ -n "$span" ] || continue
-      v=""
-      if slug_known "$span"; then
-        cites=$((cites + 1))
-        v="$(verdict_of "$span")"
-      elif [ "${span#*#}" != "$span" ]; then
-        # A raw record citation. Resolve it the way the goals layer resolves one: the record must
-        # exist and must literally contain the probe id. An unresolvable one is a citation that
-        # looks like provenance and is not — the worst kind, because it reads as checked.
-        key="${span%%#*}"; frag="${span#*#}"
-        path="$(lookup_shorthand "$key")"
-        # An unknown key is not a broken citation, it is prose that happens to contain a `#` — a
-        # GitHub issue reference, a URL fragment, an anchor. Only a key the shorthand map knows is
-        # a claim of provenance, and only those are held to one; the discriminator has to be the
-        # map rather than the punctuation, or the guard starts failing on ordinary writing.
-        [ -n "$path" ] || continue
-        checked=$((checked + 1))
-        if [ ! -f "$REPO_ROOT/$path" ]; then
-          flag "$rel's $gid block cites '$span' — the record $path does not exist"
-          continue
-        elif ! grep -qF -- "$frag" "$REPO_ROOT/$path"; then
-          flag "$rel's $gid block cites probe id '$frag', which does not appear in $path (record superseded, or the citation typo'd)"
-          continue
+    while IFS= read -r unit; do
+      [ -n "$unit" ] || continue
+      IFS='`' read -ra parts <<< "$unit"
+
+      # Pass 1: classify every span in this unit, and build the marker-search text — the unit with
+      # each resolved citation's own text removed (see below_record_is_marked for why).
+      cited_spans=(); cited_verdicts=(); scrubbed=""
+      i=0
+      while [ "$i" -lt "${#parts[@]}" ]; do
+        span="${parts[$i]}"
+        if [ $((i % 2)) -eq 0 ]; then
+          scrubbed="$scrubbed $span"
+          i=$((i + 1)); continue
         fi
-        cites=$((cites + 1))
-        v="$(record_verdict "$REPO_ROOT/$path" "$frag")"
-        [ -n "$v" ] || v="dev-run"   # a run-notes id has no verdict section: below record by construction
-      else
-        continue
-      fi
-      case "$v" in
-        confirmed|diverged) : ;;
-        *)
-          # A below-record fact must be named as such *in the block that uses it*: the block is
-          # where a reader decides whether to act, and a verdict recorded only on a register row
-          # two hops away is a verdict nobody reads at the point of action (§7 rule 2's honesty,
-          # aimed at the surface that actually executes).
+        i=$((i + 1))
+        [ -n "$span" ] || continue
+        if slug_known "$span"; then
+          cites=$((cites + 1))
+          cited_spans+=("$span"); cited_verdicts+=("$(verdict_of "$span")")
+        elif printf '%s' "$span" | grep -qE '^(cc|cx|gk)-[a-z0-9-]*\*$'; then
+          # A FAMILY GLOB offered as provenance — `cc-import-*`. It names no row, so it inherits no
+          # currency stamp and no verdict, while reading exactly like a citation; the rows it gestures
+          # at may have been renamed, split or flipped and the glob still "resolves" to the eye.
+          # Cite the rows.
           checked=$((checked + 1))
-          below_record_is_marked "$block" "$span" "$v" || \
-            flag "$rel's $gid block cites \`$span\`, whose evidence is graded '$v', with neither that word nor a 'caveat' marker anywhere in the block — an unmarked below-record fact reads as a measured one"
-          ;;
-      esac
-    done < <(backticked "$block")
+          flag "$rel's $gid block cites \`$span\`, a family glob rather than a row — a glob carries no verdict and no currency stamp; name the rows it stands for"
+        elif printf '%s' "$span" | grep -qE '^(cc|cx|gk)-[a-z0-9-]+$'; then
+          # A span in a harness-register NAMESPACE that resolves to no row. Round 1 skipped these
+          # silently, so a block failed only when EVERY citation broke — a planted
+          # `cx-agent-nesting-unavailable` (no `cx-` row exists at all) sat in a block beside two
+          # good slugs and the guard stayed green. A slug-shaped span is a claim of provenance by
+          # its shape, exactly as a resolvable record shorthand is, and an unresolvable one is the
+          # worst kind of citation: it reads as checked. The three prefixes are the harness
+          # namespaces the corpus actually uses; `codex-`/`grok-`/`per-` are deliberately NOT in
+          # the pattern because they are also ordinary hyphenated English in this corpus, and a
+          # guard that fails on prose gets disabled.
+          checked=$((checked + 1))
+          flag "$rel's $gid block cites \`$span\`, which is slug-shaped in a harness-register namespace but resolves to no row — a renamed, mistyped or invented slug reads as provenance and is not"
+        elif [ "${span#*#}" != "$span" ]; then
+          # A raw record citation. Resolve it the way the goals layer resolves one: the record must
+          # exist and must literally contain the probe id.
+          key="${span%%#*}"; frag="${span#*#}"
+          path="$(lookup_shorthand "$key")"
+          # An unknown key is not a broken citation, it is prose that happens to contain a `#` — a
+          # GitHub issue reference, a URL fragment, an anchor. Only a key the shorthand map knows
+          # is a claim of provenance; the discriminator has to be the map rather than the
+          # punctuation, or the guard starts failing on ordinary writing.
+          if [ -n "$path" ]; then
+            checked=$((checked + 1))
+            if [ ! -f "$REPO_ROOT/$path" ]; then
+              flag "$rel's $gid block cites '$span' — the record $path does not exist"
+            elif ! grep -qF -- "$frag" "$REPO_ROOT/$path"; then
+              flag "$rel's $gid block cites probe id '$frag', which does not appear in $path (record superseded, or the citation typo'd)"
+            else
+              cites=$((cites + 1))
+              rv="$(record_verdict "$REPO_ROOT/$path" "$frag")"
+              # A run-notes id has no verdict section: below record by construction.
+              cited_spans+=("$span"); cited_verdicts+=("${rv:-dev-run}")
+            fi
+          else
+            scrubbed="$scrubbed $span"
+          fi
+        else
+          # Ordinary inline code — a path, a key, a flag, or a marker word someone chose to set in
+          # code font. It stays in the marker-search text precisely so that formatting a marker as
+          # `manual-only` still counts as disclosure.
+          scrubbed="$scrubbed $span"
+        fi
+      done
+
+      # Pass 2: every below-record citation in this unit must be disclosed as such, in this unit.
+      j=0
+      while [ "$j" -lt "${#cited_spans[@]}" ]; do
+        span="${cited_spans[$j]}"; v="${cited_verdicts[$j]}"; j=$((j + 1))
+        case "$v" in
+          confirmed|diverged) continue ;;
+        esac
+        # The point of action is where a reader decides whether to act on a fact; a verdict
+        # recorded only on a register row two hops away is a verdict nobody reads there
+        # (§7 rule 2's honesty, aimed at the surface that actually executes).
+        checked=$((checked + 1))
+        below_record_is_marked "$scrubbed" "$v" "$unit" "$span" || \
+          flag "$rel's $gid block cites \`$span\`, whose evidence is graded '$v', with no '$v' or 'caveat' marker in the bullet or paragraph that cites it — an unmarked below-record fact reads as a measured one"
+      done
+    done < <(units "$block")
+
     checked=$((checked + 1))
     [ "$cites" -gt 0 ] || flag "$rel's $gid block cites no register slug and no resolving record id — a block resting on no recorded fact is an assertion with no provenance (§7)"
   done <<< "$(printf '%s\n' "$seen_ids" | tr '<' '\n' | tr -d '>' | grep -E '^G[0-9]+$')"
