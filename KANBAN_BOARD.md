@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — rev 8 §6.6 inventory; INSTALL/GOALS/ALIGNMENT last, after 67+68 close
-- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — REWORK round 2 (`e471b6e`: the new grade-summary leg false-closes on a renamed label / deleted row / missing file) — round 3 in flight
+- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — round 3 landed `43355c7` (per-harness coverage assertion; Psych oracle with a real negative control) — under review round 3
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
