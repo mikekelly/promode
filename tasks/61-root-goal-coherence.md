@@ -230,3 +230,41 @@ that the author **flagged rather than decided**: `constraint-reinforcer.md:55` w
 provenance of the rule it would reverse; the M6 note was landed but surfaced explicitly under
 "Interpretation stated (confirm at review)" for ratification rather than presented as settled. That is the
 right handling of a one-way door either way.
+
+## Review round 2 — code-reviewer, 2026-08-21: **APPROVED**
+
+Judged commit `72c4921` alone against the two blocking findings above (task 62's concurrent wording
+sweep and the rev-7 delivery ruling deliberately out of scope). Both closed; nothing else rode along —
+the commit is 2 files, one line each, explicit pathspecs, no scope creep.
+
+1. **M0's `w:` pointer — closed by fixing the target, not the claim.** The positioning node's
+   owner-refinement block (`docs/design/2026-08-20-opinionate-positioning.md:5`) now carries the ruling
+   in full, and I verified it **byte-identical** to the copy recorded in this task doc (475 chars, exact
+   string match) — all seven clauses present, including the two that were missing: *"forked and modified
+   in terms of opinions and then (re)applied to repos"* and *"nothing conflicts with this goal"*. The
+   block also states it is the durable home M0's `w:` cites, so the register's parenthetical
+   ("owner-refinement block — the ruling verbatim") is now literally true and the provenance chain
+   terminates in a durable node rather than a task file. The quote is attributed and dated (owner,
+   2026-08-20, as recorded here) and appended to the *post-ratification refinement* block rather than
+   editing the ratified draft's substance — consistent with the kept-rule, noted for the record.
+2. **Root `CLAUDE.md:12` — closed, and accurate against the registers as they actually stand.** The
+   clause now reads "both **index** dated evidence — probe records under `scripts/probes/<harness>/findings/`,
+   plus dated research notes and decision nodes, and (for model performance) the sources named in
+   `docs/model-performance-sources.md` — never forking any of it." Each class checked against the live
+   files: probe records (both registers), `docs/research/2026-08-20-sendmessage-queued-loss.md#cc-sendmessage-queued-loss`
+   (harness-register), `docs/decisions/2026-07-context-monitor.md` (model-register), and the
+   performance-class citation rule `docs/model-performance-sources.md#<source-entry>` + dated upstream link
+   (model-register §fact-classes). The doctrine collision I flagged — reading against "probe mechanisms,
+   cite performance, never the reverse" — is gone.
+
+**Cap and guards re-verified after the fix:** `CLAUDE.md` = 49 lines; all seven scripts green
+(`check-hooks.sh` incl. output-limits / chunk-registration / agent-gating, plus
+`check-{claude-md-imports,json-valid,component-frontmatter,register-integrity,shared-principle-checksums,version-in-context}.sh`).
+
+**Still open, still non-blocking** (unchanged from round 1, carried forward not dismissed): the P7
+crystallisation of the `plugin.json`↔`marketplace.json` description drift, and the two least-mechanical
+sweep fixes (`add-a-subagent.md`'s new checklist step; `cut-a-release.md`'s forward-looking versioning
+property). The rev-7 "no plugin at all" ruling may moot the first two — worth checking rather than
+carding blind.
+
+**Verdict: APPROVED.** Task 61 is complete on both axes.
