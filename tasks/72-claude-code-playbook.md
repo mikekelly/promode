@@ -48,3 +48,97 @@ Decisions taken, as constraints for whoever touches this next:
   trust's only citation is probe 19 in the retired plugin-enablement record, and that is said where
   it belongs (the trust-gate section and G9).
 
+
+### Code-reviewer round 1
+
+**2026-08-21 — REWORK.** Reviewed `83f3c8f` from a clean archive checkout. The **playbook content is
+approved**: everything re-derived came back faithful. The **guard is not**: three assertions inside
+its own stated remit (citation integrity, below-record honesty) cannot fail on realistic content,
+and the two reds the commit message credits it with are not reproducible against the shipped
+version.
+
+**Spec axis — the document: PASS.**
+
+- Six goal blocks re-derived against `goals/GOALS.md` (G1, G3, G5, G8, G9, G13). Every stated grade
+  is the GOALS.md CC cell's; every "point defined by" row set is a subset of that cell's evidence,
+  with the remainder carried in hazards or the model-half line rather than dropped. G5 correctly
+  defers `cc-frontmatter-model-and-effort-live` to G3 instead of forking it (K5). Reference
+  implementations name the right files. The realisation rule is copy-where-the-point-matches,
+  never mandated, in all thirteen.
+- Trust gate claims only what probe `19-settings-declared-plugin-enablement` recorded — two
+  untrusted sessions registering nothing, the first trusted one registering; the listed-a-session-
+  before-it-ran gap carried with the record's *own* "this ordering has differed between runs, treat
+  it as a hazard, not a pinned fact" hedge. It states plainly that this is plugin-form evidence and
+  that no `cc-project-*` row replaces it. The never-forge rule is stated as architectural (O11).
+- Settings-merge section matches `check-inlined-copies.sh`: per-event replace (not whole-file),
+  `enabledPlugins` residue removed under M6, merged settings excluded from the manifest. The
+  fragment declares exactly `SessionStart` + `Stop`, as claimed.
+- Provisional-facts tables are **exactly complete**: the 1 + 13 rows are every `manual-only` /
+  `inconclusive` row in both registers, no omissions and no invented rows. Every stamp is the
+  register's own `verified-as-of` verbatim (comma-for-space only); the version-only, date-only and
+  model-id-only rows are reproduced as such rather than padded. **No date laundered forward.** The
+  four no-row gaps are accurate.
+- M1: opinion + hazard, no tutorial. 712 lines is proportionate to 13 five-part blocks; an agent
+  arriving from `INSTALL.md` is not left stuck.
+- `check-hooks.sh` green at `83f3c8f`, 28 checks (an apparent `check-alignment-node.sh` failure was
+  my archive dir having no `.git`; it passes in a real worktree). Pathspec clean — six files, all
+  expected, nothing foreign from task 71 or 73. `INSTALL.md` untouched.
+
+**Standards axis — the guard: three integrity holes (blocking).**
+
+1. **An unresolvable register-namespace slug is silently ignored, not flagged.** I put
+   `cx-agent-nesting-unavailable` into the CC playbook's G7 hazards — the harness register has zero
+   `cx-` rows — and the guard stayed green. Non-resolving backticked spans are skipped, so a block
+   fails only when *every* citation breaks. The guard applies exactly the opposite reasoning to raw
+   record ids ("a citation that looks like provenance and is not — the worst kind, because it reads
+   as checked"); slugs deserve the same. Fix: a span matching `^(cc|cx|gk)-[a-z0-9-]+$` that does
+   not resolve is a broken citation, not prose. That namespace is the register's, so false
+   positives are near-zero — and it is the *same* discriminator-by-map logic already used for
+   record shorthands.
+2. **The below-record marker check is self-satisfying for `inconclusive`.**
+   `below_record_is_marked` matches the verdict word anywhere in the block; the corpus's only
+   inconclusive row is `cc-verify-skill-bundling-inconclusive`, **whose slug contains the word**. I
+   stripped every honest marker and hedge from G13 and the guard stayed green — the two surviving
+   matches were the slug itself. That assertion can never fail, on the single row carrying G13's
+   entire grade. Fix: match the marker in parentheses (`(manual-only)` / `(inconclusive)` /
+   `(caveat)`), or strip slug occurrences from the block before matching.
+3. **`caveat` is matched block-wide, so one marker licenses every other below-record citation in
+   the block.** G8 cites four `manual-only` rows; marking one would pass all four. GOALS.md's rule,
+   which the Outcome says this inherits, is *adjacency* (`` `$cite` (caveat) ``, and only in
+   `verified` cells). Accepting `(caveat)` as the marker word is right (K5) and the stated reason
+   for widening scope is right — a slug is legitimately cited in the hazards bullet, the verify
+   paragraph and the reference line — but the implementation widened further than the reason needs.
+   Fix: require the marker within the same bullet/paragraph as *some* occurrence of that slug.
+   That is still not shape enforcement; it does not pin any label wording.
+
+**Why this is REWORK and not a note.** The reds are the corroboration, not the theory. Reverting
+`dbabaf5`'s two hunks individually against the shipped guard leaves it **green both times**: G2's
+`cc-import-*` family glob passes via hole 1 (the block has other resolving citations), G7's
+unmarked row passes via hole 3 ("as its caveat"). So the defects `dbabaf5` fixed were caught by an
+*in-flight, stricter* guard; the content was fixed and the guard was then loosened past them. The
+13 negative controls are all synthetic and cover none of these three classes. A check that cannot
+fail is worse than an absent one, because `check-hooks.sh` counts it green. All three fixes are
+small; each needs its own negative control, red first.
+
+**Considered, not blocking (R5):**
+
+- **G9's `cc-commands-model-invocable-manual` bullet.** The consequence clause ("inventory-style
+  verification is exactly what the enablement probe caught being wrong") is probe 19's observation,
+  not this row's claim ("plugin commands stay model-visible and model-invocable"). Loose
+  attribution of the kind the Outcome says three other bullets were reworded to avoid. It names its
+  actual source in the clause, and the row *is* the corpus's canonical "visibility is unsettled"
+  fact, so it reads honestly — worth tightening on the next pass, not a defect to hold the task on.
+- **The guard does not check a block's stated grade against GOALS.md's cell.** That is genuinely
+  the other guard's job (`check-goal-citations.sh`), and I verified all six sampled grades by hand.
+- **An empty `playbooks/` passes** with an explicit message. Deliberate and documented — which
+  playbooks must exist is `INSTALL.md`'s claim. Worth revisiting only once `INSTALL.md`'s links
+  land, since nothing then fails if a linked target disappears.
+- **Block-shape is unchecked by design.** Agreed, and the pairwise call is right: the two playbooks
+  word their labels differently, and pinning one would make the guard a style enforcer.
+
+**Not verified / assumptions.** I did not run the probe suite (costs real money) — probe verdicts
+were read from the committed records, not re-measured. I judged by reading and did not run the test
+suite beyond `check-hooks.sh`, `check-playbook-citations.sh` and its test (R2). Seven goal blocks
+(G2, G4, G6, G7, G10, G11, G12) were read but not line-by-line re-derived against GOALS.md cells;
+the six sampled were clean, so I did not widen. `playbooks/codex.md` is task 73's review — I used it
+only as the guard's second input.
