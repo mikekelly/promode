@@ -5,14 +5,14 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Ruling 8: make choices easy — register row + brief §user-communication/§planning touch — [task 90](tasks/90-make-choices-easy.md)
+- Ruling 8: make choices easy — register row + brief §user-communication/§planning touch — [task 90](tasks/90-make-choices-easy.md) — draft landed `f8da22c` (O49 above O18/O42; brief §clarifying-outcomes + §planning; chunks 3/4 → 8,965/7,988), under review → ratification
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
 - T-9a relayout + packaging removal — [task 63](tasks/63-relayout-packaging-removal.md) — after 62 · T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — after 63 (gates T-4b)
 - Grok playbook (T-6) — after the Grok record re-run (user-gated) · playbooks T-4b/5b → tasks 72/73 (Doing)
 - Promode archive pointer (T-0d) — after 59 + repo seeded
-- Real-consumer reconcile (T-7) — task 74 DONE; **owner: review the staged diff** in the overlay-mono worktree (branch `opinionate/first-reconcile`) + answer which harnesses overlay-mono targets · **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail (ruling-4 sync DONE as task 70; remaining carry-forwards only) · carries (remaining, after task 78 closed three of them): architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66) — both are rewrites of ratified text, so both want task 78 item 2's dated-note treatment rather than an in-place edit; brief chunk 1 now at **9,909/10,000** and past the measured 9,950 bound is a WARN, so the next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
+- Real-consumer reconcile (T-7) — task 74 DONE; **owner: review the staged diff** in the overlay-mono worktree (branch `opinionate/first-reconcile`) + answer which harnesses overlay-mono targets · **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail (ruling-4 sync DONE as task 70; remaining carry-forwards only) · carries (remaining, after task 78 closed three of them): architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66) — both are rewrites of ratified text, so both want task 78 item 2's dated-note treatment rather than an in-place edit; brief chunks rebalanced by task 88 (6,341/8,341/8,965/7,988/6,743/8,067 after task 90) — headroom is comfortable; `check-hook-chunk-boundaries.sh` now guards placement
 
 
 ## Owner rulings 2026-08-20 — binding; being absorbed into the architecture draft (rev 5–7) and task 62
