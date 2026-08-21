@@ -18,7 +18,10 @@
 # the same guard's-guard pattern applied to the harness/model analysis registers (§2a of
 # docs/design/2026-08-20-multiharness-architecture.md): a silently-broken citation resolver
 # would report every row index-integral while checking nothing, which is exactly the class of
-# quiet decay the registers exist to catch (§8-C6). `test-check-inlined-copies.sh` is the same
+# quiet decay the registers exist to catch (§8-C6). `test-check-goal-citations.sh` is the same
+# pattern one layer down the traceability spine: the goals layer (goals/GOALS.md, §2) is all
+# citations, and a resolver that silently matched nothing would report every goal traceable
+# while a renamed register slug or a superseded probe id sat unnoticed in a binding cell. `test-check-inlined-copies.sh` is the same
 # pattern for the this-repo-is-aligned guard (§8-C11): that guard is the only thing standing
 # between this repo's inlined `.claude/` copy and silent drift from its `methodology/` source,
 # and a checker whose mapping or strip regex quietly matched nothing would report "aligned"
@@ -39,6 +42,8 @@ for check in \
   test-check-shared-principle-checksums.sh \
   check-register-integrity.sh \
   test-check-register-integrity.sh \
+  check-goal-citations.sh \
+  test-check-goal-citations.sh \
   check-inlined-copies.sh \
   test-check-inlined-copies.sh \
   probes/test-probe-lib.sh \
