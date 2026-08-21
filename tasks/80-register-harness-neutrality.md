@@ -157,3 +157,121 @@ inline copy (reference implementations are untouched by design, so no checksum f
 clause is assumed to be a restatement of existing O39/AUD doctrine, not new doctrine; GOALS.md's
 inventory axis cells were annotated, not rewritten, on the assumption that the extraction record
 should stay as written.
+
+### Code-reviewer round 1 — 2026-08-22 — REWORK
+
+Reviewed at `db63ed3` from a clean detached worktree. All 21 changed rows re-derived
+independently against the owner's generalisation test ("what is the opinion here that would
+still be true on a harness with none of these mechanisms?").
+
+**The generalisation work itself is sound and is not what this REWORK is about.** Every row
+re-derived clean: the opinion survives harness-free, the why travels, and none drifted weaker or
+stronger. Two rows that *gained* a clause were checked against the claim that they restate
+existing doctrine, and both verified:
+
+- **O14's promoted no-peer clause is not minted.** `goals/GOALS.md`'s ruled-out inventory already
+  states it: "the opinion degrades gracefully (synthesise from the deep tier alone) when it is
+  absent". Promotion of existing doctrine, correctly done. "A peer of a different model lineage"
+  supplies the criterion the bare word "peer" would otherwise lack — a faithful generalisation of
+  why the peer was Codex, not a narrowing.
+- **O35's "the store lives in the repo" is not minted** — the author's flagged assumption resolves
+  in their favour. `methodology/agents/auditor.md` §Frame already requires "an **in-repo**
+  `autoMemoryDirectory` … committed, **not gitignored** — without it … the after-action review's
+  promote-and-prune loop operates on the wrong store", and O35's own pre-existing homes cell said
+  "checks in-repo auto-memory settings". Restatement, confirmed.
+
+**O13** survives without model names — rungs, seats, the never-inherit-by-accident rule,
+prefer-the-higher-rung, and the economics are all intact; only the mapping left, correctly cited.
+**O43's bands are opinion, not mechanism** — ~40%/10% is the fork's own calibration, not a harness
+fact; keeping them is right, dropping "config-array" is right. **K1** and **V6** re-derive clean.
+
+Mechanically verified: all 13 goal ids exist; all 19 cited fact-row slugs resolve as real rows in
+`harness-register.md` / `model-register.md`; G1/G10/G12/G13 spot-checked and each genuinely carries
+the mechanism its citing row removed (10k chunking, `run_in_background` + the SendMessage steer
+caveat, `baseRef: head`, `/verify`). M3 complete — every changed row quotes its old text in a dated
+note, nothing deleted (M6 correctly carries none: statement unchanged). Residual grep re-run
+independently over all 258 rows: survivors are exactly as claimed and each justification holds.
+Guards green (full `check-hooks.sh`: register integrity 41 rows, goal citations 119, playbook
+citations, inlined copies 46, alignment node 82 claims, shared-principle checksums); `CLAUDE.md`
+49 lines, untouched; inlined copy byte-identical modulo banner, manifest hash updated; pathspec
+clean — 5 files, no `INSTALL.md`, no task-79 files.
+
+#### Blocking
+
+1. **The `Markers:` legend was not updated to the narrowed `harness-pinned` rule, so the register
+   now defines the label one way and applies it another.** The preamble still reads
+   "`harness-pinned` — re-verify on a change to any *supported* harness", but this task applied
+   "keep only where the opinion's *existence* depends on the fact" and dropped the label from six
+   rows (O4 O6 O14 O43 T23 V6). A reader using the legend will read the absence of a label as "no
+   re-verification needed" — wrong for at least T23, whose venue the Harness-pinned block below
+   still says to "re-verify … on any Anthropic product/ecosystem change", and V6, whose probe is
+   `inconclusive`. Currency does survive on the cited fact rows, so this is a self-description
+   defect rather than a lost trigger — but it is in the exact paragraph a currency audit consults.
+   One sentence in the `Markers:` paragraph: state that the label marks existence-dependency, and
+   that a row without it may still carry a re-verify trigger on its cited fact row. (M3, M7)
+
+2. **M2 half (a) is asserted in the register but instantiated in no home.** The statement now
+   claims "distinct prompts per role … overlap of *role* content is a design smell that the roles
+   are not correctly separated", and the homes cell still reads "CM, RB, B-header v". None of the
+   three carries it: `runbooks/sync-a-shared-principle.md` §M2 carries only half (b) plus the old
+   delivery mechanism, and CM's altitude rule is capability placement (decision up, mechanics
+   down) — which M2(a) *cites* as "the same instinct", but a cited instinct is not a home carrying
+   M2(a)'s own claim that overlap diagnoses incorrect role separation. Register-first is the
+   sanctioned order (M0: "Change a row here, sync its homes, re-apply"), and ruling 4 plus this
+   task's own Not/exit correctly barred touching the reference implementations here — so the fix
+   is **not** to edit them in this commit, but to make the outstanding sync visible: add it to
+   §"Flagged, not done" and raise a board item to sync M2's homes (RB at minimum; the brief header
+   and CM per the owner's ratification). Left untracked, the register indexes an opinion the
+   corpus does not instantiate — the inverse of its own stated relationship to the corpus.
+
+   On the brief's explicit question — **citing CM's altitude rule rather than restating it does
+   leave the register self-contained.** M2(a) states its own rule in full first; the citation is a
+   cross-reference for a shared instinct, not a load-bearing omission. The register is `@`-imported
+   in-repo where CM is also loaded, and a fork clones both. Good call; keep it.
+
+#### Non-blocking — for the owner at ratification
+
+3. **M0's substrate list: substance right, placement inconsistent.** Ruling 5 verbatim says
+   "popular harnesses **such as** claude code, codex, and grok build" — an illustrative list, and
+   its load-bearing clause ("the project makes the most of the harnesses it uses") survives in the
+   statement. So moving the roll-call out is faithful to the ruling and correct under this task's
+   rule: a list of today's popular harnesses is not an opinion. **But the homes column means
+   "where this opinion lives in the corpus"**, and a bare substrate list is not a home — every
+   other row in this commit uses a trailing `· mechanism: →` clause. Recommend the same shape for
+   consistency (`· substrate today (ruling 5, verbatim): Claude Code, Codex, Grok Build →
+   goals/GOALS.md G1–G13`) rather than embedding it mid-column between the corpus homes and CMO.
+   My view: keep the move, fix the placement. Cheap either way.
+
+4. **V6's slug now names a mechanism its statement does not.** `verify-via-verify-skill` survives
+   by the slug-stability rule, but unlike PD9 — which carries an inline "*slug retains its `pde-`
+   prefix as a stable citable ID*" — V6 has no legacy-slug note, so a future reader may reintroduce
+   the skill wording to "match the slug". Same exposure on M6 `hook-only-install-hygiene` (the task
+   doc notes it; the register row does not). A short parenthetical on both would close it.
+
+5. **V6 forked V1's prose into the register.** The new "never substituting a code read or a green
+   suite (V1)" restates V1 inside V6, against the preamble's "never fork prose into here" (K5). It
+   is cited, so harm is low — flagging rather than blocking.
+
+6. **The Components-table inconsistency is now created, not merely inherited.** O13's statement
+   dropped "sonnet/medium", but `AG-mid-level-engineer` still opens "The **sonnet/medium** engineer
+   rung". Deferring was the correct scope call — the brief's acceptance scopes *statement* cells and
+   Components rows have none — but the preamble calls those entries "existence-as-opinion", so the
+   divergence is real. It is flagged in the Outcome; it should also be a board item so it is not
+   carried only in a closed task doc.
+
+#### Considered, not blocking (R5)
+
+- **K6 keeps the label while O6 drops it** — borderline under the existence-dependency rule, and I
+  land on the author's side. K6's rule collapses to "put it in the root" (a behavioural change) if
+  subtree files do not load, so its worth genuinely depends on the fact; O6's forbid-and-shape rule
+  holds whether or not the isolation feature exists, as G12's Codex cell already says.
+- **Elided quotations** in the O13/O43/O45/M5 supersession notes: the elided material survives in
+  generalised form in the new statement, so M3 is satisfied.
+- **O12's `MCP`, O6's `worktree`, M6's `plugin`** — all correctly justified in the Outcome; MCP and
+  worktree are cross-vendor/tool-generic terms, M6's is dated provenance for opinionate's own
+  superseded form.
+
+**Not verified:** I did not re-derive the ~60 unchanged marketing rows or the Harness-pinned /
+Market-pinned narrative blocks beyond the residual grep; I did not run the guards against any
+consumer tree, only this repo at `db63ed3`; and I did not assess whether the owner prefers the
+harness names in M0's statement — item 3 is my recommendation, not a finding of fact.
