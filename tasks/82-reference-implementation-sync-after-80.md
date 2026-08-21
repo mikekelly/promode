@@ -1,0 +1,16 @@
+# Task 82 — reference-implementation sync after task 80 (ruling 4 scope): M2(a) gains its homes; Components lines re-read as reference-implementation facts
+
+## Brief
+- **Orient** — task 80's Outcome round-2 *Flagged, not done* items 1–2 (the M2(a) home list and the by-id inventory of Components lines that now diverge from generalised rows), the ratified register (M2's two halves + the smell test; O13 without model names; V6/M6 legacy-slug notes), `runbooks/sync-a-shared-principle.md` (§M2 carries only half (b) + the old mechanism), `methodology/OPINIONATE_MAIN_AGENT.md` header (M2's brief home — chunk 1 has ~41 chars of measured headroom: any addition there needs a new `<!-- CHUNK -->` at a section boundary, registered in every matcher — M4), the defs the register's M2 homes column names (`CRF c` + re-derive the full set from the runbook §M2, as 80's not-verified line asked), `scripts/check-shared-principle-checksums.sh` (families must stay byte-identical across homes), ruling 4 (reference implementations are compiled for the Claude Code point and may name mechanics — this sync adds the *opinion* M2(a), it does not strip harness terms).
+- **Specify** — (1) M2(a) — distinct prompts per role, overlap of role content is a design smell, with the cross-cutting inline exception as (b) — lands in every M2 home: runbook §M2 (both halves + the smell test + why), the brief header (if chunk 1 can't take it, a new chunk boundary — never a trimmed rationale), the defs carrying M2 (same wording family; if a family is byte-identical, update every member and re-verify the checksum); (2) the Components tables in the register: each line 80 inventoried by id is re-read as a *reference-implementation* fact — either re-worded to cite the row's generalised opinion + "realised on Claude Code as …", or left with a one-line dated note at the block head stating that Components entries describe the reference implementations (mechanics allowed) — choose one convention, state why, apply it consistently; (3) re-inline + `./scripts/check-alignment-node.sh --write-manifest` in the same commit; (4) O16 inventory for any replaced passage. Acceptance: `check-hooks.sh` green incl. checksum families, hook output limits, chunk registration, inlined copies, register integrity; root `CLAUDE.md` ≤ 50 lines if touched.
+- **Why** — task 80 generalised the register's M2 and the reviewer found half (a) indexed with no instantiating home; an opinion the register asserts but no prompt carries is exactly the "tracked but not applied" failure M0 names.
+- **Verified vs assumed** — *Verified:* M2(a) ratified (task 80, `07b2cb9`). *Assumed:* the runbook's §M2 home list is complete — re-derive; the brief's chunk headroom figure (41 chars) is as of task 76 — re-measure.
+- **Not / exit** — no register row statements change (Components tables only); no playbook edits; pathspec commits; no `git stash`; task 83 is concurrently editing `scripts/inline-methodology.sh`, `scripts/check-playbook-citations.sh`, probe lib — not yours; kill background processes; Outcome recorded. Fresh code-reviewer after.
+
+## State (Active-State Index)
+- **Unresolved errors** — none
+- **Open constraints** — M4 chunk discipline; checksum families; ruling 4
+- **Established facts** — home list + Components ids in 80's Outcome
+- **Pending goals / next step** — dispatch
+
+## Outcome
