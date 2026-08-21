@@ -95,3 +95,112 @@ disagree about what an orphan is, and a consumer who copies the guard would inhe
 Task 74's P-1 remedy sentence ("orphan = a path previously in *this project's* manifest") is the
 stronger form and is still unimplemented; the banner rule is the storage-free approximation that
 needs no manifest.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK** (one blocking issue; the rest is sound)
+
+Reviewed from a clean archive checkout of `5a07506`. Task 76's in-flight edits to the brief /
+hook fragment / `check-hook-output-limits.sh` / probes were out of scope and not read.
+
+**Spec axis: PASS.** Every acceptance criterion in the Brief is met and independently
+re-derived, not read: the three named fixture classes are red-then-green, `check-hooks.sh`
+exits 0, and this repo's re-inline is `46 file(s) … (0 written/re-stamped, 46 already current)`
+with `.claude/` byte-identical (find+shasum digest `93eae512…` before and after) and
+`git status` clean, so the alignment manifest is untouched. `INSTALL.md` deliberately untouched
+is correct — `grep` confirms it names neither `inline-methodology.sh` nor the orphan step, so
+there was no pointing sentence to amend.
+
+**Red-first evidence: verified by replay, not by testimony (R3).** `git archive a6e7c99` (parent
+`72fc239`, tests-only, 1 file) reproduces exactly the 8 failures the Outcome lists, every
+survival assertion reading `got []`, with the two `a stale opinionate copy … is removed`
+assertions green — so the fix demonstrably did not defang the sweep into a no-op.
+
+**The tightened assertion is real and load-bearing (T7).** Replayed against the pre-fix sweep
+output: the loose `grep -q "agents/hand-placed.md"` **passes** on the line
+`removing orphan: agents/hand-placed.md` — i.e. green on the exact behaviour the fixture exists
+to forbid — while the shipped
+`grep -F -- … | grep -qv '^removing orphan:'` **fails**. A genuine tautological-test rescue,
+correctly called.
+
+**Mutation battery against the fix (13 mutations).** All behaved as the rule claims:
+bannerless project files survive silently in `opinionate/` and `commands/opinionate/`, not just
+`agents/` (the rule is directory-agnostic as advertised); a mid-file banner at line 40 is still
+recognised; a `-dirty` sha is still a clean single stamp and is removed; a file whose *name*
+contains `opinionate-source:` is untouched (name is not content); an unreadable file fails safe
+and is kept; a leading-tab banner matches. Empty-dir prune leaves a dir holding only `.keep`.
+
+---
+
+#### Blocking — the symlink class is a real behaviour change with **zero** coverage, in the one code path that deletes
+
+`inline-methodology.sh`'s `-L` branch is new behaviour, not a refactor. Replayed both ways on a
+`.claude/agents/shared-def.md -> ../shared-def.md` fixture:
+
+- pre-fix (`a6e7c99`): `removing orphan: agents/shared-def.md` — **the symlink was deleted**
+- post-fix (`5a07506`): `keeping (a symlink is not a copy this script wrote): …` — survives
+
+`grep -c 'ln -s' scripts/test-inline-methodology-merge.sh` → **0**. Nothing in the harness
+seeds a symlink, so the branch that stops the sweep deleting one is unpinned: it can be deleted
+or inverted and all 23 tests stay green. That is the *only* remaining way this script destroys
+project content, in a task whose harness header calls the sweep "the one part of the writer
+that DELETES, and so the one part whose worst failure is unrecoverable" — and a
+`.claude/agents/x.md` symlink into shared content is the monorepo shape, which is precisely the
+kind of repo (overlay-mono) that produced P-1. P7/T12: the finding was hardened into prose in
+three places (script header, commit message, Outcome table) and into a test in none.
+
+Second half of the same defect: the harness's own doctrine block still reads *"Three fixtures,
+one per class, because the three outcomes are different"* and enumerates three, while the
+script header, the commit message and the Outcome table all state **four** classes. P3 — the
+tests are the documentation — so the documentation now understates the shipped rule.
+
+**Fix (cheap, ~6 lines):** seed a symlink in `seed_sweep_fixtures` (a valid one is enough; a
+broken one is a free second case), assert it survives as a symlink *and* that its target is
+untouched, assert it is reported on a non-removal line, and update the three-class comment to
+four. Re-run red-first against `308ca8f^` to confirm the fixture actually reds.
+
+#### Considered, not blocking (R5)
+
+1. **A project file that quotes a stamp verbatim at column 0 would be deleted.** Two forged
+   fixtures — an agent def containing `opinionate-source: <tag> (<sha>, <date>)` at line start,
+   and a project note containing `<!-- opinionate-source: v9 (deadbee, 2026-05-05) -->` — were
+   both removed. Not blocking, because the anchored regex's real-world false-positive rate here
+   is **zero**: grepping the whole repo with `INLINE_BANNER_RE` matches only genuine stamped
+   copies and templates — no task doc, playbook, README or decision node false-matches, the
+   new playbook sentence included (its `\`opinionate-source:\`` is mid-line). Both fixtures had
+   to be deliberate forgeries. Worth a sentence in the script's class list if it is ever
+   revisited; not worth a guard now.
+2. **The "pre-banner opinionate copy" population does not exist** — the Brief's open question,
+   answered with evidence rather than left assumed. `git log --diff-filter=A` shows the banner,
+   `INLINE_BANNER_RE` and the whole `.claude/` copy tree were introduced in the *same* commit
+   (`b65fa1f`, T-9b), so no inliner-written copy has ever lacked one. The one superseded
+   mechanism that copied files landed them at `.claude/PROMODE_MAIN_AGENT.md` and
+   `.claude/hooks/promode-main-context.sh` (`auditor.md`), both **outside** every
+   `INLINE_OWNED_DIRS` entry — so the sweep never removed them before either, and M6's removal
+   of them stays the auditor's job. The banner rule loses nothing.
+3. **The carried `check-inlined-copies.sh` disagreement is correctly routed to task 77.** It
+   does not bite this repo now (no unmapped files in the owned dirs) and the guard is **not** in
+   `inline_map` — verified: `methodology/scripts/` holds only `inspect-agent.sh` and
+   `test-fixtures`, so no consumer receives it. The writer-keeps / guard-fails-loudly split is
+   also coherent by design for a hand-touched copy: the writer's own rationale is "noise some
+   guard will name", and that is exactly what happens.
+4. **The empty-directory prune can delete `$C/agents` itself** if a sweep empties it. Unchanged
+   by this diff (comment only), and the "git cannot record an empty directory" rationale holds
+   for a git-tracked consumer. Noted, not raised.
+
+#### Not verified
+
+Did not run the suite (R2) — the 23/23 green and the pre-fix 8-red were obtained by replaying
+`test-inline-methodology-merge.sh` alone at both revisions, plus `check-hooks.sh` in the real
+worktree (RC=0; the archive copy's only two failures are `check-alignment-node.sh` refusing to
+resolve `audited_up_to` outside a git repo, an artifact of `git archive`, not of this diff).
+Not examined: task 76's tree edits; the sweep's behaviour on a case-insensitive or
+non-UTF-8 filesystem; `check-playbook-citations.sh` validates goal-id/slug integrity only, so
+its green does **not** attest the new sentence's `§7 rule 4` / `P-1` citations — those were
+checked by hand against `INSTALL.md` §7 and `tasks/74` P-1, and both resolve.
+
+**Register slugs:** P2/T2 (red-first, confirmed red for the reason) · T7 (independent oracle —
+the tightened assertion) · P7/T12 (crystallise the finding: the symlink class stayed prose) ·
+P3 (tests are the documentation — the stale three-class block) · R2 (judged by reading and
+replay, not by running the suite) · R3 (Outcome claims re-derived) · R5 (dismissed findings
+stated) · M3 (the why travels in every home — done well here) · M6 (the sweep's reason to
+exist, preserved) · O19 (Outcome recorded before reporting) · P12 (pathspec commits, one file
+each).
