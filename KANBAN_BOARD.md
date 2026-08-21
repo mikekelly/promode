@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Wave carry-forwards sweep (12 review-derived items) — [task 78](tasks/78-wave-carry-forwards-sweep.md) — REWORK round 1 (`bfee506`: item 3's whitespace normalisation + widened namespace flags `codex --version` as a citation) — rework in flight
+- Wave carry-forwards sweep (12 review-derived items) — [task 78](tasks/78-wave-carry-forwards-sweep.md) — round 2 landed `f4fb625`/`ebbc3f1` (flag-vs-wrap discriminator; opinion-register resolution; merge failure fatal) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
