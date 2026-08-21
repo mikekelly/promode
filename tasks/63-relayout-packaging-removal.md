@@ -47,4 +47,13 @@
 
 **Not verified / assumptions:** did not spin up a live Claude Code session to confirm `settings.hooks.json` actually registers hooks once inlined (that's T-9b's job — this repo still runs `methodology/hooks/` directly, unchanged mechanism, confirmed only via the simulated guard scripts); did not verify the root `marketplace.json` discrepancy against any earlier commit history beyond confirming the file existed and was tracked; assumed (per the brief) that no external consumer depends on the retired `/plugin marketplace add mikekelly/opinionate` flow — the README now says so but no attempt was made to check for real installs elsewhere.
 
+**Commit hygiene note:** landed as two commits, `1260fa1` then `0bfaca5`. The first commit's
+pathspec list was built from `git diff --cached --name-only`, which reports only the *new* side
+of a rename — so the old `plugins/opinionate/*` paths (and the old probe-20 path) were left
+staged-as-deleted but not actually included in that commit's pathspec, leaving HEAD with both
+the old and new trees present simultaneously for one commit. Caught immediately by a post-commit
+`git status`/`git ls-tree` check; `0bfaca5` removes the stale old paths with their own explicit
+pathspec list. Working tree is clean and `git ls-tree -r HEAD` confirms zero `plugins/` entries,
+48 `methodology/` entries, as of `0bfaca5`.
+
 No background processes left running.
