@@ -21,7 +21,12 @@
 #
 # HIGH-VALUE invariants only (deliberately NOT brittle):
 #   1. A frontmatter block exists, properly delimited: opening `---` on line 1, a closing `---`.
-#   2. It parses as valid (flat) YAML.
+#   2. It parses as valid YAML at the level this format uses: flat `key: value` lines, plus
+#      `key: >` / `key: |` BLOCK SCALARS whose value is the indented lines beneath them. Block
+#      scalars are ordinary YAML and real defs use them for a wrapped `description:`; rejecting
+#      them cost task 74 a false FAIL on a valid project-owned def (finding P-4). Indentation
+#      that does NOT follow a block-scalar header is still rejected — that is a nested mapping
+#      or a sequence, which this flat reader cannot parse, and saying so is honest.
 #   3. Non-empty `description`; non-empty `name` for agents (commands take their name
 #      from the filename, so `name` is only checked there when present).
 #   4. `name` equals the filename (agents/commands) — a mismatch
@@ -87,19 +92,48 @@ check_file() {
     printf 'FAIL  %-32s no closing `---` delimiter\n' "$display"; fail=1; return
   fi
 
-  # --- 2. Valid flat YAML: every non-blank, non-comment line must be `key: value`. ---
-  # (Block scalars / nested maps aren't used in this frontmatter; rejecting them here is
-  # the minimal, reliable stand-in for a YAML parser for this format.)
+  # --- 2. Valid YAML: every non-blank, non-comment top-level line must be `key: value`,
+  #        and a `key: >` / `key: |` BLOCK SCALAR may carry indented continuation lines. ---
+  # Block scalars are real, ordinary YAML and agent defs in the wild use them (`description: >`
+  # over several wrapped lines). The first version of this check read every indented line as
+  # "malformed YAML (unexpected indentation)" and so FAILED a valid project-owned def while
+  # concluding "they will silently fail to route" — a false verdict an agent would act on by
+  # "fixing" a working file (task 74 finding P-4, reproduced by that task's verifier). What is
+  # still rejected is indentation that follows a PLAIN scalar: that is a nested mapping or a
+  # sequence, which this flat reader genuinely cannot parse, and saying so is honest.
   local name_val="" desc_val="" model_val="" has_name=0 has_desc=0 has_model=0
   local line key val
+  local block_key="" block_body=""
   while IFS= read -r line; do
+    # A tab is malformed wherever it appears: YAML forbids tabs for indentation outright, so
+    # this stays a failure inside a block scalar's body too.
+    case "$line" in
+      *$'\t'*) problem="malformed YAML (tab in frontmatter)"; break ;;
+    esac
+    # Inside a block scalar, an indented (or blank) line is its BODY, not a new key. The scalar
+    # ends at the first non-blank line that starts in column 0, which is then re-read as a key
+    # below — a parser that swallowed the rest of the block instead would silently stop checking
+    # `name`, and every mismatch declared under one would pass.
+    if [ -n "$block_key" ]; then
+      case "$line" in
+        ''|[[:space:]]*)
+          block_body="$block_body$(printf '%s' "$line" | tr -d '[:space:]')"
+          continue
+          ;;
+      esac
+      case "$block_key" in
+        name) name_val="$block_body"; has_name=1 ;;
+        description) desc_val="$block_body"; has_desc=1 ;;
+        model) model_val="$block_body"; has_model=1 ;;
+      esac
+      block_key=""; block_body=""
+    fi
     # skip blank and comment lines
     case "$line" in
       ''|'#'*) continue ;;
     esac
-    # a tab anywhere or leading whitespace means it's not a flat top-level key:value line
+    # leading whitespace outside a block scalar means it's not a flat top-level key:value line
     case "$line" in
-      *$'\t'*) problem="malformed YAML (tab in frontmatter)"; break ;;
       [[:space:]]*) problem="malformed YAML (unexpected indentation)"; break ;;
     esac
     # must contain a `key:` at the start
@@ -112,12 +146,29 @@ check_file() {
     if [[ ! "$key" =~ ^[A-Za-z0-9_-]+$ ]]; then
       problem="malformed YAML (bad key): $line"; break
     fi
+    # A block-scalar header (`>`, `|`, with any chomping/indent indicator) declares that the
+    # value is on the FOLLOWING indented lines. Recording the header text itself as the value
+    # would make `description: >` with an empty body read as a non-empty description — the
+    # missing-description defect one syntax later — so the value is collected from the body.
+    if [[ "$(unquote "$val")" =~ ^[\|\>][0-9]*[+-]?$ ]]; then
+      block_key="$key"; block_body=""
+      continue
+    fi
     case "$key" in
       name) name_val="$(unquote "$val")"; has_name=1 ;;
       description) desc_val="$(unquote "$val")"; has_desc=1 ;;
       model) model_val="$(unquote "$val")"; has_model=1 ;;
     esac
   done <<< "$fm"
+
+  # A block scalar running to the end of the frontmatter has no column-0 line to close it.
+  if [ -n "$block_key" ]; then
+    case "$block_key" in
+      name) name_val="$block_body"; has_name=1 ;;
+      description) desc_val="$block_body"; has_desc=1 ;;
+      model) model_val="$block_body"; has_model=1 ;;
+    esac
+  fi
 
   if [ -n "$problem" ]; then
     printf 'FAIL  %-32s %s\n' "$display" "$problem"; fail=1; return

@@ -113,6 +113,43 @@ expect_pass "agent: no model key (model is optional)" "$d" ""
 d="$tmproot/agents-empty"; mkdir -p "$d"
 expect_fail "agent: no agent defs found" "$d" ""
 
+# ---------- YAML block/folded scalars (task 74 finding P-4) ----------
+# `description: >` is a standard YAML folded block scalar, and Claude Code's own agent defs in
+# the wild use it. The first version of this guard read ANY indented line as "malformed YAML
+# (unexpected indentation)", so it FAILED a valid project def and told the reader their agents
+# "will silently fail to route" — a false verdict an agent would act on by "fixing" a working
+# file (task 74, finding P-4, reproduced by the verifier against
+# `.claude/agents/argent-environment-inspector.md` in the overlay-mono worktree).
+d=$(make_agents folded folded-agent $'---\nname: folded-agent\ndescription: >\n  Use this agent when the environment needs inspecting.\n  It spans two folded lines.\nmodel: sonnet\n---\n\nBody.\n')
+expect_pass "agent: folded block scalar (description: >)" "$d" ""
+
+d=$(make_agents literal literal-agent $'---\nname: literal-agent\ndescription: |\n  Line one.\n  Line two.\n---\n\nBody.\n')
+expect_pass "agent: literal block scalar (description: |)" "$d" ""
+
+d=$(make_agents chomped chomped-agent $'---\nname: chomped-agent\ndescription: >-\n  A chomped folded scalar.\n---\n\nBody.\n')
+expect_pass "agent: chomping indicator (description: >-)" "$d" ""
+
+d=$(make_commands folded folded-command $'---\ndescription: >\n  A command whose description folds over\n  two lines.\n---\n\nDo the flow.\n')
+expect_pass "command: folded block scalar (description: >)" "$VALID_AGENTS" "$d"
+
+# The keys AFTER a block scalar must still be read — a parser that swallowed the rest of the
+# block would silently stop checking `name`, and every mismatch below one would pass.
+d=$(make_agents afterblock the-file-name $'---\ndescription: >\n  Folded.\nname: a-different-name\n---\n')
+expect_fail "agent: name != filename, declared AFTER a block scalar" "$d" ""
+
+# An EMPTY block scalar is an empty description, not a pass: `description: >` with no indented
+# body is the same missing-description defect one syntax later.
+d=$(make_agents emptyblock bad-agent $'---\nname: bad-agent\ndescription: >\n---\n')
+expect_fail "agent: block scalar with no content (empty description)" "$d" ""
+
+# NEGATIVE CONTROL on the block-scalar branch: indentation that is NOT under a block scalar is
+# still malformed flat YAML (a nested mapping), and a tab is still a tab.
+d=$(make_agents nestedmap bad-agent $'---\nname: bad-agent\ndescription: x\ntools:\n  - Read\n---\n')
+expect_fail "agent: indented line that is not a block scalar body (nested mapping)" "$d" ""
+
+d=$(make_agents blocktab bad-agent $'---\nname: bad-agent\ndescription: >\n\tTab-indented block body.\n---\n')
+expect_fail "agent: tab-indented block scalar body" "$d" ""
+
 # ---------- commands ----------
 
 d=$(make_commands valid good-command $'---\ndescription: A perfectly valid command.\n---\n\nDo the flow.\n')
