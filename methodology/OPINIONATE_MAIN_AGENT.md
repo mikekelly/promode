@@ -1,4 +1,5 @@
 <!--
+  opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
   MAIN AGENT brief (opinionate). Delivered to the MAIN agent ONLY, via a SessionStart hook —
   it never reaches subagents. That isolation is STRUCTURAL as of Claude Code 2.1.237
   (probed 2026-08-20): SessionStart does not fire for a subagent's own session at all, and

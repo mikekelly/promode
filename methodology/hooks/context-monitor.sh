@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
 # =============================================================================
 # context-monitor.sh — opinionate main-agent context-pressure advisory (Stop hook).
 # =============================================================================
@@ -6,6 +7,14 @@
 # short, soft, advisory `additionalContext` line stating current context
 # occupancy once it crosses a floor — a nudge that references the context-
 # pressure doctrine, never a restatement of it.
+#
+# ON-HARNESS GUARD (rev 7 §6.3 rule 3; standing constraint §8-C3): once registered in a
+# project's `.claude/settings.json` this script is a SHARED SURFACE — Grok reads and
+# executes those hooks too (gk 02) with no per-project way to disable it, so a
+# non-Claude-Code session opened in any repo carrying an inlined binding will invoke it.
+# It therefore FAILS CLOSED: no `hook_event_name: "Stop"`, no output, exit 0 — degrade to
+# harmless rather than guess at a foreign payload. Enforced by
+# scripts/check-hook-on-harness-guard.sh and scripts/test-context-monitor.sh.
 #
 # Main-agent isolation is STRUCTURAL, not agent_id-based: `Stop` fires only for
 # the main agent; subagents fire `SubagentStop` (which this hook is NOT
@@ -162,9 +171,12 @@ prior_max_rank() {
 main() {
   local input; input="$(cat)"
 
-  # Defense in depth: only act on Stop (main-agent turn-end).
+  # ON-HARNESS GUARD — fail CLOSED, not open: act only on a Claude Code `Stop` payload.
+  # An absent hook_event_name used to be treated as "probably fine"; inlined into a project's
+  # `.claude/settings.json` this script became a shared surface (Grok executes those hooks
+  # too, gk 02, with no per-project opt-out), so an unrecognised payload is now silence.
   local evt; evt="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
-  [ -n "$evt" ] && [ "$evt" != "Stop" ] && exit 0
+  [ "$evt" = "Stop" ] || exit 0
 
   # LOOP GUARD: never inject on a stop-hook-triggered continuation.
   local active; active="$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)"

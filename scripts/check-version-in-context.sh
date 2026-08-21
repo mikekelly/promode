@@ -10,7 +10,10 @@ set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 METHODOLOGY="$(cd "$DIR/../methodology" && pwd)"
 
-ctx=$(printf '{"source":"startup"}' \
+# The payload must carry `hook_event_name` now: the delivery hook fails CLOSED off-harness
+# (rev 7 §6.3 rule 3 — it is a shared surface once inlined into `.claude/settings.json`), so
+# a bare `{"source":"startup"}` is silence by design, not a missing banner.
+ctx=$(printf '{"hook_event_name":"SessionStart","source":"startup"}' \
   | bash "$METHODOLOGY/hooks/opinionate-main-context.sh" "$METHODOLOGY/OPINIONATE_MAIN_AGENT.md" 1 \
   | jq -r '.hookSpecificOutput.additionalContext // empty')
 

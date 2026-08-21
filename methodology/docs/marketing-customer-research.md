@@ -1,3 +1,4 @@
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 # Customer / VOC research: turning voices into evidence, not narrative
 
 Routed mechanics doc — **shared by two agent defs.** The `senior-marketer` def directs a read when a dispatch involves a customer/voice-of-customer research *run* for campaign work (mining reviews, interviews, comments, communities for language and insight). The `senior-product-designer` def directs a read when research grounds *personas*. Cold-readable and opinion-dense.

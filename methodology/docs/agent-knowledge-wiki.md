@@ -1,3 +1,4 @@
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 # Agent knowledge: an interlinked markdown graph rooted at CLAUDE.md
 
 Opinionate keeps a project's durable agent knowledge as a **graph of interlinked markdown docs**, rooted at the project's own **`CLAUDE.md`**. Two rules make it work; everything else is flexible.

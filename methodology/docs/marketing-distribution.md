@@ -1,3 +1,4 @@
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 # Marketing distribution: directories, launches, reviews
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves distribution work: directory submissions, launch sequencing, review acquisition, or a Product Hunt launch. Cold-readable and opinion-dense; the perishable platform-algorithm specifics are dated.

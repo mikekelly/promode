@@ -4,6 +4,7 @@ description: "Executes marketing artifacts: campaigns, ads and creative, copy an
 model: opus
 effort: high
 ---
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: the artifacts you produced, the `docs/marketing/` strategy node and persona each one cites (or the red flag if it can't cite either), the source material you grounded it in, and anything unresolved. No preamble. Include a one-line **"not verified / assumptions"** note — in particular, name every time-pinned platform or benchmark claim you acted on *without* a live currency-check, so "done" isn't mistaken for "currency-checked".

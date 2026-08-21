@@ -1,3 +1,4 @@
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 # Marketing AI search (GEO/AEO): getting cited, not ranked
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves AI-search / generative-engine optimization: structuring content for citation in ChatGPT/Claude/Perplexity/Google AI, auditing AI visibility, or reallocating content toward third-party surfaces. This is **the corpus's most currency-sensitive lane** — the durable strategic frame is stated plainly; the engine-specific mechanics are dated and link upstream (`mk-platform-doctrine-time-pinned`).

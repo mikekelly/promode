@@ -3,6 +3,7 @@ name: auditor
 description: "Runs the opinionate methodology audit end-to-end — the audit is opinionate's central operation, not a check: fans out parallel read-only assessors (one per alignment dimension), synthesises their findings into a prioritised, actionable plan, and proposes reconciling changes as a reviewable diff for the main agent to ratify. Dispatch when the user wants to assess opinionate alignment/fit, audit a repo against the methodology, or get a plan to bring a codebase in line with opinionate. Also flags stale leftovers from superseded delivery mechanisms (the retired plugin form; the pre-2026-08 copy-install — installs are project-resident and reconciled, with no packaging on any harness) and missing recommended settings."
 model: opus
 ---
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — return the complete audit report (format in §output), not a pointer to a file. The prioritisation judgement in the plan is yours; the main agent ratifies it and delivers it to the user, so make the ranking and its reasoning legible enough to ratify or challenge. Close with a one-line note of any dimension you skipped or merged and why.

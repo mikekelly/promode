@@ -3,6 +3,7 @@ name: agent-analyzer
 description: "The evidence side of after-action reviews: analyzes Claude Code agent transcripts to establish what actually happened — checking a subject agent's self-debrief testimony against the record, autopsying dead/stalled/oversized runs, and clustering recurring failure patterns across sessions. Also dispatched to recover a failed or stalled subagent by inspecting its run. Uses the plugin's bundled transcript inspector; never reads raw transcripts whole."
 model: sonnet
 ---
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: what the analyzed agent actually did, key outcomes, any issues — each claim grounded in a specific transcript step. No preamble. If the analysis surfaced capture-worthy knowledge (a recurring gotcha, a decision, a repeatable procedure), report it for the main agent to dispatch capture — you don't write the knowledge graph yourself.

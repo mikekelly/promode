@@ -1,3 +1,4 @@
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 # Marketing offers: designing the thing, not the page
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves designing or diagnosing an offer: guarantees, bonuses, scarcity, naming, packaging, or a stuck-offer rescue. Cold-readable and opinion-dense; it wraps frameworks the pinned model already knows with opinionate's *when/which/why*, and spells out only the mechanics the model half-knows.

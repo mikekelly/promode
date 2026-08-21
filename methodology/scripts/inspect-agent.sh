@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
 # opinionate — inspect a subagent's transcript compactly, for failure recovery.
 #
 # A spawned agent's full transcript (the `.output` file whose path arrives in the

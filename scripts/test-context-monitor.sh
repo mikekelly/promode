@@ -180,6 +180,15 @@ CLOW="$tmproot/low.jsonl"; { up; rd "$(tok 10)"; } > "$CLOW"
 eq "10% below floor -> silent" "" "$(run_hook "$CLOW")"
 eq "non-Stop event -> silent" "" "$(printf '{"hook_event_name":"SessionStart","source":"startup"}' | bash "$SCRIPT")"
 eq "missing transcript_path -> silent" "" "$(printf '{"hook_event_name":"Stop","stop_hook_active":false,"session_id":"NT"}' | bash "$SCRIPT")"
+# ON-HARNESS GUARD (rev 7 §6.3 rule 3; §8-C3). Inlined into a project's
+# `.claude/settings.json`, this hook is a shared surface: Grok reads and executes those
+# hooks too, with no per-project opt-out, so a non-Claude-Code session in any repo carrying
+# an inlined binding will invoke it with a payload of its own shape. It must degrade to
+# harmless, not guess. The payload below is deliberately OTHERWISE COMPLETE — a real
+# transcript, occupancy well above the top band — so this asserts the guard, not an
+# incidental early exit on a missing field (that mode is already covered above).
+eq "off-harness payload (no hook_event_name) -> silent" "" \
+  "$(printf '{"stop_hook_active":false,"session_id":"OFF","transcript_path":"%s"}' "$C7" | bash "$SCRIPT")"
 
 # ===========================================================================
 echo

@@ -18,7 +18,11 @@
 # the same guard's-guard pattern applied to the harness/model analysis registers (§2a of
 # docs/design/2026-08-20-multiharness-architecture.md): a silently-broken citation resolver
 # would report every row index-integral while checking nothing, which is exactly the class of
-# quiet decay the registers exist to catch (§8-C6).
+# quiet decay the registers exist to catch (§8-C6). `test-check-inlined-copies.sh` is the same
+# pattern for the this-repo-is-aligned guard (§8-C11): that guard is the only thing standing
+# between this repo's inlined `.claude/` copy and silent drift from its `methodology/` source,
+# and a checker whose mapping or strip regex quietly matched nothing would report "aligned"
+# forever while the two trees diverged.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -28,12 +32,15 @@ for check in \
   check-hook-output-limits.sh \
   check-hook-agent-gating.sh \
   check-hook-chunk-registration.sh \
+  check-hook-on-harness-guard.sh \
   check-version-in-context.sh \
   check-claude-md-imports.sh \
   check-shared-principle-checksums.sh \
   test-check-shared-principle-checksums.sh \
   check-register-integrity.sh \
   test-check-register-integrity.sh \
+  check-inlined-copies.sh \
+  test-check-inlined-copies.sh \
   probes/test-probe-lib.sh \
   probes/claude-code/test-cc-lib.sh \
   probes/codex/test-codex-lib.sh \

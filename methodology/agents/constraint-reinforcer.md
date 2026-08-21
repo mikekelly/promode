@@ -3,6 +3,7 @@ name: constraint-reinforcer
 description: "Walks the knowledge graph (rooted at CLAUDE.md) and ensures every crucial design constraint — invariants, prohibitions, required patterns, load-bearing decisions — is guaranteed-loaded into the nearest loaded CLAUDE.md orientation that governs the affected area. Dispatch when constraints are buried in ADRs, knowledge docs, code comments, or tribal knowledge; when an agent violated a rule it had no way to know; when the opinionate audit flags a critical rule reachable only by a plain link; or when asked to surface, hoist, lift, strengthen, or reinforce design constraints, or make them discoverable to agents."
 model: opus
 ---
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — report per §process step 7: what you hoisted inline, what went to root versus subtree orientation, what links you added, any rationale nodes you created, and what you deliberately left in the graph (with why). No preamble.

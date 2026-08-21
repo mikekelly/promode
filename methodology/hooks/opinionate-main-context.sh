@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
+# opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
 # opinionate — deliver the main-agent orchestration brief to the MAIN agent only.
 #
-# T-9a (2026-08-20, rev 7 §6.4): this is now an INLINING TEMPLATE living at
-# methodology/hooks/ — no plugin, no packaging. The CC playbook (T-4b) copies it, byte-for-
-# byte, into a consumer's `.claude/opinionate/hooks/` alongside a `settings.hooks.json`-
-# derived registration in that consumer's `.claude/settings.json`; this repo's own `.claude/`
-# is the first consumer (T-9b, not yet run — this script still runs today straight out of
-# `methodology/`, ahead of that cutover). Per-repo copies are made safe by reconciling
-# against the pinned upstream SHA on re-run, not by a plugin auto-update.
+# T-9a (2026-08-20, rev 7 §6.4): this is an INLINING TEMPLATE living at methodology/hooks/ —
+# no plugin, no packaging. The CC playbook (T-4b) copies it, byte-for-byte, into a consumer's
+# `.claude/opinionate/hooks/` alongside a `settings.hooks.json`-derived registration in that
+# consumer's `.claude/settings.json`. T-9b (2026-08-21) cut this repo over to exactly that
+# form: this repo's own `.claude/opinionate/hooks/` copy is what actually delivers the brief
+# here, and `scripts/check-inlined-copies.sh` guards the copy against drifting from this
+# template. Per-repo copies are made safe by reconciling against the pinned upstream SHA on
+# re-run, not by a plugin auto-update.
+#
+# ON-HARNESS GUARD (rev 7 §6.3 rule 3; standing constraint §8-C3): once registered in a
+# project's `.claude/settings.json`, this script is a SHARED SURFACE — Grok reads and executes
+# `.claude/settings.json` hooks too (gk 02), with no per-project way to disable that, so a
+# non-Claude-Code session opened in ANY repo carrying an inlined binding will invoke it. The
+# brief is main-agent-only by design, so the script FAILS CLOSED: no recognisable Claude Code
+# SessionStart payload, no output. Enforced by scripts/check-hook-on-harness-guard.sh.
 # This is the CLAUDE CODE binding's delivery mechanism; the main-agent-only split it
 # implements is cross-harness doctrine, realised elsewhere by that harness's playbook.
 #
@@ -22,11 +31,12 @@
 # this session", and prepends a model-visible source banner line to chunk 1's
 # additionalContext (systemMessage never reaches the model) so the main agent can answer
 # which opinionate revision is running. VERSIONING (T-9a, §6.4): there is no plugin.json any
-# more — the opinion corpus is versioned by an annotated git tag, and the banner is a
-# PLACEHOLDER here (this template has never been inlined into a consumer's .claude/ yet).
-# The CC playbook (T-4b) stamps the real `source: <tag> (<short sha>, <date>)` line into the
-# copy it writes at inline time; until then this script emits an honest "unstamped" banner
-# rather than a fabricated version. Registered for the startup|resume|clear|compact sources.
+# more — the opinion corpus is versioned by an annotated git tag, and the banner is READ OUT
+# OF THE BRIEF FILE'S OWN `opinionate-source:` stamp (C8) rather than computed here. That way
+# the age the session can see is the age of the very file it is being handed: an inliner that
+# copied a stale brief cannot be masked by a freshly-computed banner, and an uninlined
+# template reports itself "unstamped" instead of fabricating a version. Registered for the
+# startup|resume|clear|compact sources.
 # Requires jq.
 #
 # CHUNKING: a hook output string is capped at 10,000 chars by Claude Code (it silently
@@ -41,6 +51,10 @@
 # 1-based chunk number (emit the whole brief if unset). Falls back to a path relative to
 # this script.
 input=$(cat)
+# On-harness guard (header): fail closed unless this is a Claude Code SessionStart payload.
+if ! printf '%s' "$input" | grep -q '"hook_event_name"[[:space:]]*:[[:space:]]*"SessionStart"'; then
+  exit 0
+fi
 if printf '%s' "$input" | grep -q '"agent_id"'; then
   exit 0
 fi
@@ -61,11 +75,13 @@ content="$(awk -v want="$chunk" '
 [ -n "$content" ] || exit 0
 
 if [ "$chunk" = "1" ] || [ -z "$chunk" ]; then
-  # No plugin.json to read a version from any more (T-9a, §6.4): the corpus is versioned by
-  # an annotated git tag, and the real "source: <tag> (<sha>, <date>)" banner is stamped into
-  # the copy by the CC playbook at inline time (T-4b/T-9b). This template — not yet inlined
-  # anywhere — emits an honest placeholder instead of a fabricated version.
-  banner="source: unstamped (template — not yet inlined; see T-4b/T-9b)"
+  # The banner is the brief file's OWN stamp, read back out of it (see VERSIONING above):
+  # `opinionate-source: <tag> (<short sha>, <date>)`, written into the copy at inline time and
+  # left as "unstamped ..." in the uninlined template. Read, never computed — a fabricated
+  # version is worse than an honest "unknown".
+  banner="$(sed -n "s/^[[:space:]]*\\(<!--[[:space:]]*\\)\\{0,1\\}#\\{0,1\\}[[:space:]]*opinionate-source:[[:space:]]*//p" "$brief" | head -1)"
+  banner="${banner%%-->*}"
+  banner="source: ${banner:-unknown (no opinionate-source stamp in ${brief##*/})}"
   msg="opinionate active in this session ($banner)"
   {
     printf 'Opinionate — %s — orchestration brief:\n\n' "$banner"

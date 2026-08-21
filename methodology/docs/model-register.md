@@ -1,3 +1,4 @@
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 # Model register
 
 A first-class surface, sibling of the opinion register (`opinion-register.md`) and the harness

@@ -4,6 +4,7 @@ description: "Reviews implementation work. Marks tasks done or requests rework. 
 model: opus
 effort: high
 ---
+<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: APPROVED or REWORK, issues found. No preamble. If your brief references a **task doc**, record the verdict + issues in it before reporting (the canonical task state).
