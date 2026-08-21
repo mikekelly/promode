@@ -6,7 +6,9 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — content APPROVED; guard round 2 landed `815e5ff` (three holes closed + two tightenings; two real marker gaps fixed in the playbook) — under review round 2
-- T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — running (isolated worktree, staged diff only, trust gate human-only)
+- T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — landed `f4ca9b2`: staged diff in the worktree (51 files, 0 commits) **awaiting owner review**; 13 defects logged; unprimed verifier replay running
+- Inliner orphan sweep deletes project-owned files (74 P-1) — [task 75](tasks/75-inliner-orphan-sweep-safety.md)
+- Probe 25: 10k hook cap bytes vs chars + chunk-1 split (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
