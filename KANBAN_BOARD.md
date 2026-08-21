@@ -6,7 +6,6 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - CTO def A2 sync + two nits — [task 85](tasks/85-cto-def-a2-sync.md)
-- Tooling nits after the wave (inliner args; citation residual; FATAL message; record preamble) — [task 83](tasks/83-tooling-nits-after-wave.md) — round 3 landed `633cac3` (three records wrapped, round-tripped; figure corrected) — under review round 3
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
