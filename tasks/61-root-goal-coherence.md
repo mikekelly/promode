@@ -142,3 +142,91 @@ recorded as reconciliation rather than a new call — but it **is** an interpret
   says the playbook tree is not built yet.
 - Assumed task 60's register migration had landed: confirmed on disk (word-label decay axes present,
   both new registers present, `check-register-integrity.sh` green).
+
+## Review — code-reviewer, 2026-08-21: **REWORK** (two one-clause citation fixes; everything else approved)
+
+Reviewed `cbc8c25` + `a57ca20` by diff, against the ruling (task Brief) and the positioning node's
+owner-refinement block, with the Outcome's claims weighted zero where they conflict (R3). All seven
+guard scripts re-run independently and green: `check-hooks.sh` (incl. output-limits, chunk-registration,
+agent-gating), `check-{claude-md-imports,json-valid,component-frontmatter,register-integrity,shared-principle-checksums,version-in-context}.sh`.
+
+### Blocking (both are provenance/accuracy slips in permanently-loaded orientation)
+
+1. **M0's `w:` pointer over-claims.** The row ends `w:docs/design/2026-08-20-opinionate-positioning.md
+   (owner-refinement block — the ruling verbatim)`. That block quotes **one** clause of the ruling in the
+   owner's words ("a way for people to track their opinions on methodology and ensure that they are applied
+   across projects") and paraphrases the inlined/substrate half; the **fork → modify → (re)apply** clause and
+   the **whole-repo no-conflict** clause appear there in no form. Verbatim, the full ruling exists only in
+   `tasks/61-root-goal-coherence.md:5` — a task doc, not a durable node. This is the same defect family as
+   task 60's currency-laundering REWORK: a citation implying evidence its target does not carry. Fix either
+   way — correct the parenthetical to what the block actually holds, or record the full ruling in the
+   positioning node (or a decision node) and keep the pointer as written.
+
+2. **Root `CLAUDE.md:12` mis-states what the two registers index.** "both **index** the probe records under
+   `scripts/probes/<harness>/findings/`, never fork them" is not exhaustive for either register:
+   `harness-register.md` cites `docs/research/2026-08-20-sendmessage-queued-loss.md`, and `model-register.md`
+   cites `docs/decisions/2026-07-context-monitor.md` for its docs-read row. It matters beyond tidiness — the
+   model register's performance class is bound by the ratified doctrine **"probe mechanisms, cite performance,
+   never the reverse"** (arch §2a), which this clause reads against. "index the evidence records (probe
+   findings under `scripts/probes/<harness>/findings/`, and named dated sources)" or similar closes it.
+   The register-cite/never-fork framing itself is faithful; only the object of "index" is wrong.
+
+### Approved as-is
+
+- **(a) M0 fidelity** — all five ruling elements present and none dropped: inlined-into-a-given-project,
+  harness **and model** operating in accord with the register, tracks-opinions, applied-across-projects,
+  fork→modify→(re)apply, whole-repo no-conflict. Additions are sourced, not invented: "varying *substrate*"
+  is the owner-refinement block's own phrase; "never the identity" is the ratified positioning §2's
+  binding-not-identity line; the retained structural-delivery clause gains a why per M3. "Single evolvable
+  home" survives in CM + the preamble, so the row's compression drops nothing.
+- **Homes sync** — CM ✓, register preamble ✓, README ✓ (already carries the ruling from `c39b7c4`; leaving it
+  to the in-flight task-59 lane was correct, not a skipped home — and its three cited anchors, intro /
+  `## The problem` / `## Fork it`, all still exist). **CMO-unchanged reasoning holds**: its M0 edition is the
+  15–20-person agentic-stack thesis with its can't-claim-it-unwired tooth — a lane extension carrying no
+  identity/harness framing to sync. The brief is not an M0 home and carries no conflicting identity claim.
+- **(b) root `CLAUDE.md`** — 49 lines (cap holds); `AGENTS.md` symlink intact; both register paths resolve and
+  their re-verify triggers are stated correctly; no invented identity prose beyond the two wording sources.
+- **(c) the 11 fixes** — each verified mechanical; no ratified decision's substance moved. Fix 1 verified:
+  `plugin.json`'s description is now byte-identical to `marketplace.json`'s (which already carried the
+  ratified positioning §1 line) — a duplicate-drift repair, not new prose.
+- **Fixed-vs-flagged split is correct.** Nothing fixed that should have been flagged; the two closest calls
+  are justified in the Outcome and neither reverses a ratified decision (see Non-blocking 2–3). The flags
+  carry provenance for the rule they would reverse, which is what "flag, never silently rewrite" asks for.
+- **(d) completeness** — independent greps of the living surfaces for all four conflict classes (single-harness
+  identity, component-first "is a plugin", truncated fork story, single-project framing) surface **no**
+  survivors: the only "Claude Code plugin" hits are the three correctly-scoped binding statements, and no
+  rival "optimise for the *current* harness" goal statement remains anywhere. Every other "Claude Code"
+  mention in the brief, defs, routed docs and runbooks is harness mechanics, matching the Outcome's clean
+  list. Dated records untouched — confirmed from the diff's file list, not the narration.
+- **Standards** — the two M7 heading renames (Harness-pinned / Market-pinned) do change their GFM anchors, but
+  no `opinion-register.md#…` link targets them anywhere in the repo, so no citation breaks. Checksum families
+  untouched and green. No TDD-evidence requirement bites: doc-only diff adding no behaviour, and the repo's
+  deterministic guards are the applicable crystallised checks (considered, not blocking — R5).
+
+### Non-blocking
+
+1. **P7 crystallisation missed (recommend a card).** Fix 1 found `plugin.json` and `marketplace.json`
+   silently disagreeing on the product description — a drift no guard covers. `check-json-valid.sh` already
+   opens both files; asserting the two description strings equal is a few lines and would stop the next
+   drift. The instance was fixed; the finding was not hardened.
+2. **`runbooks/add-a-subagent.md` (fix 10)** goes past framing into procedure (a new required checklist step +
+   verify line). It mints no rule — register §Components and CM's every-clause-serves-the-register already
+   entail it — so the flag/fix call stands, but it is the least "mechanical" of the eleven.
+3. **`runbooks/cut-a-release.md` (fix 11)** states a forward-looking versioning property ("as further harness
+   bindings land, the number stays the corpus's, not any one binding's") that no ratified doc settles — the
+   architecture draft is silent on versioning. Consistent with M0, so not blocking; consider softening to an
+   explicit consequence-of-M0 reading or carding the versioning call.
+4. **`plugins/opinionate/docs/agent-knowledge-wiki.md:7`** still says "the one file **Claude Code** auto-loads",
+   while :23 already says "the harness". Mechanics, not identity — dismissed as non-blocking, noted only
+   because it is the nearest residual to the sweep's class-A pattern.
+5. **`main-agent-delivery.md:42`'s unqualified "nothing is copied into a project"** survives the scoped header.
+   In the flagged item-2 territory and now superseded by the rev-5 delivery ruling — correctly flagged rather
+   than decided, so no finding against this task.
+
+### Flagged items 1 + 2 and the M6 reconciliation note
+
+Out of scope for this verdict by dispatch (a separate lane's rev-5/6 rulings overtake them). Recorded only
+that the author **flagged rather than decided**: `constraint-reinforcer.md:55` was left untouched with the
+provenance of the rule it would reverse; the M6 note was landed but surfaced explicitly under
+"Interpretation stated (confirm at review)" for ratification rather than presented as settled. That is the
+right handling of a one-way door either way.
