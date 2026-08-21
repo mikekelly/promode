@@ -100,8 +100,8 @@ artifacts:
 - {path: .claude/agents/agent-analyzer.md, sha256: 8a4e7f978c36c8a3ffcf5a3894eb56de632b0bc1fc8ac321ec267aa726d4db94, realised: copied}
 - {path: .claude/agents/auditor.md, sha256: bb39e308b0f936c4f9d655da7ff3368b3bdd34d124f9a48ac411269ca7089143, realised: copied}
 - {path: .claude/agents/cheap-worker.md, sha256: fdfd7dd8d2e240628e309b77ab1698a189f1953f90282c0ec9ec6411787d3c8c, realised: copied}
-- {path: .claude/agents/chief-marketing-officer.md, sha256: 2096f9e0d3759187149ce389cd3a33926a988b9887d60dc6fce0b4b68d19c4a6, realised: copied}
-- {path: .claude/agents/chief-product-officer.md, sha256: 9f9eed3dd65d5906afe453f622725c74b3709af5661213695b4d6b876d1f9f41, realised: copied}
+- {path: .claude/agents/chief-marketing-officer.md, sha256: a14e59035cec3991f83632317ed8b8b01392f0f7edfa7d000eb4dca249552b01, realised: copied}
+- {path: .claude/agents/chief-product-officer.md, sha256: 6a456a49f2fd66e8c4b85d8b23c171748034f85801f29920b1e3da6b89b56261, realised: copied}
 - {path: .claude/agents/chief-technology-officer.md, sha256: 9aa7ff01f1936be67f712b4c18ac240d81ef95245e28bbb213b0ac7a7b1601dd, realised: copied}
 - {path: .claude/agents/code-reviewer.md, sha256: 1e6d4691fd1092e53044aa4edc528b56a426d4ee2a1a8ac17f5540473e35eb46, realised: copied}
 - {path: .claude/agents/constraint-reinforcer.md, sha256: f211340a9262fd14be9c0c448b06221811e28b4b82426cc58e1a517b5e283a6a, realised: copied}
@@ -137,7 +137,7 @@ artifacts:
 - {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2, realised: copied}
 - {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479, realised: copied}
 - {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e, realised: copied}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: 2a35a0189f16360526df3b8f018575b45d0c2b281f551fa20bdb6a8eca2fd04c, realised: copied}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: e0c86c08fcc4e8d45cf71524790e1f3d2c0aa27b4f1b03b37f4d071702163faa, realised: copied}
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f, realised: copied}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3, realised: copied}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a, realised: copied}
