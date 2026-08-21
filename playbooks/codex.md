@@ -75,7 +75,10 @@ it.
 **This is an opinion, and it declines the record's own conclusion — stated so nobody has to
 reconstruct why.** Run notes §3a reads the same measurement the other way: *"opinionate's C1
 asymmetry (install writes files, enablement needs a human) does **not** have to become Codex's — for
-the user-level surface"*. That is a fair reading of what the harness permits; this playbook
+the user-level surface, which is the surface the brief-delivery hook would use"*. That is a fair
+reading of what the harness permits — and the trailing clause is quoted rather than dropped because
+it is what makes §3a consequential: the exemption covers the single most important hook in the
+install, not a corner case. This playbook
 disagrees about what opinionate should therefore do, because O11's human gate is structural rather
 than a workaround for a missing capability, and the reserved act is what makes an install
 reviewable on every harness alike (M6). The measurement is not in dispute — only the conclusion
@@ -366,7 +369,10 @@ which is also the measurement of what it costs every session.
 `cc-project-command-namespace-from-path`; note `cc-commands-model-invocable-manual` is
 `manual-only` and stays a caveat, not a fact) and the routed docs in
 [`methodology/docs/`](../methodology/docs/) reached by def-directed relative reads
-(`cc-project-def-directed-relative-read`). Model half: **not a factor**.
+(`cc-project-def-directed-relative-read`) — the **routed** docs specifically, which is the
+harness-free subset: `methodology/docs/` also holds `agent-knowledge-wiki.md` and
+`main-agent-delivery.md`, neither of them routed and both densely Claude-Code-specific.
+Model half: **not a factor**.
 
 **Realise — derive.** Routed-doc reads instructed from each role's `developer_instructions`; the doc
 **prose** travels unchanged. For the command half, record the gap by name rather than substituting
@@ -646,7 +652,11 @@ canonical; this is only what is Codex-specific about filling it in.
   Codex realisation exists to copy, so the reconcile re-judges those against the register delta and
   must never hash-compare or "fix" them by copying; a derived carrier reported as drift is a bug in
   the reconcile, not a finding about the project. But a **harness-free file placed byte-for-byte** —
-  a routed doc from [`methodology/docs/`](../methodology/docs/), or the brief text if your carrier
+  one of the **routed mechanics docs** — `discovery-to-determinism.md` and its two companions,
+  `reference-conformance.md`, `gherkin-style.md`, the ten `marketing-*.md`; NOT everything under
+  [`methodology/docs/`](../methodology/docs/), which also holds `agent-knowledge-wiki.md` and
+  `main-agent-delivery.md`, both densely Claude-Code-specific and neither a file an install places
+  — or the brief text if your carrier
   reads it from its own file rather than embedding it — *does* have a reference, and is
   `realised: copied` so that drift in it is still caught. Tagging such a file `derived` would retire
   exactly the drift detection the field exists for: the node's checker skips hash comparison

@@ -14,10 +14,18 @@ Two facts about them that a consumer needs stated plainly, because the first rea
    file.
 2. **So the only way to run one against a project is to point it there from upstream**, with the
    project checked out somewhere and this repo checked out somewhere else. Every guard the Claude
-   Code playbook names now takes the same shape of environment override for exactly that, and this
-   section is the one place the shape is written down. `scripts/test-guards-consumer-interface.sh`
-   holds it to that: for every guard it runs the documented invocation against a synthetic
-   consumer, then **breaks the consumer and asserts the guard fails** — without that half, a green
+   Code playbook tells a **consumer to run** takes the same shape of environment override for
+   exactly that, and this section is the one place the shape is written down. That quantifier is
+   narrower than "every guard the playbook names", deliberately and not as a hedge: the playbook
+   also names `check-claude-md-imports.sh` and `check-inlined-copies.sh`, and both are
+   **framework-dev-only** — the first guards this repo's own `@`-import lane (a consumer never
+   makes the register ambient, so there is nothing there to check), the second guards this repo's
+   own inlined copy against its `methodology/` source (a consumer's realisation is checked by its
+   alignment node instead). Neither has a consumer invocation because neither has a consumer
+   question, which is why neither has a row in the table below.
+   `scripts/test-guards-consumer-interface.sh` holds the rest to it: for each of those guards it
+   runs the documented invocation against a synthetic consumer, then **breaks the consumer and
+   asserts the guard fails** — without that half, a green
    line is equally consistent with a guard that ignored the overrides and re-checked this repo,
    which is the state task 74 found them in (its findings P-2 and P-3).
 

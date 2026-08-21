@@ -123,8 +123,8 @@ artifacts:
 - {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
 - {path: .claude/opinionate/docs/harness-register.md, sha256: 20abf918bf271eac9981a801a4484397710e21dd886a1481882ffc8a616409b9, realised: copied}
-- {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: b0e81392923c3520baf67b53a9be951c30903c17309bc3d406232d0ee06e264a, realised: copied}
-- {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: eaf1162abe6d7ae351920c8d2b968b11c807d6d3f75ca8384259f2f74eca17ed, realised: copied}
+- {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: 821b89ccf1cb4eb6a43dc9a0c2d755c6e1cda3eade129679168324cc6f785ee1, realised: copied}
+- {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: b27f01991efa1c14198114f90ee47f0327be7b2191b84f5c17f257a7dfb26250, realised: copied}
 - {path: .claude/opinionate/docs/marketing-ai-search.md, sha256: 95f486ca3e568f054c9e83b2699dadfc43997f153ccbae4fabf25ca9e2175ce0, realised: copied}
 - {path: .claude/opinionate/docs/marketing-council.md, sha256: b8fe522f49823184623afa63ebcf79f1efbdfa40e4523e219f8ddab55f32c2de, realised: copied}
 - {path: .claude/opinionate/docs/marketing-creative-and-copy.md, sha256: ab16a24fa4c37a57029d1bf472582270c86528e4229f0d7e0057faacd3209f29, realised: copied}
