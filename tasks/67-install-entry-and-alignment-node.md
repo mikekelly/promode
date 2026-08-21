@@ -120,3 +120,90 @@ names it as open and routes it to each playbook's conduct section. The grade cou
 `INSTALL.md`'s playbook table are a dated derivation from GOALS.md and are **not** guard-checked —
 they will drift when a grade changes, which the surrounding text says explicitly. `fetch-depth: 0`
 is reasoned, not observed: no CI run has executed it.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Reviewed from a clean checkout of `57e34a1` (`git clone --no-hardlinks` + detached checkout, so
+the `audited_up_to` ancestor assertion runs against real history). Verified by running, not by
+reading the report: `scripts/check-hooks.sh` green (26 sections, incl. the two new entries),
+`scripts/test-check-alignment-node.sh` green on all 23 fixtures + the real node,
+`check-alignment-node.sh` green on the live node (73 claims). Four mutations the fixtures do not
+cover were run by hand: duplicated goal row → flagged; `harness.<t>.version_last_verified` deleted
+→ flagged; `targets: [..., windsurf]` → flagged with the derived vocabulary; a manifest artifact
+replaced by a content-identical symlink → **not** flagged here, but `check-inlined-copies.sh` fails
+it explicitly in the same CI gate ("is a SYMLINK — the inlined tree must be real copies"), so C11
+is covered. Node claims spot-checked against the tree: three distinct `-dirty` banner stamps
+confirmed (7 × `10f46be`, 35 × `62d3e64`, 4 × `683c541`); `683c541` is genuinely the newest of the
+three (10:30 vs 10:13 vs 09:46); `f81a8e1` is a real ancestor; `INSTALL.md`'s three grade counts
+match `goals/GOALS.md` exactly (6/7, 6/4/3, 1/2/5/5); every relative link resolves except the three
+playbooks, each labelled not-written. Diff surface is exactly the 11 stated files — no `.claude/`
+edit, no foreign hunk in `check-hooks.sh` or the CI workflow, root `CLAUDE.md` at 49 lines.
+
+**Two blocking findings.**
+
+1. **Spec — the entry runbook never commands the alignment pass.** §6.5's ratified restatement makes
+   the audit opinionate's central operation ("finding content … that conflicts with a register row,
+   superseding it with a pointer"), architecture §5 step 4 puts that pass inside read-state, and this
+   task's own acceptance says the runbook "ends with writing/updating the alignment node **and
+   running the audit**". `INSTALL.md` §3 only *selects* a mode; no numbered step tells the agent to
+   judge project content against the register. §6 is headed "the rules that govern what you may
+   change" and rule 5 refers to "its pass" with no antecedent — permission, never instruction — while
+   §8's report bullet ("every alignment change as a reviewable diff") presupposes changes that no step
+   produced. The playbooks cannot absorb it either: §4's six-section template has no alignment-pass
+   section. Fix: one numbered step (fold into §3, or a new step between §5 and §6) that commands the
+   pass and hands off to §6's rules. M0/M6, PD5-kin.
+2. **Standards — the fence's `note:` values break the "real YAML" property the spec claims.** Both
+   notes in the live node contain a comma, and inside a YAML flow mapping a comma is an entry
+   separator. A real parser (`YAML.safe_load` on the shipped fence) returns
+   `note => "the harness trust dialog is the reserved human act and is machine-scoped"` plus a
+   spurious null key `"so it is never recorded as repo state" => nil` — for G9 and G13 both. So the
+   bash reader and any YAML consumer disagree about the recorded state, and the closed-key-vocabulary
+   property (an unknown key must be a build failure) silently does not hold on the YAML side — the
+   exact failure the spec's own rationale names. `alignment-node.md`'s "the block stays real YAML
+   that a consumer on another toolchain can parse properly" is therefore false as shipped. Fix:
+   quote the note value (and widen the row regex), or forbid `,` in a note; either way add the
+   red-first case — fixture 23's note has no comma, which is why 23 green cases missed it. P7/P1.
+
+**Non-blocking (stated so the omission is not mistaken for an oversight).**
+
+- `G3 install: verified` rests on probe 21's "19 defs dispatchable"; the record's evidence block
+  lists dispatch *names*, never a model/effort read-back, and G3's objective is that the pins are
+  structural. The node's own prose states its basis, so this is auditable rather than laundered —
+  but `installed-unverified`, or one narrowing clause, would be the stricter honest grade. (G1/G5/G6
+  `binding: provisional` vs `install: verified` is the axes working, correctly recorded, and leaving
+  `GOALS.md` to task 68 was the right call.)
+- `audited_up_to: f81a8e1` was HEAD when the node was written; four commits landed before `57e34a1`.
+  The anchor stays a valid ancestor and the narrowing is merely over-broad, so it is conservative,
+  not wrong — worth a playbook rule to re-stamp it at commit time.
+- `MODE="${1:-check}"`: an unrecognised first argument silently falls through to check mode —
+  `--write-manfiest` prints "✓ alignment node verified" and exits 0 having written nothing. That is
+  the same shape as the typo'd-key hazard the closed vocabulary exists for; add an `*) exit 2`.
+- `--write-manifest` on a node with no `artifacts:` anchor prints "✓ rewrote …" while writing
+  nothing (the awk has no anchor to insert at) and leaves the stale rows in place.
+- `--write-manifest` blesses whatever is on disk. Harmless here because `check-inlined-copies.sh`
+  runs beside it; a consumer has no such sibling guard, so the playbook that ships this needs to say
+  the manifest records copies, it does not validate them.
+- `upstream.{url,ref,reconciled_at}` are never shape-checked (a date typo passes). Low stakes given
+  `upstream.sha` and `audited_up_to` are, and those are the load-bearing pair.
+- `upstream.url` pointing at the not-yet-created `mikekelly/opinionate`, and the three-stamp banner
+  gap, are both disclosed in the node's prose head rather than papered over — the right calls, and
+  the banner↔pin equality genuinely is §6.4's playbook verify step, not this guard's.
+- `INSTALL.md` §1's "every link here is relative to this document's own URL": a pasted GitHub *blob*
+  URL resolves those to HTML pages. One clause naming the raw URL would remove the friction.
+- Q1/Q2 as *asked* questions (rather than pure config detection) follows ratified §5 over the
+  brief's compressed paraphrase — correct precedence, and presence is still offered as the inferred
+  default. The compiled-defaults ruling is named open with a conservative interim default and no
+  behavioural hole; that lands the §5 instruction correctly.
+
+Everything else in the §3-tweakable settlement holds up: dropping per-goal `at:` (duplicated by
+`reconciled_at` + the log, with `version_last_verified` carrying the half `verified` depends on),
+excluding the merged `settings.json` (a co-owned file's whole-file hash would report drift on every
+legitimate project edit — and §6.4's guard inventory already assigns per-event equality elsewhere),
+and deriving the target vocabulary from `GOALS.md`'s own harness rows (verified live: an unknown
+target is rejected against a derived, not hardcoded, list) are each sound and none of them touches a
+ratified, non-tweakable part of §3 or §6.
+
+**Not verified:** no CI run was executed, so `fetch-depth: 0` remains reasoned rather than observed
+(the local ancestor check does pass against full history); nothing was live-rendered, so every
+`install: verified` still rests on the 2026-08-21 probe record rather than a run of mine; `INSTALL.md`
+was read as a runbook, not executed end-to-end against a foreign project.
