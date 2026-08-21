@@ -96,3 +96,93 @@ written against the landed spec rather than rev 8 §0.3's text — they agree; (
 no Codex reference exists in `methodology/` is from reading the tree (brief, 19 defs, 2 commands,
 hooks fragment + 2 scripts, routed docs — all Claude Code-shaped), not from a manifest;
 (5) grades are transcribed from `goals/GOALS.md`'s Codex cells, not re-derived from the records.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Reviewed from a clean archive checkout of `dbabaf5` (working tree carries task 72's in-flight
+files; they were not read as part of this review). Re-derived rather than read from the Outcome.
+
+**Spec axis — what passes.** All 13 blocks present, ids + slugs matching `goals/GOALS.md`'s
+headings one-for-one; all 13 Codex grades transcribed correctly (6 `verified` / 4 `degraded` /
+3 `unbound`, matching the header line). All 26 register slugs resolve to rows; all 20 `cx#`/`gk#`
+raw ids resolve to record sections. Every below-record-grade citation names its verdict in the
+block (`cc-commands-model-invocable-manual`, `cc-fanout-notification-bubbling-manual`,
+`cc-verify-skill-bundling-inconclusive`, `cc-worktree-baseref-head-manual`, the three
+`cc-*-manual` behind G8, `per-model-context-windows-manual`); `cx#07` is carried as
+`inconclusive` in G7 and again in the provisional section, with the lean explicitly not built on.
+Sampled G1/G2/G5/G7/G9/G11 clause-by-clause against the record's `observed:` lines — each
+supported. No Verify line accepts agent self-report; six reject it by name. Reference cells are
+subsets of GOALS.md's own evidence cells (no invented rows), and C15 is honoured literally —
+"model half: not a factor" where true, "a factor and unrecorded" for G3/G8/G11 with the absence
+of Codex model rows named. Dating is faithful: every date in the file is `2026-08-20`, every
+stamp `0.148.0` or `2.1.237`; no 2026-08-21 laundered onto a 2026-08-20 fact. Trust-gate section
+describes only the user-level `trusted_hash` + `hooks/list` read-back the record measured, and
+names the project-scoped composition UNPROBED with the record's own ordering/deadlock question
+rather than a guessed sequence. K5 holds: one 10-word clause overlaps GOALS.md across the whole
+file. All 25 relative links resolve.
+
+**Standards axis — passes.** `scripts/check-hooks.sh` green at `dbabaf5` (run in a git worktree;
+the two failures seen in a bare archive dir are the checker's own "not a git repository" guard).
+Surface is exactly `playbooks/codex.md` + this task doc across both commits; `INSTALL.md`
+untouched; pathspec commits. `methodology/` verified Claude-Code-shaped throughout (19 defs, no
+`.toml`/Codex artifact), so "no Codex reference exists" holds by reading the tree.
+
+**Blocking finding — B1: the blanket `realised: derived` over-reaches its own qualifier, and
+disables drift detection on the artifacts most likely to be verbatim copies.**
+`playbooks/codex.md:619` states as an absolute: *"Every artifact row on this harness carries
+`realised: derived` — there is no Codex reference to compare bytes against."* The header's own
+rule 1 (`:44–49`) is carefully narrower and correct: reusing harness-free prose *"inside a derived
+carrier"* is not the copy rung. A standalone file is not inside a carrier. G6's realisation says
+the routed-doc *"prose travels unchanged"* (`:352`), and G1's names the brief text as harness-free
+— so a Codex install plausibly places `methodology/docs/*.md` (14 files) and
+`OPINIONATE_MAIN_AGENT.md` into the project **byte-for-byte**. Those files *do* have a reference to
+compare bytes against, and `docs/opinionate/alignment-node.md:128–134` is explicit that the checker
+*"skips the hash comparison entirely for `derived` rows"*. Tagging them `derived` therefore
+silently retires exactly the mechanism rev 8 §0.3(a) exists to provide: upstream movement in a
+copied routed doc never surfaces, and a local edit to one is never a finding. Architecture §0.3
+puts the tag *"per entry, written by whichever step produced the file"* — a mixed manifest is the
+norm, not an exception. Behavioural authority: the explicit spec (§0.3 + the landed node doc)
+outranks the playbook's prose, so this is a defect in the playbook. **Fix:** carve the absolute
+back to the header's qualifier — the *carriers* (role `.toml`, `AGENTS.md` content, hook scripts)
+are `derived`; a harness-free file placed verbatim is `copied` and keeps its hash comparison. One
+clause in the node section, plus a matching half-sentence in G6's realisation rule.
+
+**Non-blocking (stated, not silently dropped).**
+- **N1 — `cx#13`'s third property is the record's prescription, not its observation.**
+  `:84–88` lists content-boundness (*"edit `hooks.json` and `trustStatus` flips to `modified`"*)
+  among three properties attributed to `cx#13-hook-trust-persisted-act`. The record's `observed:`
+  block records only `untrusted` → `trusted`; the `modified` behaviour lives in that record's
+  *manual procedure* line and run-notes §3a(ii), and the record flags what the hash is taken over
+  as "not established" — which the playbook's own provisional section then says is enough for
+  "read it back, never compute it" **and nothing more**. Not blocking: the guidance errs
+  conservative (re-grant more often), and it is the record family's own text. Worth one attribution
+  ("run notes §3a(ii)") so the observed/prescribed line stays visible.
+- **N2 — the trust rule is an opinion, in a file whose header says it carries none** (`:6`).
+  §8-C1's ratified reading is "up to each harness's reserved trust act", and run-notes §3a
+  concludes the C1 asymmetry *"does not have to become Codex's — for the user-level surface"*.
+  The playbook elevates Codex hook-trust to a reserved act anyway. That call is right, was
+  directed by this task's Brief, and travels with its why (O11/M6/M0 + the injection-shape
+  argument). But a later reader finds the run notes and the playbook disagreeing with no
+  arbitration recorded. One clause naming that it deliberately declines §3a's reading would close
+  it; a decision node is the heavier alternative.
+- **N3 — citation-form inconsistency.** `:584` cites `cx#10`, `cx#11` bare while every other
+  citation uses the full `cx#NN-<name>` form. A resolver keyed on record section headings
+  (`### 10-project-config-is-trust-gated`) would not resolve the bare form — relevant to whoever
+  wires task 72's guard, given the Outcome's own standing-risk note.
+- **Considered, not blocking:** the block headings read `Codex reference grade: verified` while
+  the header says no Codex reference exists — reading rule 1 precedes every block and defuses it,
+  and the Outcome records the interpretation deliberately. The three honesty rules
+  (`:139–150`) restate `scripts/probes/README.md` rules 1/3/4 — re-aimed at install verification
+  and attributed with a link, which is the M2/M3 multiple-homes pattern, not a K5 fork.
+- **M1 (length):** 679 lines for 13 goals is earned. Spot-checked for tutorial content and found
+  none — the cross-cutting sections carry harness facts and install consequences, not instruction
+  in things the pinned model already knows.
+
+**Not verified / assumptions:** (1) no Codex binary was run — every Codex fact was checked against
+the committed record and run notes, not re-measured; (2) task 72's `check-playbook-citations.sh`
+was **not** run (uncommitted, out of scope) — the 102-assertion cross-check in the Outcome is taken
+on the author's report, and citation resolution here was re-derived independently by script against
+the registers and records; (3) the rollback/remove section was read for stuck-points and found
+self-consistent (it reserves home-config edits symmetrically with the grant rule, and G9 supplies
+`blocked-user-step` for the no-human case), but no install was executed; (4) task 71's landed node
+spec was read at `dbabaf5`, matching what the Outcome assumed.
