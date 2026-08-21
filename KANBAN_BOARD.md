@@ -5,8 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Register harness-neutrality: opinions only, mechanisms → goals/registers (owner finding: M2 names the hook) — [task 80](tasks/80-register-harness-neutrality.md) — round 2 landed `dab57a0` (legend narrowed; M2(a) tracked; M0 mechanism clause; legacy-slug notes; Components divergence inventoried by id in the Outcome) — under review round 2, then ratification
-- Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — CTO draft, after 80 is ratified
+- Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — CTO drafting (for main-agent ratification)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
