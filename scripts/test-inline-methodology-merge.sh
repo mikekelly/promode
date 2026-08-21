@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Test harness for the ONE thing inline-methodology.sh does that is not a file copy: merging
-# `methodology/hooks/settings.hooks.json` into a consumer's `.claude/settings.json`.
+# Test harness for the two things inline-methodology.sh does that are not a file copy:
+#   1. merging `methodology/hooks/settings.hooks.json` into a consumer's `.claude/settings.json`;
+#   2. the ORPHAN SWEEP — the one part of the writer that DELETES, and so the one part whose
+#      worst failure is unrecoverable (see its own section at the bottom of this file).
+# Both drive the real script; neither is visible to check-inlined-copies.sh's byte comparison.
 #
 # WHY IT NEEDS ITS OWN TEST. Every other inlined artifact is a byte-for-byte copy, so
 # check-inlined-copies.sh can verify it by comparison. The settings file is *merged*: the
@@ -123,6 +126,116 @@ if [ "$neg" -eq 3 ]; then
   ok "negative control: all three assertions detect a deliberately broken merge"
 else
   bad "negative control: only $neg of 3 assertions reacted to a broken merge — they are not measuring what they claim"
+fi
+
+# --- the orphan sweep: OWNERSHIP IS THE BANNER, NEVER THE DIRECTORY --------------------
+# The sweep used to delete every file in an owned dir the map does not name. The first
+# real-consumer run (task 74, finding P-1) evidenced that deleting a project's own agent defs —
+# `agents/argent-environment-inspector.md` and `agents/references/quality-control-checklist.md`
+# vanished from a sandbox copy of a real repo. `.claude/agents/` is a SHARED directory: the
+# harness reads every def in it, opinionate's and the project's alike, so "in an owned dir"
+# says nothing about who wrote a file. The C8 provenance banner does — it is on every file the
+# inliner wrote and on nothing else.
+#
+# Three fixtures, one per class, because the three outcomes are different and only the middle
+# one is a deletion:
+#   - no banner            -> the project's own file: survive, byte-identical, untouched
+#   - a clean single stamp -> an opinionate copy whose template retired: remove (M6)
+#   - a banner that is not a clean stamp -> a human has been in this file: REPORT, never delete
+# The third class is where the asymmetry bites: a stale file left behind is noise a guard will
+# name, a deleted one is lost work. So the sweep deletes only what it can prove it wrote, and
+# judging a touched copy is the drift guard's job and the human's call, not the writer's.
+seed_sweep_fixtures() { # <claude-dir>
+  local c="$1"
+  mkdir -p "$c/agents/references" "$c/opinionate/docs"
+  # (a) project-owned, no banner anywhere — the P-1 casualties, by name
+  printf -- '---\nname: argent-environment-inspector\n---\nPROJECT DEF\n' \
+    > "$c/agents/argent-environment-inspector.md"
+  printf '# Quality control checklist\nPROJECT REFERENCE\n' \
+    > "$c/agents/references/quality-control-checklist.md"
+  # (b) opinionate copies whose templates are gone from the map — properly stamped, so the
+  #     sweep can prove it wrote them. One per owned dir shape, to show the rule is not
+  #     agents-only.
+  printf -- '---\nname: retired\n---\n<!-- opinionate-source: v1 (abc1234, 2026-01-01) -->\nOLD DEF\n' \
+    > "$c/agents/retired.md"
+  printf '<!-- opinionate-source: v1 (abc1234, 2026-01-01) -->\n# Retired doc\n' \
+    > "$c/opinionate/docs/retired.md"
+  # (c) banner-carrying but hand-touched: an unstamped hand-placement, and a double-stamped
+  #     file. Both say a human put this here by hand; neither is a copy this script wrote.
+  printf -- '---\nname: hand-placed\n---\n<!-- opinionate-source: unstamped (reference implementation) -->\nHAND PLACED\n' \
+    > "$c/agents/hand-placed.md"
+  printf -- '---\nname: double\n---\n<!-- opinionate-source: v1 (abc1234, 2026-01-01) -->\n<!-- opinionate-source: v2 (def5678, 2026-02-02) -->\nEDITED\n' \
+    > "$c/agents/double-stamped.md"
+}
+
+seed_sweep_fixtures "$C"
+own_a="$(shasum "$C/agents/argent-environment-inspector.md" | cut -d' ' -f1)"
+own_b="$(shasum "$C/agents/references/quality-control-checklist.md" | cut -d' ' -f1)"
+own_c="$(shasum "$C/agents/hand-placed.md" | cut -d' ' -f1)"
+own_d="$(shasum "$C/agents/double-stamped.md" | cut -d' ' -f1)"
+
+sweep_out="$tmproot/sweep.out"
+METHODOLOGY_DIR="$M" CLAUDE_DIR="$C" "$INLINER" > "$sweep_out" 2>&1
+
+# (a) project-owned files survive, and survive UNCHANGED — existence alone would pass even if
+#     the sweep had rewritten them
+chk "a project-owned agent def with no banner survives the sweep" \
+  "$own_a" "$(shasum "$C/agents/argent-environment-inspector.md" 2>/dev/null | cut -d' ' -f1)"
+chk "a project-owned file nested under agents/ survives the sweep" \
+  "$own_b" "$(shasum "$C/agents/references/quality-control-checklist.md" 2>/dev/null | cut -d' ' -f1)"
+
+# (b) stale opinionate copies are still removed — the sweep must not be defanged into a no-op
+chk "a stale opinionate copy (banner, no longer mapped) is removed from agents/" \
+  "gone" "$([ -e "$C/agents/retired.md" ] && echo present || echo gone)"
+chk "a stale opinionate copy is removed from an opinionate-owned dir too" \
+  "gone" "$([ -e "$C/opinionate/docs/retired.md" ] && echo present || echo gone)"
+
+# (c) hand-touched copies are reported, not deleted
+chk "a banner-carrying but unstamped (hand-placed) file is not deleted" \
+  "$own_c" "$(shasum "$C/agents/hand-placed.md" 2>/dev/null | cut -d' ' -f1)"
+chk "a double-stamped (hand-edited) file is not deleted" \
+  "$own_d" "$(shasum "$C/agents/double-stamped.md" 2>/dev/null | cut -d' ' -f1)"
+# The report must be a report, not the removal line naming the same path — a bare
+# "does the path appear in the output" grep is satisfied by `removing orphan: <path>`, i.e.
+# by the exact behaviour these fixtures exist to forbid.
+for f in hand-placed double-stamped; do
+  if grep -F -- "agents/$f.md" "$sweep_out" | grep -qv '^removing orphan:'; then
+    ok "the sweep REPORTS agents/$f.md on a line that is not a removal"
+  else
+    bad "the sweep did not report agents/$f.md except (at most) as a removal — a silent skip is not a report, and a removal is the bug"
+  fi
+done
+# and a survivor the sweep had no business mentioning stays out of the output: a writer that
+# "reported" everything it walked past would satisfy the two checks above while telling the
+# reader nothing.
+if grep -q "argent-environment-inspector" "$sweep_out"; then
+  bad "the sweep named a plainly project-owned file — the report would drown in the project's own tree"
+else
+  ok "the sweep says nothing about a plainly project-owned file"
+fi
+
+# (d) the sweep is still idempotent with the fixtures in place (the survivors must not start
+#     churning on every reconcile)
+sweep_out2="$tmproot/sweep2.out"
+METHODOLOGY_DIR="$M" CLAUDE_DIR="$C" "$INLINER" > "$sweep_out2" 2>&1
+chk "re-running with project-owned files present still leaves them untouched" \
+  "$own_a" "$(shasum "$C/agents/argent-environment-inspector.md" 2>/dev/null | cut -d' ' -f1)"
+
+# --- NEGATIVE CONTROL for the sweep: the three predicates must react to a wrong outcome ---
+NEG="$tmproot/neg-claude"
+mkdir -p "$NEG"
+seed_sweep_fixtures "$NEG"
+rm -f "$NEG/agents/argent-environment-inspector.md"   # the P-1 breach
+                                                      # (retired.md deliberately left in place)
+sneg=0
+[ -e "$NEG/agents/argent-environment-inspector.md" ] || sneg=$((sneg + 1))
+[ -e "$NEG/agents/retired.md" ] && sneg=$((sneg + 1))
+: > "$tmproot/empty.out"
+grep -q "hand-placed" "$tmproot/empty.out" || sneg=$((sneg + 1))
+if [ "$sneg" -eq 3 ]; then
+  ok "negative control: the sweep assertions detect a deleted project file, a surviving stale copy, and a missing report"
+else
+  bad "negative control: only $sneg of 3 sweep assertions reacted — they are not measuring what they claim"
 fi
 
 echo
