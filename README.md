@@ -42,7 +42,7 @@ Opinionate makes two kinds of claim, and keeps them separate.
 
 Two nouns worth keeping straight: **the opinion pack** is the shipped bundle of opinions; **the [opinion register](methodology/docs/opinion-register.md)** is the mechanism that carries them, and the complete index of them. Replace the pack, keep the framework. In *this* repo the register is `@`-imported into every agent session, so its slugs are shared authoring and audit vocabulary; in a consumer repo it is never ambient — agents there receive the opinions already compiled into the brief, the agent definitions, and the routed docs, and the register is a repo file to consult (no plugin, T-9a).
 
-Mechanically it is 19 agent definitions, two slash commands, a set of routed mechanics docs, and two hooks — a `SessionStart` hook that delivers the main-agent brief in five chunks, and a `Stop` hook that surfaces the main agent's live context occupancy at rising bands, so it can commit or write a handoff before the window gets tight rather than after. No services, no MCP servers, no lock-in — every prompt it ships is in this repo, readable.
+Mechanically it is 19 agent definitions, two slash commands, a set of routed mechanics docs, and two hooks — a `SessionStart` hook that delivers the main-agent brief in six chunks, and a `Stop` hook that surfaces the main agent's live context occupancy at rising bands, so it can commit or write a handoff before the window gets tight rather than after. No services, no MCP servers, no lock-in — every prompt it ships is in this repo, readable.
 
 The shipped pack is the author's own methodology, unhedged: **the framework's first fork is its own upstream.**
 

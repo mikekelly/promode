@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Guardrail: the chunked brief must be FULLY registered. The brief is split at
 # `<!-- CHUNK -->` marker lines in OPINIONATE_MAIN_AGENT.md into N = (markers + 1) chunks,
-# and hooks.json must register the delivery hook once per chunk (arg = 1..N) in EVERY
+# and hooks/settings.hooks.json (the consumer-settings template fragment) must register the delivery hook once per chunk (arg = 1..N) in EVERY
 # matcher that delivers the brief. If a marker is added but the new chunk isn't
 # registered, the tail is silently dropped on delivery — and the size guardrail still
 # passes, because each individually-registered chunk is under-cap. This check closes that
@@ -13,7 +13,7 @@ HOOKS="$PLUGIN_ROOT/hooks/settings.hooks.json"
 BRIEF="$PLUGIN_ROOT/OPINIONATE_MAIN_AGENT.md"
 fail=0
 
-[ -f "$HOOKS" ] || { echo "no hooks.json — nothing to check ($HOOKS)"; exit 0; }
+[ -f "$HOOKS" ] || { echo "no settings.hooks.json — nothing to check ($HOOKS)"; exit 0; }
 [ -f "$BRIEF" ] || { echo "no brief — nothing to check ($BRIEF)"; exit 0; }
 
 markers=$(grep -c '^[[:space:]]*<!-- CHUNK -->[[:space:]]*$' "$BRIEF")

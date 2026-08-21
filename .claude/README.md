@@ -17,8 +17,4 @@ registrations into this file's `hooks` block, and removes the now-meaningless
 half-installed (no working plugin, no working inlined copy either) in the gap between the two
 tasks.
 
-Until T-9b lands: this stale entry is harmless (there is nothing left for Claude Code to try to
-enable — the reference simply resolves to nothing) but should not be read as "the plugin still
-works here". `/opinionate:audit` and this repo's own `SessionStart` brief delivery do not run
-from `.claude/` at all right now; they run from `methodology/` directly (see root `CLAUDE.md`
-§"Where the brief + hook live").
+Until T-9b lands: this stale entry registers nothing (both manifests are deleted) and must not be read as "the plugin still works here". `/opinionate:audit` and this repo's own `SessionStart` brief delivery are **not reachable in this checkout at all right now** — `.claude/settings.json` has no `hooks` key and the template fragment's args point at `.claude/opinionate/...`, which does not exist until task 64 inlines it (see root `CLAUDE.md` §"Where the brief + hook live").
