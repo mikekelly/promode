@@ -74,6 +74,19 @@ resolving citation. The one design note that cost time here: (b) needs an allowl
 token shape, or prose globs (`cc-import-*`) and binary names (`codex-cli`) read as broken slugs —
 red-first against a fixture playbook containing exactly those.
 
+**Cross-check against task 72's in-flight guard.** `scripts/check-playbook-citations.sh` (task 72's,
+uncommitted while this was written) passes on `playbooks/codex.md` — `✓ 2 playbook(s), 26 block(s),
+102 assertion(s)` at its md5 `913c0bf1a73bd9e8d708a3cf0b3579fc`. Two genuine fixes came out of
+running it: G2's reference cited the `cc-import-*` family as a glob rather than the three rows, and
+G7 cited `cc-fanout-notification-bubbling-manual` without naming its `manual-only` verdict in the
+block. Both fixed here. **Standing risk for whoever wires that guard in:** an earlier revision of it
+required each hazard bullet's first backticked span to be a harness/model-register slug. That rule
+cannot hold for Codex (only two `codex-*` slugs exist; `goals/GOALS.md`'s own citation rule makes a
+raw probe id legal exactly where no slug does) and will hold even less for Grok. If it returns, the
+fix is to teach `slug_known`/`verdict_of` to resolve `<shorthand>#<probe-id>` through GOALS.md's
+RECORD-SHORTHANDS table and read the verdict from the record's own `- **verdict:**` line — which is
+what `check-goal-citations.sh` already does.
+
 **Not verified / assumptions:** (1) no Codex binary was run — every Codex fact is read from the
 committed record and run notes, not re-measured; (2) `INSTALL.md` untouched, so its "none of the
 three playbooks is written yet" blockquote is now stale for this row — the orchestrator's edit;

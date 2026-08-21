@@ -215,8 +215,10 @@ it was **followed** is behaviour, and the honest check for it is the register sl
 work product, judged at diff review.
 
 **Reference.** The Claude Code realisation is the root `CLAUDE.md` `@`-import, guarded by
-`scripts/check-claude-md-imports.sh`, `verified` at `claude-code 2.1.237` (`cc-import-*` rows). It
-does **not** transfer: the import mechanic is Claude-Code-pinned. Model half: **not a factor**.
+`scripts/check-claude-md-imports.sh`, `verified` at `claude-code 2.1.237`
+(`cc-import-transcluded-into-subagent`, `cc-import-in-repo-only`,
+`cc-import-silent-drop-missing-target`). It does **not** transfer: the import mechanic is
+Claude-Code-pinned. Model half: **not a factor**.
 
 **Realise — derive.** One orientation line in the repo's own `AGENTS.md` chain directing a
 work-time read of the register before corpus-touching work. Node: `realised: derived`.
@@ -374,8 +376,9 @@ that search, the recorded output answers "was the spawn tool ever offered?" with
 one turn. Until someone runs it, this stays `inconclusive` and the batch stays foreground.
 
 **Reference.** [`methodology/agents/auditor.md`](../methodology/agents/auditor.md), `verified` at
-`claude-code 2.1.237` on `cc-nested-fanout-works`, with `cc-fanout-notification-bubbling-manual` as
-its caveat. The nesting fact is precisely what does not transfer. Model half: **not a factor**.
+`claude-code 2.1.237` on `cc-nested-fanout-works`, with `cc-fanout-notification-bubbling-manual`
+(`manual-only`, so a caveat and never provenance) beside it. The nesting fact is precisely what does
+not transfer. Model half: **not a factor**.
 
 **Realise — derive.** The auditor's dimensions, rubric and synthesis are harness-free and travel;
 the fan-out shape becomes a main-session foreground batch, and the definition must say so — an
