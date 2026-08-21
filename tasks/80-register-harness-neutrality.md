@@ -414,3 +414,6 @@ edits.
 commit, and round 1 cleared them); I did not check the legend against a consumer tree, only this
 repo at `dab57a0`; and I did not verify the board card's wording, only that the commit `d2bf8ef`
 creating it exists.
+
+### Main-agent ratification — 2026-08-22
+Ratified at `dab57a0` + the provenance correction below (semantic lane). Judged against the draft's ten judgement calls and the reviewer's rounds: M0's roll-call as a trailing mechanism clause (ruling 5's "such as" illustrative) — ratified, and surfaced to the owner as a one-line revert candidate; M2's two halves with (a) citing CM's altitude rule — ratified, the reference-implementation sync is the board card; label calls (kept O13/O39/O44/O45/K6, dropped O4/O6/O14/O43/T23/V6) under the narrowed legend — ratified; O14's no-peer clause and O35's in-repo store — restatements, ratified; Components tables deferred to the sync card — ratified. Correction applied by the main agent: M6's legacy-slug note now credits task 63 + the ruling-4 sync (not tasks 62/80), per the reviewer's history trace. Re-inlined + manifest in the same commit.
