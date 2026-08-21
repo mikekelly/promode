@@ -256,3 +256,87 @@ replay, not by running the suite) · R3 (Outcome claims re-derived) · R5 (dismi
 stated) · M3 (the why travels in every home — done well here) · M6 (the sweep's reason to
 exist, preserved) · O19 (Outcome recorded before reporting) · P12 (pathspec commits, one file
 each).
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed from a clean archive checkout of `af83ee6`. The round-1 blocker is closed, and closed
+by evidence I re-derived rather than read.
+
+**Every round-2 claim replayed independently.**
+
+| claim | how it was checked | result |
+|---|---|---|
+| 27/27 green | ran the harness at `af83ee6` | ✓ 27, RC 0 |
+| red replay at `308ca8f^` via `INLINER` | built the pre-fix writer *inside* `scripts/` so it sources the right `inline-map.sh`, then ran the current assertions against it | ✓ **exactly 3 of 4 red** — `expected [symlink], got [not-a-symlink]`, `expected [../shared-def.md], got []`, missing report |
+| the 4th passes pre-fix *honestly* | same replay | ✓ `ok  the symlink's target … is untouched` — the old sweep `rm -f`'d the link, not the target, exactly as disclosed |
+| branch deleted → 3 FAILs | 3-line excision of the `-L` block | ✓ 3 FAILs, and only those 3 |
+| condition inverted → 3 FAILs | `[ -L "$f" ] && false` | ✓ 3 FAILs, same 3 |
+| doctrine comment → four classes | read | ✓ four, each with its why |
+| pre-banner population empty | re-ran both `git log` queries | ✓ `b65fa1f` adds `.claude/agents/` **and** introduces `INLINE_BANNER_RE` |
+| re-inline unchanged | ran it on this repo | ✓ `46 file(s) … (0 written/re-stamped, 46 already current)`, `.claude/` digest identical |
+| `check-hooks.sh` exit 0 | ran at `af83ee6` | ✓ only the two known `git archive` artifacts (`check-alignment-node.sh` cannot resolve `audited_up_to` outside a git repo) |
+
+**The stamped target is a real discriminator, not decoration — proved, not accepted.** The
+fixture's justification is that a target carrying a clean stamp separates a writer that tests
+`-L` first from one that greps through the link. Tested by removing the discriminator: with the
+`-L` branch deleted, the shipped fixture yields **3 FAILs**; the identical fixture with the
+stamp stripped from the target yields **1**. The stamp triples the mutant's visibility. Good
+fixture design, and the kind of claim worth attacking before approving rather than after.
+
+**Assertion set: no redundancy, no tautology (T7).** Four assertions, four distinct failures —
+verified by construction, since the three mutants each red a *different* subset. "Still there"
+alone would pass a writer that replaced the link with a real copy; `-L` plus `readlink` would
+both pass while the target was resolved away; and the non-removal report line catches a silent
+keep. The extended negative control (5 predicates, was 3) is what provokes the target-hash
+assertion, which no real writer shape can red — correctly disclosed rather than dressed up.
+
+**`INLINER` override — the CI question, answered.** It cannot silently point CI at the wrong
+writer: `grep -rn INLINER` finds it set nowhere in the repo but the harness's own default, and
+`.github/workflows/hook-output-limits.yml` declares no `env:` block, running
+`./scripts/check-hooks.sh` on a fresh runner. Probed the failure mode directly —
+`INLINER=/bin/true` yields 10 FAILs and RC 1, so a bogus writer does not blind-pass. The
+override is also the same shape as the pre-existing `METHODOLOGY_DIR` / `CLAUDE_DIR` overrides
+this harness already ships, so it adds no new exposure class.
+
+**Commit hygiene.** `25e9310` touches `scripts/test-inline-methodology-merge.sh` only;
+`af83ee6` touches this doc only. No foreign hunk — task 77's in-flight guard edits
+(`check-alignment-node.sh`, `check-hook-*.sh`, `check-inlined-copies.sh`,
+`test-check-inlined-copies.sh`, `check-no-plugin-prefixed-agent-names.sh`,
+`test-guards-consumer-interface.sh`) are all uncommitted working-tree state and none of them
+appears in either commit.
+
+#### Non-blocking (R5 — stated, not silent)
+
+1. **One sentence overstates by a step.** "a writer that grepped through the link … would delete
+   a file living outside the swept directory entirely" appears in the harness comment, the
+   commit message and the Outcome. Measured: a grep-through-link writer `rm -f`s the *link*; the
+   target survives (mutant 1 leaves the target-hash assertion green, and so does the pre-fix
+   writer). The accurate form is that it **decides** on content outside the swept dir — and that
+   is still exactly why the stamped target earns its place, as the 3-vs-1 result above shows.
+   Worth a word-level fix whenever this file is next touched; M3 wants the why to travel, and a
+   travelling why should be true.
+2. **The harness never names the writer it exercised.** `✓ all 27 settings-merge tests pass`
+   does not itself attest that `scripts/inline-methodology.sh` is what passed. One
+   `echo "writer under test: $INLINER"` would make a green line self-describing. Theoretical
+   today (see above), cheap whenever convenient.
+3. **The idempotence re-run still spot-checks one survivor (`own_a`).** The symlink is the
+   fixture where a second pass could most plausibly differ. Nice-to-have, not a gap: the sweep
+   is stateless and the shape predates this round.
+
+#### Not verified
+
+Did not run the suite (R2) — every figure above comes from replaying
+`test-inline-methodology-merge.sh` under four writers (shipped, pre-fix `308ca8f^`, two
+mutants, plus `/bin/true`) and `check-hooks.sh` in the `af83ee6` archive. `check-hooks.sh` was
+**not** re-run in the live worktree this round because task 77 has six guard scripts dirty
+there, which would confound the result; the archive run is the clean measurement. Not examined:
+task 77's or task 76's changes; `ln -sfn` / bare `readlink` behaviour was reasoned as portable
+across BSD and GNU but exercised only on macOS.
+
+**Register slugs:** P2/T2 (red replayed, red for the reason) · T7 (four assertions, four
+distinct failures; the discriminator proved by mutation) · P7/T12 (the finding is now a test,
+not prose) · P3 (doctrine comment matches the shipped rule) · R2 (judged by reading and replay)
+· R3 (no claim taken on narration — the design rationale itself was attacked) · R4
+(consensus-audit: the frictionless parts were re-attacked before approving) · R5 (dismissals
+stated) · P14/V5 (the author disclosed the assertion no real writer can red, rather than
+implying it was earned) · M3 · O19 · P12.
