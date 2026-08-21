@@ -388,14 +388,24 @@ printf '{}' > "$c/settings.json"
 before="$(cat "$c/settings.json")"
 out="$(METHODOLOGY_DIR="$m" CLAUDE_DIR="$c" "$INLINER" --write-manifest 2>&1)"; rc=$?
 chk "an unrecognised argument exits 2 (usage, not success/failure)" "2" "$rc"
+# TIGHTENED (round-2 review, non-blocking note 2): the fallback arm used to accept any usage
+# that merely mentioned check-alignment-node.sh, even one that never named this script at all.
+# One assertion, requiring BOTH commands of the real procedure in order.
 case "$out" in
-  *"inline-methodology.sh"*"check-alignment-node.sh --write-manifest"*) \
-    ok "usage names both commands of the real two-command procedure" ;;
-  *"check-alignment-node.sh"*) ok "usage names both commands of the real two-command procedure" ;;
+  *"inline-methodology.sh"*"check-alignment-node.sh --write-manifest"*)     ok "usage names both commands of the real two-command procedure" ;;
   *) bad "usage does not name the two-command procedure (RUNBOOKS.md:33) — got: $out" ;;
 esac
-chk "settings.json is left untouched — an unknown argument must not run the inliner at all" \
-  "$before" "$(cat "$c/settings.json")"
+chk "settings.json is left untouched — an unknown argument must not run the inliner at all"   "$before" "$(cat "$c/settings.json")"
+
+# --help is a DELIBERATE exit: usage, but exit 0 rather than 2 — it is a request for help, not a
+# mistake, and treating it as an error is the kind of thing a reader notices and resents.
+help_out="$(METHODOLOGY_DIR="$m" CLAUDE_DIR="$c" "$INLINER" --help 2>&1)"; help_rc=$?
+chk "--help exits 0 (a request for help is not an error)" "0" "$help_rc"
+case "$help_out" in
+  *"inline-methodology.sh"*"check-alignment-node.sh --write-manifest"*)     ok "--help's usage also names both commands of the real two-command procedure" ;;
+  *) bad "--help usage does not name the two-command procedure — got: $help_out" ;;
+esac
+chk "--help leaves settings.json untouched too" "$before" "$(cat "$c/settings.json")"
 
 echo
 if [ "$fail" -ne 0 ]; then echo "✗ inline-methodology.sh merge tests FAILED"; exit 1; fi

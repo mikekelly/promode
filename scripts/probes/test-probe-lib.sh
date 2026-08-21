@@ -242,12 +242,59 @@ mv "$notes_rec.edited" "$notes_rec"
 grep -qF "This correction must survive a re-run" "$notes_rec" || \
   bad "preserved-notes fixture: the hand-added note did not land in the record before re-running"
 
+# Ground truth for the two checks below: the EXACT interior text between the markers as hand-
+# added, extracted the same way the writer itself extracts it.
+extract_preserved() { # <file>
+  awk '
+    /<!-- PRESERVED-NOTES:START -->/ { inblock = 1; next }
+    /<!-- PRESERVED-NOTES:END -->/   { inblock = 0; next }
+    inblock { print }
+  ' "$1"
+}
+expected_interior="$tmproot/expected-interior.txt"
+extract_preserved "$tmproot/hand-note.txt" > "$expected_interior"
+
 # Re-run the writer against the SAME out path, as a fresh suite run would.
 runner_write_record "$results" "$notes_rec" "claude-code" "2.1.237" "/path/to/claude" "2026-08-21"
 if grep -qF "This correction must survive a re-run" "$notes_rec"; then
   ok "preserved notes: a hand-added dated note survives a re-run of runner_write_record"
 else
   bad "preserved notes: a hand-added dated note was ERASED by a re-run — the exact defect task 78's notes hit"
+fi
+
+# BYTE-IDENTICAL, not just present (round-2 review, non-blocking note 3+4): a writer could
+# satisfy the checks above by re-emitting the note text anywhere in the file, or by re-emitting
+# it with a blank line silently dropped or added. Neither is what "preserved verbatim" promises.
+extract_preserved "$notes_rec" > "$tmproot/actual-interior-1.txt"
+if diff -q "$expected_interior" "$tmproot/actual-interior-1.txt" >/dev/null 2>&1; then
+  ok "preserved notes: the block's interior is BYTE-IDENTICAL to the hand-added text on the FIRST re-run (not just eventually stable)"
+else
+  bad "preserved notes: the block's interior drifted from the hand-added text on the first re-run — $(diff "$expected_interior" "$tmproot/actual-interior-1.txt" | tr '\n' ' ')"
+fi
+
+# POSITION, not just presence: the convention is specifically "right after the header table,
+# before the generated body" — a block correctly preserved but relocated (e.g. appended at the
+# end of the file) would pass a bare grep -q while violating the convention it exists to hold.
+suite_line="$(grep -n '\*\*Suite\*\*' "$notes_rec" | head -1 | cut -d: -f1)"
+start_line="$(grep -n 'PRESERVED-NOTES:START' "$notes_rec" | head -1 | cut -d: -f1)"
+end_line="$(grep -n 'PRESERVED-NOTES:END' "$notes_rec" | head -1 | cut -d: -f1)"
+produced_line="$(grep -n '^Produced by' "$notes_rec" | head -1 | cut -d: -f1)"
+if [ -n "$suite_line" ] && [ -n "$start_line" ] && [ -n "$end_line" ] && [ -n "$produced_line" ] \
+   && [ "$suite_line" -lt "$start_line" ] && [ "$start_line" -lt "$end_line" ] \
+   && [ "$end_line" -lt "$produced_line" ]; then
+  ok "preserved notes: the block sits between the header table and the generated body, as the convention states"
+else
+  bad "preserved notes: the block is not positioned between the header table and the generated body (suite=$suite_line start=$start_line end=$end_line produced=$produced_line)"
+fi
+
+# A second re-run must reproduce the SAME bytes again — idempotence beyond "the first re-run
+# didn't erase it".
+runner_write_record "$results" "$notes_rec" "claude-code" "2.1.237" "/path/to/claude" "2026-08-21"
+extract_preserved "$notes_rec" > "$tmproot/actual-interior-2.txt"
+if diff -q "$tmproot/actual-interior-1.txt" "$tmproot/actual-interior-2.txt" >/dev/null 2>&1; then
+  ok "preserved notes: the block's interior is unchanged across a SECOND re-run too"
+else
+  bad "preserved notes: the block's interior changed between re-run 1 and re-run 2 — not idempotent"
 fi
 # The re-run still updated the generated parts (new run date), so this is folding, not freezing.
 if grep -qF "2026-08-21" "$notes_rec"; then

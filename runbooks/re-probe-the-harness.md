@@ -27,7 +27,12 @@ record.
 ## Then
 
 1. **Commit the findings record.** It is dated evidence about a named binary; the previous
-   records stay, so movement between versions is readable.
+   records stay, so movement between versions is readable. If you hand-add a dated note to a
+   record after the fact — a correction, a caveat a later reviewer found — wrap it in
+   `<!-- PRESERVED-NOTES:START -->` / `<!-- PRESERVED-NOTES:END -->` (probes README rule 9): a
+   note left outside those markers reads as machine output and is silently overwritten the next
+   time `runner_write_record` regenerates that file, which is what re-probing this very runbook
+   describes doing.
 2. **Route each `diverged`.** A divergence is evidence, not a licence to edit the register —
    amending an opinion is its own ratified change, and it drags agent definitions, guards and
    decision nodes along with it (see [sync-a-shared-principle.md](sync-a-shared-principle.md)).

@@ -107,13 +107,22 @@ runner_write_record() {
   local results="$1" out="$2" harness="$3" version="$4" binary="$5" date="$6"
   mkdir -p "$(dirname "$out")"
 
+  # Captured with a trailing sentinel (`printf 'X'`, stripped after) rather than a bare
+  # `$(awk ...)`: command substitution strips ALL trailing newlines from its output, and the
+  # interior of a real block legitimately ENDS in a blank line (a blockquote note followed by a
+  # blank line before `PRESERVED-NOTES:END`). A bare capture ate that blank line on every
+  # re-run, moving it from inside the block to after it — cosmetic (markdown renders it the
+  # same either way) but not byte-identical, which is what idempotence actually promises
+  # (round-2 review, non-blocking note 4). The sentinel makes the capture exact, so the
+  # re-emitted block is byte-for-byte what was captured, not "stable after the first re-run".
   local preserved=""
   if [ -f "$out" ]; then
     preserved="$(awk '
       /<!-- PRESERVED-NOTES:START -->/ { inblock = 1; next }
       /<!-- PRESERVED-NOTES:END -->/   { inblock = 0; next }
       inblock { print }
-    ' "$out")"
+    ' "$out"; printf 'X')"
+    preserved="${preserved%X}"
   fi
 
   {
@@ -126,8 +135,11 @@ runner_write_record() {
     printf '| **Suite** | `scripts/probes/%s/` |\n\n' "$harness"
 
     if [ -n "$preserved" ]; then
+      # `preserved` already carries its own exact trailing newline(s) (the sentinel preserved
+      # them), so this is `%s`, not `%s\n` — adding a second newline here is what caused the
+      # drift this comment explains above.
       printf '<!-- PRESERVED-NOTES:START -->\n'
-      printf '%s\n' "$preserved"
+      printf '%s' "$preserved"
       printf '<!-- PRESERVED-NOTES:END -->\n\n'
     fi
 

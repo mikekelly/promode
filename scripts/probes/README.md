@@ -79,7 +79,7 @@ parses what came back, and calls `probe_emit` exactly once.
 `probe_emit` refuses any other word, because a typo'd verdict lands in the record as an
 unactionable non-fact.
 
-## The eight rules that make a record worth trusting
+## The nine rules that make a record worth trusting
 
 **1. Nothing observed is never a pass.** The characteristic failure of a probe suite is not a
 red verdict, it is a green one produced by machinery that compared nothing — an evidence file
@@ -147,6 +147,19 @@ is *wrong* despite looking more isolated.
 Known residue, so nobody mistakes it for a leak: a run can leave an empty per-project
 metadata directory under `~/.claude/projects/…claude-probe-runs…` — a few KB of empty
 folders, no transcripts (persistence is off), no settings touched. Delete them freely.
+
+**9. A hand-added correction survives a re-run only if it is wrapped in the preserved-notes
+markers.** `runner_write_record` (`scripts/probes/lib/runner.sh`) regenerates the whole record
+from `results.jsonl` on every write — the header table, the summary, every finding. That is
+correct for anything the suite itself produced, and wrong for a dated note a human or an agent
+adds afterward (task 78 added two, correcting a `claim:` line that had over-reached its
+`observed:` line — see `findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md`).
+Wrap such a note in `<!-- PRESERVED-NOTES:START -->` / `<!-- PRESERVED-NOTES:END -->`, anywhere
+in the existing record, and the next write reads that block back out and re-emits it verbatim
+right after the header table, before the generated body — a fresh write with no such block adds
+nothing (opt-in, not a permanent scaffold). A note left outside the markers reads as machine
+output and is silently overwritten the next time this suite runs, which is the exact defect
+task 78's notes hit before this convention existed. Held by `scripts/probes/test-probe-lib.sh`.
 
 ## Completeness beats tidiness
 

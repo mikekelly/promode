@@ -55,20 +55,32 @@ REPO="$(cd "$DIR/.." && pwd)"
 # flag actually belongs to (scripts/check-alignment-node.sh), which is the worst shape a typo can
 # take — a plausible-looking command that quietly did something else. Reject it loud instead, and
 # name the real two-command procedure so the exit message is also the fix.
-if [ "$#" -gt 0 ]; then
+#
+# `--help`/`-h` gets the SAME usage text but exits 0: it is a request, not a mistake, and a
+# reader who asks for help should not see a failure exit (round-2 review, non-blocking note 1).
+usage() {
   cat >&2 <<USAGE
 usage: $(basename "${BASH_SOURCE[0]}")
   Takes no arguments. Writes methodology/ templates into .claude/ and merges the hook fragment
   into .claude/settings.json (see the header of this file for what it does and does not do).
-
-  Unrecognised argument(s): $*
-
+$1
   This is ONE HALF of the re-inline procedure (RUNBOOKS.md:33). The two commands, in order:
       ./scripts/inline-methodology.sh
       ./scripts/check-alignment-node.sh --write-manifest
   The second command owns --write-manifest and every other alignment-node flag; this script
   owns none.
 USAGE
+}
+case "${1:-}" in
+  --help|-h)
+    usage ""
+    exit 0
+    ;;
+esac
+if [ "$#" -gt 0 ]; then
+  usage "
+  Unrecognised argument(s): $*
+"
   exit 2
 fi
 
