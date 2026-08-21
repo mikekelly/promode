@@ -178,3 +178,60 @@ one cell later, so the "visible and reversible" property the superseded clause p
 **Guards after rework:** `check-hooks.sh` green; chunks unchanged at 7,221 / 8,341 / 9,412 / 7,988 /
 6,743 / 9,076; checksum families 6/6; derivations 435 edges DAG-in-order; integrity 41/41; inlined
 copies + alignment manifest rewritten in each register-touching commit; `CLAUDE.md` 49 lines.
+
+## Review verdict — code-reviewer, round 2 (2026-08-21): **APPROVED**
+
+Both blockers closed; all four non-blocking items taken. Re-derived from the primary sources, not
+from the Outcome — every claim below was measured in this round, not carried from round 1.
+
+**Blocking 1 closed — `68585d9`, `methodology/docs/opinion-register.md:48`.** The replacement note
+is measurably true. Re-measured independently across all ten `c` homes: `code-reviewer`, `debugger`,
+`verifier`, `environment-manager`, `gui-driver` return exactly 1 hit each; `chief-technology-officer`,
+`senior-product-designer`, `chief-product-officer`, `agent-analyzer` return 0; `constraint-reinforcer`
+returns 0 for the bullet and its one lowercase occurrence is at `constraint-reinforcer.md:56`, inside
+the broadcast-safety bullet, naming "evidence over assumptions" as an *example* of a cross-cutting
+rule — the note's characterisation is more precise than round 1's case-insensitive grep, and correct.
+The note's last claim ("the clause landed in the `v` family and B only; no `c` home carries it") was
+checked by three distinctive fragments of the clause: each returns exactly `senior-engineer`,
+`mid-level-engineer` and the four workers, plus `methodology/OPINIONATE_MAIN_AGENT.md` — six defs and
+the brief, no `c` home. Marking the stale `c` list as left-as-found (P10) is the right call: it
+pre-dates this task and repairing it is a per-role judgement, now carded.
+
+**Blocking 2 closed — `eaf9d71`.** Both `:3` and `:7` amended in place with provenance, original text
+preserved (M3), matching `2d2102a`'s treatment of the context-monitor node. The note's own factual
+claim was re-derived rather than accepted: parsing the register's F-rows, the seed string is present
+**verbatim in all seven** (F1–F7), so the "visible and reversible" property the superseded clause
+protected does survive. `DONE.md:23` correctly left as a historical entry.
+
+**Non-blocking 1–3 taken — `797cf93`.** O6 and O43 carry the in-row slug-retention notes on the
+M6/V6 pattern, O43's with V6's don't-soften-to-match-the-slug warning. O6's note now names the AAR §3
+disagreement; the quotation was checked against `docs/audits/2026-08-21-wave-aar-evidence.md` §3 and
+the elided clause is a parallel one that does not distort the sense. O38's homes record the
+engineer-body-only landing with its reason; the supporting claim ("the worker body already carries
+the idea in prose") verified — the sentence is present in all four worker defs. **Non-blocking 4**
+genuinely closed, not just deleted: the phrase is gone from the register (0 occurrences) *and* the
+open loop is homed as a `KANBAN_BOARD.md` §Ready card in `f75e79f`.
+
+**Guards re-run at HEAD, all green:** `check-shared-principle-checksums.sh` 6/6 families,
+`check-inlined-copies.sh` 46/46, `check-register-derivations.sh` 246 rows / 435 edges DAG-in-order,
+`check-register-integrity.sh` 41/41, `check-alignment-node.sh` 82 claims,
+`check-hooks.sh` full suite, `test-check-hook-chunk-boundaries.sh` 6/6. Chunks unchanged at
+7,221 / 8,341 / 9,412 / 7,988 / 6,743 / 9,076 — consistent with the rework touching no brief text
+(verified directly: zero diff on `methodology/OPINIONATE_MAIN_AGENT.md` since round 1).
+`CLAUDE.md` 49 lines. **Scope clean:** the four rework commits touch only the register (+ its inlined
+copy and the manifest), the decision node, and this task doc — no def changed, no foreign hunk; the
+`KANBAN_BOARD.md` edit in this range is the main agent's own `f75e79f`, not a sweep.
+
+**Residual, not blocking (R5).** The blocking-2 note and the Outcome both say the seed now sits
+"one cell later". Measured: the provenance quote is in cell index 1 — the *same* statement cell, in
+its trailing parenthetical — not a later cell. The load-bearing claim (seed still verbatim in all
+seven, property preserved) is true and verified, so this is a spatial descriptor, not a wrong
+property claim; "in the row's provenance note" would be exact. Same line: O6's rendition of §3 moves
+the source's bold from the label onto "not". Both are one-word fixes for whoever next edits those
+rows — flagged rather than held against the verdict, since neither changes what a reader concludes.
+
+**Reviewer's own instrument error, recorded so it is not mistaken for drift (P1(ii)).** A first pass
+comparing the inlined register to its template with a one-line offset reported a difference; the
+template carries an `unstamped` banner line of its own, so the guard strips a banner from *both*
+sides and the two files are byte-identical once it is removed. The guard was right and the ad-hoc
+comparison was wrong — no drift exists.
