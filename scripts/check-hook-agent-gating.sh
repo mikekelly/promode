@@ -30,8 +30,16 @@
 # violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-METHODOLOGY="$REPO/methodology"
-HOOKS="$METHODOLOGY/hooks/settings.hooks.json"
+# CONSUMER INTERFACE (task 74's findings P-2/P-3; contract + examples in scripts/README.md,
+# held by scripts/test-guards-consumer-interface.sh). This guard is one of the six the Claude Code
+# playbook names as the crystallised half of a goal's verification — and a consumer receives none
+# of them (they are not in scripts/inline-map.sh), so the only way to run one against a project is
+# to point it there from upstream. Two variables do that, and they are the same two on every hook
+# guard: METHODOLOGY_DIR is the tree the registrations' `.claude/opinionate/...` args resolve
+# against (a consumer's is `<project>/.claude/opinionate`), and HOOKS_FILE is the JSON that
+# declares them (upstream: the settings fragment; a consumer: its own `.claude/settings.json`).
+METHODOLOGY="${METHODOLOGY_DIR:-$REPO/methodology}"
+HOOKS="${HOOKS_FILE:-$METHODOLOGY/hooks/settings.hooks.json}"
 MAIN_STDIN='{"source":"startup","hook_event_name":"SessionStart"}'
 SUB_STDIN='{"source":"startup","hook_event_name":"SessionStart","agent_id":"abc123"}'
 fail=0; checked=0

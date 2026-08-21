@@ -8,9 +8,19 @@
 # blind spot. Requires jq. Exit 1 on violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_ROOT="$REPO/methodology"
-HOOKS="$PLUGIN_ROOT/hooks/settings.hooks.json"
-BRIEF="$PLUGIN_ROOT/OPINIONATE_MAIN_AGENT.md"
+# CONSUMER INTERFACE (task 74's findings P-2/P-3; contract + examples in scripts/README.md,
+# held by scripts/test-guards-consumer-interface.sh). This guard is one of the six the Claude Code
+# playbook names as the crystallised half of a goal's verification — and a consumer receives none
+# of them (they are not in scripts/inline-map.sh), so the only way to run one against a project is
+# to point it there from upstream. Two variables do that, and they are the same two on every hook
+# guard: METHODOLOGY_DIR is the tree the registrations' `.claude/opinionate/...` args resolve
+# against (a consumer's is `<project>/.claude/opinionate`), and HOOKS_FILE is the JSON that
+# declares them (upstream: the settings fragment; a consumer: its own `.claude/settings.json`).
+# BRIEF_FILE is the third, and it defaults off METHODOLOGY_DIR, so a consumer run needs only the
+# two: its inlined brief sits at `<project>/.claude/opinionate/OPINIONATE_MAIN_AGENT.md`.
+PLUGIN_ROOT="${METHODOLOGY_DIR:-$REPO/methodology}"
+HOOKS="${HOOKS_FILE:-$PLUGIN_ROOT/hooks/settings.hooks.json}"
+BRIEF="${BRIEF_FILE:-$PLUGIN_ROOT/OPINIONATE_MAIN_AGENT.md}"
 fail=0
 
 [ -f "$HOOKS" ] || { echo "no settings.hooks.json — nothing to check ($HOOKS)"; exit 0; }

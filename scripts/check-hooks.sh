@@ -33,6 +33,13 @@
 # the alignment node (§3): that node is the only record of which upstream SHA this repo was
 # reconciled against and what the install wrote, so a guard whose fence extractor or manifest
 # comparison silently matched nothing would report every claim sound while checking none.
+# `test-guards-consumer-interface.sh` is a different question about the same guards: not "does
+# this check catch its defect" but "can a consumer's project be checked at all". The playbook
+# names six guards as the crystallised half of its verification steps, a consumer receives none of
+# them, and until task 77 most could not be pointed at a project either — so those steps read as
+# covered while nothing could run (task 74's findings P-2/P-3). The harness breaks a synthetic
+# consumer per guard, because a guard that silently ignored the overrides and checked THIS tree
+# would otherwise print a green line for a project it never opened.
 # `test-check-playbook-citations.sh` is the same pattern at the LAST link of the spine: a
 # playbook is the only layer a consumer actually reads, and its guard is pure set membership over
 # three parsed sets (goals, register slugs, record shorthands) — so a parser that quietly matched
@@ -64,6 +71,7 @@ for check in \
   check-alignment-node.sh \
   test-check-alignment-node.sh \
   test-inline-methodology-merge.sh \
+  test-guards-consumer-interface.sh \
   check-no-plugin-prefixed-agent-names.sh \
   test-check-no-plugin-prefixed-agent-names.sh \
   probes/test-probe-lib.sh \

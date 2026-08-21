@@ -235,7 +235,13 @@ fi
 
 # --- goal rows ---------------------------------------------------------------------------------
 seen_pairs=""
-for row in "${GOAL_ROWS[@]}"; do
+# bash 3.2 (macOS's /bin/bash) treats an empty array under `set -u` as an unbound variable, so
+# `"${ARR[@]}"` ABORTS the guard on a node with no goal rows or no artifacts — which is not a
+# hypothetical shape: a consumer whose goals are all `met-no-artifact` writes an empty
+# `artifacts:` block, and the guard died with a bash diagnostic instead of naming the mapped
+# paths its manifest was missing. The `${ARR[@]+…}` form expands to nothing when the array is
+# empty, so the completeness checks below still run and still fail — which is the point.
+for row in ${GOAL_ROWS[@]+"${GOAL_ROWS[@]}"}; do
   # The note is a DOUBLE-QUOTED scalar, and the quoting is load-bearing, not style: inside a YAML
   # flow mapping a bare `,` is an entry separator, so an unquoted note containing one parses as a
   # truncated note plus a spurious null key — the bash reader and a YAML consumer would then
@@ -374,7 +380,7 @@ declare -a NODE_PATHS=()
 # tracked the same way the rest of this script tracks membership sets (seen_pairs, TARGETS): a
 # newline-delimited string, tested with grep -qxF.
 DERIVED_PATHS=""
-for row in "${ART_ROWS[@]}"; do
+for row in ${ART_ROWS[@]+"${ART_ROWS[@]}"}; do
   if [[ ! "$row" =~ ^-\ \{path:\ ([^,{}]+),\ sha256:\ ([^,{}]+),\ realised:\ ([^,{}]+)\}$ ]]; then
     case "$row" in
       *', realised: '*) : ;;

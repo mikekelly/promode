@@ -54,21 +54,37 @@
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT="${CORPUS_ROOT:-$REPO}"
+# CONSUMER INTERFACE (task 74's finding P-2; contract + examples in scripts/README.md, held by
+# scripts/test-guards-consumer-interface.sh). CORPUS_ROOT alone was not enough to point this at a
+# consumer: the allow-list was read from `$ROOT/methodology/commands/` and the surface list was
+# hardcoded to this repo's own trees, so a consumer run ABORTED on "no commands found under
+# methodology/commands/" — a guard the playbook names and nobody could run. A consumer's commands
+# live at `<project>/.claude/commands/opinionate/` and its surface is its own `.claude` tree plus
+# its orientation file, so both are overridable. The per-entry existence assertion below is what
+# keeps that from becoming a way to scan nothing: every named surface entry must exist and
+# contribute readable files, whoever named it.
+COMMANDS_DIR="${COMMANDS_DIR:-$ROOT/methodology/commands}"
 
 # The corpus surface: the methodology templates, their inlined `.claude/` copies, and the
 # consumer-facing docs that tell a human or an agent what to dispatch. Deliberately EXCLUDED:
 # dated records (`docs/decisions/`, `docs/design/`, `scripts/probes/*/findings/`, `DONE.md`,
 # `tasks/`) — history is left as written, and a probe record of the plugin era naming a
 # plugin-scoped agent is accurate history, not a defect.
-SURFACE=(methodology README.md CLAUDE.md .claude runbooks goals)
+# CORPUS_SURFACE overrides it as a space-separated list of ROOT-relative paths (a consumer's is
+# typically ".claude CLAUDE.md" — it has no methodology/, runbooks/ or goals/ tree of its own).
+if [ -n "${CORPUS_SURFACE:-}" ]; then
+  read -ra SURFACE <<< "$CORPUS_SURFACE"
+else
+  SURFACE=(methodology README.md CLAUDE.md .claude runbooks goals)
+fi
 
 allowed=()
-for f in "$ROOT"/methodology/commands/*.md; do
+for f in "$COMMANDS_DIR"/*.md; do
   [ -e "$f" ] || continue
   n="${f##*/}"; allowed+=("${n%.md}")
 done
 if [ "${#allowed[@]}" -eq 0 ]; then
-  echo "✗ no commands found under methodology/commands/ — the allow-list would be empty,"
+  echo "✗ no commands found under $COMMANDS_DIR — the allow-list would be empty,"
   echo "  which would make every legitimate /opinionate:<command> mention a false failure."
   exit 1
 fi
