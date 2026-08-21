@@ -14,6 +14,12 @@ work in [DONE.md](DONE.md).
 - Promode archive pointer (T-0d) — after 59 + repo seeded
 - Real-consumer reconcile (T-7) — **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises never-clobber + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail
 
+
+## Owner rulings 2026-08-20 — binding; being absorbed into the architecture draft (rev 5–7) and task 62
+1. **Text-inlined everywhere** — methodology text (brief, defs, delivery machinery) is copied into project files on every harness, Claude Code included; supersedes the 2026-07-10 never-copy rule (dated supersession notes required, never deletion). Absorbed: rev 5 (`975e4e9`).
+2. **Never-clobber → judgement-driven alignment** — "there won't always be a clear delineation about what is opinionate vs what is project … the purpose of the opinion register and the audit is for agents to proactively align the current state of the repo against the principles, using its judgement." Replaces the file-ownership fence with a conduct rule: change anything that conflicts; provenance-preserving; reviewable as a diff; non-destructive of non-conflicting knowledge; narrowed by the register diff between audited-up-to SHA and HEAD. Amends K1. Absorbed: rev 6 (in flight).
+3. **No plugin at all** — "it can simply be a repo with an entry point for the audit instructions (and links to relevant other docs in the repo expanding on various areas)." No plugin packaging; hook/defs/commands become inlining templates; this repo is its own first consumer (T-9 grows: retirement + packaging removal + relayout + cutover). Absorbed: rev 6/7 (queued — verify receipt).
+
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
