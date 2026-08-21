@@ -429,3 +429,104 @@ fixed and the one fixed in round 1 — read all 9 filenames via `find`, but did 
 line of the 5 not touched by this task for a stray unwrapped blockquote; the round-2 review's own
 methodology (fence-aware blockquote counting against `runner_write_record`'s known output shape)
 is the more thorough check and was not independently re-run here for the untouched files.
+
+### Code-reviewer round 3 — 2026-08-21 — APPROVED
+
+Reviewed from a clean detached worktree of `633cac3`. Both round-2 items are closed, and both of
+the author's declared unverified items are now verified by me with no residue found. Task 83 is
+done.
+
+**Guards, all green in the clean worktree:** `check-hooks.sh` (full suite), `check-inlined-copies.sh`
+(46 files match templates, `settings.json` verbatim — M6), `check-register-integrity.sh` (41 rows
+index-integral — the added markers did not disturb any row's citation into these records), and
+`check-playbook-citations.sh` (2 playbooks, 26 blocks, 122 assertions).
+
+**The wraps are provably content-neutral (R3 — read the deletions).** `git show --numstat`:
+5 insertions / **0 deletions** per record, exactly as claimed. Stronger than the count: every
+single added line across the three files is either a `PRESERVED-NOTES` marker or a blank line —
+zero added lines carry prose, and zero lines were removed. No note text was touched.
+
+**Item 1 — the census, re-run over all nine records with my own method. COMPLETE, no residue.**
+I did not take the author's scope on trust; I re-counted fence-aware blockquote lines *and*
+widened the search past blockquotes to any non-generated prose (the coordinator's "or 'Note'
+paragraphs"), scanning the whole preamble region between the `**Suite**` row and `## Summary`
+outside preserved blocks, plus a tail-shape check:
+
+| kind | notes outside fences | markers | record |
+|---|---|---|---|
+| generated | 29 | 2 | `2026-08-20-…-plugin-enablement.md` |
+| generated | 7 | 2 | `2026-08-20-…-probe15-n10.md` |
+| generated | 23 | 2 | `2026-08-21-…-hook-output-cap-unit.md` |
+| generated | 112 | 2 | `2026-08-21-…-project-resident-binding.md` (round 1) |
+| generated | 0 | 0 | `2026-08-20-claude-code-2.1.237.md` |
+| generated | 0 | 0 | `codex/…-codex-cli-0.148.0.md` |
+| generated | 0 | 0 | `grok/…-grok-1.0.5.md` |
+| hand-written | 0 | 0 | `codex/…-run-notes.md` |
+| hand-written | 0 | 0 | `grok/…-run-notes.md` |
+
+Four generated records carried hand-added notes; **all four are now wrapped**. The other three
+generated records have nothing to protect. The two `*-run-notes.md` companions are hand-written
+documents, not `runner_write_record` output (no findings header, no `Produced by` line), so the
+writer never touches them — and they carry no notes anyway. The non-blockquote sweep returned
+**nothing** in any of the nine. The author's first unverified item is closed with zero residue,
+and the defect this task exists to fix is now closed everywhere it occurs, not just where it was
+first noticed.
+
+**Round-tripped every wrapped record through `runner_write_record`, not just the one the author
+checked.** All four interiors come back **BYTE-IDENTICAL**. That is the property that matters:
+in each record, the protected note — including the probe-25 correction, the "13 of 13" evidence
+note, and the plugin-enablement follow-up — survives a re-run unchanged.
+
+**Item 2 — the relocation note. Correct call, honestly flagged, and I agree with it.** Measured
+rather than reasoned about: in `hook-output-cap-unit.md` the block currently sits 28 lines *after*
+`Produced by`, and the first re-run moves it to the canonical slot (the END→`Produced by` gap goes
+`-28` → `2`). Interior byte-identical across that move; nothing duplicated, nothing lost. Judging
+it (R4, pairwise against the alternative): the alternative — a writer that preserves a block
+wherever it happens to sit — is strictly worse. It would need to encode arbitrary positions, and
+rule 9 and the runner comment both define one canonical position precisely so a reader always
+knows where to look. Canonicalising on write *is* the convention doing its job, the note reads the
+same in either position (it is a preamble caveat about the run, not a gloss on the verdict
+vocabulary line it currently trails), and the author flagged the consequence instead of letting a
+future reader discover it in a diff. Approved as expected behaviour.
+
+**The "~50" correction is done the right way.** Corrected to 9 in both places, with the round-2
+Outcome amended *in place under a visible* `**Correction (round 3):**` *marker* and a
+cross-reference, rather than silently rewritten — so the error and its correction both stay
+readable (M3: the rationale travels, and so must its repair). Leg (1) is dropped with the
+circularity named explicitly ("a fixture that encodes the decision under review cannot also
+justify it"), and the decision now rests on the documentation leg alone, which is the leg that
+always carried it. The residual "~50" strings in the file are all inside my own review blocks
+quoting the original, or inside the correction notes themselves — correctly left alone.
+
+**Non-blocking (R5 — considered, not blocking):**
+1. The two records wrapped at the canonical position carry **one extra blank line** between
+   `PRESERVED-NOTES:END` and `Produced by` (gap 3, where the writer emits 2 — the round-1-fixed
+   record already has 2). The first re-run silently removes it. It sits *outside* the preserved
+   block, does not touch the note, renders identically in markdown, and is self-correcting — so
+   it is a nit, not a repeat of round 2's bug, which was inside the block and lost content
+   position. Deleting one blank line in each would make all four records byte-stable from the
+   start rather than after their next run. Worth a moment if anything else ever touches these
+   files; not worth a round 4 on its own.
+2. `hook-output-cap-unit.md`'s note could simply be moved to the canonical position now — a pure
+   cut-paste with no prose change — so the committed file already matches what a re-run produces
+   and no future reader meets a surprising relocation diff. Optional; the flagged-as-expected
+   route is legitimate.
+
+**Standards axis — clean.** `633cac3` is exactly the three records plus the task doc: zero
+`.claude/` paths, and no task-84- or task-85-owned file touched. Appended and pathspec-committed
+this block only, leaving task 85's in-flight working-tree changes untouched.
+
+**Not verified:** no probe was run (per the brief), so the round-trips were driven by calling
+`runner_write_record` directly on scratch copies with an empty `results.jsonl` — that exercises
+the preserved-block path exactly, but regenerates an empty findings body, so I compared preserved
+interiors and marker positions rather than whole files; I did not observe a real erasure by
+re-running a probe; guards were run only in the clean detached worktree at `633cac3`, not in the
+working tree; `shellcheck` is not installed on this machine.
+
+**Register slugs:** P1 (census re-measured rather than accepted), P7 (the convention is
+crystallised as rule 9 plus a fixture, not prose), P14 (both declared unverified items closed,
+and my own stated), R1 (two axes), R2 (judged by reading and reproduction), R3 (numstat and the
+zero deletions read, not the commit message), R4 (relocation judged pairwise against the
+alternative writer design), R5 (nits stated with reasons), R7 (baseline quality), K2/K5 (rule 9's
+home; the follow-up is now closed rather than tracked), M3 (the correction preserves its own audit
+trail), M6 (inlined-copy hygiene), O19 (Outcome recorded before reporting).
