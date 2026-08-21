@@ -195,3 +195,81 @@ WHY; corrected the last "the harness rejects a `:`" wording I had left in
 `runbooks/add-a-subagent.md:62` to the probed "not exposed, silently"; updated this doc's own
 Brief *Verified* line to cite probe 23 + the register rows instead of "task 64, docs + binary".
 `managing-promode-retirement.md:36` left alone — routed to T-8.
+
+### Code-reviewer round 2 — 2026-08-21 — APPROVED
+
+Reviewed `14ae214` (6 files) from a clean archive checkout. Both round-1 blocking findings are
+closed by evidence I re-derived myself, not by the diff's account of them (R3).
+
+**Blocking 1 — closed. My round-1 demonstration now fails loudly.** Replayed it exactly: moved
+`.claude/` aside with a real `opinionate:auditor` planted inside the moved tree. Round 1 gave
+`✓ … across 56 files`, exit 0. `14ae214` gives:
+
+    ✗ surface entry '.claude' does not exist under <root> — grep would skip it in silence
+      … a moved tree must break the guard, not slip past it.        EXIT=1
+
+I then moved **each** of the six `SURFACE` entries away in turn: all six fail, exit 1, each
+naming the missing path — the assertion is per-entry, not a single lucky case. `2>/dev/null` is
+gone from the scanning grep, so a path error can no longer be swallowed.
+
+**Blocking 2 — closed, and the isolated-red claim holds exactly as stated.** I reconstructed the
+round-1 aggregate guard from `f81a8e1`, patched in *only* `CORPUS_ROOT`, and ran the new
+nine-case harness against it:
+
+    ok    accepted: a swept corpus …            ok    rejected: a placeholder that generates …
+    ok    accepted: prose naming the prefix …   ok    rejected: … only in the inlined copy
+    ok    rejected: a prefixed dispatch name …  FAIL  expected rejection: a surface entry that no longer exists
+                                                FAIL  expected rejection: a surface entry present but empty
+    ok    rejected: no commands on disk …       ok    rejected: a corpus citing none of its own commands
+
+Exactly the two surface cases red, the other seven plus the live repo green — the regression
+**isolated**, which is a materially stronger claim than "the harness goes red", and the one the
+commit message makes. At `14ae214` all nine pass and `check-hooks.sh` is green end-to-end
+(exit 0), with the new harness wired into both the runner and the CI "Test the checkers" step
+(one added line each; no foreign hunks — the whole commit is 6 files).
+
+**The `prose` accept case does not open a hole.** It pins `opinionate:` followed by *no name* —
+which is a real corpus line (`runbooks/add-a-subagent.md:62` teaches the rule by quoting the
+forbidden prefix), not a hypothetical. I probed the boundary directly by planting each spelling
+in the brief: caught — `opinionate:code-reviewer`, `**opinionate:code-reviewer**`,
+`opinionate:<agent>`; missed — `opinionate: code-reviewer` (space),
+`` opinionate:`code-reviewer` ``, `opinionate:**code-reviewer**`. None of the three misses is a
+dispatch spelling anyone writes, and every realistic form (bare, backticked, bolded, placeholder)
+is caught. Widening the class to flag a bare `opinionate:` would flag the documentation that
+teaches the rule — an over-strict gate that trains bypass (T26's engineered-tolerance principle).
+The fixture is spec-shaped: it states the boundary as intended behaviour with its reason, rather
+than being back-filled around the regex.
+
+**`CORPUS_ROOT` does not change the production path.** It appears nowhere but the guard and its
+harness (no export, no CI reference); the harness sets it per-invocation, so it cannot leak into
+the final live-repo case. An *ambient* `CORPUS_ROOT` would redirect the run, but it fails closed
+— I ran `CORPUS_ROOT=/tmp` and got exit 1 on the allow-list derivation, never a false ✓.
+
+**The 4199b7e wording was kept, not reverted** (checked because a round-2 sweep is exactly where
+a sibling's correction gets clobbered): the guard's header and its failure message both read
+"not exposed in the roster at all … silently", citing probe 23 / row
+`cc-project-agent-name-colon-not-exposed`. The brief's §delegation-map note and
+`runbooks/add-a-subagent.md:62` now match it, and no "rejects" overclaim survives anywhere on
+the corpus surface. That wording is the probed fact — probe 23's own `diverged` branch names
+"rejects" as the wrong word — so this closes a real overclaim rather than shuffling synonyms.
+
+**Round-1 non-blocking findings:** the RED figure is corrected **and** re-derivable — I ran the
+Outcome's `git grep … 10f46be` one-liner verbatim and got **138 across 16 files**, matching my
+independent round-1 measurement. The dead `SELF` exemption is gone with its why stated. The
+missing colon-fact register row was closed by the sibling task 64 round 2 and is now cited in
+four places. `promode:auditor` in `managing-promode-retirement.md:36` is explicitly routed to T-8.
+
+**Non-blocking, nothing to do here:**
+1. The retro-explanation of where "145" came from does not reconcile: a match class lacking
+   `<`/`>` yields **136**, not 145 (I measured). The corrected figure is sound and reproducible,
+   so this is only a note — prefer "origin unexplained" over an arithmetic that doesn't work.
+2. Chunk 1 is now **9893** (107 chars free, down from 115) — tightened by task 64's reword, not
+   by this commit. The Outcome's standing constraint (next chunk-1 edit needs a new
+   `<!-- CHUNK -->` marker + registration, M4) is now tighter still.
+3. Moving `methodology/` away fails at the *allow-list* derivation first, so the message names
+   `methodology/commands/` rather than the surface entry. Still loud, still exit 1 — just a
+   slightly indirect diagnosis for that one entry.
+
+**Not verified:** macOS bash + BSD grep only, no Linux/CI run; I did not re-probe any harness
+fact live — provenance was checked against probe 23/24's committed scripts and register rows;
+and I reviewed `14ae214` in isolation, not the task-67 work now in flight in the same tree.
