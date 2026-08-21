@@ -85,6 +85,17 @@ done < <(jq -r '
   | [$e.key, .command, ((.args // []) | @json)] | @tsv
 ' "$HOOKS" | sort -u)
 
+# A registrations file declaring no BRIEF-DELIVERY hook must FAIL, never pass. "✓ all 0 hook(s):
+# brief withheld from subagents" is a green line for a project where the brief is never delivered
+# at all — and it is indistinguishable from a real one, which is the failure class this guard lives
+# inside (task 78 item 11, red-first in scripts/test-check-hook-agent-gating.sh; the same floor
+# check-hook-output-limits.sh gained in task 77).
+if [ "$checked" -eq 0 ]; then
+  echo "FAIL  $HOOKS declares no brief-delivery hook — this guard would be checking nothing, and"
+  echo "      would report that as a pass"
+  fail=1
+fi
+
 echo
 if [ "$fail" -ne 0 ]; then
   echo "✗ agent_id gate broken — the brief's belt-and-braces isolation layer no longer holds."

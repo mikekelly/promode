@@ -38,6 +38,16 @@
 # counting branches, and neither is visible from a green line. The fixtures straddle the cap in
 # each unit and run in both a UTF-8 locale and `LC_ALL=C`, because the plain-stdout branch's old
 # `wc -m` silently counted bytes under one of them.
+# `test-check-hook-agent-gating.sh` and `test-check-hook-chunk-registration.sh` complete that set
+# across the three hook guards (task 78 item 11). Both watch failures nothing else can see: an
+# unregistered chunk drops the brief's tail with every other guard staying green (the cap check
+# passes because each surviving chunk is under-cap, the gating check passes because the chunks that
+# do fire are gated correctly, the copies check passes because the files match), and the brief
+# reaching a subagent produces no error, no warning and no output — it just quietly makes the
+# roster worse. The gating guard also watches a filter the CURRENT version never exercises
+# (isolation is structural on 2.1.237, probe 04), which is precisely why it needs a test: a check
+# nothing routinely trips can rot for a whole version, and the day the undocumented behaviour
+# changes is the day it has to work.
 # `test-guards-consumer-interface.sh` is a different question about the same guards: not "does
 # this check catch its defect" but "can a consumer's project be checked at all". The playbook
 # names six guards as the crystallised half of its verification steps, a consumer receives none of
@@ -60,7 +70,9 @@ for check in \
   check-hook-output-limits.sh \
   test-check-hook-output-limits.sh \
   check-hook-agent-gating.sh \
+  test-check-hook-agent-gating.sh \
   check-hook-chunk-registration.sh \
+  test-check-hook-chunk-registration.sh \
   check-hook-on-harness-guard.sh \
   check-version-in-context.sh \
   check-claude-md-imports.sh \

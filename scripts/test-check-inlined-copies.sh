@@ -210,6 +210,22 @@ jq '. + {permissions:{allow:["Bash(ls:*)"]}} | .hooks.PreToolUse = [{matcher:"Ba
 mv "$tmproot/ownkeys/.claude/settings.json.tmp" "$tmproot/ownkeys/.claude/settings.json"
 expect_pass "the project's own settings keys and own hook events are left alone" ownkeys
 
+# --- ORPHAN HOOK *EVENTS*: the other direction of the per-event comparison (task 64's reviewer) ---
+# The comparison above is per event the FRAGMENT declares, which is deliberate — a consumer's
+# settings.json is its own file and demanding whole-file equality would be unusable. But it leaves
+# one direction unwatched: an event opinionate does NOT declare, registering an opinionate SCRIPT.
+# That is a stale registration from a superseded fragment, or a hand-edit, and it is worse than an
+# unregistered chunk: the script runs on an event it was never written for, on a payload shaped
+# differently from the one it parses, and NONE of the hook guards ever look at it — they all read
+# the fragment's event list. `PreToolUse` is used here because it is a real event with a real
+# payload, and because the case immediately above proves the check discriminates: a PROJECT's own
+# script on the same undeclared event must still pass.
+make_case orphanevent
+jq '.hooks.PreToolUse = [{matcher:"Bash",hooks:[{type:"command",command:"bash",args:[".claude/opinionate/hooks/h.sh","1"]}]}]' \
+  "$tmproot/orphanevent/.claude/settings.json" > "$tmproot/orphanevent/.claude/settings.json.tmp"
+mv "$tmproot/orphanevent/.claude/settings.json.tmp" "$tmproot/orphanevent/.claude/settings.json"
+expect_fail "an undeclared hook event registering an OPINIONATE script (orphan registration)" orphanevent
+
 # --- symlinked copy: the branch existed but nothing exercised it, and a symlink passes a
 #     byte comparison while defeating the entire point of the dogfood (§8-C11 rejected it) ---
 make_case symlinked

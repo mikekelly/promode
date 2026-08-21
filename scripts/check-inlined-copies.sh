@@ -45,6 +45,18 @@
 # something no one could keep green. What opinionate owns is the events it declares; the rest
 # of the file is the project's.
 #
+# WHICH LEAVES ONE DIRECTION, and it is the settings twin of the file orphan above (task 78 item 9;
+# task 64's reviewer): an event opinionate does NOT declare, registering an opinionate SCRIPT. A
+# per-event walk of the fragment's own key list cannot see it by construction — and neither can any
+# other hook guard, because they all read their event list from the fragment too. It is a stale
+# registration from a superseded fragment or a hand-edit, and its cost is worse than an
+# unregistered chunk: the script fires on an event it was never written for, parsing a payload
+# shaped differently from the one it expects, with nothing checking it. OWNERSHIP IS THE SCRIPT
+# PATH, exactly as the file sweep's ownership is the banner — a project's own script on its own
+# extra event is the project's business and is left alone. JSON carries no banner, so the
+# `.claude/opinionate/` prefix (the one place an install writes hook scripts) is the honest
+# equivalent.
+#
 # Overrides METHODOLOGY_DIR / CLAUDE_DIR exist for the test harness
 # (scripts/test-check-inlined-copies.sh); defaults are the real tree. Exit 1 on violation.
 set -uo pipefail
@@ -161,6 +173,25 @@ else
       printf '      changed or dropped; if it is a brief chunk, that part of the brief is silently undelivered\n'; fail=1
     fi
   done < <(jq -r '.hooks | keys[]?' "$FRAGMENT" 2>/dev/null)
+
+  # ...and the other direction: an event the fragment does NOT declare, running one of our scripts.
+  while IFS= read -r evt; do
+    [ -n "$evt" ] || continue
+    printf 'FAIL  %-46s hooks.%s is not an event opinionate declares, yet it registers a\n' "settings.json" "$evt"
+    printf '      script from .claude/opinionate/ — a stale registration from a superseded fragment, or a\n'
+    printf '      hand-edit. The script fires on a payload it was never written for, and no hook guard\n'
+    printf '      looks at it: they all read their event list from the template fragment (M6).\n'
+    fail=1
+  done < <(jq -r --slurpfile f "$FRAGMENT" '
+    (.hooks // {}) | to_entries[] as $e
+    | select($f[0].hooks | has($e.key) | not)
+    | $e.value[]? | .hooks[]?
+    | select(.type == "command")
+    | select(([.command] + (.args // []))
+             | map(select(type == "string"))
+             | any(index(".claude/opinionate/")))
+    | $e.key
+  ' "$SETTINGS" 2>/dev/null | sort -u)
 fi
 
 echo
