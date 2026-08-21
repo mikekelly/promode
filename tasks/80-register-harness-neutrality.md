@@ -329,3 +329,88 @@ consumer's reading of the register beyond this repo; the Components line numbers
 commit and shift with any row edit above them (cite the ids, not the numbers, on the board card);
 the M2(a) home list assumes the register's homes column (CM, RB, B-header, CRF) is the complete
 set of M2 homes — the sync task should re-derive it from the runbook's §M2.
+
+### Code-reviewer round 2 — 2026-08-22 — APPROVED
+
+Reviewed `dab57a0` from a clean detached worktree. Both round-1 blocking items are genuinely
+closed, all six non-blocking items addressed, and nothing else moved. One new defect found, below
+the blocking bar but correct before ratification.
+
+**Scope confirmed.** `dab57a0` itself touches exactly four files — register, inlined copy,
+manifest, task doc. (A `db63ed3..dab57a0` range diff also shows `DONE.md`, `KANBAN_BOARD.md`,
+`tasks/79`, `tasks/81`; those are the intervening commits `08163cf`, `d2bf8ef`, `0bee74a`,
+`d3abe68`, not this one.) Within the register, exactly four locations changed: the `Markers:`
+legend, M0, M6, V6. No other row moved.
+
+**Blocking 1 — legend: closed, and the claim is not hollow.** The new dated sentence (M7-cited)
+says the label marks an opinion that *exists because of* a harness/model fact, with O45 as the
+example, and closes the misreading explicitly: "a missing label never means 'no re-verification
+needed'". Read against the two rows I named in round 1:
+
+- **T23** — named in the legend; its row carries `· mechanism: venue today →
+  `cc-reference-venue-manual``, and that harness-register row carries a real `verified-as-of`
+  (`2026-07-10 designsync-probe-no-cc-version`, verdict `manual-only`). Currency genuinely rides
+  there.
+- **V6** — named in the legend; its row carries `· mechanism: → G13
+  (`cc-verify-skill-bundling-inconclusive`)`, and that row carries `verified-as-of`
+  `claude-code 2.1.201 2026-07-07`, verdict `inconclusive`.
+
+The sentence also composes coherently with the retained trigger clause rather than contradicting
+it: label present → re-verify on a supported-harness change; label absent → currency still rides
+on the cited fact row. The one nit is cosmetic — the legend describes the shape as "a `mechanism:
+→` citation" while T23's is `mechanism: venue today →`; it names T23 explicitly, so no reader is
+misled.
+
+**Blocking 2 — M2(a): correctly tracked, not silently synced.** Flagged item 1 names the condition
+in the right terms ("asserted-but-unhomed — the exact two-way-fix condition CM names"), lists the
+sync targets (brief header; `runbooks/sync-a-shared-principle.md` §M2 with both halves and the
+smell test; the CRF-c defs; then re-inline), and the board carries the reference-implementation
+sync card (`d2bf8ef`). Correctly *not* edited here per ruling 4 — that was the right call, and the
+round-2 not-verified line honestly flags that the home list assumes the register's homes column is
+complete and should be re-derived from the runbook. Exactly what I asked for.
+
+**Non-blocking items, all applied.** (3) M0's roll-call is now a trailing `· mechanism: →
+`goals/GOALS.md` G1–G13 …` clause matching the shape of the other 19, quoting ruling 5's "popular
+harnesses *such as* claude code, codex, and grok build" and labelling it illustrative-not-
+exhaustive; the homes column is clean, and M0's own dated note was updated to record the round-2
+move (M3 kept for the move itself, not just the original). (4) Legacy-slug notes on V6 and M6 in
+PD9's style. (5) V6 now cites V1 rather than restating it (K5). (6) The Components inventory is
+more thorough than I asked — every divergent line by id, plus the **Home keys** line and the
+**Documented calibrations** block, which I had not named, and a correct warning that the board card
+should cite ids rather than the line numbers.
+
+**Re-verified mechanically:** full `check-hooks.sh` green (register integrity 41 rows, goal
+citations 119, inlined copies 46, alignment node 82 claims); `CLAUDE.md` 49 lines; inlined copy
+byte-identical modulo banner; manifest sha256 matches the file
+(`e1e425fc92acfceae154fe5a2cf98c321e0c6e957cd565099389b327caaa3f03`). Residual grep re-run over all
+258 rows: **identical survivor set to `db63ed3`** — no harness term reintroduced by the round-2
+edits.
+
+#### Correct before ratification (not blocking)
+
+- **M6's legacy-slug note misattributes the row's history.** It reads "generalised out of the
+  statement — task 62's restatement and task 80's pass". Neither is right. Tracing every commit
+  that touched the M6 row: `1260fa1` (task 63, T-9a relayout, dropped plugin packaging) and
+  `83aaece` / `8618e86` (the ruling-4 corpus sync) are what took the hook wording out of M6's
+  statement. **Task 62 was the rulings *wording sweep* and never touched this row**, and **task 80
+  explicitly left M6's statement alone** — round 1's own Outcome says "statement left as is (only a
+  `mechanism: → G9, G1` pointer added)". So the note credits two tasks that did not do the thing
+  and omits the two that did. The note's *substance* is correct and does its job (slug retained as
+  a citable ID; do not re-introduce the hook to "match the slug"), and the accurate supersession
+  chain sits two clauses earlier in the same cell, so the error is self-correcting on inspection —
+  which is why it is not blocking. But provenance accuracy is the point of M3, and R3 cuts both
+  ways: I checked the narration against the history and they disagree. Fix the attribution to task
+  63 + the ruling-4 sync, or drop the task list and keep the substance.
+
+#### Considered, not blocking (R5)
+
+- The legend sentence sits between the `model-pinned` and `market-pinned` definitions, interrupting
+  the "three word-labels" enumeration. It governs exactly the two labels it follows, so the
+  placement is defensible; purely stylistic.
+- V6's revised clause still names "a code read or a green suite" while attributing the rule to V1.
+  That is the right middle — it keeps the concrete tells without asserting V1's rule a second time.
+
+**Not verified:** I did not re-derive the 21 round-1 generalisations again (unchanged at this
+commit, and round 1 cleared them); I did not check the legend against a consumer tree, only this
+repo at `dab57a0`; and I did not verify the board card's wording, only that the commit `d2bf8ef`
+creating it exists.
