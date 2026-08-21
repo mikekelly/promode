@@ -5,7 +5,8 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — REWORK round 1 (`ee12826`: restated M6 + auditor description dropped ruling 3's "no packaging on any harness" clause; 6 nits) — folded into the second pass (INSTALL/GOALS/ALIGNMENT prose), in flight
+- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md)
+- Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — rework + second pass landed `8618e86`/`01ea34c`/`b1527a2` (clause restored, cumulativeness stated; gated trio done) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
@@ -25,7 +26,6 @@ work in [DONE.md](DONE.md).
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Probe 23/24 `claim:` strings → match `observed:` (one line each, in the probe scripts; regenerate the record) · orphan-hook-*event* check to complete `check-inlined-copies.sh` (64's reviewer)
-- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` — [task 71](tasks/71-alignment-node-realised-tag.md) — after 70's second pass lands (shared `ALIGNMENT.md`)
 - CI workflow: `command -v X || apt install … && …` precedence runs the jq/ruby installs unconditionally — `if ! command -v …; then …; fi` (67's reviewer)
 - Add worktree.baseRef: "head" to .claude/settings.json (O6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
 - Fix M6 phantom home — drop "(migration note)" at opinion-register.md:18 (M6) — see [audit](docs/audits/2026-07-07-methodology-audit.md)
