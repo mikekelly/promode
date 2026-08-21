@@ -9,7 +9,7 @@ work in [DONE.md](DONE.md).
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
-- T-9a relayout + packaging removal — [task 63](tasks/63-relayout-packaging-removal.md) — after 62 · T-9b this-repo cutover as first consumer — after T-9a (gates T-4b)
+- T-9a relayout + packaging removal — [task 63](tasks/63-relayout-packaging-removal.md) — after 62 · T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — after 63 (gates T-4b)
 - Goals extraction (T-2) — after 62
 - CC + Codex playbooks (T-4b/5b) — after T-9b + T-2 · **must land C10** (first-run-unnarrowed reconcile; carried nowhere yet — reviewer of 62) and the CC trust-record decision (never forge the dialog — probe 19)
 - Promode archive pointer (T-0d) — after 59 + repo seeded
