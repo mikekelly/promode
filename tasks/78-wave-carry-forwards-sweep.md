@@ -212,3 +212,101 @@ carrying every shape the review named: green.
 
 **Round-2 commits:** `f4fb625` (blocking, item 3) · `ebbc3f1` (non-blocking a–d) · plus this entry.
 
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed `f4fb625`, `ebbc3f1`, `b186511` from a clean `git archive` export of `b186511` (the live
+tree had moved to `0c5685a`, board-only). Every claim below was re-derived, not read.
+
+**The round-1 blocking defect is closed, and closed structurally.** Re-running my exact insertion —
+``Check the installed version with `codex --version`, then `codex --trust --print` and `codex -v`.``
+into `codex.md`'s G1 block — now passes; all three flag shapes are spared. The discriminator is the
+one I proposed and it is a property of the two constructs, not a heuristic. **Round 1's property
+survives**: a mistyped slug split *after* a hyphen is still caught (verified live —
+`cc-import-silent-` / `drop-missing-targt` across the wrap still FAILs). Mutation-tested rather than
+taken on the fixture names: restoring the round-1 `tr -d '[:space:]'`, making the opinion exemption
+count toward `cites>0`, and removing the opinion lookup were **all three killed** by the new
+fixtures. The negative control I asked for exists, and four more fixtures pin that neither exemption
+became a hole.
+
+**The opinion-register resolution is bounded, and the trade is smaller than "any slug in a harness
+namespace".** `opinion_slug_known` is `grep -qxF` — exact, whole-line, fixed-string — against 233
+slugs read from the id column only. I re-derived the collision set independently: of 233 opinion
+slugs, **exactly one** (`per-area-mirror`) has a first token the derived namespace set mints, via
+`per-model-context-windows-manual`. So the exemption fires only on a real opinion name, never on a
+namespace prefix. **On whether the `cc-`/`codex-`/`grok-` case wants its own fixture: no.**
+`opinion_slug_known` is called on the same line regardless of which namespace matched, so a `cc-`
+twin would exercise identical code — the mechanism is already fixtured by `per-demo-pattern`, and
+the M3 mutant proves that fixture bites. What would be worth one sentence in the header is the
+*bound* itself (exact-match on a real opinion slug), because that is what stops a reader mistaking
+the exemption for "anything in a colliding namespace is waved through".
+
+**The `codex-cli` residual: accept, as the author did.** Reproduced both halves — bare `codex-cli`
+in a goal block FAILs; the live `codex-cli 0.148.0` form passes. I judged the alternatives on their
+merits and the author's call is the right one:
+- **A version-shaped-neighbour rule (the suggestion) is worse than the residual.** It makes a
+  verdict depend on the prose *next to* the span — precisely the "where a line happens to end"
+  fragility that produced the round-1 defect — and it does nothing for the bare form, which is the
+  only reachable case. It would preserve today's accidental pass and buy no coverage.
+- **A minimum-token rule** retires typo detection for short slugs silently, the day someone mints a
+  two-token row. The author's stated reason, and it holds.
+- The residual is **loud, self-inflicted and one keystroke from fixed**, and it is pinned by a
+  fixture so it reads as a decision. Worth noting: it is currently unreachable even in principle —
+  all three live `codex-cli` occurrences (`codex.md:20,25,671`) sit outside any goal block (the last
+  block, G13, ends at the `##` on 604), so they survive by *position* as well as by the dots. The
+  commit message's "surviving only because of dots" is conservative rather than wrong.
+
+**Non-blocking (a)–(d), all four verified red-first against `ebbc3f1^`:**
+
+| | verified |
+|---|---|
+| (a) merge fatal | 4 of the 6 new assertions failed against the pre-fix inliner (the "byte-identical" third assertion held on both versions — correct, and the commit says why it is there anyway). The case I actually reported is now fatal too: a consumer whose `worktree` is a scalar exits 1, prints the diagnostic, and leaves `settings.json` byte-identical. |
+| (c) qualified tick | The four `warned, then closed with an unqualified tick` assertions failed against the pre-fix guard. The `⚠` summary `exit 0`s before the clean-run `✓`, so a WARN run can no longer end on the sentence a clean run prints. |
+| (d) skew twin | Both one-matcher-only mutants now die (`head -1` **killed**, `tail -1` **killed**) — round 1's surviving mutant is gone, and the claim no longer rests on jq's output order. |
+| (b) record note | **Names sections, not lines**, as required: it cites `### 23-project-agent-name-with-colon` and `### 24-project-command-namespacing`, and I confirmed both ids resolve in the file. It also goes past what I asked — it names the register row the corrected wording matches and explains the machine-rendering constraint that forbids editing the generated lines. |
+
+**Guards at `b186511`.** `check-hooks.sh` green — 32 checks — plus `check-playbook-citations.sh`
+(2 playbooks / 26 blocks / 122 assertions), `check-alignment-node.sh`, `check-goal-citations.sh`,
+`check-inlined-copies.sh`, `check-register-integrity.sh`, `check-claude-md-imports.sh`.
+`CLAUDE.md` = 49 lines. Pathspec hygiene clean: guard+test, follow-ups, doc, board.
+
+**Non-blocking, carried (R5 — considered, not blocking, with the reason):**
+- **The discriminator has a residual on its other side, and the header names only one of the two.**
+  A slug split *before* a hyphen — `` `cc-import-silent` / `-drop-missing-targt` `` across the wrap —
+  is whitespace-then-hyphen, so it is exempted un-normalised and **passes silently** (verified;
+  the after-the-hyphen twin still FAILs). Narrow and compound (it needs a manual split on the
+  unnatural side *and* a typo, and it renders visibly wrong as `silent -drop`), and it is strictly
+  smaller than the false-positive hole it replaced — but it is a *silent* miss where the residual
+  the header does name is a loud one. Give it the same treatment `codex-cli` got: one sentence in
+  the header and a fixture. Not blocking: the trade is correct in direction, and the assumption it
+  rests on ("a wrap breaks after a hyphen") is stated and true of the one real instance in the corpus.
+- **The FATAL diagnostic misattributes the cause it will most often fire on.** It says *"one of them
+  is not valid JSON"*, but the reachable case I reported has both files valid — the failure is a
+  type collision inside `fill_absent_leaves` (`worktree` set to a string). The operative half
+  ("NOTHING was written… fix and re-run") is correct and actionable; the cause line will send a
+  reader to look for a syntax error that is not there. One clause fixes it.
+- **Both dated notes on the probe record are re-run-fragile, and nothing says so.**
+  `runner_write_record` writes `> "$out"` with no preamble preservation, and the hand-written
+  preamble is lines 2–125, above the `## Summary` the renderer emits first — so a re-run silently
+  destroys it. Item 8's note is self-healing (a re-run regenerates the `claim:` lines from the
+  already-corrected `CLAIM=` strings, which is what the note asks for), but **item 7's C12
+  correction is not** — it corrects analysis prose no script re-emits. Pre-existing format hazard,
+  surfaced rather than caused by this task, and the alternative (hand-editing generated lines) is
+  worse. Worth its own card: render below a `<!-- GENERATED -->` marker the renderer preserves above.
+- **Two survey-count notes, one of them against my own round 1.** The Outcome's "10 distinct spans,
+  32 occurrences" is scoped to the *round-1 rule* (it includes `codex -v` and `per-area-mirror`,
+  both now exempted); under the shipped rule I count **10 distinct / 26 occurrences** still
+  failing, plus 7 `per-area-mirror` exempted — the distinct figure agrees, the occurrence figure is
+  a scoping difference, not an error. And correcting my own round-1 report (R3 cuts both ways): the
+  `codex--version` / `grok--help` / `grok--agent-profile` / `grok--trust--version` hits in that
+  survey live **only in task docs quoting them**, including my own review block — not in natural
+  prose. Round 1's finding stood on the live injection, which is what I reproduced; the survey
+  overstated the corpus evidence beside it.
+
+**Not verified.** I did not run the CI workflow (read only). No probe was re-run, so the record's
+generated `claim:` lines still carry the old wording by design and the corrected `CLAIM=` strings
+are unexecuted. Mutation testing covered `check-playbook-citations.sh` (3 mutants) and
+`check-hook-chunk-registration.sh` (2), not the other guards this task touched. I did not exercise
+hook delivery, `context-monitor.sh`, or a real consumer install. The repo-wide span survey covers
+`.md` files only. The `runner_write_record` overwrite is read from the source, not observed by
+re-running a probe suite.
