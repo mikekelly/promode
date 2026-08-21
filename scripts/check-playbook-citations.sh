@@ -38,13 +38,45 @@
 # playbooks today is a real row (checked), and one that is not is a citation nobody can resolve,
 # which is the thing this guard exists to say out loud.
 #
-# WHITESPACE INSIDE A CITATION IS NORMALISED FIRST. This corpus hard-wraps at 100 columns and a
-# long slug can land across the wrap INSIDE its own backticks (playbooks/codex.md:101-102 carries a
-# span in exactly that shape). The unit folder joins continuation lines with a space, so such a
-# citation arrived as `cc-import-silent- drop-missing-target` — matching no row and no namespace
-# pattern, and falling through to "ordinary inline code". A broken one then stopped being caught
-# and a below-record one stopped needing its disclosure, both because of where a line happened to
-# end. Markdown renders that break as a space; the guard removes it before matching.
+# WHITESPACE INSIDE A CITATION IS NORMALISED FIRST, BUT ONLY WHERE IT COULD BE A WRAP. This corpus
+# hard-wraps at 100 columns and a long slug can land across the wrap INSIDE its own backticks
+# (playbooks/codex.md:101-102 carries a span in exactly that shape). The unit folder joins
+# continuation lines with a space, so such a citation arrived as
+# `cc-import-silent- drop-missing-target` — matching no row and no namespace pattern, and falling
+# through to "ordinary inline code". A broken one then stopped being caught and a below-record one
+# stopped needing its disclosure, both because of where a line happened to end. Markdown renders
+# that break as a space; the guard removes it before matching.
+#
+# THE DIRECTION IS THE DISCRIMINATOR (round 2 — the first version of this normalisation was a
+# defect, and it is worth saying how). Stripping ALL whitespace made
+# `` `codex --version` `` collapse into `codex--version`: slug-shaped in a derived namespace,
+# resolving to no row, FAIL. Neither change on its own did that — normalisation manufactured the
+# shape and the widened namespace set recognised it — and a playbook is full of shell invocations,
+# so the pair would have failed the Grok playbook on its first day. That is precisely the outcome
+# task 72 declined the widening to avoid: a guard that fails on writing gets switched off.
+#   - a WRAP breaks AFTER a hyphen — `demo-solid- fact` — because that is where a long slug can
+#     legally be split;
+#   - a FLAG is a hyphen AFTER whitespace — `--version`, `-v`, `--trust --print`.
+# So a span containing whitespace-then-hyphen is never a wrapped slug, and is left exactly as
+# written (spaces and all), which means it matches nothing and reads as the prose it is. Keeping
+# normalisation for everything else is what preserves the round-1 property: a MISTYPED slug split
+# across the wrap is still caught.
+#
+# THE THIRD REGISTER. A playbook legitimately cites OPINION-register slugs by name, and one of them
+# — `per-area-mirror` (T25) — begins with a token the model register mints as a namespace, via
+# `per-model-context-windows-manual`. Resolving against the opinion register too is the explicit
+# decision (the alternative, excluding the `per-` namespace, would have bought the same silence for
+# a mistyped `per-model-…` row). A span that resolves there is a name that exists, cited correctly:
+# it is treated as prose and does NOT count toward the cites>0 rule, because an opinion is not a
+# hazard fact and a block resting on one still rests on no recorded measurement.
+#
+# ACCEPTED RESIDUAL, decided rather than overlooked: a span with NO whitespace whose first token is
+# a namespace and which resolves to nothing still FAILS even when it is plainly prose — `codex-cli`
+# is the live example (it survives today only because the version number beside it carries dots).
+# By shape it is indistinguishable from a renamed row, which is the whole thing this branch exists
+# to catch, and the author's fix is one keystroke: drop the backticks, or write "Codex CLI". Widening
+# the exemption to short spans would retire typo detection for short slugs, so it is not done.
+# Pinned by a fixture in the test, so the next reader knows it was a call.
 #
 # Generic over `playbooks/*.md` by construction: a per-harness checker would be three checkers
 # rotting at three rates. The goal set is read from goals/GOALS.md and the slug set from the two
@@ -57,6 +89,7 @@ PLAYBOOKS_DIR="${PLAYBOOKS_DIR:-$REPO_ROOT/playbooks}"
 GOALS_FILE="${GOALS_FILE:-$REPO_ROOT/goals/GOALS.md}"
 HARNESS_REGISTER="${HARNESS_REGISTER:-$REPO_ROOT/methodology/docs/harness-register.md}"
 MODEL_REGISTER="${MODEL_REGISTER:-$REPO_ROOT/methodology/docs/model-register.md}"
+OPINION_REGISTER="${OPINION_REGISTER:-$REPO_ROOT/methodology/docs/opinion-register.md}"
 
 fail=0
 checked=0
@@ -202,11 +235,36 @@ namespace_pattern() {
     | cat - <(printf 'cx\ngk\n') | sort -u | paste -sd'|' -
 }
 
+# The OPINION register's slugs — the names a playbook cites when it says which opinion a step
+# serves. Read from the id column only (the first `|` field), never the whole file, so this stays a
+# list of slugs rather than every backticked token in a 700-line document. A missing file is not
+# fatal: without it a colliding opinion slug simply flags, which is the loud direction to fail in.
+opinion_slugs() {
+  [ -f "$OPINION_REGISTER" ] || return 0
+  awk -F'|' '/^\|/ && NF > 2 { print $2 }' "$OPINION_REGISTER" \
+    | grep -o '`[^`]*`' | tr -d '`' \
+    | grep -E '^[a-z0-9]+(-[a-z0-9]+)+$' | sort -u
+}
+
+opinion_slug_known() {
+  printf '%s\n' "$OPINION_SLUGS" | grep -qxF -- "$1"
+}
+
 # A citation with internal whitespace is one the 100-column wrap split; markdown renders that break
 # as a space and the slug never contained one. Strip it before every match — resolution, namespace
 # shape, glob shape and record-id split all read the normalised form, or the wrap decides which
 # rule applies.
-normalise_span() { printf '%s' "$1" | tr -d '[:space:]'; }
+#
+# EXCEPT where the whitespace cannot have come from a wrap: a wrap breaks AFTER a hyphen, a flag is
+# a hyphen AFTER whitespace (see the header). A span carrying whitespace-then-hyphen is a shell
+# invocation, not a split slug, and is returned untouched — spaces and all — so it matches nothing
+# and reads as prose.
+normalise_span() {
+  case "$1" in
+    *[[:space:]]-*) printf '%s' "$1"; return 0 ;;
+  esac
+  printf '%s' "$1" | tr -d '[:space:]'
+}
 
 [ -f "$GOALS_FILE" ] || { echo "FAIL  goals file does not exist — $GOALS_FILE"; exit 1; }
 GOAL_PAIRS="$(goal_pairs)"
@@ -218,6 +276,7 @@ REGISTER_ROWS="$(register_rows)"
 [ -n "$GOAL_PAIRS" ] || { echo "FAIL  no goals parsed from $GOALS_FILE — every block would resolve vacuously"; exit 1; }
 [ -n "$REGISTER_ROWS" ] || { echo "FAIL  no register rows parsed — every citation would resolve vacuously"; exit 1; }
 NS="$(namespace_pattern)"
+OPINION_SLUGS="$(opinion_slugs)"
 [ -n "$NS" ] || { echo "FAIL  derived no register namespaces — every slug-shaped span would read as prose"; exit 1; }
 
 slug_for_goal() {
@@ -328,6 +387,13 @@ for pb in "${playbooks[@]}"; do
           # worst kind of citation: it reads as checked. The namespaces are derived from the rows
           # themselves (see the header), so a mistyped `codex-`/`grok-`/model-register slug lands
           # here too rather than passing as prose.
+          if opinion_slug_known "$nspan"; then
+            # An OPINION-register slug (see the header's THIRD REGISTER note). A name that exists,
+            # cited correctly — prose, not a broken hazard citation, and deliberately not counted
+            # toward cites>0: an opinion is not a measurement.
+            scrubbed="$scrubbed $span"
+            continue
+          fi
           checked=$((checked + 1))
           flag "$rel's $gid block cites \`$nspan\`, which is slug-shaped in a register namespace but resolves to no row — a renamed, mistyped or invented slug reads as provenance and is not"
         elif [ "${nspan#*#}" != "$nspan" ]; then

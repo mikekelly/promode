@@ -30,6 +30,7 @@ run_check() {
   GOALS_FILE="$root/goals/GOALS.md" \
   HARNESS_REGISTER="$root/methodology/docs/harness-register.md" \
   MODEL_REGISTER="$root/methodology/docs/model-register.md" \
+  OPINION_REGISTER="$root/methodology/docs/opinion-register.md" \
   "$CHECK" >/dev/null 2>&1
 }
 
@@ -104,8 +105,18 @@ HR
 | slug | class | claim | citation | verified-as-of | verdict |
 |---|---|---|---|---|---|
 | demo-model-fact | mechanism | A model-pinned thing. | `rec/demo-findings.md#01-solid-probe` | demo-model-1 | confirmed |
+| per-demo-window-manual | mechanism | A per-model thing nobody drove headlessly. | `rec/demo-findings.md#50-manual-probe` | demo-model-1 | manual-only |
 <!-- REGISTER-ROWS:END -->
 MR
+
+  cat > "$root/methodology/docs/opinion-register.md" <<'OR'
+# Opinion register (fixture)
+
+| id | statement | homes |
+|---|---|---|
+| M9 `demo-opinion-root` | A fixture opinion. | CM |
+| T99 `per-demo-pattern` | An opinion slug whose first token collides with the `per-` namespace. | doc |
+OR
 
   cat > "$root/playbooks/demo.md" <<'PB'
 # Demo playbook
@@ -151,7 +162,8 @@ expect_pass "a conforming two-block playbook (one slug-cited, one raw-id-cited)"
 # passes this fixture too, which is the whole reason this file exists.
 out="$(REPO_ROOT="$root" PLAYBOOKS_DIR="$root/playbooks" GOALS_FILE="$root/goals/GOALS.md" \
   HARNESS_REGISTER="$root/methodology/docs/harness-register.md" \
-  MODEL_REGISTER="$root/methodology/docs/model-register.md" "$CHECK" 2>&1)"
+  MODEL_REGISTER="$root/methodology/docs/model-register.md" \
+  OPINION_REGISTER="$root/methodology/docs/opinion-register.md" "$CHECK" 2>&1)"
 n_blocks="$(printf '%s' "$out" | grep -oE '[0-9]+ block' | grep -oE '[0-9]+' | head -1)"
 n_assert="$(printf '%s' "$out" | grep -oE '[0-9]+ assertion' | grep -oE '[0-9]+' | head -1)"
 if [ "${n_blocks:-0}" -ge 2 ] && [ "${n_assert:-0}" -ge 8 ]; then
@@ -265,6 +277,55 @@ expect_pass "the same wrapped citation, disclosed — the wrap must not cost a g
 root="$(make_fixture_repo wrapped-citation-typod)"
 sed -i.bak 's/^- `demo-solid-fact` — the installer loses the tail without noticing\./- `demo-solid-\n  fakt` — the installer loses the tail without noticing./' "$root/playbooks/demo.md"
 expect_fail "a MISTYPED citation hard-wrapped inside its backticks (the wrap must not hide it)" "$root"
+
+# --- THE MISSING NEGATIVE CONTROL: a backticked shell invocation is not a citation ---------------
+# Round 1 normalised away ALL internal whitespace, so `codex --version` collapsed to
+# `codex--version` — slug-shaped in a derived namespace, resolving to no row, FAIL. Neither change
+# alone did it: normalisation manufactured the shape and the widened namespace set recognised it.
+# The discriminator is direction: a hard WRAP breaks after a hyphen (`demo-solid- fact`), while a
+# FLAG is a hyphen after a space (`--version`), so a span containing whitespace-then-hyphen is
+# never a wrapped slug and must not be normalised. Playbooks are full of shell invocations, and a
+# guard that fails on writing gets switched off — which is the reason task 72 declined the widening
+# in the first place, and the reason this control has to exist beside it.
+root="$(make_fixture_repo shell-invocation-is-not-a-citation)"
+sed -i.bak 's|^\*\*How to verify by external evidence.\*\* A harness-recorded|Check the version with `demo-cli --version` first, and `demo-cli --trust --print` after.\n\n**How to verify by external evidence.** A harness-recorded|' "$root/playbooks/demo.md"
+grep -q 'demo-cli --version' "$root/playbooks/demo.md" || { printf 'FAIL  the shell-invocation fixture did not insert its span\n'; fail=1; }
+expect_pass "backticked shell invocations (single and double flags) inside a goal block" "$root"
+
+# ...and the same span at the ONE place it could still hide: a block that has no other citation
+# would fail the cites>0 rule if the invocation were miscounted as one.
+root="$(make_fixture_repo shell-invocation-not-counted-as-provenance)"
+sed -i.bak 's|^- `dm#01-solid-probe` — a fact with no register row of its own yet\.|- `demo-cli --version` — a command, not a fact.|' "$root/playbooks/demo.md"
+expect_fail "a shell invocation standing in for a block's only citation (it is not provenance)" "$root"
+
+# --- the third register: an OPINION slug is a name a playbook legitimately cites ------------------
+# `per-area-mirror` (T25) is a real opinion-register slug whose first token collides with the
+# `per-` namespace the model register mints via `per-model-context-windows-manual`. Deciding this
+# explicitly rather than leaving it to luck: the guard RESOLVES against the opinion register too,
+# and a span that resolves there is prose — a name that exists, cited correctly. It does NOT count
+# toward the cites>0 rule, because an opinion is not a hazard fact and a block resting on one still
+# rests on no recorded measurement.
+root="$(make_fixture_repo opinion-slug-in-a-colliding-namespace)"
+sed -i.bak 's|^- `demo-solid-fact` — the installer loses the tail without noticing\.|- `demo-solid-fact` — the installer loses the tail without noticing, per `per-demo-pattern`.|' "$root/playbooks/demo.md"
+expect_pass "an opinion-register slug whose first token collides with a derived namespace" "$root"
+
+root="$(make_fixture_repo opinion-slug-exemption-is-not-a-hole)"
+sed -i.bak 's|^- `demo-solid-fact` — the installer loses the tail without noticing\.|- `demo-solid-fact` — the installer loses the tail, per `per-demo-patern`.|' "$root/playbooks/demo.md"
+expect_fail "a MISTYPED slug in that same namespace (the opinion exemption must not become a hole)" "$root"
+
+root="$(make_fixture_repo opinion-slug-is-not-provenance)"
+sed -i.bak 's|^- `dm#01-solid-probe` — a fact with no register row of its own yet\.|- `per-demo-pattern` — an opinion, not a measurement.|' "$root/playbooks/demo.md"
+expect_fail "an opinion slug standing in for a block's only hazard citation" "$root"
+
+# --- the accepted residual, pinned so it is a decision and not an accident ------------------------
+# A span with NO whitespace whose first token is a namespace and which resolves to nothing still
+# FAILS, even when it is plainly prose — `codex-cli` is the live example. That is deliberate: it is
+# indistinguishable by shape from a renamed row, and the author's fix is one keystroke (drop the
+# backticks, or write "Codex CLI"). Pinned here so a future reader knows it was decided rather than
+# overlooked, and so nobody "fixes" it by widening the exemption until typo detection is gone.
+root="$(make_fixture_repo bare-namespaced-prose-still-flags)"
+sed -i.bak 's|^- `demo-solid-fact` — the installer|- `demo-cli` — the installer|' "$root/playbooks/demo.md"
+expect_fail "a two-token namespaced span that resolves to nothing (accepted residual: it flags)" "$root"
 
 # --- the namespace set is derived from the rows, not hardcoded ------------------------------------
 # Round 1 pattern-matched `cc-`/`cx-`/`gk-` only, so a mistyped `codex-` slug — and both real
