@@ -87,6 +87,58 @@ names the map and the manifest, never the inliner, so there was no pointing sent
 **Commits** (pathspec): `a6e7c99` red fixtures · `308ca8f` the banner-scoped sweep ·
 `112ef3e` the playbook sentence.
 
+### 2026-08-21 — round 2, after REWORK (verdict `e590a4f`). Symlink class covered.
+
+**Blocker addressed.** The `-L` branch was a real behaviour change — pre-fix the sweep printed
+`removing orphan:` for a symlink and deleted it, post-fix it keeps and reports it — with **no
+test behind it**: `grep -c 'ln -s'` on the harness returned 0, and the branch could be deleted
+or inverted with all 23 tests still green. Untested code in the very step whose worst outcome is
+unrecoverable.
+
+**Fixture:** `.claude/agents/shared-def.md -> ../shared-def.md` — the monorepo shape (one def
+authored once, linked into the harness's directory), which is the kind of repo that produced
+P-1. The target deliberately carries a **clean stamp**, making it the discriminator between a
+writer that tests `-L` first and one that greps *through* the link: the latter would delete a
+file living outside the swept directory entirely.
+
+**Four assertions, because three different failures hide behind "it's still there":**
+
+| assertion | the failure it alone catches |
+|---|---|
+| still a symlink after the sweep | the link replaced by a real copy |
+| still points at `../shared-def.md` | relinked or rewritten |
+| target hash unchanged | the link resolved and the target deleted |
+| reported on a non-removal line | kept, but silently |
+
+**Red evidence — replayed, not retold.** The harness's `INLINER` is now overridable, so the
+current assertions ran against the pre-fix writer at `308ca8f^` (`5b9c6fe`): **3 of the 4 new
+assertions red** — `expected [symlink], got [not-a-symlink]`, `expected [../shared-def.md],
+got []`, and the missing report. The fourth (target hash) passes there **honestly**: the old
+sweep `rm -f`'d the *link*, never the target, so it guards the follow-the-link failure rather
+than the delete-the-link one. The negative control now provokes that case too — 5 predicates,
+was 3 (project file deleted · stale copy surviving · symlink replaced by a copy · target
+resolved-and-deleted · missing report).
+
+**Mutation-checked both ways the review named**, since a red replay alone would not prove the
+branch is load-bearing *today*: branch deleted → 3 FAILs; condition inverted so it never fires
+→ the same 3 FAILs.
+
+**P3 fixed:** the harness's doctrine comment said "Three fixtures, one per class" while four
+classes existed. Four now, with the symlink class's why beside it.
+
+**Round-2 acceptance.** 27/27 green (was 23); `scripts/check-hooks.sh` exit 0; re-inline still
+`0 written/re-stamped, 46 already current`. Commit `25e9310`.
+
+**Closing the round-1 open question, with evidence (reviewer's non-blocking finding, verified
+here independently).** The boundary paragraph above worried about a copy that predates the
+banner. **That population is empty.** `git log --diff-filter=A --reverse -- .claude/agents`
+names `b65fa1f` as the first commit to add anything under `.claude/agents/`, and
+`git log -S INLINE_BANNER_RE -- scripts/inline-map.sh` names the *same* commit as the one that
+introduced the banner. Tree and banner arrived together, so no unbannered opinionate copy has
+ever existed upstream, and "no banner" can be read as "the project's" without a grandfathering
+clause. That is a fact about *this* repo's history; a consumer that hand-placed defs from a
+pre-inliner era would still read as project-owned — which is the safe direction.
+
 **Carried, not fixed (out of scope).** `scripts/check-inlined-copies.sh`'s own orphan check is
 still directory-scoped: it would FAIL on a project-owned file in `.claude/agents/`. Harmless
 today — it is *this repo's* crystallised check on its own realisation (its header says so) and it
