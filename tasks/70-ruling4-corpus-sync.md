@@ -309,3 +309,97 @@ phrase of each rule it carried across the post-edit tree before writing the row.
   are what task 71 should sweep.
 - **The `$ARGUMENTS`-at-project-form probe** (non-blocking 6) is an unprobed residual, now named
   in the register rather than rounded up.
+
+### Code-reviewer round 2 (2026-08-21) — APPROVED
+
+Reviewed `8618e86`, `01ea34c`, `b1527a2` from a clean detached worktree at `b1527a2` (the live tree
+was excluded deliberately: task 71 is mid-flight on `INSTALL.md`, `ALIGNMENT.md`,
+`alignment-node.md`, `GOALS.md`, the node guard and its fixtures). The round-1 blocker is closed and
+all six non-blockers are closed. **The gated trio is now landed and in scope for this verdict.**
+
+**Round-1 blocker — closed, and closed better than asked.** M6's statement now leads "project-resident
+realisations of the goals, reconciled, **with no packaging on any harness**", and adds a gloss I did
+not ask for and that earns its place: *rulings 3 and 4 are cumulative — ruling 4 restated what an
+install is, it did not reinstate packaging; this row is ruling 3's only register home.* That converts
+a clause a future restatement could drop again into one it cannot drop by accident (M3). The clause is
+restored in `auditor.md`'s frontmatter description **and** its §your-role pre-flight. Re-derived all
+seven rules of the superseded M6 by grepping each rule's distinctive phrase against the post-edit row
+— **7/7 present**, so O16 row #1 is now true as written. The decision *not* to add a third home in the
+brief is correctly reasoned (M6's homes are `CM, AUD`; root `CLAUDE.md` and `README.md` already carry
+it) and is a dismissal with a stated reason, not a silence (R5).
+
+**Non-blockers 1–6 — all closed, verified individually:**
+1. The three same-class script comments are conditionalised, not merely relabelled —
+   `check-json-valid.sh` now says copied "**where that consumer's harness/model point matches**,
+   derived from the goal where it does not"; `inline-map.sh` says the map "describes the copy rung,
+   not the definition of an install" and that a deriving project has no entry in it. The Outcome also
+   names the pattern gap and prescribes searching the *concept* next time — the right fix.
+2. Link fix verified by **resolving it from both homes**, not by reading: at `b1527a2` the rev-8 link
+   is `../../../docs/decisions/…`, which resolves from `.claude/opinionate/docs/` (the def-directed
+   read path) and matches the rev-5 sibling.
+3/4. Ruling-3 residue and `verify-hook-delivery.md` framing closed; the wiki now names the real
+   register path and adds that consumers receive the opinions pre-compiled rather than the register.
+5. P7's `INSTALL c` home is **real** — `INSTALL.md` §7 conduct rule 7 carries the
+   crystallise-where-replayable clause. P6's install-side home likewise.
+6. The P3 residual is now named in the register under V5 — exactly the honest ceiling, not rounded up.
+
+**Assumption 1 pressed — the guard's header skip. Safe, and the "missing negative control" concern
+resolves as already covered.** Tested empirically rather than read: (a) baseline passes; (b) renaming
+the **third** column again still passes, so the skip is independent of the heading task 70 moved —
+`check-alignment-node.sh:406` keys on `| target |`, the first column, untouched; (c) renaming the
+**first** column does **not** false-close — it fails loudly with an accurate diagnostic ("a renamed
+label must break the build, not quietly unhook the row from its check"). Task 67 round-3's
+coverage-not-recognition hardening already guarantees the fail-loud property, so a dedicated fixture
+would re-assert what the existing coverage assertion enforces (T18 proportionality). No action needed;
+recording it so the concern is not re-raised.
+
+**Assumption 2 pressed — conduct rules 6–7. Sound.** §6.6 mandates them in the conduct section by
+name, and the landed text matches the mandated text plus its why (M3). They do restate step 6's
+bullets 1/2 and 4/5 within ~70 lines, which is a mild K5 tension — but it is signposted in both
+directions (rule 6 ends "Mechanics: step 6"; step 6 bullet 3 says "see §7 for the rules that govern
+how"), each copy carries its own rationale, and §7 is explicitly the normative list an agent consults
+for what it may change. Within project norms; not blocking.
+
+**`01ea34c` against §6.6 and §0.2 — faithful.** `INSTALL.md`: §5 heading third column only
+("reference grades today"), grade glosses restated to grade the reference, §5's open question closed
+with the landed homes named and canonical ownership split (M6 for the opinion, GOALS.md for grades,
+INSTALL.md for procedure), conduct rules 6–7, step 8's sentinel clause with "a derived realisation
+earns `verified` on exactly the same evidence a copied one does", step 9's copied-vs-derived reporting
+and drift narrowed to copies. `GOALS.md`: grade column meaning + the four glosses restated per §0.2
+(grades grade the reference, never the goal), `unbound` gains "→ derive". **Verified the "no cell,
+citation or grade value moved" claim mechanically — zero binding-table rows changed in the diff**, and
+`check-goal-citations.sh` resolves 119. `ALIGNMENT.md` is **prose-head only** in `01ea34c` (no
+`sha256`, `audited_up_to`, `install:` or `binding:` line touched); `8618e86`'s `ALIGNMENT.md` hunk is
+**machine-only** manifest regeneration in the same pathspec as its re-inline, the standing coupling.
+Nothing 67/68 wrote was lost: note 2's count-free discipline is intact, note 3 keeps its whole
+two-axes argument.
+
+**The deliberate `blocked-provisional` deferral is coherent.** Rev 8 §0.3(b) assigns the token's
+retirement to T-3b, and all three surfaces say so with a date — `GOALS.md`'s `provisional` row,
+`INSTALL.md` §5's note ("so §9 still names it"), and `ALIGNMENT.md` note 3. `INSTALL.md` §9 therefore
+still lists the token by design. This is a *disclosed, dated, assigned* transient rather than a corpus
+that silently says two things, which is the M3/M0 line — and it closes with task 71.
+
+**Verified at `b1527a2` in a clean git checkout:** `check-hooks.sh` **green**;
+`check-alignment-node.sh` 82 claims (13 goal rows, 46 artifacts); `check-goal-citations.sh` 119;
+`check-inlined-copies.sh`, `check-shared-principle-checksums.sh`, `check-register-integrity.sh`,
+`check-claude-md-imports.sh` all green. **Note for whoever runs the suite next:** `check-hooks.sh`
+fails in the *live working tree* right now, and it is **not** task 70 — it is task 71's uncommitted
+red-first fixtures carrying `realised: copied` against a guard that does not accept the tag yet, which
+is the correct RED state for T-3b. Confirmed by running the suite at `b1527a2` in isolation.
+
+Residual grep re-run independently over living surfaces: every surviving hit is a dated record, a
+quotation inside a dated supersession note, a framing named as **rejected**, or an explicitly
+conditionalised copy-rung statement. No living surface asserts the superseded framing as current.
+
+**Considered, not blocking:** `methodology/docs/main-agent-delivery.md:54`'s pre-existing
+`../../docs/decisions/2026-07-activate-command-rejection.md` still breaks from the inlined home. I
+flagged it in round 1 as pre-existing and asked only for the new instance; leaving it is correct
+scope discipline (P10). Worth a one-character fix whenever that file is next opened.
+
+**Not verified:** no live Claude Code session was run, so chunk delivery of the edited brief was not
+observed in a real session and the manual tier of `runbooks/verify-hook-delivery.md` was not
+exercised. I did not run the test suite as a baseline (R2) — the guards above were run as read-time
+evidence for the Outcome's claims. Task 71's in-flight changes were deliberately not reviewed. The
+`$ARGUMENTS`-at-project-form fact remains unprobed, correctly recorded as a residual rather than
+closed. No background processes left running; the review worktree was removed.
