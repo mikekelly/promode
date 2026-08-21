@@ -13,7 +13,19 @@ load. Its sibling in `runbooks/verify-hook-delivery.md` (the "Live probe" sectio
 alongside it for the same reason — see that runbook's retirement note.
 
 The underlying question this probe answered — does delivery actually work in a real session, not
-just the script's simulation — does not go away; it moves to **T-9b** (this repo's own cutover
-into `.claude/`), whose live-render assertion (brief chunks delivered, roster exposed, from the
-project-resident form) becomes T-9b's exit check and, later, the Claude Code playbook's (T-4b)
-primary verify-step.
+just the script's simulation — does not go away; it moved, and **its successor now exists**:
+[`../probes/21-project-resident-inline-delivery.sh`](../probes/21-project-resident-inline-delivery.sh),
+added by T-9b (2026-08-21), asks the same question of the project-resident `.claude/` binding —
+brief chunks delivered, whole roster dispatchable, exactly the registered hooks and no others.
+Record: [`../findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md`](../findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md).
+It ships alongside [`../probes/22-project-agent-def-directed-read.sh`](../probes/22-project-agent-def-directed-read.sh),
+which covers the mechanism the plugin form never needed: the repo-relative def-directed doc read
+that replaced `${CLAUDE_PLUGIN_ROOT}` (§8-C12). The same live-render assertion is the Claude Code
+playbook's (T-4b) primary verify-step.
+
+**One assertion did not survive the retarget, and the reason is a finding.** Probe 20 could count
+the roster by filtering `startswith("opinionate:")`, because the plugin pairing namespaced every
+def. A project-resident def gets no prefix — the harness reserves `:` for plugin-scoped
+identifiers — so probe 21 asserts *containment* (every def file dispatchable by name) instead of
+a count, and the exposed names sit flat beside the harness's built-ins. See the successor
+record's C12 note.
