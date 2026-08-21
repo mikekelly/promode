@@ -90,6 +90,16 @@ one clause of context; a `blocked-user-step` or `blocked-provisional` row **must
 because a blocked state that does not name what blocks it hands the next reconcile an unexplained
 stop.
 
+**A `note:` value is always a double-quoted scalar** — `note: "…"` — and that is the one place the
+"real YAML" claim above was nearly lost. Inside a flow mapping a bare `,` is an entry separator, so
+an unquoted note containing a comma parses, in a real YAML parser, as a truncated note plus a
+spurious null key: the strict bash reader and the YAML consumer would then disagree about recorded
+state, and the closed-key-vocabulary property would silently not hold on the YAML side. Quoting
+closes that for every flow-mapping metacharacter at once (`,` `:` `{` `}`), where banning one
+character would only close the instance someone happened to notice. The note may not itself contain
+a `"`. For the same reason an artifact `path` may not contain a comma; the checker refuses to parse
+such a row rather than reading half of it.
+
 **`artifacts:` entries are derived, never hand-typed.** The set comes from the install's own map
 (`scripts/inline-map.sh` on Claude Code — the single place that decides what an install writes)
 and each hash is taken from the file on disk. The checker asserts set equality in both directions:

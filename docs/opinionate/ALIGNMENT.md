@@ -46,23 +46,23 @@ upstream.ref: main
 upstream.tag: none
 upstream.sha: 683c54188583af89cc598692f6c2a8cb075469d5
 upstream.reconciled_at: 2026-08-21
-audited_up_to: f81a8e1ecd8cc9f721c47d7cc429d5c25281efae
+audited_up_to: 5ee641dcc400fcb0e53c7a1159bf8f5dd3200340
 targets: [claude-code]
 harness.claude-code.version_last_verified: 2.1.237
 goals:
 - {harness: claude-code, goal: G1, slug: main-brief-delivery, binding: verified, install: verified}
 - {harness: claude-code, goal: G2, slug: register-availability, binding: verified, install: installed-unverified}
-- {harness: claude-code, goal: G3, slug: pre-baked-tier-ladder, binding: verified, install: verified}
+- {harness: claude-code, goal: G3, slug: pre-baked-tier-ladder, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G4, slug: knowledge-graph-root-loads, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G5, slug: subagent-methodology-delivery, binding: verified, install: verified}
 - {harness: claude-code, goal: G6, slug: non-voluntary-capability-surfaces, binding: verified, install: verified}
 - {harness: claude-code, goal: G7, slug: audit-runs-off-main-context, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G8, slug: occupancy-surfaces-at-bands, binding: provisional, install: installed-unverified}
-- {harness: claude-code, goal: G9, slug: install-hygiene-and-trust, binding: provisional, install: blocked-user-step, note: the harness trust dialog is the reserved human act and is machine-scoped, so it is never recorded as repo state}
+- {harness: claude-code, goal: G9, slug: install-hygiene-and-trust, binding: provisional, install: blocked-user-step, note: "the harness trust dialog is the reserved human act, and is machine-scoped, so it is never recorded as repo state"}
 - {harness: claude-code, goal: G10, slug: background-delegation-protocol, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G11, slug: frontier-tier-routing, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G12, slug: isolated-parallel-work, binding: provisional, install: installed-unverified}
-- {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: blocked-provisional, note: whether the harness bundles the verify skill is inconclusive upstream, so no install step may rest on it}
+- {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: blocked-provisional, note: "whether the harness bundles the verify skill is inconclusive upstream, so no install step may rest on it"}
 artifacts:
 - {path: .claude/agents/agent-analyzer.md, sha256: 8a4e7f978c36c8a3ffcf5a3894eb56de632b0bc1fc8ac321ec267aa726d4db94}
 - {path: .claude/agents/auditor.md, sha256: 066a5d18e452fbf38cf304a63af9c9cb68311748a16f8c878efda48233185f88}
@@ -118,17 +118,33 @@ artifacts:
 **from this repository's own `.claude/` tree**, on 2.1.237 — record:
 [`2026-08-21 project-resident binding`](../../scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md)
 (probe 21 named this tree as the binding under test). It delivered all 6 brief chunks (G1), made
-all 19 agent definitions dispatchable (G3, G5), exposed both namespaced commands and — with probe
-22 — resolved a repo-relative def-directed doc read (G6).
+all 19 agent definitions dispatchable (G5), exposed both namespaced commands and — with probe 22 —
+resolved a repo-relative def-directed doc read (G6).
 
 `installed-unverified` means the carrier is in place and nothing has exercised it *here*: the
 `@`-import (G2), root-orientation loading (G4), the audit's fan-out (G7), the `Stop` hook's band
 behaviour (G8 — the hook is registered and fired, the band arithmetic was not observed), the
 background-delegation protocol and the inherit seats (G10, G11 — brief text, delivered but not
-exercised), and the `worktree.baseRef: head` setting (G12). Upgrading any of these needs a verify
-step, which is the Claude Code playbook's (T-4b), not this node's.
+exercised), and the `worktree.baseRef: head` setting (G12). **G3 belongs in this list too, and the
+distinction is worth stating**: probe 21 established that all 19 definitions *dispatch* from this
+tree, which is G5's mechanism, not G3's — G3's objective is that the model+effort pins are
+structural, and nothing here read those pins back. The register row behind the binding
+(`cc-frontmatter-model-and-effort-live`) rests on the 2026-08-20 frontmatter probe, a different
+tree from this one. Upgrading any of these needs a verify step, which is the Claude Code
+playbook's (T-4b), not this node's.
 
 ## Log (append-only, newest first — supersede, don't overwrite)
+
+- **2026-08-21 — G3 re-graded `install: verified` → `installed-unverified`, and both `note:` values
+  quoted (task 67 round 2).** Neither is new evidence; both are corrections to *this node's own
+  claims*, found in review. G3's objective is that the model+effort pins are **structural**, and
+  the 2026-08-21 record read back dispatch *names* — which is G5's mechanism — never a pin. The
+  binding row behind it (`cc-frontmatter-model-and-effort-live`) rests on a different tree, so
+  nothing has exercised G3's carrier *here*: `installed-unverified` is the honest grade, and the
+  status prose above now says so in place of the wrong claim. Separately, both notes carried an
+  unquoted comma; inside a YAML flow mapping that is an entry separator, so a real parser read a
+  truncated note plus a spurious null key while this repo's checker read the note whole. Notes are
+  now double-quoted, the guard refuses an unquoted one, and the spec says why.
 
 - **2026-08-21 — G1, G5 and G6 re-graded `binding: provisional` → `verified` (task 68).** Not a
   reconcile and not a new measurement: `goals/GOALS.md` was re-graded against the *same*

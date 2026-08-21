@@ -70,7 +70,7 @@ there; this document deliberately carries none of it.**
 
 | target | playbook | goal bindings today (see [`goals/GOALS.md`](goals/GOALS.md), which is canonical) |
 |---|---|---|
-| Claude Code | [`playbooks/claude-code.md`](playbooks/claude-code.md) | of 13 goals: 6 `verified`, 7 `provisional` — no gaps |
+| Claude Code | [`playbooks/claude-code.md`](playbooks/claude-code.md) | of 13 goals: 9 `verified`, 4 `provisional` — no gaps |
 | Codex CLI | [`playbooks/codex.md`](playbooks/codex.md) | 6 `verified`, 4 `degraded`, 3 `unbound` |
 | Grok CLI | [`playbooks/grok.md`](playbooks/grok.md) | 1 `verified`, 2 `degraded`, 5 `provisional`, 5 `unbound` |
 
@@ -78,9 +78,12 @@ there; this document deliberately carries none of it.**
 > they do not exist, and there is no install path you can run to completion for any harness. That
 > is the honest state of this repo as of 2026-08-21, tracked as T-4b/T-5b/T-6 in
 > [`docs/design/2026-08-20-multiharness-architecture.md`](docs/design/2026-08-20-multiharness-architecture.md)
-> §9. If you reached this line, **stop and tell the human that the entry point exists and the
-> playbooks do not** — do not improvise an install from the methodology tree, and do not report a
-> partial install as an install.
+> §9. If you reached this line, **tell the human that the entry point exists and the playbooks do
+> not**, and say what that costs: without a playbook you have no trust-gate list, no install steps
+> and no verify steps for this harness. What you may still do is step 6 — the alignment pass runs
+> on the goals, not on a playbook — in **propose-only** form: read, judge, and stage a diff for
+> review. What you may **not** do is invent this harness's trust gates or its verify lane, or
+> report a partial install as an install.
 >
 > The grade counts in the table are a **dated summary** (2026-08-21) of what `goals/GOALS.md`
 > states per harness. `goals/GOALS.md` is canonical and carries the per-goal evidence: re-read it
@@ -92,14 +95,45 @@ it is a marked, inert stub that the runbook **skips** and reports as `blocked-pr
 `degraded` — reachable only through a weaker mechanism, and the playbook says so at the step.
 `unbound` — no mechanism identified on that harness yet: a named gap, never a silent omission.
 
-**Open, and not settled here:** whether the shipped agent definitions and brief are *compiled
-defaults* — copied as-is where the project's harness+model point is one the corpus has probed, and
-adapted (with the adaptation cited and pushed back upstream) where the goals-layer grade says the
-point is unprobed. That question belongs to each playbook's conduct section, and it changes what a
-step *writes*, not the order of the steps here. Until it is ruled on, copy what the corpus ships
-and report any point you had to adapt.
+**A note on what these grades attach to.** They grade the **reference implementations** opinionate
+ships for the points it has probed — not the goals. A goal is realised in this project or it is
+not; a reference is one implementation of it. That is owner ruling 4 (`KANBAN_BOARD.md` §Owner
+rulings, 2026-08-21), which **rejected** the earlier "compiled defaults" reading — copy-by-default
+with adaptation only at unprobed points — in favour of step 6 below. The full corpus wording that
+implements the ruling lands with tasks 69–70; until it does, step 6 is the operative statement and
+this runbook is where the two must agree.
 
-## 6. Reconcile conduct — the rules that govern what you may change
+## 6. Run the alignment pass — realise each goal in this project
+
+**This is the audit, and it is why the document is worth running twice.** Work through
+[`goals/GOALS.md`](goals/GOALS.md) goal by goal and **realise each goal in this project's
+context** — the deliverable is the goal met here, never a fixed artifact placed here. Owner ruling
+4 (`KANBAN_BOARD.md` §Owner rulings, 2026-08-21) governs this step:
+
+- **Copy a reference implementation where the point matches.** Opinionate ships references — agent
+  definitions, the brief, hook scripts, probes — for the harness/model points it has probed. Where
+  this project's point is one of them, copying is the cheapest rung of the constraint ladder and
+  the right first answer. It is **never mandated**: a reference implements a goal, it is not the
+  goal.
+- **Derive where it does not match.** Where the project's harness/model point is one no reference
+  covers, write what realises the goal *here*, and say in the diff that you derived it and why.
+- **Judge the project's own content against the register as you go.** The opinions are rows in
+  [`methodology/docs/opinion-register.md`](methodology/docs/opinion-register.md), each with a
+  citable slug. Content that conflicts with a row is what you supersede — see §7 for the rules that
+  govern how. Whether derived prose carries the opinions it should is a **judgement** call, made
+  here and reviewed as a diff; determinism is not a requirement anywhere in this pass.
+- **Verify every mechanic by external evidence.** A mechanic counts as working when something
+  *outside you* recorded it working — a harness-recorded event, a sentinel that exists only if the
+  mechanic fired. **Never your own report that you did it.** A mechanic you could not evidence is
+  reported as unverified, not as done.
+- **Crystallise the check into the project.** The verification that just passed becomes a check the
+  project keeps, so the next reconcile replays it instead of re-deriving it. That is what
+  determinism is for here: a replayable finding, not a gate on the pass itself.
+
+On a **first** run this covers every goal and reads the whole project. On a **later** run, narrow
+first (§7 rule 5) and work outward from what changed.
+
+## 7. Reconcile conduct — the rules that govern what you may change
 
 These are not advisory. They come from the ratified architecture (§6.3, rules 1–5).
 
@@ -113,8 +147,8 @@ These are not advisory. They come from the ratified architecture (§6.3, rules 1
    past that gate.
 4. **Non-destructive of non-conflicting knowledge.** Remove or rewrite what conflicts; never
    discard project knowledge merely because it is not opinionate's. "Not ours" is not a conflict.
-5. **Narrow deterministically, judge afterwards.** A **first** run has no anchors, so its pass
-   reads the whole project — that is by design. A **later** run narrows first: diff the register
+5. **Narrow deterministically, judge afterwards.** A **first** run has no anchors, so step 6's
+   pass reads the whole project — that is by design. A **later** run narrows first: diff the register
    between the node's pinned `upstream.sha` and the SHA from step 2, and diff the project since
    the node's `audited_up_to`. Each changed row names where project content might now conflict,
    and judgement works outward from there. The narrowing is deterministic; the conflict-finding is
@@ -126,13 +160,13 @@ is broadcast-safety, not ownership: the orchestration brief never goes there, be
 reaches **every subagent** and the brief is main-agent-only by design. A project with no root
 orientation file gets a minimal one.
 
-## 7. Verify the lane you are running in
+## 8. Verify the lane you are running in
 
 Run the verify steps from the playbook for the harness answered in Q2 — and only that one. Assert
 that a mechanism **fired**, never that a file exists or an inventory lists it. A verify pass is
 what flips a goal's install status to `verified`, stamped with the harness version and the date.
 
-## 8. Write the alignment node, then report
+## 9. Write the alignment node, then report
 
 Write or update `docs/opinionate/ALIGNMENT.md` in the target project per
 [its spec](docs/opinionate/alignment-node.md) — the pinned upstream SHA, the project's HEAD as

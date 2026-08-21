@@ -33,11 +33,19 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${REPO_ROOT:-$(cd "$DIR/.." && pwd)}"
 GOALS_FILE="${GOALS_FILE:-$REPO_ROOT/goals/GOALS.md}"
 NODE_FILE="${NODE_FILE:-$REPO_ROOT/docs/opinionate/ALIGNMENT.md}"
+INSTALL_FILE="${INSTALL_FILE:-$REPO_ROOT/INSTALL.md}"
 METHODOLOGY_DIR="${METHODOLOGY_DIR:-$REPO_ROOT/methodology}"
 CLAUDE_DIR="${CLAUDE_DIR:-$REPO_ROOT/.claude}"
 . "$DIR/inline-map.sh"
 
+# An unrecognised first argument FAILS. It must not fall through to check mode: `--write-manfiest`
+# printing "✓ alignment node verified" while writing nothing is the same silent-typo hazard the
+# fence's closed key vocabulary exists to close, one layer up.
 MODE="${1:-check}"
+case "$MODE" in
+  check|--write-manifest) : ;;
+  *) echo "FAIL  unrecognised argument '$MODE' — usage: $(basename "$0") [--write-manifest]"; exit 2 ;;
+esac
 
 # §3's two vocabularies. `binding` is not listed here: it is never authored in the node, only
 # copied from goals/GOALS.md, and this guard compares it there.
@@ -56,6 +64,8 @@ sha256_of() {
 }
 
 vocab_has() { local n="$1" h="$2" w; for w in $h; do [ "$w" = "$n" ] && return 0; done; return 1; }
+
+trim() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; printf '%s' "${v%"${v##*[![:space:]]}"}"; }
 
 # --- the fence ---------------------------------------------------------------------------------
 # Extracted fence-awarely: exactly one opening ```yaml opinionate-alignment, closed by the next
@@ -202,8 +212,23 @@ fi
 # --- goal rows ---------------------------------------------------------------------------------
 seen_pairs=""
 for row in "${GOAL_ROWS[@]}"; do
-  if [[ ! "$row" =~ ^-\ \{harness:\ ([a-z0-9-]+),\ goal:\ (G[0-9]+),\ slug:\ ([a-z0-9-]+),\ binding:\ ([a-z-]+),\ install:\ ([a-z-]+)(,\ note:\ [^{}]+)?\}$ ]]; then
-    flag "goals entry does not match the specified shape \`- {harness: h, goal: Gn, slug: s, binding: b, install: i[, note: ...]}\`: $row"
+  # The note is a DOUBLE-QUOTED scalar, and the quoting is load-bearing, not style: inside a YAML
+  # flow mapping a bare `,` is an entry separator, so an unquoted note containing one parses as a
+  # truncated note plus a spurious null key — the bash reader and a YAML consumer would then
+  # disagree about recorded state, and the closed-key property would silently not hold on the YAML
+  # side. Quoting fixes that for every flow-mapping metacharacter at once (`,` `:` `{` `}`), where
+  # banning one character would only fix the instance someone happened to find.
+  if [[ ! "$row" =~ ^-\ \{harness:\ ([a-z0-9-]+),\ goal:\ (G[0-9]+),\ slug:\ ([a-z0-9-]+),\ binding:\ ([a-z-]+),\ install:\ ([a-z-]+)(,\ note:\ \"[^\"{}]*\")?\}$ ]]; then
+    case "$row" in
+      *', note: '*)
+        case "$row" in
+          *', note: "'*) : ;;
+          *) flag "goals entry carries an UNQUOTED note — a note must be a double-quoted scalar (\`note: \"...\"\`), because an unquoted comma inside a YAML flow mapping splits the entry and invents a null key, so this guard and a YAML parser would read different state: $row"
+             continue ;;
+        esac
+        ;;
+    esac
+    flag "goals entry does not match the specified shape \`- {harness: h, goal: Gn, slug: s, binding: b, install: i[, note: \"...\"]}\`: $row"
     continue
   fi
   h="${BASH_REMATCH[1]}"; gid="${BASH_REMATCH[2]}"; slug="${BASH_REMATCH[3]}"
@@ -274,6 +299,13 @@ mapped_paths() {
 
 write_manifest() {
   local tmp blockfile
+  # No anchor, no write. The awk below inserts AFTER an `artifacts:` line; without one it would
+  # copy the file through unchanged and this function would print success over a no-op, leaving
+  # whatever stale rows were there.
+  if ! grep -qx 'artifacts:' "$NODE_FILE"; then
+    echo "FAIL  $NODE_FILE has no \`artifacts:\` line to write the manifest under — nothing was written"
+    exit 1
+  fi
   # The block goes through a FILE, not `awk -v`: a -v assignment carrying newlines is a syntax
   # error on BSD awk and silently truncated the node the first time this ran.
   blockfile="$(mktemp)"
@@ -332,9 +364,44 @@ while IFS= read -r p; do
     flag "the manifest records $p, which the inlining map does not write — a retired artifact left recorded (M6)"
 done <<< "$NODE_SORTED"
 
+# --- INSTALL.md's per-harness grade summary --------------------------------------------------
+# Not the node, but the same class of claim in the file the node's spec pairs with: a dated count
+# of what goals/GOALS.md grades per harness. It is here because it ROTTED IN UNDER TWO HOURS —
+# task 68 re-graded three Claude Code cells the same morning INSTALL.md shipped, and the summary
+# read 6/7 against a doc that said 9/4. A derived number a human must remember to re-derive is a
+# number that lies; deriving it in CI is cheaper than the correction was.
+if [ -f "$INSTALL_FILE" ]; then
+  while IFS= read -r line; do
+    case "$line" in '| '*) : ;; *) continue ;; esac
+    hlabel="$(trim "$(printf '%s' "$line" | cut -d'|' -f2)")"
+    key="$(printf '%s' "$hlabel" | tr '[:upper:] ' '[:lower:]-')"
+    # The runbook names products ("Codex CLI"), goals/GOALS.md names harnesses ("Codex"). Try the
+    # label as written, then without a trailing `-cli`; anything still unmatched is not a harness
+    # row and is skipped. Without this the two CLI rows silently went unchecked.
+    vocab_has "$key" "$TARGET_VOCAB" || key="${key%-cli}"
+    vocab_has "$key" "$TARGET_VOCAB" || continue
+    cell="$(printf '%s' "$line" | cut -d'|' -f4)"
+    # `N \`grade\`` pairs only: "of 13 goals:" carries no backticked grade and is ignored.
+    claimed="$(printf '%s\n' "$cell" | grep -oE '[0-9]+ `[a-z]+`' | tr -d '`')"
+    [ -n "$claimed" ] || continue
+    claimed_total=0
+    while read -r n g; do
+      [ -n "${g:-}" ] || continue
+      checked=$((checked + 1))
+      claimed_total=$((claimed_total + n))
+      actual="$(printf '%s\n' "$GOAL_GRADES" | awk -F'\t' -v h="$key" -v g="$g" '$2 == h && $3 == g' | wc -l | tr -d ' ')"
+      [ "$n" = "$actual" ] || \
+        flag "$INSTALL_FILE claims $n '$g' goal(s) for $hlabel; goals/GOALS.md has $actual — a dated summary nobody re-derives is a summary that lies"
+    done <<< "$claimed"
+    goal_total="$(printf '%s\n' "$GOAL_GRADES" | awk -F'\t' -v h="$key" '$2 == h' | wc -l | tr -d ' ')"
+    [ "$claimed_total" = "$goal_total" ] || \
+      flag "$INSTALL_FILE's summary for $hlabel accounts for $claimed_total goal(s); goals/GOALS.md binds $goal_total — a grade omitted from the summary reads as zero"
+  done < "$INSTALL_FILE"
+fi
+
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✗ the alignment node makes claims that are not true — fix the node (or the tree it describes)"
+  echo "✗ the alignment node (or the entry runbook's grade summary) makes claims that are not true"
   exit 1
 fi
 echo "✓ alignment node verified ($checked claim(s) checked: ${#GOAL_ROWS[@]} goal row(s), ${#ART_ROWS[@]} artifact(s))"

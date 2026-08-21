@@ -33,6 +33,7 @@ run_check() {
   REPO_ROOT="$root" \
   GOALS_FILE="$root/goals/GOALS.md" \
   NODE_FILE="$root/docs/opinionate/ALIGNMENT.md" \
+  INSTALL_FILE="$root/INSTALL.md" \
   METHODOLOGY_DIR="$root/methodology" \
   CLAUDE_DIR="$root/.claude" \
   "$CHECK" > "$LAST_OUT" 2>&1
@@ -97,6 +98,18 @@ make_fixture_repo() {
 | Grok | unbound | none | — |
 <!-- GOAL-BINDINGS:END -->
 GOALS
+
+  # The entry runbook's per-harness grade summary is checked against the same GOALS.md, because it
+  # is the same class of claim and it demonstrably rots (see the guard's own note).
+  cat > "$root/INSTALL.md" <<'INST'
+# Install
+
+| target | playbook | goal bindings today |
+|---|---|---|
+| Claude Code | `playbooks/claude-code.md` | of 2 goals: 1 `verified`, 1 `degraded` |
+| Codex CLI | `playbooks/codex.md` | 1 `provisional`, 1 `unbound` |
+| Grok CLI | `playbooks/grok.md` | 2 `unbound` |
+INST
 
   printf '# brief\nopinionate-source: v0 (deadbee, 2026-08-21)\nbody\n' \
     > "$root/methodology/OPINIONATE_MAIN_AGENT.md"
@@ -293,11 +306,92 @@ root="$(make_fixture_repo blocked-without-note)"
 sed -i.bak 's/install: absent}/install: blocked-user-step}/' "$root/docs/opinionate/ALIGNMENT.md"
 expect_fail "a blocked-* install state carries no note" "$root" "with no note"
 
-# --- 23. ...and the same row with a note passes (the optional tail must actually parse) ---
+# --- 23. ...and the same row with a QUOTED note containing a comma passes ---
+# The comma is the point. Round 1 shipped both live notes unquoted-with-comma, and this fixture's
+# note had no comma — which is exactly why 23 green cases missed that a real YAML parser reads the
+# note truncated plus a spurious null key while the bash reader reads it whole.
 root="$(make_fixture_repo blocked-with-note)"
+sed -i.bak 's/install: absent}/install: blocked-user-step, note: "the trust dialog is the human act, and is machine-scoped"}/' \
+  "$root/docs/opinionate/ALIGNMENT.md"
+expect_pass "a blocked-* install state with a quoted note containing a comma" "$root"
+
+# --- 23a. an UNQUOTED note is refused, comma or not ---
+# Refusing the shape rather than the character: an unquoted note is one edit away from carrying a
+# flow-mapping metacharacter, and the failure it produces is silent divergence between readers.
+root="$(make_fixture_repo unquoted-note)"
 sed -i.bak 's/install: absent}/install: blocked-user-step, note: the trust dialog is the human act}/' \
   "$root/docs/opinionate/ALIGNMENT.md"
-expect_pass "a blocked-* install state with a note" "$root"
+expect_fail "an unquoted note value" "$root" "UNQUOTED note"
+
+# --- 23b. the exact round-1 defect: an unquoted note carrying a comma ---
+root="$(make_fixture_repo unquoted-note-with-comma)"
+sed -i.bak 's/install: absent}/install: blocked-user-step, note: the trust dialog is the human act, and is machine-scoped}/' \
+  "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "an unquoted note carrying a comma (the round-1 defect)" "$root" "UNQUOTED note"
+
+# --- 23c. no flow-mapping line in the shipped node may carry a bare comma outside a quoted note ---
+# A property check over the real file rather than a fixture: it is what would have caught round 1
+# without anyone thinking to write a fixture for it. PyYAML is not installed in this repo's
+# toolchain and this test does not add the dependency, so the property is asserted structurally —
+# every comma in a goals entry must be either one of the four separators or inside the quoted note.
+bad_commas="$(awk '
+  /^goals:/ { ing = 1; next }
+  /^artifacts:/ { ing = 0 }
+  ing && /^- \{/ {
+    line = $0
+    sub(/, note: "[^"]*"/, "", line)          # drop the quoted note wholesale
+    n = gsub(/,/, ",", line)
+    if (n != 4) print NR ": " $0
+  }
+' "$REPO/docs/opinionate/ALIGNMENT.md")"
+if [ -n "$bad_commas" ]; then
+  printf 'FAIL  the shipped node has a goals entry whose commas are not exactly the four separators plus a quoted note:\n%s\n' "$bad_commas"
+  fail=1
+else
+  printf 'ok    every goals entry in the shipped node keeps its commas inside the flow-mapping grammar\n'
+fi
+
+# --- 23d. an unrecognised argument must FAIL, never fall through to check mode ---
+root="$(make_fixture_repo unknown-argument)"
+if REPO_ROOT="$root" GOALS_FILE="$root/goals/GOALS.md" NODE_FILE="$root/docs/opinionate/ALIGNMENT.md" \
+   METHODOLOGY_DIR="$root/methodology" CLAUDE_DIR="$root/.claude" \
+   "$CHECK" --write-manfiest >/dev/null 2>&1; then
+  printf 'FAIL  a misspelled argument fell through to check mode and reported success\n'; fail=1
+else
+  printf 'ok    flagged: a misspelled argument does not fall through to check mode\n'
+fi
+
+# --- 23e. --write-manifest with no `artifacts:` anchor must FAIL, not claim success ---
+root="$(make_fixture_repo write-manifest-no-anchor)"
+sed -i.bak '/^artifacts:$/d' "$root/docs/opinionate/ALIGNMENT.md"
+sed -i.bak '/^- {path: /d' "$root/docs/opinionate/ALIGNMENT.md"
+if REPO_ROOT="$root" GOALS_FILE="$root/goals/GOALS.md" NODE_FILE="$root/docs/opinionate/ALIGNMENT.md" \
+   METHODOLOGY_DIR="$root/methodology" CLAUDE_DIR="$root/.claude" \
+   "$CHECK" --write-manifest >/dev/null 2>&1; then
+  printf 'FAIL  --write-manifest reported success on a node with no artifacts: anchor\n'; fail=1
+else
+  printf 'ok    flagged: --write-manifest refuses a node with no artifacts: anchor\n'
+fi
+
+# --- 23f. ...and --write-manifest on a well-formed node actually rewrites it to green ---
+# The other half: a mode that only ever refuses is as useless as one that only ever claims success.
+root="$(make_fixture_repo write-manifest-round-trip)"
+printf -- '---\nname: alpha\n---\nEDITED, so the recorded hash is now stale\n' > "$root/.claude/agents/alpha.md"
+expect_fail "manifest stale before --write-manifest" "$root" "has drifted from its manifest hash"
+REPO_ROOT="$root" GOALS_FILE="$root/goals/GOALS.md" NODE_FILE="$root/docs/opinionate/ALIGNMENT.md" \
+  METHODOLOGY_DIR="$root/methodology" CLAUDE_DIR="$root/.claude" \
+  "$CHECK" --write-manifest >/dev/null 2>&1
+expect_pass "--write-manifest brings a stale manifest back to green" "$root"
+
+# --- 23g. INSTALL.md's grade summary must match GOALS.md (it rotted in under two hours once) ---
+root="$(make_fixture_repo install-summary-wrong-count)"
+sed -i.bak 's/of 2 goals: 1 `verified`, 1 `degraded`/of 2 goals: 2 `verified`, 1 `degraded`/' "$root/INSTALL.md"
+expect_fail "the entry runbook's grade count disagrees with GOALS.md" "$root" "goal(s) for Claude Code"
+
+# --- 23h. ...and a grade omitted from the summary reads as zero, so the totals must add up ---
+root="$(make_fixture_repo install-summary-missing-grade)"
+sed -i.bak 's/| 1 `provisional`, 1 `unbound` |/| 1 `provisional` |/' "$root/INSTALL.md"
+expect_fail "the entry runbook's summary omits a grade" "$root" "accounts for 1 goal(s)"
 
 # --- 24. the real, shipped node in this repo must be green ---
 if "$CHECK" >/dev/null 2>&1; then

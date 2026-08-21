@@ -207,3 +207,79 @@ ratified, non-tweakable part of §3 or §6.
 (the local ancestor check does pass against full history); nothing was live-rendered, so every
 `install: verified` still rests on the 2026-08-21 probe record rather than a run of mine; `INSTALL.md`
 was read as a runbook, not executed end-to-end against a foreign project.
+
+
+### Round 2 — 2026-08-21 — rework
+
+**Blocking 1 (spec) — `INSTALL.md` now commands the alignment pass.** New **§6, "Run the alignment
+pass — realise each goal in this project"**, sitting between the playbook branch and the conduct
+rules (old §6–§8 renumber to §7–§9). It is worded under **owner ruling 4** (`KANBAN_BOARD.md`
+§Owner rulings, 2026-08-21), cited not restated: realise each goal in the project's context; copy a
+reference implementation where the harness/model point matches (cheapest rung of the constraint
+ladder, **never mandated**) and derive where it does not; judge project content against the
+register as you go, handing off to §7's rules; verify every mechanic by **external evidence** —
+harness-recorded, sentinel-based, never the agent's self-report; crystallise the passing check into
+the project. Three knock-ons: §7 rule 5's dangling "its pass" now names step 6; §9's "every
+alignment change as a reviewable diff" now has a step that produces changes; and §5's
+playbooks-do-not-exist stop was re-worded — it used to say "do not improvise an install", which
+under ruling 4 would have read as forbidding step 6. It now separates what still runs (the pass, in
+**propose-only** form — the pass runs on goals, not on a playbook) from what does not (inventing a
+harness's trust gates or verify lane). The stale "compiled defaults are an open question" paragraph
+is replaced by a pointer to the ruling that **rejected** them, noting tasks 69–70 carry the full
+corpus wording and that until then §6 is the operative statement.
+
+**Blocking 2 (standards) — `note:` values are now double-quoted scalars.** *Chosen fix: quote,
+not forbid the comma.* Why: a note is prose explaining a block, and banning one character mangles
+the English while only closing the instance someone happened to find — quoting is YAML's own
+mechanism and closes **every** flow-mapping metacharacter at once (`,` `:` `{` `}`). The row regex
+now accepts `note: "…"` only; an unquoted note is refused with a diagnostic naming the divergence
+(a real parser reads a truncated note plus a spurious null key while the bash reader reads it
+whole). Both live notes (G9, G13) are quoted, and the spec's "real YAML" paragraph now carries the
+rule and its why. Red fixtures added: **23a** unquoted note, **23b** the exact round-1 defect
+(unquoted note carrying a comma), and **23** repurposed so its note *does* carry a comma — the old
+fixture's comma-free note is precisely why 23 green cases missed this. **No YAML cross-check was
+added: PyYAML is not installed in this toolchain (`ModuleNotFoundError: No module named 'yaml'`)
+and this task did not add the dependency.** In its place, fixture **23c** asserts the property
+structurally over the shipped node — every comma in a `goals:` entry must be one of the four
+separators or inside the quoted note — and it was negative-controlled against a reconstructed
+round-1 node, where it fires on G9.
+
+**Non-blocking, all done.**
+
+- Unrecognised first argument now exits 2 with a usage line instead of falling through to check
+  mode (`--write-manfiest` no longer prints "✓ verified"); fixture 23d.
+- `--write-manifest` refuses a node with no `artifacts:` anchor instead of printing success over a
+  no-op; fixture 23e. Fixture 23f covers the other half — a stale manifest goes red, `
+  --write-manifest` brings it back to green — so the mode is not merely a refuser.
+- **G3 `install: verified` → `installed-unverified`.** Checked the row: `cc-frontmatter-model-and-
+  effort-live` cites `2026-08-20-claude-code-2.1.237.md#10-agent-frontmatter-model-and-effort` — a
+  different tree from this one, and probe 21 read back dispatch *names* (G5's mechanism), never a
+  model/effort pin. No read-back in project form exists, so the stricter grade is the honest one.
+  The node's status prose now states the distinction rather than the old wrong claim, and a dated
+  log entry records both this and the note-quoting fix.
+- `audited_up_to` refreshed to HEAD at commit time (`5ee641d`).
+- Blob-URL fetch friction left as-is per instruction: `INSTALL.md` §1 says links are relative to the
+  document's own URL, and a pasted GitHub **blob** URL resolves them to HTML pages rather than raw
+  files. Noted, not fixed.
+
+**Coordinator add-on — `INSTALL.md`'s grade summary refreshed**: Claude Code reads `9 verified,
+4 provisional` (was 6/7) after task 68's re-grade. Codex 6/4/3 and Grok 1/2/5/5 re-derived and
+unchanged.
+
+**One addition beyond the review list, flagged as such.** That summary had rotted **within two
+hours** of shipping — exactly the unguarded-derivation risk round 1's own not-verified line named.
+So the guard now derives all three rows from `goals/GOALS.md` and fails on a disagreement, plus a
+totals check so a grade *omitted* from a summary (which reads as zero) is caught too. Fixtures 23g
+and 23h; both negative-controlled by hand. This widens `check-alignment-node.sh` past the node
+itself, which is a deliberate call: it is the same class of claim, in the file the node's spec
+pairs with, and re-deriving it in CI is cheaper than the correction was. Finding it also exposed a
+real bug — the first version keyed on the label verbatim, so "Codex CLI"/"Grok CLI" silently went
+unchecked (7 of 9 claims); the checked-claim count went 75 → 82 when that was fixed.
+
+**Not verified / assumptions (round 2)** — still nothing live-rendered: every `install:` grade rests
+on the 2026-08-21 probe record, not a run of mine. `INSTALL.md` was again read as a runbook, not
+executed end-to-end against a foreign project, so §6's alignment pass is *specified*, never
+exercised. No CI run executed, so `fetch-depth: 0` stays reasoned rather than observed. The YAML
+divergence is fixed by construction and by a structural property check — **not** by a real YAML
+parser, since none is installed. `docs/design/2026-08-20-multiharness-architecture.md` shows as
+modified in this tree (the CTO's rev-8 draft) and is deliberately **not** in my commit.
