@@ -221,3 +221,91 @@ measured only through `opinionate-main-context.sh` directly, not observed in a r
 manual tier of `runbooks/verify-hook-delivery.md` was not exercised. I did not run the test suite
 (R2) — the guards above were run as read-time evidence for claims in the Outcome, not as a suite
 baseline. The gated trio was not reviewed. No background processes were left running.
+
+---
+
+## Second pass + round-1 rework (2026-08-21)
+
+Commits `8618e86` (round-1 rework) and `01ea34c` (the three files gated on task 67, closed
+APPROVED round 4 at `f040080`). All guards green before each: `check-hooks.sh`,
+`check-alignment-node.sh` (82 claims — 13 goal rows, 46 artifacts), `check-goal-citations.sh`
+(119 citations), `check-register-integrity.sh`, `check-claude-md-imports.sh`,
+`check-inlined-copies.sh`, `check-shared-principle-checksums.sh`.
+
+### Correction to O16 row #1 (the round-1 blocker)
+
+Row #1 of the first-pass inventory claimed all **seven** rules of the 2026-08-20 M6 statement
+"survive verbatim in the restated M6". **Six did.** The seventh — **"with no packaging on any
+harness"**, ratified as owner ruling 3 / rev 7 — was dropped from M6's statement, and `83aaece`
+dropped it from `methodology/agents/auditor.md`'s frontmatter description as well, uninventoried.
+Measured after that sweep: `packaging` appeared in **no** opinion row of the register, **nowhere**
+in the brief, and **nowhere** in `auditor.md`.
+
+Why it mattered rather than being cosmetic: **rulings 3 and 4 are cumulative** — rev 8 restated
+what an install *is*, it did not reinstate packaging — and M6 is ruling 3's **only** register home.
+Consumers never receive the `@`-imported register; they get the opinions pre-compiled into brief,
+defs and routed docs. With the clause gone from all three, a consumer install carried no statement
+of ruling 3 anywhere in its methodology text. Restored in `8618e86`:
+
+| home | restored form |
+|---|---|
+| `methodology/docs/opinion-register.md` M6 | statement now leads "project-resident realisations of the goals, reconciled, **with no packaging on any harness**", with the cumulativeness said out loud so a future restatement cannot re-read the clause as superseded |
+| `methodology/agents/auditor.md` | frontmatter description **and** the §your-role pre-flight paragraph |
+
+Deliberately **not** added to the brief: M6's homes are `CM, AUD`, so a third home is a
+homes-column change §6.6 did not mandate; root `CLAUDE.md` and `README.md` already carry it.
+
+**The failure mode is the finding worth keeping.** The O16 inventory *reported green while red* —
+it asserted survival of a clause the diff had removed. An inventory is only evidence if it is
+checked against the diff rather than written from intent (R3, applied to my own narration). The
+cheap counter-check, now stated as a constraint: **for every replaced passage, grep the distinctive
+phrase of each rule it carried across the post-edit tree before writing the row.**
+
+### Non-blocking findings, all six closed
+
+1. **Three more same-class script comments** the second sweep's pattern missed —
+   `scripts/check-json-valid.sh` (the settings fragment is the reference implementation of hook
+   registration), `scripts/inline-map.sh` (the map describes the **copy rung**, not the definition
+   of an install — a deriving project has no entry in it), `scripts/check-hook-chunk-registration.sh`.
+   Comments only, zero behaviour change. **Pattern gap named:** these say "copies into a consumer's",
+   "lands where in a consumer's", "the consumer-settings template fragment" — none matched
+   `inlining template|inlined into consumer|copied into a consumer|copies of every template`. A
+   future sweep should search the *concept* (`consumer'?s .claude|template`) rather than a phrase list.
+2. **`main-agent-delivery.md`'s rev-8 note linked `../../docs/decisions/…`** — resolves from
+   `methodology/docs/` but **not** from `.claude/opinionate/docs/`, the home agents actually read it
+   from by def-directed read. Now `../../../`, matching the rev-5 sibling. Verified by resolving the
+   path from the inlined home, not by reading it.
+3. **Ruling-3 residue inside lines this task had already edited** — the wiki's "the plugin's
+   `docs/opinion-register.md`" (now names the real path, and states that consumers receive the
+   opinions pre-compiled rather than the register itself) and the register preamble's "the plugin
+   commands".
+4. **`runbooks/verify-hook-delivery.md`**'s "template" framing beside the new rev-8 paragraph.
+5. **P7's `INSTALL c` home is no longer phantom** — `INSTALL.md` §7 conduct rule 7 ("External
+   evidence before `verified`", with the crystallise-where-replayable clause) landed in `01ea34c`.
+6. **The M5 transfer's P3 half no longer over-claims (V5).** The dated note now says plainly that
+   P5's successor is exact (`cc-project-def-directed-relative-read` says in its own text that it
+   replaces `${CLAUDE_PLUGIN_ROOT}`-rooted def-directed reads) but **neither successor row measures
+   the `$ARGUMENTS`-expands-in-a-command-body half** of `cc-plugin-commands-args-and-root`, and the
+   2026-08-21 record contains no `$ARGUMENTS` finding at all — so that half **stands on the
+   plugin-form row until someone probes it at the project form**. Both plugin rows stay named and
+   stay unchanged in `harness-register.md`.
+
+### O16 rows for the second pass
+
+| # | passage replaced | rules it carried, and where each survives |
+|---|---|---|
+| 16 | `INSTALL.md` §5 `provisional` gloss ("a step resting on it is a marked, inert stub that the runbook **skips** and reports as `blocked-provisional`") | *evidence below record grade* survives; *the runbook must not silently treat it as verified* survives as "never copy-and-trust" + "verify it externally here". The replaced sentence is quoted in the row. **The `blocked-provisional` token is NOT retired here** — that is task 71's; §9 still names it, and the note says so |
+| 17 | `INSTALL.md` §5 closing sentence ("The full corpus wording that implements the ruling lands with tasks 69–70; until it does, step 6 is the operative statement…") | *step 6 is the operative statement* survives, now alongside the landed homes; the interim framing is replaced because it became false when task 70 landed. Nothing lost — the paragraph gains which artifact is canonical for what |
+| 18 | `goals/GOALS.md` grade table (`provisional` / `degraded` / `unbound` glosses) + the `grade` column meaning | *evidence-below-record-grade*, *weaker mechanism, the playbook says so at the step*, *a named gap never a silent omission*, *only `unbound` may leave evidence empty and the checker fails an empty cell otherwise* — **all four survive**. The superseded per-goal reading and the stub/skip sentence are quoted. **No cell, citation or grade value moved**; `check-goal-citations.sh` green (119) |
+| 19 | `ALIGNMENT.md` opening paragraph ("a real copy of the `methodology/` templates, written the same way a consumer's would be") | *opinionate is the first consumer of its own methodology*, *the `.claude/` tree is a real copy*, *this repo carries the same node any consumer gets*, *what the node records* — all survive; the replaced clause is quoted, and the reason this repo copies (§0.5) is added |
+| 20 | `ALIGNMENT.md` honesty notes 2 and 3 | nothing removed — note 2 is scoped to copied artifacts (the count-free discipline 67 fought for is untouched), note 3 keeps its whole two-axes argument and gains the forward pointer to task 71 |
+| 21 | three script comments + `verify-hook-delivery.md` + wiki/register residue (non-blocking 1, 3, 4) | comment/prose labels only; every existing WHY sentence survives verbatim in each |
+
+### Still open after this pass
+
+- **Task 71 (T-3b)** owns the alignment-node schema: `realised: copied|derived` per manifest
+  entry, and retiring `blocked-provisional`. Three places now carry a forward pointer to it
+  (`INSTALL.md` §5, `goals/GOALS.md`'s `provisional` row, `ALIGNMENT.md` note 3) — those pointers
+  are what task 71 should sweep.
+- **The `$ARGUMENTS`-at-project-form probe** (non-blocking 6) is an unprobed residual, now named
+  in the register rather than rounded up.
