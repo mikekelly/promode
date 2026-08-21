@@ -51,3 +51,99 @@ no hook, settings entry, or non-probe script matches on `opinionate:<agent>`. Th
 mentions in `scripts/probes/claude-code/probes/{12,60}-*.sh` are about the two *commands* and
 are unaffected; `scripts/inline-map.sh` already documented the rule that agent defs take no
 prefix.
+
+### Code-reviewer round 1 — 2026-08-21 — REWORK
+
+Reviewed `8654a6e` from a clean archive checkout. **Spec axis: the sweep itself is exact and
+complete.** **Standards axis: the new guard fails the repo's own checker-self-test convention,
+and has a demonstrated hole in the very control its header claims to provide.**
+
+**Verified (not taken from the narration — R3):**
+- *Sweep is a pure prefix removal.* Applied `s/opinionate:(?!audit|handoff)//` mechanically to
+  each pre-sweep template and diffed against the committed version: residual diff is **exactly
+  three intended deviations** — the §delegation-map note, the auditor placeholder gloss, the
+  `main-agent-delivery.md` activate rephrase (plus the runbook line). No over-sweep: no command
+  name, dated record, decision node or register row touched; `methodology/docs/opinion-register.md`
+  is not in the commit, so the CMD-handoff / CMD-audit rows are intact.
+- *Acceptance 1 green.* Tree-wide, every surviving `opinionate:<token>` is under `tasks/`,
+  `scripts/probes/*/findings/`, `docs/design/` dated drafts, or the guard's own WHY comment —
+  all inside the kept-rule.
+- *Acceptance 2 green.* `check-hooks.sh` fully green; `check-inlined-copies.sh` 46/46 aligned;
+  all six checksum families byte-identical; 7 hook outputs under the cap, chunk 1 = 9885. Exactly
+  the 8 copies whose templates changed are in the commit, banners re-stamped by the inliner.
+- *Provenance of both amended rules holds.* The activate decision node spells the rejected
+  command `/promode:activate` (not `/opinionate:activate`), so dropping the literal is **more**
+  accurate than either spelling — good call. The runbook's "harness rejects a `:` in a project
+  def name" is task 64 decision 1 verbatim, backed by the dated findings record
+  (`2026-08-21-…-project-resident-binding.md`, the block at ~L50–55).
+- *Placeholder fix.* No other name-generating template remains: the only surviving `<agent>`
+  placeholder on the surface is a **path** template in the register's home-key legend.
+- *Nothing keys off the prefixed form at runtime* — confirmed independently.
+- *CI wiring.* `check-hooks.sh` is the workflow's first step, so the guard does run in CI.
+
+**Blocking 1 — the guard's negative control is aggregate, not per-path; a whole surface can
+vanish and it still reports ✓ (P7, M0: the guard is the structural replacement for vigilance).**
+Its header states the control exists because "a bad path list … reports clean forever". It does
+not deliver that for a *partially* bad list: `scanned` counts files across all of `SURFACE` at
+once and the main grep swallows `No such file or directory` via `2>/dev/null`. Demonstrated —
+renamed `.claude/` away, planted a real `opinionate:auditor` dispatch name inside the moved tree,
+re-ran:
+
+    ✓ no plugin-prefixed agent names across 56 files; 13 allowed command
+      mention(s) seen (/opinionate:{audit|handoff}) [negative control]   EXIT=0
+
+This repo has already relocated its source tree once (T-9a), which is why the corpus needed this
+sweep at all. Fix: assert every `SURFACE` entry exists before scanning (`[ -e "$REPO/$p" ]`),
+failing loudly with the missing path named. ~4 lines.
+
+**Blocking 2 — no `test-check-no-plugin-prefixed-agent-names.sh`, against this repo's stated
+convention (R1 standards).** The commit edits `.github/workflows/hook-output-limits.yml` directly
+above a "Test the checkers" step whose own comment gives the rationale: *"a regression in checker
+LOGIC (a check that stops catching what it should) would pass check-hooks.sh silently, since that
+only runs the checks against the live corpus."* Six of the fifteen `check-*.sh` have companions,
+including the two immediately preceding this one in the runner list. Blocking 1 **is** a
+"check that stops catching what it should", so it is the case the convention exists for. Add the
+companion (fixtures: a bad name; a legitimate `/opinionate:audit` mention; an empty
+`methodology/commands/`; an `opinionate:<agent>` placeholder; a missing surface path) and add it
+to the CI step. This is the repo's existing pattern, not a new harness (T18).
+
+**Non-blocking findings:**
+1. **The red-evidence numbers in the Outcome are not reproducible.** Running the committed guard
+   against the untouched pre-sweep tree (`10f46be`) gives **138 occurrences across 16 files**
+   (155 total hits − 17 allowed), exit 1 — not "145 … across 15 files" as the Outcome and the
+   commit message both state. No alternative counting I tried reaches 145/15; the commit message's
+   own file enumeration (brief + 3 defs + 1 command + 3 docs, ×2 for the copies) is 16, not 15.
+   The RED is real and I reproduced it, so acceptance 4's substance holds — but a task doc whose
+   job is to carry RED evidence must carry a number a later agent can re-derive (O19/O46).
+   Correct it in the Outcome.
+2. **Dead `SELF` filter.** `SELF="scripts/…"` and its `grep -v` are unreachable: `scripts/` is not
+   in `SURFACE`, so the script never scans itself. Harmless, but the comment ("it cannot scan
+   itself") reads as a live protection that is not exercised — either drop it or mark it
+   forward-compat for a widened surface.
+3. **No harness-register row for the colon-rejection fact.** The brief's new note and the guard's
+   WHY both assert, with a version and a date, that the harness *rejects* a `:` in a project def
+   `name:`. Probe-grade evidence exists in the dated findings record, but `harness-register.md`
+   has no row for it — the adjacent `cc-project-agent-names-unnamespaced` carries only the
+   bare-exposure half. Root `CLAUDE.md` says harness facts live as citable rows indexing dated
+   evidence; extending that row by one clause would close it. Route to corpus-sync, not here.
+4. **`promode:auditor` survives** at `methodology/docs/managing-promode-retirement.md:36` and its
+   inlined copy — same class of unresolvable name, on a surface an agent can read, and outside the
+   guard's `opinionate:`-only match. Correctly out of scope for a sweep scoped to `opinionate:`
+   (the doc carries a superseded banner), but worth the corpus-sync task's attention.
+5. Considered, **not** blocking: the flagged stale paragraph in `main-agent-delivery.md`
+   §"How it's delivered" — the sweep did not make it worse; it is routed to corpus-sync.
+   Also not blocking: the guard's `allowed_re` would treat a regex metacharacter in a command
+   filename as a wildcard — no such filename is plausible.
+
+**Altitude judgement asked for — the §delegation-map note earns its chars (M2/M3, O15).** Rubric:
+(a) it is a *decision* ("which name do I type"), not mechanics, and the main agent is the only
+agent that dispatches; (b) a pointer to `main-agent-delivery.md` would not be read at the moment
+of use, and M2 is explicit that a doc link never substitutes for the inline copy of a rule an
+agent must act on; (c) M3 requires the why and the harness-pin date to travel with the rule, which
+is most of its length — cutting either to save chars would be the wrong trim. Keep it where it is.
+The residual risk is not the note but the 115-char headroom, which the Outcome already records as
+a constraint (next chunk-1 edit needs a new `<!-- CHUNK -->` marker + its registration, M4).
+
+**Not verified:** I did not run the guard suite on Linux/CI (macOS bash + BSD grep only), did not
+exercise `inline-methodology.sh` (I checked its output via `check-inlined-copies.sh`), and did not
+re-probe any harness fact — provenance was checked against the repo's dated records, not live.
