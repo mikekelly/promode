@@ -5,6 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
+- Fresh Fable-tier MDL assessment of the register (read-only, unprimed; → `docs/audits/2026-08-21-register-mdl-assessment.md`) — task 92's first half, running
 - Post-AAR sync under ruling 9 (O30 clause; O6 default isolation; (a)/(b)/(e)/(f) through the three outcomes; two nits) — [task 91](tasks/91-post-aar-sync.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
