@@ -11,3 +11,51 @@
 - **Unresolved errors** — none · **Open constraints** — M4; no mechanics in rows · **Established facts** — ruling 8 · **Pending goals / next step** — dispatch
 
 ## Outcome
+
+**2026-08-21 — drafted for main-agent ratification (not yet reviewed or ratified).**
+
+**The O18-vs-new-row call: a new row, O49 `choices-arrive-decidable`.** O18 is scoped to the
+pre-work outcome interview and its subject is acceptance criteria; its "with your recommended
+answer" clause is one *instance* of the general rule, as O42's reaction-ordered plan is another at
+the ratification artifact. The incident ruling 8 names — "ratify (a)–(f)" — landed at neither: a
+post-work ratification ask, which O18 does not reach. Restating O18 would have to broaden a row
+whose only home is B§clarifying-outcomes to cover ratification asks and mid-flight calls, and would
+leave O42's clause a sibling instance with no shared parent. So the rule is stated once, above both,
+with `derives-from: F4, O18, O42, O48` — the two instances stay where they are and the row says
+explicitly why it sits above them. The *demonstrate-rather-than-describe* half has no existing home
+at all: PD10 has it at the product-design surface (variants mounted in the real app), nothing had it
+at the decision surface.
+
+**Coordinator input folded in (owner verdict, same date):** the harness's structured-question tool,
+even with a description per option, was "very dense and lacks context" for the six-way ratification;
+a rendered card page (one card per option — incident, clause, lands-in, cost, recommendation,
+accept/decline) was the acceptable form. That became the row's **sizing** clause (a short reply
+carries a binary; anything multi-dimensional earns a rendered page) plus the verdict in the row's
+dated note, and both surface families are named in the mechanism clause.
+
+**Landed (one commit):**
+- `methodology/docs/opinion-register.md` — O49 appended to the Orchestration block after O48
+  (placement rule 3: after the last of its parents inside its block). Mechanism clause cites the
+  **gap**, not a goal.
+- `goals/GOALS.md` §Flagged **item 6** (new; appended, not renumbered) — no goal binds
+  user-interaction surfaces and no `harness-register.md` / `model-register.md` row records one on
+  any harness. Nothing minted.
+- `methodology/OPINIONATE_MAIN_AGENT.md` — one sentence at the end of §clarifying-outcomes'
+  first paragraph, and one clause appended to §planning's "lead with the tweakables". Both name
+  this reference implementation's surfaces (`Artifact`, an inline widget, `AskUserQuestion`'s
+  per-option descriptions with the density verdict) per ruling 4.
+- Re-inlined + `check-alignment-node.sh --write-manifest` in the same commit.
+
+**Chunk sizes (`scripts/check-hook-output-limits.sh`, cap 10,000 codepoints):** chunk 3
+(§clarifying-outcomes) 8,030 → **8,965**; chunk 4 (§planning) 7,632 → **7,988**. Others unchanged
+(6,341 / 8,341 / 6,743 / 8,067 + systemMessage 136). All six stay under the measured 9,950 WARN
+bound, so no 7th chunk marker was needed.
+
+**Constraints for whoever picks this up:** the row is a *draft* — ratification is the owner's.
+The §Flagged item is a flag, never a mint: do not turn it into a goal row without a ratified call
+and probe-grade harness rows to grade.
+
+**Guards green:** `check-hooks.sh`, `check-inlined-copies.sh`, `check-shared-principle-checksums.sh`,
+`check-register-derivations.sh` (246 rows, 432 edges, DAG in file order),
+`check-register-integrity.sh`, `check-goal-citations.sh`, `check-claude-md-imports.sh`,
+`check-alignment-node.sh`.

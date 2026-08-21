@@ -503,3 +503,18 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    restated opinion currently rides a goal whose evidence covers one of its three named mechanisms.
    What would close it is a probe pass per supported harness on the re-use mechanisms it affords,
    minting rows G10's cells can then cite.
+6. **An opinion whose mechanism is a user-interaction surface, and no goal binds one** (raised
+   2026-08-21, task 90, from owner ruling 8). O49 `choices-arrive-decidable` asks that options be
+   *demonstrated* on a surface sized to the choice — a short reply in the conversation for a
+   binary, a rendered page for anything multi-dimensional — and which surfaces exist at all (a
+   published page, an inline rendered widget, a structured-question prompt with a description per
+   option) is substrate, differing per harness and moving per release (F2). But **no goal here
+   binds user-interaction surfaces, and no `harness-register.md` / `model-register.md` row records
+   one on any harness**, so the row cites this flag instead of a `→ G<n>`. Not in question: the
+   opinion (ratified, ruling 8) or the reference implementation's naming of this harness's forms
+   (ruling 4). Open: whether "the orchestrator can put a rendered, decidable choice in front of the
+   user" is a delivery goal in its own right — which would want probe-grade rows per harness before
+   a goal could grade anything, since the owner's own 2026-08-21 verdict was that this harness's
+   structured-question form was too dense for a six-way ratification — or a property of the
+   conversation surface that no install step touches, in which case it belongs in the Ruled-out
+   inventory with a why. Minting either is ratified, never smuggled (the two-way fix).
