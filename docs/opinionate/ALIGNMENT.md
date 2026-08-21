@@ -137,7 +137,7 @@ artifacts:
 - {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2, realised: copied}
 - {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479, realised: copied}
 - {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e, realised: copied}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: f948879bf51e6fa6f3b21d9a3f04458b2d996b77292aeb5fdb90cc6f156b63d0, realised: copied}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: e1e425fc92acfceae154fe5a2cf98c321e0c6e957cd565099389b327caaa3f03, realised: copied}
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f, realised: copied}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3, realised: copied}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a, realised: copied}

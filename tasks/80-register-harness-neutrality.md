@@ -275,3 +275,57 @@ clean — 5 files, no `INSTALL.md`, no task-79 files.
 Market-pinned narrative blocks beyond the residual grep; I did not run the guards against any
 consumer tree, only this repo at `db63ed3`; and I did not assess whether the owner prefers the
 harness names in M0's statement — item 3 is my recommendation, not a finding of fact.
+
+**Round 2 (2026-08-22, elite-worker) — REWORK `0bee74a` addressed; re-inlined + manifest in the
+same pathspec commit; `check-hooks.sh` green.**
+
+- **Blocking 1 — `Markers:` legend narrowed (M7, dated).** New sentence after the three axis
+  definitions: the label marks an opinion that *exists because of* a harness/model fact (O45 as
+  the example); currency for every cited fact rides on that fact's register row regardless of
+  label; a label-less row with a `mechanism: →` citation (T23's venue, V6's inconclusive probe) is
+  still re-verified through the cited row's `verified-as-of`; a missing label never means "no
+  re-verification needed".
+- **Blocking 2 — M2 half (a) tracked, not synced** (ruling 4 bars editing reference
+  implementations here): see *Flagged, not done* below; the board card for the
+  reference-implementation sync carries it.
+- **(3) M0 roll-call placement** — removed from mid-homes; now the same trailing
+  `· mechanism: → goals/GOALS.md G1–G13 …` clause the other rows use, quoting ruling 5's "popular
+  harnesses *such as* claude code, codex, and grok build" as illustrative, not exhaustive. M0's
+  dated note updated to say so.
+- **(4) Legacy-slug notes** added in PD9's style to V6 (`verify-via-verify-skill`) and M6
+  (`hook-only-install-hygiene`).
+- **(5) V6 no longer forks V1's prose** — "V1 says why a code read or a green suite is not a
+  substitute" (K5).
+- **(6) Components divergence inventoried** below.
+
+### Flagged, not done (round 2 — for the reference-implementation sync board item)
+
+1. **M2 half (a) has no instantiating home.** The register now asserts *distinct prompts per
+   role; overlap of role content is a separation-of-concerns smell*, but the homes column still
+   reads "CM, RB, B-header v; CRF c": the brief header carries only the old mechanism sentence,
+   `runbooks/sync-a-shared-principle.md` §M2 carries half (b) + the hook wording, and CM's altitude
+   rule is *cited* by (a), not a home of it. Sync needed (reference implementations, ruling 4):
+   `methodology/OPINIONATE_MAIN_AGENT.md` header; `runbooks/sync-a-shared-principle.md` §M2 (both
+   halves + the smell test); the defs that carry M2 homes per the register (CRF c); then re-inline.
+   Until then M2(a) is asserted-but-unhomed — the exact two-way-fix condition CM names.
+2. **Components-table lines that now diverge from the generalised statements** (O13's rung names
+   left the statement; mechanism names remain here). Register line numbers at this commit:
+   - 321 `AG-senior-engineer` — opens "The **opus/high** engineer rung"
+   - 322 `AG-mid-level-engineer` — opens "The **sonnet/medium** engineer rung"
+   - 323 `AG-worker-family` — "`model:`/`effort:` frontmatter", "HW=opus/high, FW=sonnet/medium"
+   - 324 `AG-gui-driver` — "(sonnet/medium)"
+   - 325 `AG-code-reviewer` — "pinned **opus/high**"; "pass `model: sonnet` for simple mechanical diffs"
+   - 327 `AG-verifier` — "drives the app via `/verify`"
+   - 330 `AG-senior-product-designer` — "the opus/high execution rung"
+   - 332 `AG-senior-marketer` — "the opus/high execution rung"
+   - 342 `CMD-handoff` — "`/opinionate:handoff`"
+   - 343 `CMD-audit` — "`/opinionate:audit`"
+   - 345 `### Docs` heading — "def-directed conditional reads from `.claude/opinionate/docs/`"
+   - 349, 350, 352, 353 `DOC-d2d`, `DOC-refcon`, `DOC-gherkin`, `DOC-marketing` — "conditional `.claude/opinionate/`-relative reads"
+   Also the **Home keys** line (preamble) — "CMO = chief-marketing-officer (inherit), SM = senior-marketer (opus/high)", "`model:`/`effort:` frontmatter" — and the **Documented calibrations** block's `model:`/`effort:` mentions; all out of the statement-cell scope, listed so the sync card can decide the same pass for them.
+
+**Not verified / assumptions (round 2):** the legend sentence was not checked against any
+consumer's reading of the register beyond this repo; the Components line numbers are as of this
+commit and shift with any row edit above them (cite the ids, not the numbers, on the board card);
+the M2(a) home list assumes the register's homes column (CM, RB, B-header, CRF) is the complete
+set of M2 homes — the sync task should re-derive it from the runbook's §M2.
