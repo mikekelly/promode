@@ -204,3 +204,84 @@ Commit: `c07d8ef` (DONE.md + task doc, pathspec).
 only prose in two non-inlined, non-guarded files (`DONE.md`, this task doc), so no guard covers it;
 confirmed by inspection that neither file appears in `check-inlined-copies.sh`'s manifest. Took the
 reviewer's `git log --all -S'2026-08-22'` re-derivation as given rather than re-running it myself.
+
+### Code-reviewer round 2
+
+**2026-08-21 — APPROVED.** The round-1 blocking finding is fixed, and fixed well. Two precision nits
+below are non-blocking, with reasons stated.
+
+**Blocking finding cleared.** `DONE.md`'s correction note no longer enumerates carriers. It now names
+the error, states the evidence (`git shows nothing in this repo committed on 2026-08-22`), and points
+at **`f587cef`'s own diff** as the carrier record. Re-verified every remaining claim in it:
+- "nothing committed on 2026-08-22" — `git log --all --format=%ad` tops out at 2026-08-21. True.
+- "none of which ever carried the string per `git log --all -S'2026-08-22'`" — re-ran for all three:
+  `INSTALL.md` 0 commits, `docs/opinionate/ALIGNMENT.md` 0, `playbooks/*` 0. True.
+- "missed four files that did" — `CLAUDE.md`, `README.md`, `runbooks/sync-a-shared-principle.md`,
+  `scripts/check-register-derivations.sh` each carried exactly 1 occurrence at `f587cef^`. True.
+
+Pointing at the commit instead of re-enumerating is the better repair, not merely an acceptable one:
+the enumeration was the failure mode twice over (brief → note), and a diff cannot drift out of sync
+with itself. K5 — one idea, one home; `f587cef` is that home.
+
+**The 17-carrier claim — list correct, total correct, derivation misattributed.** Re-derived against
+`git show --stat f587cef` (18 paths):
+- minus `docs/opinionate/ALIGNMENT.md`, which is a manifest sha256 rewrite (a mechanical consequence
+  of the register edit) and per `git log --all -S` never carried the string,
+- **= 17 carriers**, of which **16** had date-content corrected and **1** —
+  `docs/audits/…-wave-aar-evidence.md` — is a **filename-only** carrier (the rename shows `| 0`).
+
+So "17" is right and the named list is right. But the bullet explains it as "16 files by grep (17
+once `check-register-derivations.sh` surfaced mid-fix)", and that attribution is off: the script is
+*inside* the 16 content-corrected files (it carried 1 occurrence), not an addition to them. The
+actual 17th is the wave-aar filename. The stale "16" is inherited from the brief's now-discredited
+count, so the bullet corrects the list while keeping a baseline derived from the uncorrected one.
+*Suggested one-line fix:* "— 17 carriers: 16 with corrected date content, plus the filename-only
+`docs/audits/…-wave-aar-evidence.md` rename (`git show --stat f587cef` also lists `ALIGNMENT.md`, a
+mechanical manifest rewrite, not a carrier)."
+
+**Non-blocking nit — the note attributes the playbooks mention to the wrong artifact.** The note says
+an earlier draft *of this note* "named `INSTALL.md`, the alignment node, and the playbooks". The
+superseded note named `INSTALL.md` and the alignment node; **the playbooks came from the brief's
+Orient bullet**, not the note. `c07d8ef`'s commit message gets this exactly right ("and (via the
+brief) the playbooks") — only the note dropped the qualifier. *Fix:* add "via the brief" to match.
+
+**Why these two are not blocking, given round 1 blocked on a false claim in this same note (R5).**
+The round-1 defect asserted that three files carried a wrong date **in the repo's history** — a claim
+a future auditor would act on, grepping `INSTALL.md` and finding nothing, unable to tell whether the
+note or the repair was wrong. Both nits here are claims about *superseded drafts and a count's
+derivation*: the substantive assertion ("none of the three ever carried the string") is true of all
+three, the carrier list is correct, the total is correct, and the note now explicitly de-authorises
+its own enumeration in favour of the commit. No reader is led to a wrong action. Different magnitude,
+different kind — flagged for a future touch, not worth another round.
+
+**Also verified:**
+- **Pathspec** — `c07d8ef` touches `DONE.md` + the task doc only; `4d9d018` the task doc only
+  (filling the `<pending>` hash). Nothing else moved. The board update is a separate commit
+  (`71a8732`, one line of `KANBAN_BOARD.md`), past the nominated target and out of scope.
+- **Round-1 verdict block preserved** — diffed the round-1 section at `3aab31a` against HEAD:
+  identical but for one trailing blank line. The REWORK finding stays readable rather than being
+  rewritten away (M3). Across both commits the only removal from pre-existing content is the single
+  Orient-bullet line.
+- **Round-2 entry dated 2026-08-21**, matching `date` (Fri Aug 21 2026) and both commits' author
+  dates. The date that caused this whole task is right in the record of its own repair.
+- **The "no guard covers this" reasoning holds** — neither `DONE.md` nor the task doc appears in
+  `docs/opinionate/ALIGNMENT.md`'s manifest (0 matches), so no re-inline was owed. Re-ran the guards
+  anyway: `check-hooks.sh`, derivations, register integrity, inlined copies, `@`-imports — all rc=0.
+  `CLAUDE.md` 49 lines.
+- **Concurrent writes explained and confirmed out of scope** — the register/brief/manifest
+  modifications I flagged in round 1 are task 87's (`1d88956`), under separate review. They are not
+  in either round-2 commit, and the working tree is clean at HEAD.
+
+**Register slugs:** cleared finding → **M3** (provenance travels and must be true), **R3**, **P1**,
+**K5** (the diff is the carrier record's one home). Nits → **M3**, **P4** (the why must be accurate to
+be useful). Process → **R1** (spec/standards separated), **R2** (judged by reading), **R5**
+(dismissals stated with reasons), **P10** (flagged, not fixed).
+
+**Not verified / assumptions:** re-derived the carrier sets and the three zero-commit claims myself,
+but did **not** re-run the full round-1 sweep (naive-substitution reconstruction, link resolution,
+checksum families, A2 item (2)) — those were verified at `af0636c` and neither round-2 commit touches
+any file involved, which I confirmed from the two commits' stat rather than by re-deriving. Did not
+run a live Claude Code session; hook delivery still rests on the guards' simulation (R2). Reviewed at
+worktree HEAD `71a8732`, one commit past the nominated `4d9d018`; treated that board line as out of
+scope. Took the coordinator's statement that `1d88956` is task 87's work as given rather than
+reviewing that commit. No background processes were started.
