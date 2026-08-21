@@ -118,7 +118,7 @@ artifacts:
 - {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d, realised: copied}
 - {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1, realised: copied}
 - {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4, realised: copied}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 0d0df490102cccec0700345753e1bd6e520a565d599ce4c916495a1521d5b342, realised: copied}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 1292fee05b00a23071c1433d01df17648399e09bac892758233e1a13f710cb82, realised: copied}
 - {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
 - {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
