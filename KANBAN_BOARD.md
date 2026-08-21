@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Tooling nits after the wave (inliner args; citation residual; FATAL message; record preamble) — [task 83](tasks/83-tooling-nits-after-wave.md) — landed `5fe40b2`/`8e931b4`, under review
+- Tooling nits after the wave (inliner args; citation residual; FATAL message; record preamble) — [task 83](tasks/83-tooling-nits-after-wave.md) — REWORK round 1 (`de704ee`: preserved-notes convention undocumented; items 1–3 approved) — rework in flight
 - Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — draft APPROVED (`e959731`) + fix-ups landed `4853458` (424 edges; F8 trimmed; edges re-homed; A2-as-head recommended over a pointer row); **ratification held for the owner**: the Foundations block; F2's decay-over-time widening (scope-only alternative in the Outcome); F10 vs A2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
