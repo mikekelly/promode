@@ -115,7 +115,7 @@ artifacts:
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a}
-- {path: .claude/opinionate/hooks/opinionate-main-context.sh, sha256: d028904cb5f3fe40854a05e63064b1e420741603143cc9b66b0bb2fd3a473e1c}
+- {path: .claude/opinionate/hooks/opinionate-main-context.sh, sha256: 9031927e895a6946370c264d6d86d10582f7f9c34a0a4b6f0ed1041261641960}
 - {path: .claude/opinionate/scripts/inspect-agent.sh, sha256: 5c54713acf944f335e0a275c19743645effaea3a2a3417d5d50cd0b9cb98d0fe}
 ```
 

@@ -2,14 +2,24 @@
 # opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
 # opinionate — deliver the main-agent orchestration brief to the MAIN agent only.
 #
-# T-9a (2026-08-20, rev 7 §6.4): this is an INLINING TEMPLATE living at methodology/hooks/ —
-# no plugin, no packaging. The CC playbook (T-4b) copies it, byte-for-byte, into a consumer's
-# `.claude/opinionate/hooks/` alongside a `settings.hooks.json`-derived registration in that
-# consumer's `.claude/settings.json`. T-9b (2026-08-21) cut this repo over to exactly that
-# form: this repo's own `.claude/opinionate/hooks/` copy is what actually delivers the brief
-# here, and `scripts/check-inlined-copies.sh` guards the copy against drifting from this
-# template. Per-repo copies are made safe by reconciling against the pinned upstream SHA on
-# re-run, not by a plugin auto-update.
+# T-9a (2026-08-20, rev 7 §6.4) + owner ruling 4 (2026-08-21, rev 8 §6.3): this is the Claude
+# Code REFERENCE IMPLEMENTATION of the main-agent-orientation delivery goal, living at
+# methodology/hooks/ — no plugin, no packaging. The CC playbook (T-4b) copies it byte-for-byte
+# into a consumer's `.claude/opinionate/hooks/` — alongside a `settings.hooks.json`-derived
+# registration in that consumer's `.claude/settings.json` — WHERE THAT CONSUMER'S HARNESS AND
+# MODEL POINT MATCHES the rows this script's evidence cites; where it does not, the audit
+# DERIVES a realisation of the same goal from the goal, its hazards and the opinion register's
+# homes column instead. Copying is the cheapest rung of the constraint ladder, never mandated,
+# and a derived realisation is not a finding. Either way the mechanic is verified by external,
+# harness-recorded evidence before anything may call it working.
+#   (Supersedes this comment's 2026-08-20 "INLINING TEMPLATE … the CC playbook copies it"
+#    framing, M3 — see docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md)
+# T-9b (2026-08-21) cut this repo over to exactly that form: this repo's own
+# `.claude/opinionate/hooks/` copy is what actually delivers the brief here, and
+# `scripts/check-inlined-copies.sh` guards it against drift — this repo COPIES because it *is*
+# the probed point (rev 8 §0.5), which makes that guard its own crystallised check, not a rule
+# a consumer inherits. Per-repo copies are made safe by reconciling against the pinned upstream
+# SHA on re-run, not by a plugin auto-update.
 #
 # ON-HARNESS GUARD (rev 7 §6.3 rule 3; standing constraint §8-C3): once registered in a
 # project's `.claude/settings.json`, this script is a SHARED SURFACE — Grok reads and executes

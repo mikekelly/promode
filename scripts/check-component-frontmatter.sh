@@ -5,8 +5,13 @@
 # frontmatter = a silently-broken component (it just never routes). Nothing else parses
 # these files, so this is the only automated guard on them.
 #
-# T-9a (rev 7, §6.4): reframed as "template frontmatter", not "plugin component" — no plugin
-# any more, these are inlining templates the CC playbook copies into a consumer's `.claude/`.
+# T-9a (rev 7, §6.4) + owner ruling 4 (2026-08-21, rev 8): reframed as "reference-implementation
+# frontmatter", not "plugin component" and no longer "inlining template" — no plugin any more,
+# and these are the REFERENCE IMPLEMENTATIONS a project copies where its harness/model point
+# matches and derives from where it does not. The frontmatter rule binds the reference itself,
+# which is what this repo ships and what a copying consumer receives verbatim; a derived def
+# still needs valid frontmatter for the same harness reason, but that is the audit's judgement
+# in the consumer's repo, not this guard's reach.
 # The skills leg RETIRES here (M5: opinionate ships no skills, and no `methodology/skills/`
 # dir has existed since the skills-elimination migration) — covers narrows to agents/commands.
 #

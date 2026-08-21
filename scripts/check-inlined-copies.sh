@@ -5,7 +5,8 @@
 # WHY (rev 7 §6.4's "this-repo-is-aligned check", raised as challenge C11): the dogfood is a
 # REAL COPY, never a symlink — a symlinked dogfood eats a different meal than it serves, so
 # the framework would be running something no consumer runs. The price of that honesty is two
-# copies of every template inside one repo, and a new dev-loop step the plugin never had:
+# copies of every reference implementation inside one repo, and a dev-loop step the plugin
+# never had:
 # edit the template, re-run `scripts/inline-methodology.sh`, THEN the change is live in your
 # own next session. A maintainer who edits `.claude/` directly "to test quickly" creates drift
 # — this check is where that bites, loudly and immediately, instead of silently becoming the
