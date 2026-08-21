@@ -6,6 +6,24 @@
 # back third of the main-agent brief. See https://code.claude.com/docs/en/hooks
 # ("Hook output strings ... are capped at 10,000 characters").
 #
+# THE UNIT IS CHARACTERS (Unicode codepoints), NOT BYTES — measured, not assumed, and stated
+# here because the difference is invisible until it bites. Opinionate's brief is prose full of
+# em dashes and arrows, three bytes each in UTF-8, so chunk 1 sits at ~9.9k characters and just
+# over 10k BYTES: on the byte reading this guard would have been green while the most
+# load-bearing chunk of every consumer's brief was already being replaced by a preview — the
+# exact silent failure M4 exists to prevent, hiding behind the check written to prevent it.
+# Probe 25 settled it live on 2.1.237 by straddling the cap in each unit (9,600 chars / 10,300
+# bytes arrived whole; 10,400 chars / 10,400 bytes lost its tail): harness-register row
+# `cc-hook-output-10k-truncation`, record
+# scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-hook-output-cap-unit.md.
+# Re-verify on a Claude Code upgrade like any other harness-pinned fact.
+#
+# Both counting branches below therefore use jq's `length`, which counts codepoints. The
+# plain-stdout branch used `wc -m`, and that was a latent unit bug of exactly the class this
+# header now rules on: `wc -m` counts CHARACTERS under a UTF-8 locale and BYTES under LC_ALL=C
+# (`a—b` reads 4 and 6 respectively), so the guard's unit silently depended on the environment
+# it ran in — and under C it would have failed a payload the harness delivers whole.
+#
 # Runs each registered command-hook on the main-agent SessionStart path and fails
 # fast if any capped field exceeds the limit, so this can't recur inadvertently
 # when the brief (or any hook output) grows. Requires jq. Exit 1 on violation.
@@ -51,7 +69,8 @@ while IFS=$'\t' read -r event command argsjson; do
     ac=$(printf '%s' "$out" | jq -r '(.hookSpecificOutput.additionalContext // "") | length')
     sm=$(printf '%s' "$out" | jq -r '(.systemMessage // "") | length')
   else
-    ac=$(printf '%s' "$out" | wc -m | tr -d ' '); sm=0
+    # jq, not `wc -m`: same codepoint unit as the JSON branch, in every locale (see header).
+    ac=$(printf '%s' "$out" | jq -Rs 'length'); sm=0
   fi
   for pair in "additionalContext=$ac" "systemMessage=$sm"; do
     name="${pair%%=*}"; n="${pair##*=}"
@@ -79,9 +98,12 @@ done < <(jq -r '
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✗ hook output invalid — either it exceeds the ${CAP}-char cap (Claude Code truncates"
+  echo "✗ hook output invalid — either it exceeds the ${CAP}-CHARACTER cap (Claude Code truncates"
   echo "  it to a preview; trim the source) or a brief-delivery output came back empty"
   echo "  (missing file / out-of-range chunk; the brief would be silently dropped)."
   exit 1
 fi
-echo "✓ all ${checked} hook output(s) non-empty and within the ${CAP}-char cap"
+echo "✓ all ${checked} hook output(s) non-empty and within the ${CAP}-character cap"
+echo "  (characters = Unicode codepoints, which is the unit Claude Code counts in — probe 25,"
+echo "   register row cc-hook-output-10k-truncation. A chunk may exceed ${CAP} BYTES and still"
+echo "   be delivered whole; do not re-count this in bytes.)"

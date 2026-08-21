@@ -7,7 +7,7 @@ work in [DONE.md](DONE.md).
 ## Doing
 - Inliner orphan sweep deletes project-owned files (74 P-1) — [task 75](tasks/75-inliner-orphan-sweep-safety.md) — landed `308ca8f` (ownership = banner), under review
 - INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — after 75 + 76 · also: `check-inlined-copies.sh`'s orphan check is still directory-scoped (75's flag)
-- Probe 25: 10k hook cap bytes vs chars + chunk-1 split (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md)
+- Probe 25: 10k hook cap bytes vs chars (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md) — **measured: CHARACTERS, not bytes** (probe 25 confirmed, 2.1.237); no chunk-1 split needed, register row + `check-hook-output-limits.sh` unit stated, 74 P-5 closed · under review
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)

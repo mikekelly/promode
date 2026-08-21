@@ -14,3 +14,47 @@
 - **Pending goals / next step** — read probe 07 → probe 25 → consequence
 
 ## Outcome
+
+**Measured 2026-08-21 on claude-code 2.1.237 — the cap counts CHARACTERS, not bytes.** Probe
+`25-hook-output-cap-unit-bytes-or-chars` (record
+[`2026-08-21-…-hook-output-cap-unit.md`](../scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-hook-output-cap-unit.md)),
+verdict **confirmed**:
+
+> OBSERVED: the discriminator (9600 chars / 10300 bytes) arrived WHOLE — head and tail — while
+> the over-cap control (10400 chars / 10400 bytes) lost its tail in the same session. The cap
+> therefore counts CHARACTERS, not bytes: a payload over 10,000 bytes but under 10,000
+> characters is delivered intact. Measured bracket, in additionalContext characters: 9600
+> survives, 10400 does not
+
+Three payloads on one paid session, each `{hookSpecificOutput:{additionalContext:…}}`-wrapped
+exactly as the delivery hook wraps the brief, each bracketed by a random HEAD/TAIL sentinel:
+the multibyte discriminator (em dashes — the brief's own multibyte character) at 9,600 chars /
+10,300 bytes, an ASCII control at the *same* 9,600 characters, and an over-cap ASCII control at
+10,400. The discriminator was registered **first**, so the later control arriving whole rules
+out the rival reading (an aggregate per-session budget). The over-cap control losing its tail
+in the same reply is what makes the discriminator's surviving tail mean something: the
+observation channel demonstrably reports absence when there is absence. Channel: model
+testimony — the stream carries no post-truncation copy of the injected context (only
+`hook_response`, which is pre-truncation by construction), so the probe looked for a recorded
+channel first, did not find one, and says so in its evidence.
+
+**Consequence — the chars branch, so NO chunk split.** Chunk 1 measured at HEAD: template
+9,909 chars / 10,075 bytes, inlined copy 9,853 chars / 10,017 bytes. Over 10k in bytes, under
+in characters — i.e. delivered whole, and `check-hook-output-limits.sh` was already counting
+the right unit (jq `length` = codepoints). Task 74's **P-5 is closed**: the two readings of the
+cap no longer disagree, and the "already over for every consumer" hazard did not materialise.
+No `<!-- CHUNK -->` marker added, no `settings.hooks.json` change, no re-inline of the brief.
+
+**What did change.** (1) The register row `cc-hook-output-10k-truncation` now states the unit
+as measured and cites the new record — the earlier wording's "~10,000 chars" was the docs' word
+carried through probe 07's ASCII-only filler, which could not distinguish the units.
+(2) `check-hook-output-limits.sh` now names its unit in its own output and comments, and counts
+the *same* unit on both branches: its plain-stdout branch used `wc -m`, which counts bytes
+under `LC_ALL=C` (demonstrated: `a—b` reads 4 under `en_US.UTF-8`, 6 under `C`) — so the guard's
+unit silently depended on the environment, in the one file whose whole job is now to assert a
+unit. Both branches use jq `length`.
+
+**Residual, named rather than closed.** The probe does not settle *which* string the harness
+measures (raw stdout vs the parsed `additionalContext`); it does not need to, because the JSON
+envelope is pure ASCII and shifts both units equally — every payload keeps its verdict either
+way. The threshold is bracketed (9,600 survives, 10,400 does not), not pinned.
