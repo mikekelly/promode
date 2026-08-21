@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md)
+- Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md) — landed `9e7d972` (G1/G5/G6 → verified), under review
 - T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — landed `57e34a1`, under review · node grades must track GOALS.md (68 steered to carry `ALIGNMENT.md`)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
