@@ -87,3 +87,101 @@ No living surface calls opinionate a personal or per-user preference.
   banner SHA was stale from a previous commit — `9521bda-dirty` → `c83a6ec-dirty`); the manifest hash
   for that path was rewritten by `check-alignment-node.sh --write-manifest`. Both ride the same
   commit as the `methodology/` edit.
+
+### Code-reviewer round 1 — 2026-08-22 — **REWORK**
+
+Reviewed `cfb3d41` from a clean detached worktree. Spec and standards axes kept separate (R1);
+narration weighted zero, every claim re-derived from the diff (R3).
+
+**What holds up (re-derived, not taken on trust).**
+
+- **Ruling verbatim, byte-compared.** The positioning node's 2026-08-22 quotation is byte-identical
+  to `KANBAN_BOARD.md` §Owner rulings item 5 (python string compare, not eyeball). M3 satisfied.
+- **Positioning node body untouched.** Exactly three hunks: the new dated block, an appended
+  parenthetical on §2's analogy bullet, an inserted parenthetical in §4. No ratified sentence
+  reworded or removed; the 2026-08-20 refinement's "may carry more weight" line is retired *by the
+  new block*, still present in its own block. As specified.
+- **Every deletion is inventoried.** Twelve deleted lines across README/INSTALL/node, each mapped to
+  an O16 row (4, 5, 6, 7, 8, 9, 10). Nothing dropped in silence (O16).
+- **M0.** Old reading quoted in a dated supersession note (M3); (a) tracked/evolving, (b) applied
+  across every project they own, (c) "its evolution driving the prompting/tools that carry it"
+  verbatim, and the fork lifecycle all survive. The harness clause is bounded ("per-harness
+  reference grades live in `goals/GOALS.md` and nothing may claim past them").
+- **Wording family.** `CLAUDE.md:5` and `INSTALL.md:13` share the clause "the tracked, evolving
+  record of the opinions a person **or an organisation** holds on how AI software development should
+  work" near-verbatim; INSTALL adds the harness/grades tail. One family (K5). `CLAUDE.md` = 49 lines.
+- **Honesty ledger — honest, not a softening.** The old line carried (a) the adoption model is
+  assumed and (b) n=1 observation. (a) survives; (b) is *sharpened*, not softened — "One person
+  maintains one fork" (a headcount statistic ruling 5 makes irrelevant) becomes "nobody outside this
+  repo has been observed paying it", which is a stronger negative claim, plus the cost is now named
+  ("real recurring labour"). The A3/D− self-assessment link is still on the preceding bullet. PD6
+  checked: no post-hoc flattering.
+- **Harness roll-call claim verified at the source.** `check-alignment-node.sh:498-505` lower-cases
+  the row label, maps spaces to `-`, then retries once with a trailing `-cli` stripped; "Grok Build"
+  → `grok-build`, matches no `TARGET_VOCAB` entry, and line 505 fails with "a renamed label must
+  break the build". The Outcome's decision 1 is accurate, not a rationalisation.
+- **One knitting sentence per table is enough.** Judged by tracing reader order, not by feel:
+  README introduces "Grok Build" at :11 and knits it six lines later at :17, immediately above the
+  table, naming the CLI explicitly (`grok`); INSTALL introduces it at :15 and knits at :154, and
+  every intervening "Grok" occurrence (161/164/168) is *after* the knit. No unknit intermediate use
+  on either surface. Not confusing.
+- **Nothing claims past the grades.** Grok's README row still reads **Provisional** with the
+  account-refusal counts; INSTALL's guard-derived grade counts unchanged; both intro mentions carry
+  their qualification in the same sentence.
+- **Banned-claims ledger (§9) clean.** "the project makes the most of the harnesses it uses" is the
+  owner's own words, framed as *the point of* rather than as measured outcome, and qualified in the
+  same sentence by the graded table — which is precisely the ledger's "always the graded support
+  table" rule. No hype register, no adoption signal, no outcome claim in the indicative.
+- **Guards green at `cfb3d41`.** `scripts/check-hooks.sh` run in the detached worktree: exit 0, full
+  suite. Pathspec clean — 8 files, all in the declared scope; the register diff is M0's single line;
+  ALIGNMENT.md is the one mechanical manifest hash. No stray paths.
+- **Residual grep re-run**, same pattern: reproduces the Outcome's table exactly. Every listed
+  survivor is correctly justified.
+
+**REWORK — one finding, cheap to close.**
+
+1. **The sweep left the register internally inconsistent with itself, and its evidence cannot see
+   it.** `methodology/docs/opinion-register.md:4` (the preamble) still reads "It is also the artifact
+   a person **forks**", six lines above an M0 that now says people **and organisations** establish
+   and maintain. Before this change the two agreed (both narrow); this diff moved one and not the
+   other, so the inconsistency is *introduced here*, in the file `@`-imported into every agent
+   session in this repo — loaded orientation, where a stale who-framing is read every session (M2,
+   K6 reasoning). The same phrase is also live at **`INSTALL.md:342`** ("The artifact a person
+   forks"), in a file this task edited, ~330 lines under a paragraph the task rewrote to "a person or
+   an organisation". Neither appears in the residual-grep table, because the pattern set
+   (`dotfile|one person|per-user|fork-per-user|personal`) cannot match a bare "a person" — so the
+   grep as run does not actually evidence the acceptance criterion for the *widened* who the ruling
+   asks for. Fix, either way but recorded: widen both (INSTALL:342 and the preamble, then re-inline +
+   `check-alignment-node.sh --write-manifest` in the same commit), **or** justify the deferral in
+   this Outcome naming the task that takes it — today nothing durable carries it, and
+   `tasks/80-register-harness-neutrality.md` is scoped to harness terms (its preamble item (8) adds a
+   mechanisms-vs-opinions sentence), so it will not pick this up (O19, O46). Then re-run the residual
+   grep with the who-framing pattern added and re-record it (M0's "nothing may conflict" is the
+   standard the grep is evidence for).
+
+**Considered, not blocking (R5).**
+
+- **"the owner's preferences"** in the register preamble and `CLAUDE.md:10` — not a defect. The slug
+  is `owner-preferences-root` and "owner" reads as *the fork's* owner, person or organisation;
+  churning it would move a stable citable ID for no gain.
+- **INSTALL's replaced M0 sentence carries no dated supersession note of its own** — acceptable: M0
+  is the supersession home and the sentence cites the row inline, so the why is one hop away (M3
+  travels, K5 one-idea-one-home). Same for `CLAUDE.md:5`, which carries a dated parenthetical under
+  the ≤50-line budget.
+- **O16 row 1's wording** says the old text survives "inside M0's dated supersession quotation" —
+  the "one person's preference set" gloss is in the *note*, not inside the quotation marks. Loose
+  phrasing, correct substance.
+- **`--write-manifest` footgun** (`scripts/inline-methodology.sh` has no argument parsing at all, so
+  the flag is silently ignored and the script still exits 0). Confirmed real; out of this task's
+  scope. What *is* recorded durably is the correct two-command procedure, with its why, at
+  `RUNBOOKS.md:33`. The footgun itself is recorded nowhere — recommend a separate task, since this
+  task's own brief phrases the requirement as "via the inliner with `--write-manifest`", the exact
+  reading that fails silently.
+- **Tagline and category survive** — checked independently against the ruling clause by clause
+  (who / where / why); neither asserts a per-user framing. Agrees with the Outcome's decision 4.
+
+**Not verified:** nothing was run beyond `scripts/check-hooks.sh` at `cfb3d41` (R2 — the reviewer
+does not run the suite for the implementer; this run was to confirm the Outcome's own green claim).
+Rendered README/INSTALL appearance not viewed. `goals/GOALS.md`'s harness vocabulary and the probe
+records behind the grades were read only where the label-derivation claim required it. Task 80's
+in-flight working-tree changes were out of scope and not examined.
