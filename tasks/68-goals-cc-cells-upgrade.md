@@ -52,3 +52,71 @@ must survive any rewrite of it.
 
 **Guards:** `scripts/check-goal-citations.sh` green (120 citations), `scripts/check-hooks.sh`
 green, `scripts/check-alignment-node.sh` green (73 claims).
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Re-derived from the primary sources (register rows, the 2026-08-21 record's `observed:` clauses,
+probe scripts), not from the Outcome table. Reviewed from a clean clone at `9e7d972`; all three
+guards re-run green there (`check-goal-citations` 120 citations · `check-alignment-node` 73 claims
+· `check-hooks`).
+
+**Sound, re-derived independently:** G1 and G5 upgrades (probe 21's clause *is* each cell's named
+mechanism; G5's `cc-frontmatter-model-and-effort-live` confirmed project-form — probe 10 writes
+`$proj/.claude/agents/`). The four held cells are correctly held, and **none is an under-grade**:
+G8's tail (band arithmetic, per-model window) is load-bearing to the objective, not a hazard, so
+it cannot ride a `(caveat)`; G9's trust half has no `cc-project-*` replacement; no row bears on
+G12's worktree setting or G13's skill bundling. G8's new carrier sentence is accurate — the `Stop`
+hook is among the 7 that fired. The `cc-plugin-root-expands-in-agent-def` drop is right (its own
+row says no longer load-bearing; `cc-project-def-directed-relative-read` is its named
+replacement). The `(caveat)` on `cc-commands-model-invocable-manual` is the right direction and
+G6 keeps unmarked citations, so the one-unmarked rule holds. Caveat count "Four … G3, G6, G7 and
+G10" checked: exactly four markers, in exactly those cells.
+
+**1. G6's cell states things that are not true (blocking).** The command half is measured in the
+shipped form for *exposure/namespacing only* (probe 24: "the nested fixture was exposed as
+'probens:nested24'"); command **execution** — and `$ARGUMENTS` expansion with it — is measured
+only in plugin form, which reading rule 1 forbids transferring. Five specifics:
+(a) "both halves are now measured in the shipped form" overstates the command half;
+(b) "neither load-bearing here" is false — `$ARGUMENTS` is live in the shipped
+`.claude/commands/opinionate/audit.md`; the Outcome's own aside says so and the cell says the
+opposite (P1);
+(c) `cc-plugin-commands-args-and-root` is left **unmarked**, which by this doc's own rule means
+load-bearing provenance a playbook step may cite — contradicting the same sentence;
+(d) that row carries *verbatim* the currency note ("no longer load-bearing for opinionate") for
+which its twin `cc-plugin-root-expands-in-agent-def` was dropped — the same rule applied two ways
+in one cell;
+(e) it contradicts this commit's own reading-rule-1 sentence, "§8-C12 is discharged for exactly
+the four legs the record covers", whose fourth leg is command *namespacing*.
+Fix the prose and the marking, then re-state the grade honestly (it may well survive on
+namespacing + def-directed reads — say why). The "Flagged for the owner" restatement inherits the
+same overstatement and needs the same pass.
+
+**2. `ALIGNMENT.md` honesty note 3 now describes no row that exists (blocking).** "G8, G9, G12 and
+G13 read that way today" — none does. Per `alignment-node.md` the `install` axis is *this
+project's* state, not a rung above `binding`: G8/G12 are `installed-unverified` (nothing exercised
+them here, so the note's own gloss — "less evidenced upstream than this tree's copy of it is here"
+— is false), G9 is `blocked-user-step` (not installed), and G13 is `blocked-provisional`, which is
+the install blocked *because* the binding is provisional — the coupling opposite to the note's
+pattern. After this change **no** row is binding-below-install; say that. Same block: the log
+entry's "none of them a carrier-form question" is false for G8 and G9 — both cells say the carrier
+half *was* the question and is now discharged. Decision (a) in the Outcome words this correctly
+("held by facts that no re-render can move"); the node should too.
+
+**3. `INSTALL.md` line 73 is now false and was not checked (blocking — record it, need not fix
+here).** "of 13 goals: 6 `verified`, 7 `provisional`" is 9/4 after this commit. Its stale-summary
+disclaimer does not save it: the summary is dated **2026-08-21**, the same day as the change, so a
+reader cannot tell which side is newer. `INSTALL.md` is being rewritten in the working tree by the
+69/70 lane and that diff does not touch line 73 — hand it over explicitly rather than leaving it.
+
+**Considered, not blocking (R5):** G1's cell says §8-C12's carrier caveat is "discharged for this
+cell", but probe 21's `[ISOLATION CONTROL]` is a *config-scope* control (no outside settings
+leaked — the script's own comment), not a subagent-isolation control; no subagent ran in that
+session. G1's grade stands because the cell retains `cc-brief-gating-not-on-agent-id` for the
+gating fact and does not claim a re-measurement. Adjacent, pre-existing, **not** this commit's:
+the record's C12 paragraph reads probe 21's hook count as corroborating *subagent* isolation, and
+`README.md`'s harness table still cites that record as "2 confirmed" where it now carries 4
+(probes 23–24 added in review round 2). Both belong to the task 64 lane.
+
+**Not verified:** did not re-run the probe suite or any live session — probe verdicts are taken
+from the committed record (R2). Did not audit the six already-`verified` cells or the Codex/Grok
+rows (out of scope). Guard runs were in a clean clone of `9e7d972`, not the working tree.
