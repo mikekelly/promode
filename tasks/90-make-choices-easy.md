@@ -286,3 +286,6 @@ addendum as banked text — I have no independent channel to the owner, so its a
 of what was said is the coordinator's claim, now at least citable and dated (which is what round 1
 asked for). Per R2 the repo's invariant checks are not a test suite; the change itself was judged
 by reading.
+
+### Main-agent ratification — 2026-08-21
+Ratified at `50a7e20` (owner ruling 8 + its dated addendum; wording reviewed two rounds). O49 `choices-arrive-decidable` heads the Orchestration block with F4 as its single parent (F9/F10/O48 bound it as prose carve-outs); O18 and O42 now derive from it. Accepted with the ratification: Orchestration is the register's one non-monotonic block — id no longer implies position (placement rule 3; a half-line for the placement rule is carried). The O18 → O49 edge is a bundle-row edge (one clause instantiates) — precedented, noted.
