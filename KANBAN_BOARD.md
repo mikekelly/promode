@@ -7,7 +7,7 @@ work in [DONE.md](DONE.md).
 ## Doing
 - T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md)
 - T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md)
-- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md) — landed `5fcca92`/`5a8df3b`/`5a15515`, under review
+- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md) — REWORK round 1 (`43c0e5e`: `derived` rows rejected at unmapped paths; `--write-manifest` downgrades derived→copied) — rework in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
