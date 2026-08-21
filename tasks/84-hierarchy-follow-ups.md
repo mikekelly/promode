@@ -54,3 +54,74 @@ scope — no rows there were touched). Assumed the CTO's follow-up-0 wording sha
 node was final and did not need re-ratification, per the task brief's framing ("the CTO's
 recommended shape"). A fresh `code-reviewer` pass (requested in the brief) was not run by this
 agent — flagging for the dispatcher to spawn it unprimed.
+
+### Code-reviewer round 1 — 2026-08-21 — **APPROVED**
+
+Reviewed from a clean detached worktree of `53f0f76`. Both axes pass: the four items are what the
+brief asked for (spec), and they follow the register/brief/goals conventions (standards). Findings
+below are all non-blocking.
+
+**Verified by reading + running the read-only guards** (the dispatch brief asked for item 5
+explicitly; otherwise R2 keeps the suite with the implementer):
+
+- `check-hooks.sh` full suite green; `check-register-derivations.sh` 244 rows / 11 foundations /
+  424 edges, DAG in file order; `check-goal-citations.sh` 119/119; `check-register-integrity.sh`
+  41 rows; `check-claude-md-imports.sh` 1/1; `check-inlined-copies.sh` 46 files + both settings
+  fragments; `check-shared-principle-checksums.sh` 6 families; `check-alignment-node.sh` 82 claims.
+- Chunk 3 = **8242 chars**, `ok` not `WARN` (proven band 9950). §agent-knowledge is **not** a
+  checksum family — confirmed against the checker's six families (engineer body, worker body,
+  §reporting, §behavioural-authority, §test-driven-development, "Maintaining orientation").
+- Root `CLAUDE.md` untouched across `872463d..53f0f76`; 49 lines.
+- Pathspec hygiene clean: each of the four commits touches only its own files; board commit
+  `b14f41b` is not among them.
+- A2's old statement is quoted **byte-verbatim** (compared against `30152fc^`) — M3 satisfied.
+- A2 is a **leaf**: no row carries `A2` in its `derives-from`, so the re-wording weakened no
+  dependant's justification. (Review question 1's dependant check: vacuously satisfied.)
+- A2's new statement matches the node's follow-up-0 shape (a) almost word for word, keeps the slug
+  and `derives-from: F10`, and is not vacuous — the increment over F10 is per-decision tagging
+  *inside a draft*, which a reviewer can check on a CTO deliverable.
+
+**Non-blocking findings**
+
+1. **A2's homes were not re-read (node exit criterion).** Option (a)'s exit named "the CTO def and
+   brief homes re-read against the new wording"; the Outcome records no such re-read, and
+   `methodology/agents/chief-technology-officer.md:14` still carries the **old** A2 wording
+   ("Weigh reversibility explicitly: spend depth on genuine one-way doors, decide cheap-to-reverse
+   things quickly, and say which is which"). So the sharpened increment — every decision *tagged*,
+   **tier** follows the tag, the tag is *part of the deliverable* — is instantiated in no home; the
+   register's preamble says it indexes what the corpus instantiates. Not blocking: the brief fenced
+   scope ("no other register statements; no playbook edits") and P10 says flag-don't-fix — but it
+   should have been *flagged* in the Outcome, not left silent. Follow-up: either the CTO
+   reversibility paragraph gains the tag-is-a-deliverable clause, or A2 stops claiming "tier".
+2. **A2 re-imports F10's phrase.** The node's argument for keeping A2 was that its instruction goes
+   *beyond* what "F10 states only as 'never assumed'"; the new statement re-appends "never
+   assumed". Cosmetic — cutting it sharpens the increment (M1: state the opinion, not the parent).
+3. **M2's homes column is now short one delivered home.** The brief's §agent-knowledge bullet
+   carries M2(a)'s general broadcast-safety rule (same wording family as CRF §guardrails' "the
+   main-agent brief is the sharpest case"), but M2's homes read `CM, RB, B-header v; CRF c`. The
+   B-header is an HTML comment **stripped before delivery**, so this bullet is the only *delivered*
+   carrier — and an RB sync of M2(a) would miss it. Recommend adding `B§agent-knowledge` to M2's
+   homes (a homes-column edit, not a statement edit, so it was arguably in scope).
+4. **README precision (item 2).** The sentence is accurate at the Fork-it altitude, cites the node,
+   and makes no harness claim. Two nits: "every row names what it derives from" — M0 (the root) and
+   retired rows carry `—`; and "244 rows" is an unguarded count that drifts on every row added
+   (precedent: the equally unguarded "19 agent definitions").
+5. **GOALS.md framing (item 3).** The row lands in the right table (Ruled out, axis `—`, precedent
+   M0/M1/M3/M5/M7) and its substance checks out (F2 carries no decay label; each foundation's
+   delivery does land via a dependant that has a goal). But the commit message and Outcome say it
+   keeps "`check-goal-citations.sh`'s boundary audit complete" — the guard reads goal slugs, Serves
+   blocks and binding tables **only**; it never parses the inventory tables. The boundary audit is
+   GOALS.md's own prose inventory, as root `CLAUDE.md` states. Also the section header still reads
+   "Inventory — every harness-pinned / model-pinned row" while the ruled-out table now holds
+   several unlabelled rows (pre-existing, not introduced here).
+
+**Findings considered and dismissed** (R5): *no new tests* — correct for a prose/register change
+that adds no behaviour; the guard suite is the executable spec and all of it is green, so there is
+no failing-test-first evidence to demand. *A2 vacuity* — rejected as a defect for the reason above.
+*Chunk 1 at 9909 of the 9950 proven band* — untouched by this task; the checker reports `ok`.
+
+**Not verified / assumptions:** did not exercise the delivered brief in a live session — chunk
+sizes are the checker's count, not an observed hook delivery. Did not re-read all 244 rows for
+other post-F-block wording collisions (the brief's "assumed" clause stands). Did not re-run the
+marketing/product-lane suites (no rows there touched). No background processes started or left
+running.
