@@ -202,3 +202,66 @@ on three checks (`check-inlined-copies`, its guard's-guard, and task 66's new ch
 mid-sweep with `methodology/OPINIONATE_MAIN_AGENT.md` edited and `.claude/` not yet re-inlined.
 Green was therefore verified on a **clean clone of HEAD + only this round's files**: exit 0, 21
 checks, 113 citations.
+
+### Code-reviewer round 2 (2026-08-21) — **APPROVED**
+
+Reviewed `0b1ac96` + `c13f152` from a clean archive checkout of `c13f152` (the live tree is
+mid-sweep for task 66). Every round-1 finding independently re-tested, not taken on the author's
+word (R3). Round 2 touched exactly four files, none of them task 66's surfaces.
+
+**Blocking finding closed, verified by re-running the round-1 reproduction.** All eight
+previously-unchecked continuation-line slugs were mutated one at a time; all eight now go red,
+with the right message (`Serves block cites 'X', which is not an opinion-register slug`). The
+accumulator's twin risk — swallowing the binding table's backticked prose — is guarded by
+fixture 13 and by the shipped doc staying green.
+
+**The blank-line terminator is not a hole.** Tested both degenerate layouts: a Serves block with
+the blank line removed before its table produces 12 loud FAILs (the table's backticked code reads
+as bogus slugs), and one removed before the next `### G` heading likewise fails. Crucially, a
+bogus slug hidden on a continuation line is **still caught** with the terminator absent. The
+assumption fails closed in both directions, which is the correct direction for a guard.
+
+**Should-fixes 2–5 closed.** (2) The slug-covered raw-id mutation
+(`cc-hook-output-10k-truncation` → `cc#07-hook-output-10k-cap` + TODO-mint) now fails, naming the
+covering slug. The `file#frag → slug` map is **not vacuous** — it resolves 39 entries covering all
+36 harness rows + 3 model rows, so both column heuristics land correctly. (3) Stripping
+`(caveat)` from a marked cell fails with the §7-rule-2 message; the load-bearing floor is
+enforced separately. (4) Renaming G7 back to `audit-fan-out` fails on collision; all 13 goal
+slugs check clean against all three registers, so the check cannot misfire on the shipped doc.
+(5) 21 checks, corrected.
+
+**The new fixtures are red-first-capable, not back-fitted** — the strongest available proxy run
+directly: the round-2 test file against the **round-1 checker** fails all seven new failure
+fixtures (12, 14, 15, 17, 19, 20, 21) and passes the three new pass-fixtures. Those three (13,
+16, 18) are the anti-over-reach half of the spec, and fixture 18's rationale is the load-bearing
+design call — raw ids must be *able* to be load-bearing, or every verified Codex/Grok cell in the
+shipped doc would fail.
+
+**Consensus audit — attacked the caveat convention as a possible grade-laundering channel, and
+it holds.** All three marked citations are caveats in the *safe* direction: G7's bubbling row and
+G10's lost-steer row each make the binding **more** conservative (foreground batch; confirm
+receipt), so if the manual-only observation were wrong the binding would merely be
+over-cautious, never over-claimed; G3's `haiku-no-effort-control` is a per-rung hazard, not the
+mechanism. No grade moved and no citation was removed in round 2 — the doc diff is additive
+(two convention paragraphs, three markers, two renames), so nothing was weakened to make a new
+check pass. `diverged` counting as load-bearing is faithful to §7 rule 1.
+
+**Non-blocking notes, none requiring action here.**
+- `docs/design/2026-08-20-multiharness-architecture.md` §2's seed table still names
+  `G7 audit-fan-out` / `G8 context-pressure-advisory`. Nothing breaks (the draft cites goals by
+  G-number), but the slug names there are now stale — for whoever next touches the draft (T-3),
+  outside this task's remit.
+- `register_citations()`'s column choice keys off each row's `NF`, though its comment says it
+  keys off the header. A claim cell containing a literal `|` would shift `NF` and silently drop
+  that row from the covering map (fail-open for that row). All 39 map correctly today; cheap
+  hardening if the register format ever loosens.
+- The covering-slug map matches exact `file#frag`, so a fact re-probed into a new record under a
+  new id would not be recognised as slug-covered. Inherent to the heuristic, worth knowing.
+- One inserted GOALS.md line runs to 125 columns against the doc's 100-column wrap (cosmetic).
+
+**Not verified:** did not run the probe suites or make any live harness call; did not re-review
+round 1's clean findings (inventory completeness, grading discipline, C11 copy, register
+pointer) — unchanged by this round's diff; did not assess whether task 64's landed `cc-project-*`
+rows would now upgrade the CC `provisional` cells, which is task 64's promotion path; judged the
+suite from a clean archive checkout only, since the live tree is red on three unrelated checks
+while task 66 is mid-sweep.
