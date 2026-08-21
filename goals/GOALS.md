@@ -398,6 +398,7 @@ K6, whose opinions exist *because of* a harness fact. Read an "axis" cell below 
 | M5 `no-voluntary-invocation` | — | decomposed *into* G6 (and G5) rather than ruled out — listed here only because it is an M-block row that is not itself a mechanism: it is the constraint the surfaces in G5/G6 must satisfy |
 | M7 `sections-are-headings` | — | a corpus formatting convention; nothing installs it |
 | `mk-*` rows | market-pinned | out of scope by construction: they decay against advertising platforms and answer engines, carry no delivery mechanism, and travel inside the marketing role prompts and routed docs |
+| F1–F10 (Foundations block) | — | *2026-08-22 (task 84):* premises the other rows derive from (`docs/decisions/2026-08-22-register-derivation-hierarchy.md`), not delivery mechanics of their own — a foundation is what a dependant row's justification stacks on, and its delivery already lands wherever that dependant lands. F2 `substrate-varies-and-decays` is the *reason* the harness-pinned/model-pinned labels exist, not itself a pinned row |
 
 ### Delivery-surface rows that are not decay-labelled but land in a goal
 
