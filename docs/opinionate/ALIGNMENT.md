@@ -1,15 +1,29 @@
 # Opinionate alignment
 
-**This repo's own alignment node.** Opinionate is the first consumer of its own methodology: the
-`.claude/` tree here is a real copy of the `methodology/` templates, written the same way a
-consumer's would be ([`.claude/README.md`](../../.claude/README.md)), so this repo carries the same
-node any consumer gets. It records which upstream state the install was reconciled against, what
-that install wrote, and where each delivery goal stands on each targeted harness.
+**This repo's own alignment node.** Opinionate is the first consumer of its own methodology. An
+install is a project-resident **realisation of each delivery goal** — a reference implementation
+**copied** where the project's harness/model point matches the rows that reference cites, one
+**derived** from the goal, its hazards and the register's homes column where it does not, and
+externally verified either way (owner ruling 4, 2026-08-21;
+[decision node](../decisions/2026-08-21-reference-implementations-not-compiled-defaults.md)).
+**This repo realises every goal by copying, because this repo *is* the point its references were
+probed at** — the cheapest rung of the constraint ladder, honestly available here and never a rule
+a consumer inherits (architecture §0.5). So the `.claude/` tree is a real copy of the
+`methodology/` reference implementations ([`.claude/README.md`](../../.claude/README.md)) and every
+manifest entry below is a *copied* one; a project that derived would carry derived entries here,
+re-judged against the register delta rather than hash-compared, and being derived would not be a
+finding. *(Supersedes this paragraph's pre-2026-08-21 framing — "a real copy of the `methodology/`
+templates, written the same way a consumer's would be", which read copying as what an install is
+rather than as this repo's own cheapest rung.)* This node records which upstream state the install
+was reconciled against, what that install wrote, and where each delivery goal stands on each
+targeted harness.
 
 **Format, vocabulary, and the reasoning behind both:**
 [`alignment-node.md`](alignment-node.md). **The entry runbook that writes this file:**
-[`INSTALL.md`](../../INSTALL.md). **The goals whose grades the `binding` column cites:**
-[`goals/GOALS.md`](../../goals/GOALS.md) — canonical, never restated here.
+[`INSTALL.md`](../../INSTALL.md). **The grades the `binding` column cites:** [`goals/GOALS.md`](../../goals/GOALS.md) — canonical,
+never restated here. Read a `binding` grade as grading **the reference implementation** at that
+point, never the goal (ruling 4, architecture §0.2): a goal is met in this project or it is not,
+and that is what the `install` axis says.
 **Install-affecting decisions:** [`docs/decisions/`](../decisions/) and the ratified
 [multi-harness architecture](../design/2026-08-20-multiharness-architecture.md) §3/§6.3.
 
@@ -24,7 +38,9 @@ that install wrote, and where each delivery goal stands on each targeted harness
    is seeded by a user-gated act (architecture §6.1, T-0a) that has not happened; today's remote
    still carries the predecessor name. The load-bearing field is `upstream.sha`, which is a real
    commit in this history.
-2. **The inlined provenance banners do not all agree with `upstream.sha`.** The copies carry
+2. **The provenance banners on the copied artifacts do not all agree with `upstream.sha`.** (Every
+   artifact here is copied, per the note above; a derived one would carry no reference banner at
+   all.) The copies carry
    several distinct `-dirty` stamps from mid-flight re-inline runs, and every re-inline adds
    another — so `upstream.sha` is **not guaranteed to be the newest of them** until a clean
    re-inline stamps the whole tree at one commit. Deliberately stated without a count: this note
@@ -43,7 +59,11 @@ that install wrote, and where each delivery goal stands on each targeted harness
    `installed-unverified`, which says only that nothing has exercised the carrier *here*; G9 is
    `blocked-user-step`, not installed at all, because the trust act is the human's and
    machine-scoped; and G13 is `blocked-provisional` — the one row where the axes are genuinely
-   coupled, its install blocked *because* the binding is provisional. Expect them to disagree
+   coupled, its install blocked *because* the binding is provisional. **That coupling is what
+   ruling 4 removes**: nothing blocks on a reference's grade any more (a provisional reference is
+   copied-or-derived and then externally verified like any other), so `blocked-provisional` is
+   retired from the install vocabulary — the schema change and this row's re-statement are
+   **task 71's**, and until it lands the token stands as written here. Expect them to disagree
    again in either direction: a verify step here can outrun upstream's evidence, and an upstream
    re-probe can outrun this tree.
 

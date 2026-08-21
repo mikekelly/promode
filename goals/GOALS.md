@@ -45,18 +45,27 @@ Each goal carries one table, three rows — Claude Code, Codex, Grok — with fo
 | column | meaning |
 |---|---|
 | harness | the supported harness this row binds the goal on |
-| grade | the binding grade (below) |
+| grade | the grade of the **reference implementation** named in `binding`, at the point `evidence` stamps — never a grade on the goal (below) |
 | binding | the mechanism that carries the objective on that harness |
 | evidence | citations only — **no prose claims** |
+
+**What a grade attaches to** (restated 2026-08-21, owner ruling 4 — [decision
+node](../docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md), architecture
+§0.2). A grade grades the **reference implementation** in the `binding` cell, at the point the
+`evidence` cell stamps — **never the goal**. A goal is an objective: it is met in a project or it is
+not, and objectives are not "verified" upstream. So read every cell below as a statement about
+opinionate's reference for that harness, and read the *project's* side of it from that project's
+alignment node. *(This supersedes the pre-2026-08-21 reading of this table as per-goal binding
+status; the table itself is unchanged — no cell, citation or grade moved — only what it claims.)*
 
 **Grades** (§3/§7 — the architecture's own vocabulary, not re-invented):
 
 | grade | means |
 |---|---|
 | `verified` | the binding rests on a committed-record `confirmed`/`diverged` verdict |
-| `provisional` | present, designed, reviewable — but its evidence is below record grade (`[DEV-RUN]`/`[NO PASS]`, `manual-only`, `inconclusive`, or a form not yet live-rendered). A playbook step resting on this exists as a **provisional stub**: marked, inert, skipped by the runbook and reported `blocked-provisional` (§7 rules 2–3) |
-| `degraded` | the objective is reachable, but only through a weaker mechanism than the reference binding — the playbook says so at the step |
-| `unbound` | no mechanism identified on this harness yet. A named gap (V5), never a silent omission. Only this grade may leave the evidence cell empty (`—`) — an empty cell under any other grade is a claim with no provenance, and the checker fails it |
+| `provisional` | a reference below record grade (`[DEV-RUN]`/`[NO PASS]`, `manual-only`, `inconclusive`, or a form not yet live-rendered): **copy or derive at the project's discretion, then verify externally in the project — never copy-and-trust.** *(Supersedes "a playbook step resting on this exists as a provisional stub: marked, inert, skipped by the runbook and reported `blocked-provisional`" — nothing blocks on a reference's grade any more. Retiring the `blocked-provisional` install-status token is task 71's, not this row's.)* |
+| `degraded` | the reference at this point realises the goal through a **weaker mechanism than the best-known one** — the playbook says so at the step |
+| `unbound` | no reference exists at this point: **→ derive** (from the goal, its hazards, and the opinion register's homes column). A named gap (V5), never a silent omission. Only this grade may leave the evidence cell empty (`—`) — an empty cell under any other grade is a claim with no provenance, and the checker fails it |
 
 **Load-bearing provenance vs caveats.** In a `verified` cell every citation reads as provenance
 unless it says otherwise — so a citation whose verdict is below record grade (`manual-only`,
@@ -391,7 +400,7 @@ its opinion here):
 |---|---|
 | M2 `principles-live-in-multiple-homes` | G1, G5 |
 | M4 `principle-complete-brief` | G1 |
-| M6 `hook-only-install-hygiene` (restated: installs are project-resident and reconciled) | G9, G1 |
+| M6 `hook-only-install-hygiene` (restated 2026-08-21: project-resident realisations of the goals) | G9, G1 |
 | O1 `delegate-by-default` | G1, G7 |
 | O5 `steer-resume-vs-fresh-spawn` | G10 |
 | O11 `rule-of-two` | G9 |

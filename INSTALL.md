@@ -69,7 +69,7 @@ the install steps, the verify steps, and the rollback path. **Everything harness
 there; this document deliberately carries none of it.**
 
 <!-- HARNESS-SUMMARY:START -->
-| target | playbook | goal bindings today (see [`goals/GOALS.md`](goals/GOALS.md), which is canonical) |
+| target | playbook | reference grades today (see [`goals/GOALS.md`](goals/GOALS.md), which is canonical) |
 |---|---|---|
 | Claude Code | [`playbooks/claude-code.md`](playbooks/claude-code.md) | of 13 goals: 9 `verified`, 4 `provisional` — no gaps |
 | Codex CLI | [`playbooks/codex.md`](playbooks/codex.md) | 6 `verified`, 4 `degraded`, 3 `unbound` |
@@ -91,11 +91,17 @@ there; this document deliberately carries none of it.**
 > states per harness. `goals/GOALS.md` is canonical and carries the per-goal evidence: re-read it
 > rather than trusting these counts, and treat a disagreement as this table being stale.
 
-What the grades mean: `verified` — the binding rests on a committed-record probe verdict.
-`provisional` — designed and reviewable, but its evidence is below record grade; a step resting on
-it is a marked, inert stub that the runbook **skips** and reports as `blocked-provisional`.
-`degraded` — reachable only through a weaker mechanism, and the playbook says so at the step.
-`unbound` — no mechanism identified on that harness yet: a named gap, never a silent omission.
+What the grades mean (restated 2026-08-21 under owner ruling 4 — they grade the **reference**, see
+the note below): `verified` — the reference at this point rests on a committed-record probe verdict.
+`provisional` — a reference below record grade: **copy or derive at the project's discretion, and
+verify it externally here; never copy-and-trust.** *(Supersedes the earlier reading — "a step
+resting on it is a marked, inert stub that the runbook skips and reports as `blocked-provisional`"
+— which made a reference's grade block the pass; nothing blocks on a grade any more, because a
+provisional reference is copied-or-derived and then externally verified like any other. Retiring
+the `blocked-provisional` install-status token itself is task 71's, so §9 still names it.)*
+`degraded` — the reference at this point realises the goal through a **weaker mechanism than the
+best-known one**, and the playbook says so at the step. `unbound` — no reference exists at this
+point: **derive**. A named gap, never a silent omission.
 
 **A note on what these grades attach to.** They grade the **reference implementations** opinionate
 ships for the points it has probed — not the goals. A goal is realised in this project or it is
@@ -103,9 +109,13 @@ not; a reference is one implementation of it. That is owner ruling 4 (`KANBAN_BO
 rulings, 2026-08-21, and its decision node
 [`2026-08-21-reference-implementations-not-compiled-defaults.md`](docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md)),
 which **rejected** the earlier "compiled defaults" reading — copy-by-default
-with adaptation only at unprobed points — in favour of step 6 below. The full corpus wording that
-implements the ruling lands with tasks 69–70; until it does, step 6 is the operative statement and
-this runbook is where the two must agree.
+with adaptation only at unprobed points — in favour of step 6 below. **The corpus wording that
+implements the ruling has since landed** (task 70, 2026-08-21): the opinion is register row **M6**
+(`hook-only-install-hygiene`, restated), the audit's side of it is the `auditor` definition and the
+main-agent brief's §opinionate-audit, and this runbook's steps 6–9 are its runnable form. So the
+two no longer merely have to agree — M6 is canonical for the opinion, `goals/GOALS.md` for the
+grades, and this document for the procedure. If you find them disagreeing, that is a defect worth
+reporting, not a choice to make (M0: nothing in the corpus may conflict).
 
 ## 6. Run the alignment pass — realise each goal in this project
 
@@ -167,6 +177,22 @@ These are not advisory. They come from the ratified architecture (§6.3, rules 1
    judgement — and a row's might-conflict map is a search hint, never a proof that nothing else
    conflicts.
 
+6. **Realise, don't transcribe.** For each goal the playbook's block names, copy a reference
+   implementation **only** where this project's harness/model point matches the rows that reference
+   cites — the cheapest rung, never mandated — and **derive** otherwise from the goal, its hazards,
+   and the opinion register's homes column for the role. **Record which you did, per goal**, so the
+   next reconcile knows whether the artifact has a reference to compare against at all. Mechanics:
+   step 6.
+7. **External evidence before `verified`.** A mechanic is verified by **harness-recorded,
+   sentinel-based observation** — never by your own report that it works, because the dominant
+   failure class here is *silent* and a silent failure is the one thing you cannot observe about
+   yourself. Crystallise the check into the project's own scripts or tests **where the finding is
+   replayable**; where it is not, the dated observation in the alignment-node log is the honest
+   ceiling, recorded as such and never rounded up to `verified`.
+
+*(Rules 6–7 added 2026-08-21 under owner ruling 4; they are the normative form of step 6's
+bullets, stated here because §7 is the list an agent consults for what it may change.)*
+
 **The one hard limit on the project's orientation file** (`CLAUDE.md` / `AGENTS.md` / equivalent)
 is broadcast-safety, not ownership: the orchestration brief never goes there, because orientation
 reaches **every subagent** and the brief is main-agent-only by design. A project with no root
@@ -175,7 +201,10 @@ orientation file gets a minimal one.
 ## 8. Verify the lane you are running in
 
 Run the verify steps from the playbook for the harness answered in Q2 — and only that one. Assert
-that a mechanism **fired**, never that a file exists or an inventory lists it. A verify pass is
+that a mechanism **fired** — *recorded by the harness, carrying a sentinel only the realised
+artifact contains; your own belief that it fired is not evidence* — never that a file exists or an
+inventory lists it. This holds whether the artifact was copied or derived: a derived realisation
+earns `verified` on exactly the same evidence a copied one does. A verify pass is
 what flips a goal's install status to `verified`, stamped with the harness version and the date.
 
 ## 9. Write the alignment node, then report
@@ -187,11 +216,14 @@ entry for this run. Link it from the project's root orientation file if it is no
 
 Then report to the human:
 
-- a per-target, per-goal status table;
+- a per-target, per-goal status table, **saying for each goal whether it was realised by copying a
+  reference or by deriving one**, and on what evidence it was verified;
 - the gaps by name — `unbound`, `blocked-user-step`, `blocked-provisional`;
-- any **drift** found (an artifact whose hash no longer matches the manifest) — surfaced, never
-  silently overwritten: customisation belongs upstream in a fork, so consumer-side drift is a
-  finding;
+- any **drift** found in a **copied** artifact (one whose hash no longer matches the manifest) —
+  surfaced, never silently overwritten: customisation belongs upstream in a fork, so consumer-side
+  drift in a copy is a finding. A **derived** artifact has no reference to compare against and is
+  never reported as drift: it is re-judged against the register delta instead, and being derived is
+  not a finding;
 - every alignment change as a reviewable diff, each citing the register row that drove it;
 - and the standing instruction: *to verify the other targets, open a session in each and paste
   this same URL.*
