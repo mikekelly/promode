@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — rev 8 §6.6 inventory; INSTALL/GOALS/ALIGNMENT last, after 67+68 close
+- Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — landed `83aaece`…`5555e71` (all homes but the 67-gated trio), under review · second pass (INSTALL/GOALS/ALIGNMENT prose) after 67 closes
 - T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — round 3 landed `43355c7` (per-harness coverage assertion; Psych oracle with a real negative control) — under review round 3
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
