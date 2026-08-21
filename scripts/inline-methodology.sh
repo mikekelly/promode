@@ -17,7 +17,12 @@
 # What it does, desired-state and idempotent (running it twice is a no-op):
 #   1. every mapped template -> its `.claude/` destination (scripts/inline-map.sh owns the map)
 #   2. each copy stamped with the C8 provenance banner: `<tag> (<short sha>, <date>)`, taken
-#      from the CURRENT checkout — SHA is the truth, the tag is the human label
+#      from the CURRENT checkout — SHA is the truth, the tag is the human label. A copy whose
+#      body already matches its template is LEFT ALONE, banner included: its stamp names the
+#      upstream state it was actually taken from, which is the only reading of the banner that
+#      means anything. Re-stamping unchanged files with today's SHA would make every commit
+#      produce a 46-file diff of nothing but banners, drowning the real change — and it would
+#      be a lie besides, claiming a file was refreshed from a revision it never saw.
 #   3. orphans removed from the map-owned dirs (a template retired upstream must not leave
 #      its copy behind — M6)
 #   4. `methodology/hooks/settings.hooks.json` MERGED into `.claude/settings.json` (per-event
@@ -51,12 +56,18 @@ echo "stamping: opinionate-source: $STAMP"
 
 # --- 1+2: copy and stamp ---------------------------------------------------
 mapped="$(mktemp)"; trap 'rm -f "$mapped"' EXIT
-n=0
+n=0; kept=0
 while IFS=$'\t' read -r src dst; do
   [ -n "${src:-}" ] || continue
   printf '%s\n' "$dst" >> "$mapped"
   out="$C/$dst"
   mkdir -p "$(dirname "$out")"
+  # Unchanged body -> keep the existing copy and its existing stamp (see note 2 in the header).
+  if [ -f "$out" ] && [ ! -L "$out" ] \
+     && diff -q <(grep -Ev -- "$INLINE_BANNER_RE" "$src") <(grep -Ev -- "$INLINE_BANNER_RE" "$out") >/dev/null 2>&1 \
+     && ! grep -E -- "$INLINE_BANNER_RE" "$out" | grep -q -- "$INLINE_PLACEHOLDER"; then
+    n=$((n + 1)); kept=$((kept + 1)); continue
+  fi
   rm -f "$out"
   # Replace the placeholder in place, wherever the template put it: the banner is an HTML
   # comment in markdown, a `#` comment in shell, and sits after the YAML frontmatter in a def
@@ -94,4 +105,4 @@ jq --slurpfile frag "$FRAGMENT" '
   | del(.enabledPlugins)
 ' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
 
-echo "inlined $n file(s) into ${C#$REPO/} + merged hook registrations into ${SETTINGS#$REPO/}"
+echo "inlined $n file(s) into ${C#$REPO/} ($((n - kept)) written/re-stamped, $kept already current) + merged hook registrations into ${SETTINGS#$REPO/}"

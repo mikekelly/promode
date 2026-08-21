@@ -26,9 +26,11 @@ fail=0; checked=0
 
 while IFS=$'\t' read -r event command argsjson; do
   # Template args carry the consumer-facing ".claude/opinionate/..." path (T-9a, §6.4 — no
-  # more ${CLAUDE_PLUGIN_ROOT} rewrite). To exercise the template ITSELF (this checkout has no
-  # inlined .claude/opinionate/ copy yet — that's T-9b), swap that consumer prefix for this
-  # tree's real methodology/ location, checking the template's own property rather than a copy.
+  # more ${CLAUDE_PLUGIN_ROOT} rewrite). Swap that consumer prefix for this tree's real
+  # methodology/ location so the check exercises the TEMPLATE — deliberately, even though an
+  # inlined copy now exists (T-9b): the template is the source of truth, and the copy is held
+  # byte-identical to it by check-inlined-copies.sh, so checking one checks both. Pointing
+  # this at the copy instead would let a template regression hide behind a stale inline.
   cmd="${command}"
   args=()
   while IFS= read -r a; do args+=("${a/#.claude\/opinionate/$METHODOLOGY}"); done \

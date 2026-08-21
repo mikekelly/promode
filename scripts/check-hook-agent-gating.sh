@@ -46,7 +46,10 @@ run_hook() {  # $1=stdin  rest=cmd+args ; echoes char count of stdout
 while IFS=$'\t' read -r event command argsjson; do
   # Template args carry the consumer-facing ".claude/opinionate/..." path (T-9a, §6.4 — no
   # more ${CLAUDE_PLUGIN_ROOT} rewrite). Swap that prefix for this tree's real methodology/
-  # location so the check exercises the template itself (no inlined copy exists yet, T-9b).
+  # location so the check exercises the TEMPLATE — deliberately, even though an inlined copy
+  # now exists (T-9b): the copy is held byte-identical by check-inlined-copies.sh, so
+  # checking the source checks both, and a template regression cannot hide behind a stale
+  # inline.
   cmd="${command}"
   args=()
   while IFS= read -r a; do args+=("${a/#.claude\/opinionate/$METHODOLOGY}"); done \

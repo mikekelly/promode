@@ -1,20 +1,55 @@
-# `.claude/` — dated note (2026-08-20, T-9a)
+# `.claude/` — this repo's own opinionate install
 
-`settings.json`'s `enabledPlugins: { "opinionate@opinionate": true }` entry is **stale**: T-9a
-(`docs/design/2026-08-20-multiharness-architecture.md` §6.4, rev 7 owner ruling) retired every
-plugin manifest opinionate shipped — `.claude-plugin/marketplace.json` (root) and
-`methodology/.claude-plugin/plugin.json` are both gone, so there is no `opinionate@opinionate`
-pairing left for this entry to resolve against.
+**This directory is not hand-maintained. It is generated.** Everything under
+`agents/`, `commands/opinionate/` and `opinionate/` is a **real copy** of the templates in
+[`../methodology/`](../methodology), written by
+[`../scripts/inline-methodology.sh`](../scripts/inline-methodology.sh), plus the hook
+registrations that script merges into `settings.json` from
+`../methodology/hooks/settings.hooks.json`.
 
-**Left in place deliberately, not half-fixed here.** T-9a's own scope is the relayout and
-packaging removal (`methodology/`, template fragments, guard retargeting) — it explicitly does
-NOT include this repo's own cutover into a real project-resident `.claude/` install. That
-cutover is **T-9b** (`tasks/64-this-repo-cutover.md`): it writes `.claude/agents/`,
-`.claude/commands/`, `.claude/opinionate/{OPINIONATE_MAIN_AGENT.md, hooks/, scripts/}` from the
-`methodology/` templates by real copy, merges `methodology/hooks/settings.hooks.json`'s
-registrations into this file's `hooks` block, and removes the now-meaningless
-`enabledPlugins` entry as part of that same landing — not before, so this repo is never left
-half-installed (no working plugin, no working inlined copy either) in the gap between the two
-tasks.
+## Why a copy, and not a symlink
 
-Until T-9b lands: this stale entry registers nothing (both manifests are deleted) and must not be read as "the plugin still works here". `/opinionate:audit` and this repo's own `SessionStart` brief delivery are **not reachable in this checkout at all right now** — `.claude/settings.json` has no `hooks` key and the template fragment's args point at `.claude/opinionate/...`, which does not exist until task 64 inlines it (see root `CLAUDE.md` §"Where the brief + hook live").
+Opinionate has no plugin packaging on any harness (architecture rev 7,
+[`§6.4`](../docs/design/2026-08-20-multiharness-architecture.md)): every consumer receives the
+methodology as text copied into its own files. **This repo is the first consumer of that
+form** — which only means something if it eats the same meal it serves. A symlinked dogfood
+would run something no consumer runs, so the copy is real. The price is challenge **C11**:
+two copies of every template inside one repo.
+
+## The dev loop (the one thing to remember)
+
+```
+edit methodology/<file>        # the source of truth — ALWAYS here
+./scripts/inline-methodology.sh # re-inline + re-stamp
+# the change is live in your NEXT session (hook + agent changes take effect a session late)
+```
+
+**Editing a file in here directly is the mistake.**
+[`../scripts/check-inlined-copies.sh`](../scripts/check-inlined-copies.sh) fails loudly on it
+in CI: every inlined file must byte-match its template modulo the one
+`opinionate-source:` provenance banner line, with no missing copies, no orphans and no
+symlinks. That friction is deliberate — the first consumer must never be the one that drifts.
+
+## What is where, and why
+
+| path | source | why here |
+|---|---|---|
+| `settings.json` | merged from `methodology/hooks/settings.hooks.json` | the harness reads hook registrations only from here |
+| `opinionate/OPINIONATE_MAIN_AGENT.md` | `methodology/` | the main-agent brief the SessionStart hook delivers, in 6 chunks |
+| `opinionate/hooks/` | `methodology/hooks/` | the delivery hook + the context-pressure Stop hook |
+| `opinionate/docs/` | `methodology/docs/` | routed mechanics docs + the three registers, reached by def-directed reads |
+| `opinionate/scripts/` | `methodology/scripts/` | the transcript inspector `agent-analyzer` runs |
+| `agents/` | `methodology/agents/` | the harness discovers subagents only from here |
+| `commands/opinionate/` | `methodology/commands/` | the subdirectory is what keeps `/opinionate:audit` namespaced — flat would be `/audit` |
+
+The retired plugin form left an `enabledPlugins` entry in `settings.json` pointing at a
+pairing whose manifests no longer exist; the cutover removed it.
+
+## Evidence that this actually works
+
+Not asserted — measured, in a real session:
+[`../scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md`](../scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md)
+(probes 21 + 22: all six brief chunks delivered under the 10k cap, all 19 defs dispatchable,
+exactly the registered hooks and no others, and repo-relative def-directed doc reads
+resolving). Re-run it after any change to the delivery machinery — the runbook is
+[`../runbooks/verify-hook-delivery.md`](../runbooks/verify-hook-delivery.md).
