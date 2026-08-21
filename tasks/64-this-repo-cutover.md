@@ -48,3 +48,114 @@
 §3's fence keys `installs.<harness>.goals` on goal ids (`G1-main-brief-delivery`, …) that do not exist yet: they are **T-2's** output, in flight right now as the sibling task 65. Instantiating the node here would mint a competing id set before the convention exists — the exact convention-after-content retrofit O22 forbids, and the second time this design has had to sequence around it. §3 is also still marked *(tweakable)*, and its template/spec **plus the fence-extraction guard** are T-3's own named deliverable, gated on T-2. Writing the fence now without that guard would produce exactly what §3 warns against: a hand-authored machine section with no parser keeping it honest.
 
 **What T-3 inherits, already done:** the artifact manifest is mechanically derivable — `scripts/inline-map.sh` names every artifact and `scripts/check-inlined-copies.sh` already performs the source↔copy drift comparison the manifest exists for, so the node's `artifacts:` block is a rendering step, not a new mechanism. `upstream.sha` for this repo is whatever `git rev-parse HEAD` reads at reconcile time, and the per-file banners already record which SHA each copy came from.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Reviewed `b65fa1f`, `aa65925`, `096f34b`, `78eebc8` from a clean archive checkout of `78eebc8`
+(`f532006`/task 65 excluded — disjoint paths). Two must-fix items, both cheap; the cutover
+itself is sound and the strongest-evidenced change on this board so far.
+
+**Verified independently** (not taken from the Outcome): `.claude/` holds 46 real files, zero
+symlinks; the map's two exclusions (`settings.hooks.json`, `scripts/test-fixtures/`) each have a
+stated why and 48−2 = 46 reconciles exactly. `.claude/settings.json` is a correct merge —
+`worktree.baseRef`, `autoMemoryEnabled`, `autoMemoryDirectory` preserved, `enabledPlugins` gone,
+`.hooks` byte-equal to the fragment. `scripts/inline-methodology.sh` is genuinely idempotent: a
+fresh clone at `78eebc8` re-runs to *46 already current, 0 written* and leaves `git status` empty.
+`./scripts/check-hooks.sh` green (21 checks). All six chunks under the cap (largest 9,798 chars
+via the template, ~202 chars of headroom); 5 markers → 6 chunks → 6 registrations × 4 matchers.
+`check-hook-agent-gating.sh` is *not* made vacuous by the new SessionStart guard — both its
+payloads carry `hook_event_name`, so the `agent_id` gate is still the discriminator under test.
+Per-commit pathspec hygiene clean; no dated record or decision node rewritten (`retired/README.md`
+was appended-to as a supersession, which is the kept-rule's own shape).
+
+#### Must fix
+
+1. **A claim outruns its evidence, inside a probe findings record** (P1, R3; the register's own
+   "laundering one onto the fresh date is the exact decay this axis exists to catch"). The C12
+   note in
+   `scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-project-resident-binding.md`
+   states as fact: *"none can be added: the harness reserves `:` for plugin-scoped identifiers and
+   rejects a def whose `name:` contains one."* Neither probe tested a def whose `name:` contains a
+   colon — probe 21's evidence block records only that the exposed names *are* bare. The claim
+   exists in exactly six places, all authored by this task, and `scripts/inline-map.sh:28` cites
+   "this task's findings record" as its source: a circular citation whose root is an unprobed
+   assertion. It is load-bearing — it is the stated reason the prefix "cannot be restored", which
+   is the whole justification for the ~74-place sweep now filed as task 66. Fix either way: mark
+   the sentence as unprobed inference (and de-tone `inline-map.sh`'s comment), or add a five-line
+   probe (scratch def named `x:y`, observe whether it loads). Note the register **rows** are
+   clean — they claim only what was observed, so `confirmed` is right on all three.
+   Same class, same file family: `scripts/inline-map.sh:23` labels the command-namespacing fact
+   *"(harness-pinned, Claude Code 2.1.237, verified 2026-08-21)"* while this task's own C12 table
+   and the findings record grade that same fact **provisional — observed, not probed**. Two homes
+   of one fact disagreeing on its grade, with the script carrying the stronger one.
+
+2. **The settings merge — step 4 of the inliner, the step that actually wires delivery — is
+   untested and unguarded** (P2, T12, C11). `test-check-inlined-copies.sh` writes `{"hooks":{}}`
+   fixtures and never exercises the merge: nothing asserts it preserves the repo's own non-hook
+   keys, nothing asserts it drops `enabledPlugins`, and nothing compares the merged
+   `.claude/settings.json` back to the fragment. `check-inlined-copies.sh` covers only the 46
+   mapped copies; `check-json-valid.sh` validates only the template fragment; the four hook checks
+   all read `methodology/hooks/settings.hooks.json`, never the merged file. So a hand-edit that
+   drops chunk 6 or repoints a hook path is invisible to CI *while `check-inlined-copies.sh`
+   prints "✓ all 46 inlined file(s) match"* — the highest-consequence drift surface in the install
+   (a dropped chunk is silent methodology loss) is the one C11's mitigation does not reach. The
+   current state is correct — I checked it by hand — but nothing keeps it correct. Cheap fix:
+   assert `.claude/settings.json | .hooks == fragment.hooks` inside `check-inlined-copies.sh`,
+   plus fixture cases for key-preservation and `enabledPlugins` removal.
+
+#### Findings, not blocking
+
+3. **The symlink branch of `check-inlined-copies.sh` is untested.** I confirmed live that it fires
+   (symlinked a routed doc → `FAIL … is a SYMLINK — the inlined tree must be real copies`), but
+   `test-check-inlined-copies.sh` contains zero symlink cases while closing with
+   *"✓ check-inlined-copies.sh catches every drift mode"*. Copy-not-symlink is this design's
+   central rejected alternative; it is the one gap in an otherwise genuinely spec-shaped test
+   (the strip-too-wide negative control in particular is the right instinct).
+4. **Every committed banner reads `<parent-sha>-dirty`** (43 × `62d3e64-dirty`, 3 ×
+   `aa65925-dirty`), not three as the Outcome implies. The `-dirty` marker is honest — but
+   structurally so: the dev loop requires inlining *before* committing, so a self-inlining repo can
+   never emit a clean stamp, and the SHA recorded is always the parent commit, whose `methodology/`
+   provably differs. A constant signal carries no information, so C8's staleness reading is inert
+   here — harmless, because the byte-match guard makes staleness impossible in this repo anyway,
+   but it means the banner's one live role (telling a session which revision is running) names a
+   revision that does not contain the brief it is stamped on. Worth a line in `.claude/README.md`.
+5. **`check-hook-output-limits.sh` measures the template, not the copy**, and its comment's
+   justification — *"the copy is held byte-identical to it … so checking one checks both"* — is
+   precisely false for the one line the guard licenses to differ, which flows into chunk 1's output
+   twice. Conservative in practice (placeholder 74 chars vs. stamp ~36), so it errs safe; the
+   comment should say that rather than claim identity.
+6. **The off-harness discriminator is a synthetic stand-in.** `check-hook-on-harness-guard.sh`
+   uses "a payload with no `hook_event_name` at all" and its own header calls that "the honest
+   stand-in". No probe records Grok's actual hook payload shape; if Grok emits a Claude-compatible
+   payload carrying `hook_event_name`, the guard fails open exactly where §8-C3 says it matters.
+   **Considered, not blocking** — the implementation matches §6.3 rule 3 as written ("fail closed on
+   a non-CC payload shape"), the residual is the spec's own, and the check discloses it. But root
+   `CLAUDE.md`'s flat "Both hook scripts fail closed off-harness (Grok executes `.claude/settings.json`
+   hooks too …)" reads as measured; a Grok payload-shape probe would settle it.
+7. **Two sweep misses now shipped to consumers:** `docs/opinion-register.md:345` still describes
+   routed docs as "def-directed conditional reads from `methodology/docs/`", and
+   `docs/agent-knowledge-wiki.md:79` still says "Agent defs (`methodology/agents/*.md`)" — paths
+   that exist only in this upstream repo. Prose, not read paths, so low harm; the brief's four
+   citations were correctly caught.
+
+#### Considered and dismissed (stated, not silent)
+
+- The three new register rows carry a version with **no date** where older rows carry both. Matches
+  the register's own row-shape spec (*"the harness binary version the citation was measured
+  against, e.g. `claude-code 2.1.237`"*); only the older manual-only rows carry dates. Not a finding.
+- `[ -x "$src" ] && chmod +x "$out"` under `set -euo pipefail` — verified bash does not exit on the
+  left-hand failure. Not a bug.
+- `constraint-reinforcer.md`'s `docs/main-agent-delivery.md` links sit inside a fenced example block
+  illustrating a `CLAUDE.md` entry, not a def-directed read. Not stale.
+- Inlining `opinion-register.md` to consumers does **not** contradict `CLAUDE.md`'s "consumers never
+  receive the register ambient": `auditor.md:103` routes a just-in-time read of
+  `.claude/opinionate/docs/opinion-register.md`, so it is a def-directed surface, not ambient.
+  `harness-register.md` is routed by nothing, but shipping it is broad-brush, not wrong.
+- Task 66 (naming sweep) and the deferred alignment node — out of scope, and the deferral reasoning
+  (O22: convention before content) is correct; neither broke anything here.
+
+**Not verified:** the suite was not re-run against the live worktree (two other agents are editing
+it) — green is from a clean clone at `78eebc8`. Probes 21/22 were read, not re-run (real API spend);
+their recorded evidence supports both `confirmed` verdicts, but note probe 21's own evidence line
+says `.claude dirty vs HEAD`, so the probed artifact is not byte-identical to the committed one.
+Grok's real hook payload shape is unmeasured, here and everywhere in the repo.
