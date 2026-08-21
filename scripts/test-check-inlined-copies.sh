@@ -103,10 +103,27 @@ make_case missing
 rm "$tmproot/missing/.claude/agents/a.md"
 expect_fail "template present, inlined copy missing" missing
 
-# --- an orphan copy whose template is gone (a retired def left behind) ---
+# --- an orphan copy whose template is gone (a retired def left behind). NEGATIVE CONTROL on the
+#     banner rule above: narrowing the sweep to banner-carrying files must not defang it into a
+#     no-op — a retired opinionate copy still has to be named (M6). ---
 make_case orphan
 printf -- '---\nname: z\n---\n<!-- opinionate-source: v0 (abc1234, 2026-08-21) -->\n\nOLD\n' > "$tmproot/orphan/.claude/agents/z.md"
 expect_fail "inlined copy with no template (retired upstream, left behind)" orphan
+
+# --- a project's OWN file in a shared dir: NOT an orphan (task 77, closing task 75's carried
+#     flag). `.claude/agents/` is shared — the harness reads every def in it, opinionate's and
+#     the project's alike — so "unmapped file in an owned dir" was never a statement about who
+#     wrote the file. Task 75 taught the WRITER that ownership is the banner and never the
+#     directory (its sweep deletes only what carries its own stamp); this guard was left behind
+#     saying the opposite, and a consumer copying it would inherit the rule the writer dropped.
+#     The names are the two files task 74's sandbox actually lost (finding P-1). ---
+make_case projectowned
+printf -- '---\nname: argent-environment-inspector\ndescription: The project\047s own def.\n---\n\nBody.\n' \
+  > "$tmproot/projectowned/.claude/agents/argent-environment-inspector.md"
+mkdir -p "$tmproot/projectowned/.claude/agents/references"
+printf -- '# Quality control checklist\n\nThe project\047s own reference material.\n' \
+  > "$tmproot/projectowned/.claude/agents/references/quality-control-checklist.md"
+expect_pass "a project-owned file with no banner in a map-owned dir is not an orphan" projectowned
 
 # --- an unstamped copy: byte-identical body, but no provenance (C8) ---
 make_case unstamped
@@ -117,6 +134,14 @@ expect_fail "copy carries the template placeholder instead of a real stamp" unst
 make_case nobanner
 printf '# Doc\n' > "$tmproot/nobanner/.claude/opinionate/docs/d.md"
 expect_fail "copy carries no source banner at all" nobanner
+
+# --- an unmapped copy carrying a HAND-PLACED banner (the `unstamped` placeholder): still a
+#     finding here. The writer keeps such a file (task 75: a touched copy is the human's call,
+#     and deleting one is unrecoverable); the guard's job is the opposite — name it. Reporting
+#     and deleting are different acts, and only one of them is destructive. ---
+make_case handplaced
+printf -- '---\nname: z\n---\n<!-- opinionate-source: unstamped (template) -->\n\nOLD\n' > "$tmproot/handplaced/.claude/agents/z.md"
+expect_fail "an unmapped copy carrying a hand-placed opinionate banner is reported" handplaced
 
 # --- NEGATIVE CONTROL on the strip: two files differing ONLY outside the banner must fail
 #     even when both banner lines are present. (A strip regex that ate the whole file would
@@ -131,6 +156,14 @@ if [ -e "$tmproot/fixture/.claude/opinionate/scripts/test-fixtures" ]; then
   printf 'FAIL  fixture dir should not be part of the inlined tree\n'; fail=1
 fi
 expect_pass "upstream-only test fixtures are not inlined" fixture
+
+# ...and if one IS copied in, it is a finding. Neither of the map's two deliberate exclusions can
+# carry a C8 banner (JSON has no comments; the fixtures are captured transcripts), so the
+# banner-scoped orphan sweep cannot see them — they are asserted by name.
+make_case fixturecopied
+mkdir -p "$tmproot/fixturecopied/.claude/opinionate/scripts/test-fixtures"
+printf '{"type":"user"}\n' > "$tmproot/fixturecopied/.claude/opinionate/scripts/test-fixtures/t.jsonl"
+expect_fail "upstream-only test fixtures copied into the inlined tree" fixturecopied
 
 # --- and the settings fragment is merged, never copied ---
 make_case fragment

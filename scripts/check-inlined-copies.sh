@@ -23,9 +23,12 @@
 #      each side (the banner is the ONE licensed difference — C8's `source:` stamp);
 #   3. the copy's banner is a real stamp, not the template's `unstamped` placeholder;
 #   4. exactly one banner line on each side (two stamps means an inliner that appends);
-#   5. no orphans: nothing lives in the map-owned `.claude/` dirs that the map doesn't name
-#      (a template retired upstream must not leave its copy behind — M6's stale-artifact rule
-#      applied to this repo).
+#   5. no orphans: nothing CARRYING THE OPINIONATE BANNER lives in the dirs the map writes into
+#      without the map naming it (a template retired upstream must not leave its copy behind —
+#      M6's stale-artifact rule applied to this repo). Ownership is the banner and never the
+#      directory: `.claude/agents/` is shared with the project's own defs, and flagging those was
+#      what the writer's directory-scoped sweep cost a real consumer (task 74's finding P-1; the
+#      writer was fixed in task 75, this guard in task 77).
 #
 # AND ONE ARTIFACT THAT IS NOT A FILE COPY — the merged `.claude/settings.json`. It is the
 # only inlined thing produced by MERGING rather than copying, so every byte comparison above
@@ -91,14 +94,48 @@ done < <(inline_map "$METHODOLOGY_DIR")
 
 [ "$checked" -gt 0 ] || { echo "FAIL  the inlining map named no files — the guard would be checking nothing"; exit 1; }
 
-# --- orphans: copies the map does not name, inside the dirs it owns ---
+# --- orphans: OPINIONATE copies the map does not name, inside the dirs it walks ---
+# OWNERSHIP IS THE BANNER, NEVER THE DIRECTORY — the same rule the writer follows
+# (scripts/inline-methodology.sh step 3, task 75). `.claude/agents/` is SHARED: the harness reads
+# every def in it, opinionate's and the project's alike, so "unmapped file in an owned dir" was
+# never a statement about who wrote the file. Task 74's first real-consumer run is what that cost
+# (finding P-1) — the writer swept away a project's own `agents/argent-environment-inspector.md`.
+# Task 75 fixed the writer and left this guard saying the opposite; a consumer that copied it
+# would inherit the rule the writer had just dropped, and it would fail them on their own files.
+# So the sweep here reports only what carries opinionate's own C8 stamp:
+#   - no banner              -> the project's own file. Not ours, not a finding, not narrated.
+#   - a banner, unmapped     -> an opinionate copy whose template retired upstream (M6), OR one a
+#                               human placed or edited by hand. Both are REPORTED — reporting and
+#                               deleting are different acts, and the writer is the one that must
+#                               not delete a touched file (task 75); naming it is this guard's job.
 for d in "${INLINE_OWNED_DIRS[@]}"; do
   [ -d "$CLAUDE_DIR/$d" ] || continue
   while IFS= read -r f; do
     rel="${f#$CLAUDE_DIR/}"
     grep -qxF -- "$rel" "$mapped" && continue
+    # A symlink is never something this install wrote (the map's writer makes real copies only),
+    # so it is the project's whatever it points at — and `grep` on a dangling one would error.
+    [ -L "$f" ] && continue
+    [ "$(count_banner "$f")" = "1" ] || {
+      [ "$(count_banner "$f")" = "0" ] && continue
+      printf 'FAIL  %-46s ORPHAN — carries opinionate banners the map does not name (hand-placed?)\n' "$rel"; fail=1
+      continue
+    }
     printf 'FAIL  %-46s ORPHAN — inlined copy with no template (retired upstream?)\n' "$rel"; fail=1
   done < <(find "$CLAUDE_DIR/$d" -type f -o -type l | sort)
+done
+
+# --- the map's two deliberate exclusions, which the banner sweep above cannot see ----------
+# `scripts/inline-map.sh` names two things it must NEVER inline, and neither could ever carry a
+# C8 banner: the settings fragment is JSON (no comment syntax) and the test fixtures are captured
+# transcripts. The directory-scoped sweep used to catch a stray copy of either by accident; the
+# banner rule cannot, so they are asserted by name rather than left to a side effect that just
+# stopped happening. What each costs if it appears: a copy of the fragment is dead JSON the
+# harness never reads and a second place for hook registrations to rot; a copy of the fixtures
+# ships a consumer test data for a test they do not have.
+for excluded in opinionate/hooks/settings.hooks.json opinionate/scripts/test-fixtures; do
+  [ -e "$CLAUDE_DIR/$excluded" ] || continue
+  printf 'FAIL  %-46s the inlining map excludes this deliberately — it must not be in the tree\n' "$excluded"; fail=1
 done
 
 # --- the merged settings.json (see the header note) -------------------------------------
