@@ -283,3 +283,92 @@ exercised. No CI run executed, so `fetch-depth: 0` stays reasoned rather than ob
 divergence is fixed by construction and by a structural property check — **not** by a real YAML
 parser, since none is installed. `docs/design/2026-08-20-multiharness-architecture.md` shows as
 modified in this tree (the CTO's rev-8 draft) and is deliberately **not** in my commit.
+
+### Code-reviewer round 2 — 2026-08-21 — **REWORK**
+
+Reviewed from a clean `--no-hardlinks` clone detached at `2198095` (real history, so the ancestor
+assertion runs). Suite green: `check-hooks.sh` 26 sections exit 0, `test-check-alignment-node.sh`
+green on all fixtures incl. 23a–23h, `check-alignment-node.sh` green on the live node (82 claims,
+up from 73). Hygiene clean: exactly the 6 stated files, no `.claude/`, no CI, no `check-hooks.sh`
+hunk, `CLAUDE.md` still 49 lines, `audited_up_to` re-stamped to `5ee641d` (a real ancestor).
+
+**Both round-1 blockers are closed, verified independently rather than from the report.**
+
+- *Blocking 1.* New §6 is a genuine instruction, not a permission: five imperative bullets under a
+  heading that says "This is the audit", first-run/later-run behaviour stated, and §7 rule 5's
+  dangling "its pass" now reads "step 6's pass". §5's stop was the right thing to re-word — it
+  forbade improvising an install, which under ruling 4 would have forbidden step 6 itself — and the
+  replacement separates what still runs (the pass, propose-only, staged for review) from what may
+  not be invented (this harness's trust gates, its verify lane). That matches architecture §4 §2's
+  never-self-grant rule and §6.3 rule 3's stage-and-propose gate. Citing `KANBAN_BOARD.md` §Owner
+  rulings item 4 is honest: the item is dated, carries the owner's verbatim ratification, names the
+  rejected "compiled defaults" alternative, and says absorption is task 69 → 70 — which is exactly
+  what INSTALL.md tells the reader. §6's wording is faithful to the ruling on all seven of its
+  clauses (checked one by one against the board text).
+- *Blocking 2.* Closed, and I did have a parser to prove it with — the Outcome's "no real YAML
+  parser is installed" is true of PyYAML but not of the toolchain: `/usr/bin/ruby`'s Psych is
+  present, and it is what I used in round 1 to find the defect. Re-run against the shipped node at
+  `2198095`, both rows now load as 6-key mappings with the note whole and no spurious null key.
+  The quoting genuinely closes the metacharacter class, not one instance: `,` `:` `[` `]` `#`
+  inside a quoted note all round-trip, and `"`/`{`/`}` are refused by the regex, so the escaped-quote
+  attack has no way in. 23c is an independent oracle (its own awk grammar, not the guard's regex).
+
+**Blocking — the new INSTALL.md grade-summary leg false-closes, and the label fix is not general.**
+Demonstrated by mutation against the live tree, all three green (exit 0):
+
+- rename the label `Codex CLI` → `Codex CLI tool` **and** set its cell to ``99 `verified`, 1
+  `degraded` `` (100 goals claimed of 13): **passes**, claims 82 → 79;
+- delete the whole `| Grok CLI |` row: **passes**, 82 → 78;
+- point `INSTALL_FILE` at a path that does not exist: **passes**, 82 → 73, whole leg gone silently.
+
+`key="${key%-cli}"` closes the instance the author found, not its class: any label that does not
+map lands on `vocab_has … || continue`, which is a silent skip, and nothing asserts that the three
+harnesses in `TARGET_VOCAB` were each matched exactly once. The only signal is the claim count, and
+nothing asserts that either. This is the same shape as the bug the commit message reports finding
+while building the check ("the two CLI-suffixed rows went unchecked"), and it defeats the check's
+own stated justification — "a derived number a human must remember to re-derive is a number that
+lies" applies equally to a row the guard quietly stopped reading. It is also the one rule the guard
+applies everywhere else and not here: goal rows must be complete per target, the manifest is
+set-equal in both directions, and this test file's header names quietly-matched-nothing as the
+failure it exists to catch. Fix is small: after the loop, fail unless every harness in
+`TARGET_VOCAB` matched exactly one row (and make a missing `INSTALL_FILE` a failure in this repo
+rather than a skip), plus two fixtures — a renamed label and a deleted row.
+
+**Non-blocking (stated, per R5, so none of these reads as an oversight).**
+
+- **The commit message claims 23c is "negative-controlled against a reconstructed round-1 node".
+  It is not** — there is no such control in the diff (grepped; nothing matches). Weighted at zero
+  against the diff (R3). The *property* is still negatively controlled through the guard by 23a/23b,
+  so coverage is real and this is a record-accuracy defect rather than a hole; 23c's own awk,
+  however, would print `ok` if it stopped matching. Correct the claim, or give 23c the control.
+- **A backslash residual survives the quoting rule.** `note: "use the \q flag"` passes the regex and
+  the guard (exit 0, zero FAILs) but makes the fence **unparseable** for a real YAML consumer
+  (`Psych::SyntaxError: found unknown escape character`). Strictly narrower than the round-1 defect —
+  loud total failure rather than silent divergence between two readers — and low-probability for
+  prose notes, but the one-character fix is `[^"{}\\]*`, and the spec's metacharacter list should
+  name `\` alongside `"`.
+- §6 bullet 4 ("verify every mechanic by external evidence") and §5's "you may not invent this
+  harness's verify lane" pull against each other for an agent on a playbook-less harness. The
+  resolution is inferable (evidence what the harness already records; do not fabricate a lane) but
+  one clause would remove the tension. §8 is now also a second home for verification (K5).
+- Step 6 without a playbook has no file-placement knowledge — where a def or hook *goes* is playbook
+  content — so "copy a reference where the point matches" is under-specified in exactly the state the
+  repo is in today. Bounded by propose-only staging and the human diff gate, so not dangerous.
+- `audited_up_to` is one commit stale again (`2b67f85` landed between the stamp and the commit).
+  Conservative in the safe direction, as before; inherent to stamping before committing.
+- Citing a kanban board as a ruling's only home is right *today* and transient by construction —
+  task 70 should re-point INSTALL.md at task 69's decision node.
+
+**Confirmed good beyond the fix list:** G3's downgrade reasoning is exactly right and is stated in
+the node's prose *and* the log rather than only in the diff — probe 21 read back dispatch names,
+which is G5's mechanism, and `cc-frontmatter-model-and-effort-live` rests on a different tree, so
+nothing exercised G3's carrier here. Task 68's re-grades survive intact (G1/G5/G6 `binding:
+verified` on both axes), honesty note 3 was **amended with its supersession recorded** rather than
+deleted (M3), and the log attributes 68's act separately from 67's corrections. The spec carries the
+quoting rule with its why (M3), including the artifact-path corollary.
+
+**Not verified:** no CI run (so `fetch-depth: 0` is still reasoned, not observed); nothing
+live-rendered, so every `install:` state still rests on the 2026-08-21 probe record; INSTALL.md was
+read as a runbook and its §6 not executed end-to-end against a foreign project; ruling 4 was read
+from `KANBAN_BOARD.md` at `2198095` — task 69's decision node and architecture rev 8 are
+uncommitted in the working tree and were deliberately not consulted.
