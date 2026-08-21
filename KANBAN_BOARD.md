@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — content APPROVED; REWORK round 1 scoped to the citation guard (`930fc89`: three self-satisfying checks) — in flight
+- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — content APPROVED; guard round 2 landed `815e5ff` (three holes closed + two tightenings; two real marker gaps fixed in the playbook) — under review round 2
 - T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — running (isolated worktree, staged diff only, trust gate human-only)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
