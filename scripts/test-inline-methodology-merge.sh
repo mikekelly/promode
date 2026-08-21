@@ -27,7 +27,9 @@
 # repo's other guard's-guards exist to catch.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INLINER="$DIR/inline-methodology.sh"
+# Overridable so a RED replay can point the same assertions at a pre-fix build of the writer
+# (`git show <sha>:scripts/inline-methodology.sh`) instead of retelling what it would have done.
+INLINER="${INLINER:-$DIR/inline-methodology.sh}"
 
 fail=0; pass=0
 tmproot="$(mktemp -d)"
@@ -137,14 +139,21 @@ fi
 # says nothing about who wrote a file. The C8 provenance banner does — it is on every file the
 # inliner wrote and on nothing else.
 #
-# Three fixtures, one per class, because the three outcomes are different and only the middle
-# one is a deletion:
+# One fixture per class, because the four outcomes are different and only ONE is a deletion:
 #   - no banner            -> the project's own file: survive, byte-identical, untouched
 #   - a clean single stamp -> an opinionate copy whose template retired: remove (M6)
 #   - a banner that is not a clean stamp -> a human has been in this file: REPORT, never delete
-# The third class is where the asymmetry bites: a stale file left behind is noise a guard will
+#   - a symlink            -> not a copy this script wrote, whatever it points at: REPORT,
+#                             never follow, never delete — and never replace with a real file
+# The last two are where the asymmetry bites: a stale file left behind is noise a guard will
 # name, a deleted one is lost work. So the sweep deletes only what it can prove it wrote, and
 # judging a touched copy is the drift guard's job and the human's call, not the writer's.
+#
+# The symlink class is not hypothetical padding: `.claude/agents/shared-def.md -> ../shared-def.md`
+# is the monorepo shape — one def authored once and linked into the harness's directory — and it
+# is the shape of repo that produced P-1. Its fixture deliberately points at a target that DOES
+# carry a clean stamp, so a writer that grepped through the link instead of testing `-L` first
+# would delete a file living outside the swept directory entirely.
 seed_sweep_fixtures() { # <claude-dir>
   local c="$1"
   mkdir -p "$c/agents/references" "$c/opinionate/docs"
@@ -166,6 +175,12 @@ seed_sweep_fixtures() { # <claude-dir>
     > "$c/agents/hand-placed.md"
   printf -- '---\nname: double\n---\n<!-- opinionate-source: v1 (abc1234, 2026-01-01) -->\n<!-- opinionate-source: v2 (def5678, 2026-02-02) -->\nEDITED\n' \
     > "$c/agents/double-stamped.md"
+  # (d) the monorepo shape: a def authored elsewhere and LINKED into agents/. The target
+  #     carries a clean stamp on purpose — it is the discriminator between a writer that
+  #     tests `-L` first and one that greps through the link and deletes what it finds.
+  printf -- '---\nname: shared-def\n---\n<!-- opinionate-source: v1 (abc1234, 2026-01-01) -->\nSHARED\n' \
+    > "$c/shared-def.md"
+  ln -sfn ../shared-def.md "$c/agents/shared-def.md"
 }
 
 seed_sweep_fixtures "$C"
@@ -173,6 +188,7 @@ own_a="$(shasum "$C/agents/argent-environment-inspector.md" | cut -d' ' -f1)"
 own_b="$(shasum "$C/agents/references/quality-control-checklist.md" | cut -d' ' -f1)"
 own_c="$(shasum "$C/agents/hand-placed.md" | cut -d' ' -f1)"
 own_d="$(shasum "$C/agents/double-stamped.md" | cut -d' ' -f1)"
+own_e="$(shasum "$C/shared-def.md" | cut -d' ' -f1)"
 
 sweep_out="$tmproot/sweep.out"
 METHODOLOGY_DIR="$M" CLAUDE_DIR="$C" "$INLINER" > "$sweep_out" 2>&1
@@ -214,7 +230,22 @@ else
   ok "the sweep says nothing about a plainly project-owned file"
 fi
 
-# (d) the sweep is still idempotent with the fixtures in place (the survivors must not start
+# (d) a symlink survives AS A SYMLINK, its target is untouched, and it is reported. Three
+#     separate questions: "still there" would pass if the writer replaced the link with a real
+#     copy, and both would pass while the link's target had been deleted out from under it.
+chk "a symlink in agents/ is still a symlink after the sweep (not deleted, not replaced by a copy)" \
+  "symlink" "$([ -L "$C/agents/shared-def.md" ] && echo symlink || echo "not-a-symlink")"
+chk "the symlink still points where it did" \
+  "../shared-def.md" "$(readlink "$C/agents/shared-def.md" 2>/dev/null)"
+chk "the symlink's target — stamped, and outside the swept dir — is untouched" \
+  "$own_e" "$(shasum "$C/shared-def.md" 2>/dev/null | cut -d' ' -f1)"
+if grep -F -- "agents/shared-def.md" "$sweep_out" | grep -qv '^removing orphan:'; then
+  ok "the sweep REPORTS agents/shared-def.md on a line that is not a removal"
+else
+  bad "the sweep did not report agents/shared-def.md except (at most) as a removal"
+fi
+
+# (e) the sweep is still idempotent with the fixtures in place (the survivors must not start
 #     churning on every reconcile)
 sweep_out2="$tmproot/sweep2.out"
 METHODOLOGY_DIR="$M" CLAUDE_DIR="$C" "$INLINER" > "$sweep_out2" 2>&1
@@ -226,16 +257,21 @@ NEG="$tmproot/neg-claude"
 mkdir -p "$NEG"
 seed_sweep_fixtures "$NEG"
 rm -f "$NEG/agents/argent-environment-inspector.md"   # the P-1 breach
+rm -f "$NEG/agents/shared-def.md"                     # the link followed/clobbered
+cp "$NEG/shared-def.md" "$NEG/agents/shared-def.md"   #   and replaced with a real copy,
+rm -f "$NEG/shared-def.md"                            #   its target resolved away and deleted
                                                       # (retired.md deliberately left in place)
 sneg=0
 [ -e "$NEG/agents/argent-environment-inspector.md" ] || sneg=$((sneg + 1))
 [ -e "$NEG/agents/retired.md" ] && sneg=$((sneg + 1))
+[ -L "$NEG/agents/shared-def.md" ] || sneg=$((sneg + 1))
+[ -e "$NEG/shared-def.md" ] || sneg=$((sneg + 1))
 : > "$tmproot/empty.out"
 grep -q "hand-placed" "$tmproot/empty.out" || sneg=$((sneg + 1))
-if [ "$sneg" -eq 3 ]; then
-  ok "negative control: the sweep assertions detect a deleted project file, a surviving stale copy, and a missing report"
+if [ "$sneg" -eq 5 ]; then
+  ok "negative control: the sweep assertions detect a deleted project file, a surviving stale copy, a symlink replaced by a copy, a resolved-and-deleted target, and a missing report"
 else
-  bad "negative control: only $sneg of 3 sweep assertions reacted — they are not measuring what they claim"
+  bad "negative control: only $sneg of 5 sweep assertions reacted — they are not measuring what they claim"
 fi
 
 echo
