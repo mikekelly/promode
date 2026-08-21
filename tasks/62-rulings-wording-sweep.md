@@ -95,3 +95,18 @@ Scope reviewed: `d1f04df` reconstructed against `d1f04df^` plus current file sta
 - **C10 (first-run-unnarrowed) is carried on no surface.** Not blocking: the two-sided narrowing rides on alignment-node anchors (`upstream.sha`, `repo_head_at_audit`) that do not exist until T-9b/T-4b, §6.5's audit-purpose text omits it, and nothing shipped here *contradicts* it. It must land with the playbook/alignment-node work.
 - README dropped "enablement… goes live a session later". Not blocking: §6.5 explicitly instructed flipping the probe-19 conclusion, and the operative remedy (`/reload-plugins`) survives in the Install block.
 - `agent-knowledge-wiki.md`'s closing line still says the brief is "the hook's job" where every other edited home now says "the harness binding's job" — one-word consistency fix, fold into item 1's pass.
+
+## Review — code-reviewer, round 2 (2026-08-21): **APPROVED**
+
+Verified `0ff1097` against all four round-1 items. Task 62 is complete.
+
+1. **O16 inventory — closed.** The new round-2 bullet lists all four dropped clauses with the surviving homes I traced independently in round 1 (auditor §your-role reusable-lens paragraph; §process step 2's foreground parallel batch; auditor description/§reporting + `commands/audit.md` + README; O11 in B§subagent-scoping). The Outcome's opening paragraph now also states the M3/M4 breach and its remedy rather than presenting the trim as a clean fit.
+2. **M3/M4 — closed, and fixed the right way.** A sixth `<!-- CHUNK -->` sits at the `## Opinionate audit` **section boundary** (M4's prescribed split, self-contained so the unordered merge can't garble it); `## Opinionate audit` is now chunk 5 alone (1006 chars) and former chunk 4 drops to 9239 (761 chars headroom, up from 5). Chunk 6 is registered in **all four** `SessionStart` matchers (startup/resume/clear/compact). The restored paragraph carries every trimmed clause verbatim — "fans out **parallel** assessors", "a prioritised, actionable plan", "Assessment and prioritisation are its first half", the light-check rationale *"each dimension mirrors what that agent upholds while working"* with its `opinionate:code-reviewer` example, and "Autonomy/security dimension" — while keeping the round-1 additions (C9's stage-and-propose gate, O33). The clauses are genuinely back in the brief, not merely inventoried.
+3. **False claim — corrected.** The tasks/61 bullet now reads "the interpretation paragraph body was **replaced** (not kept)… the removal is authorised, so text-kept is not claimed", citing the Brief's "remove" and §6.5's "comes out".
+4. **One-word fix — done.** `agent-knowledge-wiki.md`'s closing line now reads "the harness binding's job", consistent with every other edited home.
+
+**Guards re-run by the reviewer, all green:** `check-hook-output-limits.sh` (7 outputs, max 9718, all under 10000), `check-hook-chunk-registration.sh` (5 markers → chunks 1..6 in every matcher), full `check-hooks.sh`, `check-shared-principle-checksums.sh` (incl. the K1 four-home family formalised in `815437a`), `check-register-integrity.sh`, `check-claude-md-imports.sh`, `check-component-frontmatter.sh`, `check-json-valid.sh`, `check-version-in-context.sh`.
+
+**Regression check on the new chunk:** grepped every living surface for a hardcoded chunk count — none exists (both guards derive N from the markers, `runbooks/verify-hook-delivery.md` says "chunks `1..N`", README's "two hooks" is unaffected). Only historical task docs name "5 chunks", correctly left as dated records.
+
+Round-1's non-blocking items remain correctly routed elsewhere: the `managing-promode-retirement.md` supersession banner into task 63 (`d6e2306`), and C10 onto the board for the playbook work (`2460fdd`).
