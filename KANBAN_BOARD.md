@@ -5,7 +5,6 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Inliner orphan sweep deletes project-owned files (74 P-1) — [task 75](tasks/75-inliner-orphan-sweep-safety.md) — round 2 landed `25e9310` (symlink fixture, 4 assertions, mutation-checked) — under review round 2
 - INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — running · also: `check-inlined-copies.sh`'s orphan check is still directory-scoped (75's flag)
 - Probe 25: 10k hook cap bytes vs chars (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md) — unit measured: **characters**; REWORK round 1 (`c6121bd`: label the unit→threshold inference, restore the row's threshold hedge; chunk 1 at 9,909 sits above the measured 9,600 ceiling → one more run at ~9,950) — rework in flight
 
