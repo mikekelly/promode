@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- ADHD-friendly main-agent interaction: mine the source, register row + brief §user-communication (ruling 6) — [task 87](tasks/87-adhd-friendly-user-interaction.md)
+- ADHD-friendly main-agent interaction: mine the source, register row + brief §user-communication (ruling 6) — [task 87](tasks/87-adhd-friendly-user-interaction.md) — draft landed `1d88956` (O48; brief addendum; chunk 3 → 8,872), under review → ratification
 - Date reconciliation (2026-08-22 → 2026-08-21 against git) + CPO/CMO A2 homes sync — [task 86](tasks/86-date-reconciliation-and-a2-homes.md) — REWORK round 1 (`3aab31a`: correction note's file list wrong — from the brief, not the grep) — rework in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
