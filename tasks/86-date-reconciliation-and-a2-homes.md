@@ -198,7 +198,7 @@ now points at `f587cef`'s own diff as the carrier record instead of re-enumerati
 list in this doc's Orient bullet (line 4) is corrected to match. No re-inline needed — `DONE.md` and
 this task doc are not inlined templates. No register edit — task 87 owns that file this round.
 
-Commit: `<pending>` (DONE.md + task doc, pathspec).
+Commit: `c07d8ef` (DONE.md + task doc, pathspec).
 
 **Not verified / assumptions:** did not re-run the full guard suite for this round — the fix touches
 only prose in two non-inlined, non-guarded files (`DONE.md`, this task doc), so no guard covers it;
