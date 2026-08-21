@@ -137,3 +137,55 @@ terminated — same caveat as round 1, no new evidence either way this round. Di
 line-ending or non-UTF-8 brief inputs (round-1 reviewer's note, not re-raised as blocking, not
 addressed here — flagging it stays live if wanted). CI-runner behaviour judged by local
 `scripts/check-hooks.sh` + reading the workflow diff, not an actual GitHub Actions run.
+
+### Code-reviewer round 2 — 2026-08-21 — APPROVED
+
+Reviewed `6b27ff2` from a clean detached worktree. Both round-1 blocking findings are genuinely
+fixed — verified by re-deriving the evidence, not by reading the round-2 Outcome (R3).
+
+**Blocking 1 (drift) — closed, and proved the hard way.** `deliver_chunk()` invokes
+`$METHODOLOGY_DIR/hooks/opinionate-main-context.sh` — the real script path, resolved off the same
+variable as the brief, so a consumer run measures that consumer's own hook. The decisive test is
+the one the round-1 version could not pass: I mutated the **real hook** three separate ways and the
+guard caught every one. (a) split off-by-one (`BEGIN { seg = 0 }`) → chunk 6 empty, FAIL — note
+chunk 1 silently became `## Delegation map`, i.e. the Role section dropped from delivery entirely;
+(b) comment-strip stage deleted → chunk 1 first delivered line `<!--`, FAIL; (c) leading-blank
+strip deleted → every chunk `<empty>`, FAIL. The hook was restored and the worktree confirmed
+clean after. I also independently reproduced the fixture-C regression claim: the saved
+`c0a07ce:scripts/check-hook-chunk-boundaries.sh` passes that fixture **green (exit 0)** while the
+new script FAILs it for the stated reason — the fixture is real red, not a tautology.
+
+**Blocking 2 (unheld consumer contract) — closed.** A missing brief now FAILs (`this guard's only
+input is missing, nothing was checked`, exit 1), and `test-guards-consumer-interface.sh` carries the
+pass+break pair (log lines 5–6). The break-half discriminates properly: the guard reads the
+consumer's deleted brief and fails, where a guard ignoring the overrides would have passed against
+this repo. The pass-half also proves the consumer's *hook* is resolved and run, since a missing one
+would have tripped the new `no delivery hook found` FAIL.
+
+**Seven brief-side mutations re-run against the new guard: all still caught** — mid-section marker,
+`### ` sub-heading, marker in the L197 fence before a fenced `## Brief`, fenced documentation of the
+marker, trailing marker, marker in the maintainer comment, indented fence. The indented-fence case
+is now caught by the fence scan itself (was falling through to the delivery check), and `~~~`
+fences are recognised. Robustness on the new external dependency: a present-but-non-executable hook
+fails closed (empty `additionalContext` → FAIL), as does a hook that errors — no silent pass.
+
+**Green:** test companion 5/5; `test-guards-consumer-interface.sh` full run green (19 ok);
+`scripts/check-hooks.sh` — 36 checks, exit 0, no FAIL/WARN. Worktree clean after all mutations;
+live tree clean, nothing foreign uncommitted.
+
+**Considered, not blocking (R5).** (i) The per-fence-character tracker introduces a narrow FALSE
+POSITIVE the previous version did not have: a lone `~~~` line inside a backtick fence leaves the
+tilde toggle stuck on, so a later legitimate marker outside any fence is flagged. Reproduced:
+`## A` / ```` ``` ```` / `~~~` / ```` ``` ```` / `<!-- CHUNK -->` → "marker sits inside a fenced code
+block (line 7)". The real brief is unaffected, and the failure direction is loud rather than a
+laundered pass, so this is a nit — but the CommonMark rule (a fence closes only on its own
+character, and no fence opens while inside one) would remove it in two conditions. (ii) The header's
+numbered list is inverted relative to the code: header `1.` is the delivery check and `2.` the
+fence scan, while the inline comments run `check 1` = fence, `check 2` = delivery. Same
+comment-vs-code class round 1 blocked on, at nit severity. (iii) The test companion's closing
+success line still advertises only the mid-section and in-fence fixtures, understating its now-five
+coverage.
+
+**Not verified:** that the stray child agent `a9b6747191c00d606` is terminated (no process carries
+the id; absence of a match is not proof — unchanged from round 1); CRLF / non-UTF-8 brief inputs;
+an actual GitHub Actions run (judged by reading the workflow and running the suite locally — R2).
