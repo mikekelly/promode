@@ -169,3 +169,35 @@ characters of headroom to the WARN bound.
 `check-inlined-copies.sh`'s hashes, not an eyeball diff of `.claude/`; and the owner's verdict could
 not be checked against any repo record — that absence *is* blocking 2. Per R2 I ran the repo's
 invariant checks (they are not the test suite) but judged the change itself by reading.
+
+---
+
+## Outcome — REWORK round 1 addressed (2026-08-21)
+
+Reviewer verdict `2883ecc`: REWORK on three points; the new-row call itself held.
+
+1. **`derives-from` direction fixed — option (a), block head.** O49 moved to the **Orchestration
+   block head** (before O1) with **`derives-from: F4`** — a single foundation. O48 could *not* be
+   kept as a parent: the checker's rule 4 requires a non-foundation target to appear earlier in the
+   file, and O18/O42 gaining O49 forces O49 above them, i.e. above O48 too. The register's own
+   placement rule 3 says exactly this case — "at the block head if its parents are all foundations"
+   — so the placement is the rule, not an exception. F4 alone is the honest parent: to reject
+   "choices arrive decidable" you reject "the main agent is the user's conduit and carries their
+   cognitive load". F9/F10/O48 **bound** the row (carve-outs) rather than justify it, so they stay
+   prose citations, not edges. **O18 → `F4, O49`** and **O42 → `F4, F10, O49`**. The
+   placement-justification sentence ("which is why the rule sits above…") is deleted — the DAG now
+   says it. Derivations guard: 246 rows, **431** edges (was 432: +2 in/−3 out), DAG in file order.
+2. **Owner quote re-pointed.** The row's parenthetical now cites `KANBAN_BOARD.md` §Owner rulings
+   item 8 *and its same-day dated addendum* as the home of the density verdict — no longer relayed
+   through this task.
+3. **Carve-out reached the brief.** §clarifying-outcomes now closes: "The carve-outs still bound it:
+   few options, one thread, one next step, and a demonstration never stands in for the gate an
+   irreversible action needs."
+
+Trims done: "one panel per option" dropped from row **and** brief (mechanics); the five-form
+demonstration list dropped from the row (the mechanism clause carries the forms); GOALS.md §Flagged
+preamble widened to cover the mirror direction (an opinion whose mechanism no goal binds).
+
+**Row length:** 3,200 → **2,723** chars. **Chunk sizes:** chunk 3 8,965 → **9,093** (carve-out in,
+trim out); chunk 4 **7,988** unchanged; others unchanged. All under the 9,950 WARN bound.
+Re-inlined + manifest rewritten in the same commit; all eight guards green.

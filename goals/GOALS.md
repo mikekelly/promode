@@ -446,7 +446,9 @@ ones the strongest candidates:
 ## Flagged for the owner
 
 None of these items is decided here — a goal needing an opinion the register does not carry is a flag,
-never a mint (root `CLAUDE.md`'s two-way fix).
+never a mint (root `CLAUDE.md`'s two-way fix); the mirror case is a flag on the same terms — a ratified opinion whose
+mechanism no goal here binds (item 6), where naming the gap is this section's job and minting the
+goal is a ratified act elsewhere.
 
 1. **No goal below required a missing opinion.** G12 and G13 extend §2's ratified seed table with
    two rows, but both cite opinions that already exist (O6; V6/V1). They are additions to the
