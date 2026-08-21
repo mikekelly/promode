@@ -55,6 +55,12 @@
 # covered while nothing could run (task 74's findings P-2/P-3). The harness breaks a synthetic
 # consumer per guard, because a guard that silently ignored the overrides and checked THIS tree
 # would otherwise print a green line for a project it never opened.
+# `test-check-register-derivations.sh` is the same pattern at the TOP of the spine: since task 81
+# the opinion register is an explicit derivation DAG (a Foundations block plus a `derives-from`
+# field on every row, each pointing at earlier rows), and its guard is pure set-and-order logic over
+# a parsed table — a parser that matched no rows would pronounce the register a valid hierarchy
+# while checking nothing, so the test feeds it a forward reference, a cycle, an orphan foundation,
+# a second root and an empty file, and requires the real register to pass.
 # `test-check-playbook-citations.sh` is the same pattern at the LAST link of the spine: a
 # playbook is the only layer a consumer actually reads, and its guard is pure set membership over
 # three parsed sets (goals, register slugs, record shorthands) — so a parser that quietly matched
@@ -82,6 +88,8 @@ for check in \
   test-check-register-integrity.sh \
   check-goal-citations.sh \
   test-check-goal-citations.sh \
+  check-register-derivations.sh \
+  test-check-register-derivations.sh \
   check-playbook-citations.sh \
   test-check-playbook-citations.sh \
   check-inlined-copies.sh \

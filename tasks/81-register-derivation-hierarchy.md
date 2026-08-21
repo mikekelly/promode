@@ -14,3 +14,30 @@
 - **Pending goals / next step** — dispatch CTO on 80's ratification
 
 ## Outcome
+
+**Drafted 2026-08-22 (chief-technology-officer) — for main-agent ratification (O2). Landed in place on this branch because the diff stayed reviewable: `a928559` guard + test (red-first), `0fedbdb` Foundations block + `derives-from` field appended in place (review with `--word-diff`), `f70a639` pure block moves (review with `--color-moved`; line multiset identical), then this commit (wiring + node). `scripts/check-hooks.sh` green before (baseline) and after, new guard included: 244 opinion rows, 11 foundations (M0 + F1–F10), 421 edges, a DAG in file order.** Decision node: `docs/decisions/2026-08-22-register-derivation-hierarchy.md` (recommendation, seed test, rejected alternatives, follow-ups).
+
+### Decisions a later agent must honour (constraints, not narrative)
+
+1. **`derives-from` = what you would have to reject first to reject this row.** A citation to earlier row ids (or a foundation), never a restatement. A new row is placed after the last of its parents inside its area block (block head if its parents are all foundations); a new foundation is minted only when rows in ≥2 blocks would otherwise derive from nothing, cites M0, goes at the end of the Foundations block. The rule lives once, in the Foundations intro; the guard enforces it.
+2. **M0 stays `M0`** — it heads the Foundations block, is not re-lettered F0 (a corpus-wide citation key), and is cited by every foundation.
+3. **Block order is by derivation**: Foundations → Meta → Shared principles → Knowledge → Orchestration → Product → Architecture → Testing → Debugging → Review → Verification → Marketing → Environment → Agent analysis → Components. Do not "restore" numeric/area habit order; the guard will say why.
+4. **Components rows are outside the DAG by design** (instantiations citing rows in prose; no slug, no field). Extending the guard to them is follow-up 4 in the node, not an omission.
+5. **No slug changed; no existing statement re-worded** (task 80 owns wording). The F-rows quote the owner's seeds verbatim and mark where they were generalised.
+
+### Tweakables to ratify (each with its strongest rejected alternative)
+
+- **The three minted foundations — F8 evidence-over-narration, F9 less-is-the-default, F10 depth-scales-with-irreversibility.** Alternative: only the owner's seven, with P1/P5/A2/PD1 as block-level heads. Rejected because those heads sit in four different blocks with no shared premise, and A2 as head of the reversibility family needs seven forward references from Orchestration/Knowledge. Cheapest to reverse: demote one F-row and re-point its dependants at a row head.
+- **F2's generalisation beyond the seed's "context management"** to all mechanisms + the marketing lane's market-pinned rows. Alternative: keep the seed narrow and let the pinned family derive from F1 only — rejected because O45/K6/O34 are not about context at all.
+- **The fourth column** vs the id cell (more legible in raw text, but grows the cell every slug parser reads) vs the homes cell (task 80 round 2 ruled a non-home out of it).
+- **Three interpretive edges** — O17 ← F1, `mk-orb-channels` ← PD5, F2, M7 ← F3; **PD5 ← M0** is the one non-foundation row citing the root (M0's own text names it).
+
+### Red evidence
+
+Guard against the then-live register before the restructure: 248 FAIL lines (234 rows without the field, 13 opinion-table headers without the column, and M0 as a foundation nothing derives from — `a928559`'s message says "the missing-root-order line" for that last one; this is the correct attribution). After the field landed in place: exactly 10 forward references, all cross-block (O26/O28 → P; O30/O35 → K; T4/T22/T23 → PD) — the evidence for the two block moves. Test fixtures: 16 breakage cases flagged + baseline + real register pass.
+
+### Not verified / assumptions
+
+- Not verified: how the rendered (GitHub) table reads with a fourth column on 1–3k-char rows — judged from the raw text only. Not verified live: that `@`-import of the longer register stays under any import-size behaviour (no cap is documented; `check-claude-md-imports.sh` green).
+- Assumed: the owner's seven seeds are seed *candidates* (the brief says so); the three minted foundations and every edge are this draft's judgement — none ratified. Assumed the Components tables may stay outside the DAG.
+- Background processes: none left running (the baseline suite completed before the work began).
