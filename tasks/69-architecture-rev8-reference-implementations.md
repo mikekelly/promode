@@ -95,3 +95,6 @@ reference table's grades were transcribed from task 68's Outcome, not re-derived
 uncommitted rework; the inventory is grep-derived and would miss a *conv*-family phrasing that uses
 none of the pattern's terms — task 70's O16 inventory is the catch. No background processes were
 started.
+
+### Main-agent ratification — 2026-08-21
+Ratified as drafted (`26b2da5`, `e355dca`), judged against the rejected alternatives: (1) "point" = the register rows a reference cites, model half only for model-pinned mechanics — the matrix alternative fabricates `unbound` cells; (2) grade stays in GOALS.md's binding cells, re-read as grading the named reference — a fourth register would be a fourth drift surface; (3) `realised: copied|derived` per manifest entry + retire `install: blocked-provisional` → **task 71 (T-3b)**, after task 67 closes; (4) per-goal playbook block (goal → hazards → external-evidence verification → reference(s) + grade → realisation rule); (5) `check-inlined-copies.sh` stays as this repo's own crystallised verification, never a consumer rule. C13–C15 accepted. The open call: task 70 **does** add a one-clause dated rev-8 note to the two 2026-07 decision nodes whose rev-5/7 notes say "templates the CC playbook copies" (rev 5/7 precedent). §6.6 is task 70's inventory; §9 sequencing (T-8 = task 70, not waiting on T-7; playbooks gate on 70) accepted.
