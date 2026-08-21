@@ -87,6 +87,46 @@ fix is to teach `slug_known`/`verdict_of` to resolve `<shorthand>#<probe-id>` th
 RECORD-SHORTHANDS table and read the verdict from the record's own `- **verdict:**` line — which is
 what `check-goal-citations.sh` already does.
 
+### Round 2 — 2026-08-21 (REWORK addressed)
+
+Review verdict REWORK round 1 (`4163888`/`4dd3359`). Acted:
+
+- **B1 (blocking) — the `realised: derived` absolute is gone.** The node-records section had
+  "Every artifact row on this harness carries `realised: derived`", which is wrong for a
+  **standalone harness-free file placed byte-for-byte**: it *does* have a reference to hash-compare
+  against, and `alignment-node.md`'s checker skips hash comparison entirely for `derived` rows — so
+  the absolute would have retired exactly the drift detection rev 8 §0.3(a) exists for. Replaced
+  with the per-entry rule (§0.3(a): the tag is written by whichever step produced the file), parting
+  on one question — *is there a reference whose bytes this file is supposed to equal?* Carriers
+  (hook scripts, role files, `AGENTS.md` content) are `derived`; routed docs from
+  `methodology/docs/` and a brief file read by the handler are `copied`; **a Codex manifest is
+  normally mixed**. Four other lines re-checked and narrowed to match: header rule 1 ("realised by
+  deriving its **carrier**", plus the explicit not-about-every-file clause), the blocks preamble,
+  G1's realisation rule (the brief-file case), and G6's (each routed doc placed byte-for-byte is
+  `copied` and stays hash-comparable). No other "every"/"all" line about `derived` remains — grep
+  over `realised|derive[d]?` × `every|all|always|never` now returns only correctly-scoped lines.
+- **N1** — `cx#13`'s content-boundness is now attributed to that probe's **manual-procedure
+  prescription** ("re-run after ANY `hooks.json` edit"), explicitly not to its `observed:` line,
+  which measured one write and one flip.
+- **N2** — the header no longer claims the playbook carries no opinions: it states **one**, names
+  it as an opinion (`rule-of-two` / O11, `hook-only-install-hygiene` / M6, architecture §8-C1), and
+  the trust section now names the disagreement in one paragraph — run notes §3a reads the same
+  measurement as "the C1 asymmetry does not have to become Codex's", this playbook declines that
+  conclusion because O11's gate is structural rather than a workaround for a missing capability,
+  the measurement is not in dispute, and if §3a's reading is ratified the fix is this section rather
+  than the record.
+- **N3** — no action; resolved under task 72's guard, which is now wired into `check-hooks.sh`.
+
+Verification after the rework: `scripts/check-playbook-citations.sh` ✓ (2 playbooks, 26 blocks,
+122 assertions) and `scripts/check-hooks.sh` green end-to-end, including
+`test-check-playbook-citations.sh`. `INSTALL.md` untouched (the orchestrator has since updated it).
+
+**Not verified / assumptions (round 2):** no Codex binary was run in this round either — the B1 fix
+is a documentation-consistency change checked against `docs/opinionate/alignment-node.md`'s
+`realised:` section and rev 8 §0.3(a), not against a manifest produced by a real Codex install
+(none exists yet); and the copied-vs-derived split assumes an installer that places routed docs
+byte-for-byte, which the playbook now states as the condition rather than assuming as the practice.
+
 **Not verified / assumptions:** (1) no Codex binary was run — every Codex fact is read from the
 committed record and run notes, not re-measured; (2) `INSTALL.md` untouched, so its "none of the
 three playbooks is written yet" blockquote is now stale for this row — the orchestrator's edit;

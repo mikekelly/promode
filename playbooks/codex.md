@@ -3,7 +3,9 @@
 **You are here from [`INSTALL.md`](../INSTALL.md) §5.** This document is the Codex half of that
 runbook: what carries each goal on this harness, what silently goes wrong here, how to prove by
 **external evidence** that a realisation is actually working, and what opinionate ships that you
-may reuse. It carries no opinions of its own — the opinions are rows in
+may reuse. It states **one** opinion of its own and names it as such — the trust rule in
+§"Trust gates & user steps", an application of `rule-of-two` (O11) and `hook-only-install-hygiene`
+(M6) to a capability the probes measured. Everything else here cites: the opinions are rows in
 [`methodology/docs/opinion-register.md`](../methodology/docs/opinion-register.md), the goals are
 [`goals/GOALS.md`](../goals/GOALS.md), and the facts are
 [`methodology/docs/harness-register.md`](../methodology/docs/harness-register.md) +
@@ -34,12 +36,15 @@ suite can ask").
    [§0.2](../docs/design/2026-08-20-multiharness-architecture.md), owner ruling 4). **No Codex
    reference implementation exists in `methodology/` today** — the tree holds Claude Code
    realisations. So a Codex cell's grade reads as *"the mechanism named in that cell is evidenced
-   at codex-cli 0.148.0"*, and **every goal below is realised by `derive`**: there is no Codex copy
-   rung to offer, and inventing one would be a claim nobody measured. Each block still names the CC
-   reference and its point, because a derivation reads it — for the methodology *text*, which is
-   harness-free — while building a Codex carrier for it. Reusing that prose inside a derived
+   at codex-cli 0.148.0"*, and **every goal below is realised by deriving its carrier**: there is no
+   Codex carrier to copy, and inventing one would be a claim nobody measured. Each block still names
+   the CC reference and its point, because a derivation reads it — for the methodology *text*, which
+   is harness-free — while building a Codex carrier for it. Reusing that prose *inside* a derived
    carrier is not the copy rung: the copy rung copies a realisation whose point matches, and no
-   Codex realisation exists to match.
+   Codex realisation exists to match. **This is a statement about carriers, not about every file the
+   install writes:** a harness-free file placed byte-for-byte still has a reference to compare
+   against, so a Codex manifest is normally **mixed** — derived carriers, copied harness-free files
+   — and the `realised:` tag is per entry (see "What the alignment node records").
 2. **Citation status.** The harness register carries exactly two `codex-*` slugs today —
    `codex-role-pins-model-and-effort` and `codex-hook-trust-is-separate-act`. Every other Codex
    fact is cited by raw probe id (`cx#NN-…`, resolving through `goals/GOALS.md`'s record-shorthand
@@ -63,8 +68,19 @@ shows the human, and it would then execute repo-shipped code nobody approved. So
 **stops at the human act** and surfaces it — the same reserved act as the Claude Code trust dialog
 and Grok `--trust`. This is architectural, not etiquette: an installer following instructions
 fetched from a URL, self-granting the gate that decides whether fetched code runs, is the textbook
-injection shape (`rule-of-two` / O11, `hook-only-install-hygiene` / M6, and `INSTALL.md`'s
-instruction-source note). A capability the probes measured is not a licence to use it.
+injection shape (`rule-of-two` / O11, `hook-only-install-hygiene` / M6, architecture §8-C1, and
+`INSTALL.md`'s instruction-source note). A capability the probes measured is not a licence to use
+it.
+
+**This is an opinion, and it declines the record's own conclusion — stated so nobody has to
+reconstruct why.** Run notes §3a reads the same measurement the other way: *"opinionate's C1
+asymmetry (install writes files, enablement needs a human) does **not** have to become Codex's — for
+the user-level surface"*. That is a fair reading of what the harness permits; this playbook
+disagrees about what opinionate should therefore do, because O11's human gate is structural rather
+than a workaround for a missing capability, and the reserved act is what makes an install
+reviewable on every harness alike (M6). The measurement is not in dispute — only the conclusion
+drawn from it — and if the owner ratifies §3a's reading instead, the fix is this section, not the
+record.
 
 **What the human does, and what you do around it.**
 
@@ -81,12 +97,15 @@ instruction-source note). A capability the probes measured is not a licence to u
    (`cx#12-hook-trust-gate-and-headless-act`), so it does not persist, and a flag the human must
    remember is the opposite of a structural delivery (`owner-preferences-root` / M0).
 
-**Three properties of hook trust that bite an updater** (`cx#13-hook-trust-persisted-act`): the key
-is Codex's own hook identity (`<hooks.json path>:<event>:<block index>:<hook index>`), the hash is
-**not** the sha256 of `hooks.json` — so neither can be derived offline, both are read back from
-`hooks/list` — and the grant is **content-bound**: edit `hooks.json` and `trustStatus` flips to
-`modified`, so every re-install re-enters the gate. Plan for a re-grant on every hook change rather
-than being surprised by a silently dead hook.
+**Three properties of hook trust that bite an updater** (`cx#13-hook-trust-persisted-act`). Two are
+observed: the key is Codex's own hook identity (`<hooks.json path>:<event>:<block index>:<hook
+index>`), and the hash is **not** the sha256 of `hooks.json` — so neither can be derived offline and
+both are read back from `hooks/list`. The third, **content-boundness** — edit `hooks.json` and
+`trustStatus` flips to `modified`, so every re-install re-enters the gate — comes from that probe's
+**manual-procedure prescription** ("re-run after ANY `hooks.json` edit"), not from its `observed:`
+line, which measured one write and one flip: treat it as the procedure the record prescribes rather
+than as a measured transition, and plan for a re-grant on every hook change rather than being
+surprised by a silently dead hook.
 
 **Named honestly: the project-scoped composition is UNPROBED.** Probe 13 measured a **user-level**
 `hooks.json`. A repo-shipped `.codex/hooks.json` sits behind **both** gates, and nobody has run the
@@ -149,7 +168,8 @@ the alignment-node log is the honest ceiling, recorded as such and never rounded
 Order and ids follow [`goals/GOALS.md`](../goals/GOALS.md). Every goal has a block, including the
 ones this harness cannot realise — `unbound` is a row, never an omission. In every block below:
 **Reference** names what opinionate ships for Claude Code and the point it was measured at;
-**Realise** is always *derive*, for the reason in the header.
+**Realise** derives the carrier, for the reason in the header — tagging each file it writes per
+entry, not per harness.
 
 ---
 
@@ -189,7 +209,9 @@ Model half: **not a factor** — the carrier facts are harness-pinned on both si
 **Realise — derive.** Build the Codex carrier: a SessionStart handler emitting the brief, with
 `additionalContextLimit: 0` on that handler. The CC reference's *chunking* is a response to a
 different cap and does not port as a mechanism; what ports is M4's rule that a principle is never
-demoted to a pointer to fit. Node: `realised: derived`.
+demoted to a pointer to fit. Node: the handler and its script are `realised: derived`; if the
+handler reads the brief from a file placed byte-for-byte from
+`methodology/OPINIONATE_MAIN_AGENT.md`, that file is `realised: copied` and stays hash-comparable.
 
 ---
 
@@ -348,8 +370,9 @@ which is also the measurement of what it costs every session.
 
 **Realise — derive.** Routed-doc reads instructed from each role's `developer_instructions`; the doc
 **prose** travels unchanged. For the command half, record the gap by name rather than substituting
-a listing — a named gap is V5's finding, and `degraded` is the grade that says so. Node:
-`realised: derived`.
+a listing — a named gap is V5's finding, and `degraded` is the grade that says so. Node: the
+instruction carrier is `realised: derived`, and each routed doc placed byte-for-byte from
+`methodology/docs/` is `realised: copied` — it has a reference, so it stays hash-comparable.
 
 ---
 
@@ -616,10 +639,19 @@ canonical; this is only what is Codex-specific about filling it in.
 - **Trust grants are never recorded in the node.** They are machine- and user-scoped; recording one
   as repo state means a collaborator's fresh clone inherits a lie. Verify steps re-derive the local
   truth live, every time, through `hooks/list`.
-- **Every artifact row on this harness carries `realised: derived`** — there is no Codex reference
-  to compare bytes against, so the reconcile re-judges these against the register delta and must
-  never hash-compare or "fix" them by copying. A derived artifact reported as drift is a bug in the
-  reconcile, not a finding about the project.
+- **`realised:` is per entry, not per harness — a Codex manifest is normally mixed.** The tag is
+  written by whichever step produced the file (rev 8 §0.3(a)), and the two cases part on one
+  question: *is there a reference whose bytes this file is supposed to equal?* Every **carrier** on
+  this harness is `derived` — the hook scripts, the role files, the `AGENTS.md` content — because no
+  Codex realisation exists to copy, so the reconcile re-judges those against the register delta and
+  must never hash-compare or "fix" them by copying; a derived carrier reported as drift is a bug in
+  the reconcile, not a finding about the project. But a **harness-free file placed byte-for-byte** —
+  a routed doc from [`methodology/docs/`](../methodology/docs/), or the brief text if your carrier
+  reads it from its own file rather than embedding it — *does* have a reference, and is
+  `realised: copied` so that drift in it is still caught. Tagging such a file `derived` would retire
+  exactly the drift detection the field exists for: the node's checker skips hash comparison
+  entirely for `derived` rows ([`alignment-node.md`](../docs/opinionate/alignment-node.md), the
+  `realised:` section).
 - The log entry is dated and names what was verified, on which channel, and what was left blocked —
   including any check whose honest ceiling was a one-off observation rather than a crystallised
   script.
