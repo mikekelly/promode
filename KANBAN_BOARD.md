@@ -5,9 +5,9 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — REWORK round 1 (`c35d8c1`): probe the unprobed `:`-rejected claim (probe 23), test + guard the settings merge
+- T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — round 2 landed (`4199b7e` probes 23/24 confirmed: colon-named def *not exposed*; `15c1ce6` merge test + per-event hooks guard) — under review round 2
 - T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md)
-- Bare agent dispatch names sweep (64's decision 1) — [task 66](tasks/66-bare-agent-names-sweep.md) — REWORK round 1 (`f94c201`: guard's negative control is aggregate not per-path; no test companion; RED number not reproducible) · **rework sequenced after 64 round 2 lands** (same guard file in flight there; probe 23 decides the rationale)
+- Bare agent dispatch names sweep (64's decision 1) — [task 66](tasks/66-bare-agent-names-sweep.md) — REWORK round 1 (`f94c201`: guard's negative control is aggregate not per-path; no test companion; RED number not reproducible) · rework in flight (probe 23 confirmed the rationale as *not exposed*)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
