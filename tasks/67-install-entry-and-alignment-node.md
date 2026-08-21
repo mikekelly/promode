@@ -570,3 +570,66 @@ live-rendered, so every `install:` grade continues to rest on the 2026-08-21 pro
 three named `INSTALL.md` changes stay task 70's. Note 2's new wording was checked against the tree
 at this commit; it is designed to need no re-check, which is the property being claimed and the one
 thing a future re-inline could still disprove.
+
+### Code-reviewer round 4 — 2026-08-21 — **APPROVED**
+
+Reviewed from a clean `--no-hardlinks` clone detached at `f040080`. Green: `check-hooks.sh` 26
+sections exit 0, `test-check-alignment-node.sh` green on every fixture incl. the new
+alignment-separator case, `check-alignment-node.sh` green on the live node (82 claims). Exactly the
+5 stated files; no `.claude/`, no `INSTALL.md` churn this round (correctly — nothing needed it),
+`audited_up_to` = `bfb5c78`, which is `f040080`'s immediate parent.
+
+**The round-3 blocker is closed, and closed in the durable form.** Honesty note 2 now states a
+*direction*, not a count: several distinct `-dirty` stamps, every re-inline adds another,
+`upstream.sha` **not guaranteed to be the newest** until a clean re-inline stamps the whole tree at
+one commit. Verified true at this commit — the 46 manifested copies carry six distinct stamps
+(`62d3e64` ×33, `742bd1b` ×6, `10f46be` ×4, `3d20f04`, `683c541`, `bf2d891`), and `683c541` (10:30)
+is older than three of them (11:12, 11:12, 11:17). The wording survives all six; it would have
+survived the three and the five too, which is the property that was missing. The added sentence
+naming *why* the count is absent ("this note was wrong twice by carrying one") is the right record
+to leave — the next author now knows not to helpfully re-add it. Pairing it with what *is* checked
+(the manifest describes the copies on disk) closes the reader's obvious next question.
+
+**The dated log entries are untouched, and that is correct.** The only `three` removed by this diff
+is honesty note 2's; the node-created log entry at line 179 still reads "three different `-dirty`
+stamps". A dated entry records what was true when written, and back-dating it would falsify the
+record — M3/K3, the same supersede-don't-overwrite discipline the node applies to honesty note 3.
+Standing claim current, historical claim preserved, no contradiction between them because one is
+dated and the other is not.
+
+**Separator handling** rejects `|:---|`, `|---:|`, `|:---:|` with a diagnostic that names it as a
+separator this checker does not recognise, rather than as a harness called `':---'` — it flags, it
+does not skip, so the fail-safe direction is unchanged. Fixture added. I re-ran two coverage
+mutations (deleted row, renamed label) to confirm the new `continue` in that loop introduced no
+regression: both still fail, the renamed label still with two independent diagnostics.
+
+**CI step is foreign-hunk-free** — the workflow diff is exactly the two added steps, nothing from
+another task's lane.
+
+**Non-blocking.**
+
+- **The `command -v` guard on the ruby step does not guard.** `A || B && C` parses as `(A || B) &&
+  C`, so `command -v ruby >/dev/null || sudo apt-get update && sudo apt-get install -y ruby` runs
+  the install *unconditionally* — I probed the precedence to be sure. It faithfully mirrors the
+  pre-existing `jq` line, so this is a consistency-preserving copy of a latent bug rather than a
+  regression, and the cost is one redundant apt call plus a small spurious-red surface if that call
+  fails on a runner that already had ruby. `if ! command -v ruby >/dev/null; then sudo apt-get
+  update && sudo apt-get install -y ruby; fi` fixes both lines when someone is next in that file.
+- The next rot-prone count in the node is "**The four rows** still `binding: provisional`" (honesty
+  note 3 and the task-68 log entry). Materially lower risk than the banner count was: those four
+  are fence rows the guard compares against `GOALS.md`, so a re-grade turns CI red and forces a
+  visit to this exact file — the prose can only go stale in the same edit that someone is already
+  making. Worth knowing it is the same class, not worth pre-emptive surgery.
+- The ruby-in-CI path is still **unobserved**: no run has executed it. The failure direction stays
+  safe (red CI with an actionable message, never a false pass).
+
+**Not verified:** no CI run, so `fetch-depth: 0`, the ruby install and the `Psych` version print are
+all reasoned rather than observed; nothing was live-rendered, so every `install:` state still rests
+on the 2026-08-21 probe record; `INSTALL.md`'s §6 was read as a runbook, never executed against a
+foreign project; task 70's in-flight review was not consulted.
+
+**Verdict: APPROVED.** Four rounds, and each blocker was a claim the artifact made about itself that
+was not true — the runbook reporting changes no step produced, a fence two parsers read differently,
+a summary leg that checked recognition instead of coverage, and a note whose number went stale
+inside the commit that rewrote the hashes beside it. All four are now either enforced by the guard
+or written so they cannot rot.
