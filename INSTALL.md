@@ -7,11 +7,14 @@ re-derives what should be true, finds what has drifted or gone stale, and propos
 There is no separate "update" path.
 
 **What it installs, in one sentence.** Opinionate inlines a methodology into a project so that
-whichever harness and model works there operates in accord with an **opinion register** — the
-tracked, evolving record of one person's opinions on methodology, kept once and applied across
-every project they own (register row `owner-preferences-root` / M0,
-[`methodology/docs/opinion-register.md`](methodology/docs/opinion-register.md)). Delivery is
-structural, never a menu someone must remember to pick from.
+whichever harness and model works there operates in accord with an **opinion register** (row
+`owner-preferences-root` / M0,
+[`methodology/docs/opinion-register.md`](methodology/docs/opinion-register.md)) — the tracked,
+evolving record of the opinions a person or an organisation holds on how AI software development
+should work, built directly into every project they own so that each project makes the most of the
+harnesses it uses. Claude Code, Codex and Grok Build are the popular ones today; §5's table carries
+how far the reference implementation for each actually goes, and nothing in this document claims
+past those grades. Delivery is structural, never a menu someone must remember to pick from.
 
 **Find your harness's trust gate before you do the work, not after.** Every playbook carries a
 reserved human act — on Claude Code, the project trust dialog — and until the human performs it,
@@ -146,6 +149,9 @@ retired sync, and nothing here said what to do with it). Two rules settle it:
   tree looks abandoned to you. Where Q1 is still an unconfirmed inference (§4), report and stop.
 
 The two things you may not do are delete it, and pass over it in silence.
+
+The summary below names each target by its CLI, which is the thing the probe records measured —
+"Grok CLI" is the CLI of the harness this document calls Grok Build.
 
 <!-- HARNESS-SUMMARY:START -->
 | target | playbook | reference grades today (see [`goals/GOALS.md`](goals/GOALS.md), which is canonical) |
