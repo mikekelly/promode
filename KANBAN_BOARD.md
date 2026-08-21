@@ -5,7 +5,8 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — landed `83f3c8f` (+ `check-playbook-citations.sh`), under review
+- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — content APPROVED; REWORK round 1 scoped to the citation guard (`930fc89`: three self-satisfying checks) — in flight
+- T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — running (isolated worktree, staged diff only, trust gate human-only)
 - T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — round 2 landed `c3d8de1` (`realised:` per entry; mixed manifests stated) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
@@ -13,7 +14,7 @@ work in [DONE.md](DONE.md).
 - T-9a relayout + packaging removal — [task 63](tasks/63-relayout-packaging-removal.md) — after 62 · T-9b this-repo cutover as first consumer — [task 64](tasks/64-this-repo-cutover.md) — after 63 (gates T-4b)
 - Grok playbook (T-6) — after the Grok record re-run (user-gated) · playbooks T-4b/5b → tasks 72/73 (Doing)
 - Promode archive pointer (T-0d) — after 59 + repo seeded
-- Real-consumer reconcile (T-7) — [task 74](tasks/74-overlay-mono-reconcile.md) — **after 72 APPROVED** · **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail (ruling-4 sync DONE as task 70; remaining carry-forwards only) · carries: `main-agent-delivery.md:54` link broken from the inlined home (70's reviewer); README harness table "2 confirmed" for the 2026-08-21 record (now 4) + the record's C12 paragraph reading the hook count as subagent-isolation corroboration (68's reviewer); `promode:auditor` at `managing-promode-retirement.md:36` (66's reviewer); architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66); brief chunk 1 at 9885/10000 — next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
+- Real-consumer reconcile (T-7) — task 74 (Doing) · **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail (ruling-4 sync DONE as task 70; remaining carry-forwards only) · carries: `main-agent-delivery.md:54` link broken from the inlined home (70's reviewer); README harness table "2 confirmed" for the 2026-08-21 record (now 4) + the record's C12 paragraph reading the hook count as subagent-isolation corroboration (68's reviewer); `promode:auditor` at `managing-promode-retirement.md:36` (66's reviewer); architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66); brief chunk 1 at 9885/10000 — next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
 
 
 ## Owner rulings 2026-08-20 — binding; being absorbed into the architecture draft (rev 5–7) and task 62
