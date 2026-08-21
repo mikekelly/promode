@@ -145,3 +145,36 @@ named as a concept rather than cited to a specific source, which is the honest f
 is correct: O48/O49/O5/F5's ruling-11 pass is deliberately deferred to task 92 and the board records
 it. `(f)`'s provenance verified against `tasks/89-chunk-boundary-guard.md:17`. Dates verified against
 `date '+%F'` and `git log --date=iso-strict` — every commit and every dated note is 2026-08-21.
+
+## Rework round 1 (2026-08-21) — verdict addressed
+
+**Blocking 1 — `68585d9`.** The P1 homes parenthetical made an unmeasured claim about the corpus
+(the `c` homes "carry the row's first sentence only"), which is P1(i) as this task mints it. Measured
+across all ten, with the instrument shown able to report the positive (the same grep returns five
+hits): **copy present** — `code-reviewer`, `debugger`, `verifier`, `environment-manager`,
+`gui-driver`; **no P1 copy at all** — `chief-technology-officer`, `senior-product-designer`,
+`chief-product-officer`, `agent-analyzer`; **not a copy** — `constraint-reinforcer`, where "evidence
+over assumptions" appears only as an *example* inside its broadcast-safety bullet. The note now
+records exactly that, marks the `c` list itself stale-and-left-as-found (it pre-dates this task, P10),
+and states that the 2026-08-21 clause landed in the `v` family and B only.
+
+**Blocking 2 — `eaf9d71`.** `docs/decisions/2026-08-21-register-derivation-hierarchy.md` lines 3 and 7
+now carry a dated part-supersession note — the same convention `2d2102a` applied to the context-monitor
+node. It also records what did *not* change: the seed is still quoted verbatim in every one of F1–F7,
+one cell later, so the "visible and reversible" property the superseded clause protected survives.
+`DONE.md:23` left as the historical entry it is.
+
+**Non-blocking — `797cf93`, all three taken; the fourth closed.**
+1. O6 and O43 gained in-row *"slug retained as a stable citable ID"* notes (M6/V6 precedent); O43's
+   carries V6's warning against softening the row back to an advisory to match its slug.
+2. O6's note now names the disagreement: the cited AAR §3 draws the opposite structural conclusion
+   from the same two incidents ("not worktree isolation … nothing *serialised* the two edits"). What
+   the row takes from §3 is the incidents; ruling 9(c) is the authority for the remedy (R3).
+3. O38's homes record that the receiver-side clause landed in the engineer body only, and why (CTO's
+   A4 role is to hand execution on; the worker body already carries the idea in prose).
+4. "Pending the next audit pass" is **dropped**, not re-homed — the open loop it implied is handed to
+   the main agent as a Ready card line in the report rather than left untracked in a register cell.
+
+**Guards after rework:** `check-hooks.sh` green; chunks unchanged at 7,221 / 8,341 / 9,412 / 7,988 /
+6,743 / 9,076; checksum families 6/6; derivations 435 edges DAG-in-order; integrity 41/41; inlined
+copies + alignment manifest rewritten in each register-touching commit; `CLAUDE.md` 49 lines.
