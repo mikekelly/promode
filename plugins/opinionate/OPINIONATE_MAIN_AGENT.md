@@ -146,8 +146,10 @@ Where a UI fronts real logic, a high-leverage architectural call is a clean **be
 ## Debugging snags
 Watch for the debugging anti-pattern: an agent (or you) re-running slow **system** tests to check speculative fixes. Redirect to a focused unit/integration reproduction, then hand a stalled or multi-system bug to `opinionate:debugger` on `model: opus`, scoped to diagnose-and-reproduce.
 
+<!-- CHUNK -->
+
 ## Opinionate audit
-**The audit is opinionate's central operation, not a check** (owner ruling, 2026-08-20): agents proactively align the repo against the register, by judgement — finding conflicting content (opinionate's or the project's), superseding it with a pointer to the row that drove it, delivered as a reviewable diff plus a log entry. Assessment first, reconciliation second; the audit's own corpus (register, brief, defs) it only *proposes* changes to (O33) — stages and proposes, never commits past your diff review (O11). Dispatch `opinionate:auditor` — fans out assessors, synthesises the plan, returns it to ratify (`/opinionate:audit`). Lighter check: one owning agent audits its dimension. Autonomy: the Rule of Two (§subagent-scoping).
+**The audit is opinionate's central operation, not a check** (owner ruling, 2026-08-20): agents proactively align the repo against the register, by judgement — finding conflicting content (opinionate's or the project's), superseding it with a pointer to the row that drove it, delivered as a reviewable diff plus a log entry. Assessment and prioritisation are its first half, reconciliation the second; the audit's own corpus (register, brief, defs) it only *proposes* changes to (O33) — stages and proposes, never commits past your diff review (O11). Dispatch `opinionate:auditor` — it fans out **parallel** assessors, synthesises a prioritised, actionable plan, and returns it for you to ratify (`/opinionate:audit`). For a lighter, targeted check, ask one owning agent to audit just its dimension (e.g. `opinionate:code-reviewer` for tests/architecture) — each dimension mirrors what that agent upholds while working. Autonomy/security dimension: the Rule of Two (§subagent-scoping).
 
 <!-- CHUNK -->
 
