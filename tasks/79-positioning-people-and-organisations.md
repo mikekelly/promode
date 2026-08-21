@@ -81,8 +81,51 @@ AGENTS.md RUNBOOKS.md IDEAS.md goals playbooks runbooks methodology scripts docs
 
 No living surface calls opinionate a personal or per-user preference.
 
+### Round 2 — 2026-08-22 (REWORK `db5e4f4`, addressed)
+
+**Verdict acted on:** the widened *who* was inconsistent. Two survivors used a bare "a person"
+that round 1's grep pattern could not see (it had no `a person\b` term), and one of them —
+the register preamble — contradicts M0 six lines below it.
+
+1. **`INSTALL.md:342` fixed** (§Where to read further): "The artifact a person forks" → "The
+   artifact **a person or an organisation** forks", same wording family as §13's M0 paragraph
+   and root `CLAUDE.md:5`. This file was already in round 1's diff, so it is this task's to fix.
+2. **`methodology/docs/opinion-register.md:4` DEFERRED TO TASK 80 — do not fix it here.** The
+   preamble's "It is also the artifact **a person** forks" (and the "the single, evolvable home
+   of the **owner's preferences**" phrase in the same sentence) both need the same widening, and
+   **task 80 is editing that file concurrently with its brief already carrying the preamble
+   widening**. Two agents editing one register row-block is a merge conflict and a
+   double-supersession note, so ownership goes to 80. Constraint for whoever closes 80: the
+   preamble must end up in M0's wording family ("people and organisations"), or M0's restatement
+   and its own preamble disagree inside one file. **Round 1's O16 inventory and M0 restatement
+   were re-derived clean by the reviewer; nothing else from round 1 moved.**
+3. **Residual grep re-run** with the who-framing pattern
+   `a person\b|the person\b|one person|per-user|personal|dotfile` over the same living surfaces
+   (see the table below — it supersedes round 1's, which was pattern-blind to bare "a person").
+
+### Residual grep, round 2 — `a person\b|the person\b|one person|per-user|personal|dotfile`
+
+Same surface list as round 1, `/findings/` records and the marketing `personalization` /
+`personal asks` / P11 `not personal preference` senses excluded. Survivors:
+
+| Survivor | Why it stays |
+|---|---|
+| `README.md:11,138,175`, `CLAUDE.md:5,10` (= `AGENTS.md`), `INSTALL.md:13,342` | this sweep's own widened framing — "a person **or an organisation**" / the ruling as a negation / the maintenance-not-headcount ledger row |
+| `methodology/docs/opinion-register.md:4` + its inlined copy | **DEFERRED TO TASK 80** (item 2 above) — the one real residual contradiction, owned by a concurrent task, not silently left |
+| `methodology/docs/opinion-register.md:15` + inlined copy (M0) | the restated row: "one person's preference set" appears once as the thing M0 **denies** and once inside its dated supersession quotation (M3) |
+| `docs/design/2026-08-20-opinionate-positioning.md:5,43,75` | ratified body + the 2026-08-20 refinement, superseded **by dated note**, never rewritten |
+| `docs/design/2026-08-20-opinionate-positioning.md:7` | the new dated block — quotes the ruling verbatim, which itself contains "per-user preference" and "dotfiles" |
+| `docs/audits/2026-07-07-product-framing-self-assessment.md:10,18,39` | a **dated record** (n=1 grade, A3 "fork-per-user model"); records are cited, never restated |
+| `docs/opinionate/alignment-node.md:17` — "not a dotfile" | the audit-state-location sense (O35/K1), not the analogy |
+| `docs/decisions/2026-07-anti-slop-pd12.md:25` — "the fix is a person (or agent) *deciding*" | PD12's decided-not-defaulted stance: "a person" here means *a human rather than an auto-fixer*, not the fork's owner — a different axis entirely, out of ruling 5's scope |
+
+No living surface calls opinionate a personal or per-user preference, and the only remaining
+who-framing inconsistency is the register preamble, owned by task 80.
+
 ### Commits
 
+- Round 1: `cfb3d41` (sweep). Round 2: this commit — `INSTALL.md:342` + this doc only; no
+  `methodology/` edit, so no re-inline and no manifest rewrite.
 - `scripts/inline-methodology.sh` re-stamped `.claude/opinionate/docs/opinion-register.md` (its
   banner SHA was stale from a previous commit — `9521bda-dirty` → `c83a6ec-dirty`); the manifest hash
   for that path was rewritten by `check-alignment-node.sh --write-manifest`. Both ride the same

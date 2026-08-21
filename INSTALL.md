@@ -339,7 +339,7 @@ Then report to the human:
 
 - [`README.md`](README.md) — what opinionate is, for humans.
 - [`methodology/docs/opinion-register.md`](methodology/docs/opinion-register.md) — every opinion,
-  as a slug you can cite. The artifact a person forks.
+  as a slug you can cite. The artifact a person or an organisation forks.
 - [`goals/GOALS.md`](goals/GOALS.md) — the harness-free delivery goals and their per-harness
   binding grades. The middle of the traceability spine.
 - [`methodology/docs/harness-register.md`](methodology/docs/harness-register.md) and
