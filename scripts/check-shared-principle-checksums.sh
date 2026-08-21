@@ -25,6 +25,12 @@
 #   - §test-driven-development: senior-engineer, mid-level-engineer, chief-technology-officer.
 #     SE and mid are already covered transitively by the engineer-body family; CTO is not a
 #     body-family member, so this check is what binds CTO's TDD copy to the engineers'.
+#   - "Maintaining orientation" paragraph: senior-engineer, mid-level-engineer, debugger,
+#     senior-product-designer. This is the K1 owner-ruling paragraph (task 62) inside each
+#     def's `## Agent knowledge` section — a bold-led paragraph, NOT itself a heading (the
+#     surrounding `## Agent knowledge` section is deliberately NOT a byte-identical family:
+#     its other paragraphs are role-calibrated). Extracted paragraph-bounded, not
+#     heading-bounded — see extract_paragraph below.
 #
 # SECTION FORMAT — markdown headings, and only headings.
 # The corpus used to delimit sections with XML tags (`<reporting>`…`</reporting>`). The
@@ -91,11 +97,41 @@ extract_heading() {
   ' "$1" | trim_trailing_blanks
 }
 
-# extract <file> <what> — <what> is a section slug or the literal __BODY__.
+# extract_paragraph <file> <label> — body of a `**<label>:** …` bold-led paragraph that is NOT
+# itself a heading (it lives inline inside a larger heading section whose other paragraphs are
+# deliberately role-calibrated, not shared — e.g. the K1 "Maintaining orientation" rule inside
+# `## Agent knowledge`). Starts at the line beginning with the literal `**<label>:**` and runs
+# to the next blank line or EOF — the paragraph's own natural boundary, since it is always a
+# single un-wrapped paragraph in this corpus. No fence-awareness needed: paragraphs of this kind
+# never embed fenced code.
+extract_paragraph() {
+  local file="$1" label="$2" lead="**${2}:**"
+  awk -v lead="$lead" '
+    { if (!p && index($0, lead) == 1) { p = 1 } }
+    p && /^[[:space:]]*$/ { exit }
+    p { print }
+  ' "$file"
+}
+
+# extract <file> <what> — <what> is a section slug, a paragraph slug, or the literal __BODY__.
+# PARAGRAPH_SLUGS names the (small, explicit) set of `what` values extracted paragraph-bounded
+# rather than heading-bounded — membership is deliberate, not inferred, so adding a new
+# paragraph-family member is a one-line change here, not a heuristic that could misfire on a
+# heading slug that happens to also read as a bold label.
+PARAGRAPH_SLUGS=(maintaining-orientation)
+is_paragraph_slug() {
+  local s="$1" x
+  for x in "${PARAGRAPH_SLUGS[@]}"; do [ "$x" = "$s" ] && return 0; done
+  return 1
+}
 extract() {
   local file="$1" what="$2"
   if [ "$what" = "__BODY__" ]; then
     awk 'f{print} /^---$/{c++; if(c==2)f=1}' "$file"
+    return
+  fi
+  if is_paragraph_slug "$what"; then
+    printf '%s' "$(extract_paragraph "$file" "$(heading_title "$what")")"
     return
   fi
   printf '%s' "$(extract_heading "$file" "$(heading_title "$what")")"
@@ -110,8 +146,13 @@ sum() {
   fi
   block="$(extract "$file" "$what")"
   if [ -z "$block" ]; then
-    printf 'FAIL  block not found: %s in %s — expected a `## %s` heading\n' \
-      "$what" "$file" "$(heading_title "$what")" >&2
+    if is_paragraph_slug "$what"; then
+      printf 'FAIL  block not found: %s in %s — expected a `**%s:**` paragraph\n' \
+        "$what" "$file" "$(heading_title "$what")" >&2
+    else
+      printf 'FAIL  block not found: %s in %s — expected a `## %s` heading\n' \
+        "$what" "$file" "$(heading_title "$what")" >&2
+    fi
     return 1
   fi
   printf '%s' "$block" | shasum -a 256 | cut -d' ' -f1
@@ -160,6 +201,10 @@ assert_all_equal "§behavioural-authority" behavioural-authority \
 # --- §test-driven-development: SE, mid, CTO ---
 assert_all_equal "§test-driven-development" test-driven-development \
   senior-engineer.md mid-level-engineer.md chief-technology-officer.md
+
+# --- "Maintaining orientation" paragraph: SE, mid, DBG, SPD (K1 owner ruling, task 62) ---
+assert_all_equal "Maintaining orientation" maintaining-orientation \
+  senior-engineer.md mid-level-engineer.md debugger.md senior-product-designer.md
 
 echo
 if [ "$fail" -ne 0 ]; then

@@ -13,6 +13,11 @@
 #                     code-reviewer, debugger  (five verbatim homes, why-line included)
 #   - test-driven-development: senior-engineer, mid-level-engineer, chief-technology-officer
 #                     (CTO is not a body-family member, so this ties its TDD copy in explicitly)
+#   - maintaining-orientation: senior-engineer, mid-level-engineer, debugger,
+#                     senior-product-designer (the K1 "Maintaining orientation" paragraph —
+#                     task 62's owner ruling — is a bold-led paragraph inside each def's
+#                     ## Agent knowledge section, not itself a heading, so it needs its own
+#                     paragraph-bounded extraction rather than the heading-bounded one)
 #
 # SECTIONS ARE MARKDOWN HEADINGS. The corpus used to delimit sections with XML tags
 # (`<reporting>`…`</reporting>`); the maintainer ratified anchor-preserving markdown headings
@@ -84,6 +89,17 @@ add_line_to_section() {
   TITLE="$2" LINE="$3" perl -0pi -e 's{^(\#\# \Q$ENV{TITLE}\E\n)}{$1 . $ENV{LINE} . "\n"}me' "$1"
 }
 
+# add_line_to_paragraph <file> <bold-label> <line> — inject a line right after the opening line
+# of a `**<label>:** …` paragraph (no heading involved). Mirrors add_line_to_section for the
+# maintaining-orientation family, whose block is a bold-led paragraph, not a heading section.
+add_line_to_paragraph() {
+  local file="$1"
+  LABEL="$2" LINE="$3" perl -0pi -e '
+    my $lead = "**$ENV{LABEL}:**";
+    s{^(\Q$lead\E[^\n]*\n)}{$1 . $ENV{LINE} . "\n"}me
+  ' "$file"
+}
+
 # inject_fenced <file> <extra-line|""> — insert a fenced block whose body contains a `##` line
 # into the `## Test driven development` section, optionally followed by an extra line AFTER the
 # fence but still inside the section. The brief really does embed `##` lines inside a fence
@@ -130,6 +146,13 @@ expect_fail "mutated cheap-worker body (worker-body family)" "$d"
 d=$(fresh_copy)
 add_line_to_section "$d/gui-driver.md" "Reporting" "REPORTING-DRIFT-INJECTED-LINE"
 expect_fail "mutated gui-driver reporting block (reporting family)" "$d"
+
+# --- (f2) mutate the debugger's Maintaining orientation paragraph -> 4-home family drifts ---
+# (Task 62 hand-edited this K1 paragraph into all four homes and disclosed DBG/SPD went
+# unguarded; this fixture is the reproduction that the new family must catch.)
+d=$(fresh_copy)
+add_line_to_paragraph "$d/debugger.md" "Maintaining orientation" "DRIFT-INJECTED-LINE"
+expect_fail "mutated debugger Maintaining orientation paragraph (4-home family)" "$d"
 
 # --- (g0) a block no home can be found in is DRIFT, not a vacuous match ---
 # Without this, "all seven extractions came back empty" reads as "all seven agree" — which is

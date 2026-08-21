@@ -63,6 +63,13 @@ the committed defs):
 - **§test-driven-development ×3** — `senior-engineer.md`, `mid-level-engineer.md`,
   `chief-technology-officer.md`. SE and mid are already covered transitively by the engineer-body
   family; CTO is not a body-family member, so this check is what binds CTO's TDD copy to the engineers'.
+- **"Maintaining orientation" paragraph ×4** — `senior-engineer.md`, `mid-level-engineer.md`,
+  `debugger.md`, `senior-product-designer.md`. This is the K1 owner-ruling paragraph (task 62,
+  2026-08-20), a bold-led paragraph inside each def's `## Agent knowledge` section — NOT itself a
+  heading, and the surrounding section is deliberately not a family (its other paragraphs are
+  role-calibrated). The check extracts it **paragraph-bounded**: from the line starting
+  `**Maintaining orientation:**` to the next blank line, via a small `extract_paragraph` sibling
+  to `extract_heading` (task 63).
 
 #### How the check finds a block (the extraction recipe)
 
