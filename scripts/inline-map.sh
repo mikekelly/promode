@@ -20,13 +20,19 @@
 #     (`check-inspect-agent.sh`), not consumer machinery. Inlining it would ship a consumer
 #     a fixture for a test they do not have.
 #
-# COMMAND NAMESPACING (harness-pinned, Claude Code 2.1.237, verified 2026-08-21): commands
-# land under `.claude/commands/opinionate/` rather than flat, because a project command's
-# name comes from its path — `.claude/commands/opinionate/audit.md` is invoked as
-# `/opinionate:audit`, preserving the namespace the corpus cites, where a flat
-# `.claude/commands/audit.md` would be plain `/audit`. Agent defs get NO such prefix: the
-# harness reserves `:` for plugin-scoped identifiers and rejects a project agent whose
-# `name:` contains one — see this task's findings record.
+# COMMAND NAMESPACING (harness-pinned, Claude Code 2.1.237): commands land under
+# `.claude/commands/opinionate/` rather than flat, because a project command's namespace comes
+# from its directory — `.claude/commands/opinionate/audit.md` is exposed as `/opinionate:audit`,
+# preserving the name the corpus cites, where a flat `.claude/commands/audit.md` would be plain
+# `/audit`. Probed, with a flat command as the discriminator: harness-register row
+# `cc-project-command-namespace-from-path` (probe 24, confirmed 2026-08-21).
+#
+# AGENT DEFS GET NO SUCH PREFIX, and it is not a choice: a project def whose `name:` carries a
+# colon is not exposed in the roster under any name, and dispatching it finds no such agent —
+# silently, with no load-time diagnostic. Probed against a bare-named control in the same
+# directory: harness-register row `cc-project-agent-name-colon-not-exposed` (probe 23,
+# confirmed 2026-08-21). Read that row as "not exposed", which is what was measured — the
+# probe does not distinguish a loader that parses and refuses from one that never looks.
 
 # inline_map <methodology-dir>
 #   Emits one `<abs-src>\t<claude-relative-dst>` line per file that must be inlined.

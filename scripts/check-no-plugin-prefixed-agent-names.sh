@@ -3,9 +3,14 @@
 # `opinionate:` prefix. Agent defs are dispatched by their BARE `name:` — `senior-engineer`,
 # not `opinionate:senior-engineer`.
 #
-# WHY (harness-pinned, Claude Code 2.1.237, verified 2026-08-21 — task 64 decision 1): the
-# harness reserves `:` for plugin-scoped identifiers and REJECTS a project agent definition
-# whose `name:` contains one. The prefix was a plugin-namespace artifact, and the plugin form
+# WHY (harness-pinned, Claude Code 2.1.237, probed 2026-08-21 — harness-register row
+# `cc-project-agent-name-colon-not-exposed`, probe 23): a project agent definition whose
+# `name:` contains a colon is NOT EXPOSED in the session roster under any name, and a dispatch
+# aimed at it finds no such agent — silently, with no load-time diagnostic. Measured against a
+# bare-named control in the same directory; read the fact as "not exposed", which is what the
+# probe saw, rather than as an account of what the loader does internally. So the prefix cannot
+# be restored on a project roster even deliberately. The prefix was a plugin-namespace
+# artifact, and the plugin form
 # is retired (T-9a) — installs are project-resident inlined files, whose defs are exposed flat
 # under their bare name. A stale prefixed dispatch name is therefore not a cosmetic blemish
 # but a SILENT ROUTING FAILURE: the main agent asks for `opinionate:code-reviewer`, the
@@ -75,9 +80,9 @@ fi
 if [ -n "$bad" ]; then
   echo "$bad" | sed 's/^/FAIL  /'
   echo
-  echo "✗ plugin-prefixed agent name(s) on the corpus surface. Claude Code reserves ':' for"
-  echo "  plugin-scoped identifiers and rejects a project def whose name: contains one, so"
-  echo "  these dispatches cannot resolve — drop the prefix and use the bare def name."
+  echo "✗ plugin-prefixed agent name(s) on the corpus surface. A project def whose name:"
+  echo "  contains a colon is not exposed in the roster at all (probe 23, 2.1.237), so these"
+  echo "  dispatches cannot resolve — drop the prefix and use the bare def name."
   echo "  (Only /opinionate:{${allowed_re}} keep theirs: a command's name comes from its path,"
   echo "  .claude/commands/opinionate/<name>.md.)"
   exit 1

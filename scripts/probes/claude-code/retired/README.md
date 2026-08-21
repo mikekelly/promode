@@ -25,7 +25,8 @@ playbook's (T-4b) primary verify-step.
 
 **One assertion did not survive the retarget, and the reason is a finding.** Probe 20 could count
 the roster by filtering `startswith("opinionate:")`, because the plugin pairing namespaced every
-def. A project-resident def gets no prefix — the harness reserves `:` for plugin-scoped
-identifiers — so probe 21 asserts *containment* (every def file dispatchable by name) instead of
-a count, and the exposed names sit flat beside the harness's built-ins. See the successor
-record's C12 note.
+def. A project-resident def gets no prefix — there is no project namespace — so probe 21 asserts
+*containment* (every def file dispatchable by name) instead of a count, and the exposed names sit
+flat beside the harness's built-ins. Whether a colon may appear in a project def's name at all is
+a separate question, measured by [`../probes/23-project-agent-name-with-colon.sh`](../probes/23-project-agent-name-with-colon.sh)
+rather than assumed. See the successor record's C12 note.

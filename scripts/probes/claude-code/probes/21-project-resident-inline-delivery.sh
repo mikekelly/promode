@@ -23,8 +23,9 @@
 #     counted against the `<!-- CHUNK -->` markers in the inlined brief;
 #   * `init.agents` — the definitions the session can dispatch, counted against the def files
 #     in the inlined tree (their NAMES are recorded too: under the project form the harness
-#     reserves `:` for plugin-scoped identifiers, so what a project def is dispatchable as is
-#     itself a C12 fact this probe is the first to observe);
+#     exposes no project namespace, so what a project def is dispatchable as is itself a C12
+#     fact this probe is the first to observe — whether a colon may appear in a project def's
+#     name at all is a separate question, measured by probe 23, not asserted here);
 #   * `hook_started` events [ISOLATION CONTROL] — exactly the hooks `.claude/settings.json`
 #     registers and no others, which is what proves nothing outside the probe's scratch
 #     config contributed. A developer's real ~/.claude carries its own hooks; if user
@@ -93,8 +94,9 @@ got_agents_list="$(tr '\n' ' ' < "$proj/roster.txt")"
 got_agents="$(cc_count_lines "$proj/roster.txt")"
 # CONTAINMENT, not equality — and the difference is itself the C12 finding. The retired
 # plugin probe could count `startswith("opinionate:")` because the pairing namespaced every
-# def. A project-resident def gets NO prefix (the harness reserves ':' for plugin-scoped
-# identifiers), so opinionate's defs sit in one flat list beside the harness's own built-ins
+# def. A project-resident def gets NO prefix (no project namespace exists; probe 23 measures
+# separately that a colon in a def's name keeps it out of the roster entirely), so opinionate's
+# defs sit in one flat list beside the harness's own built-ins
 # (Explore, Plan, general-purpose, …). Asserting a count would therefore measure how many
 # built-ins this binary ships, not whether the inlined roster loaded. What must hold is that
 # every def FILE is dispatchable by name.

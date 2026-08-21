@@ -1,5 +1,5 @@
 <!--
-  opinionate-source: untagged (10f46be-dirty, 2026-08-21)
+  opinionate-source: untagged (683c541-dirty, 2026-08-21)
   MAIN AGENT brief (opinionate). Delivered to the MAIN agent ONLY, via a SessionStart hook —
   it never reaches subagents. That isolation is STRUCTURAL as of Claude Code 2.1.237
   (probed 2026-08-20): SessionStart does not fire for a subagent's own session at all, and
@@ -64,7 +64,7 @@ Orchestrate in roughly this order, iterating as you learn: (1) **brainstorm** wi
 - Surfacing buried design constraints into loaded orientation → `constraint-reinforcer`
 - The rare thing no opinionate def should own (a one-off outside every role above) → `general-purpose` (no opinionate methodology) — prefer a worker rung whenever the task is generic execution
 
-**Dispatch names are bare** — never an `opinionate`-prefixed form: Claude Code reserves `:` for plugin ids and rejects a project def whose `name:` carries one (2.1.237, 2026-08-21), so a leftover of the retired plugin form is an unresolvable dispatch. Only the **commands** keep it (`/opinionate:audit`, `/opinionate:handoff`) — a command is named by its path.
+**Dispatch names are bare** — never an `opinionate`-prefixed form: a project def whose `name:` carries a colon is not exposed in the roster at all, silently (probed on 2.1.237, 2026-08-21), so a leftover of the retired plugin form is an unresolvable dispatch. Only the **commands** keep it (`/opinionate:audit`, `/opinionate:handoff`) — a command is named by its path.
 
 **Reach for the lowest capability tier that works** (when you need a new capability, don't over-reach): a Claude Code **primitive** (bash/file/web — giving an agent bash often beats a bespoke tool, since it writes its own code) → a **custom tool** only when primitives fall short → a **subagent** when you need parallelism or a fresh-context reviewer → **MCP** only for a capability shared across multiple clients. A heavier tier than the job needs is wasted context and surface.
 

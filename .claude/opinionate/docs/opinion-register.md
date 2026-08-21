@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (683c541-dirty, 2026-08-21) -->
 # Opinionate opinion register
 
 This is the canonical, complete index of every opinion the opinionate corpus (the brief, all nineteen agent defs, the plugin commands, and the routed mechanics docs) instantiates — the single, evolvable home of the owner's preferences, whose evolution is what drives change in the corpus — auto-imported into every agent session in this repo as shared vocabulary. It is also the artifact a person **forks**: this register is where opinions on methodology are tracked over time, and the corpus around it is what applies them to a project so that whichever harness and model works there does so in accord with them (M0). Change a row here, sync its homes, re-apply — that loop is the product. Every clause in a def or the brief must serve an item here (cut the clause or add the item — root `CLAUDE.md`); the register carries slug + one-line statement + homes, while the full opinionated text stays in the homes (one idea, one home — never fork prose into here). Slugs are stable citable IDs, extracted and ratified via `tasks/09-opinion-inventory.md` (2026-07-07); that inventory is this register's audit trail and coverage matrix.
@@ -342,7 +342,7 @@ Each subagent, command, and routed mechanics doc is itself an opinion — the cl
 | CMD-handoff | When a session must end, its context survives as a durable doc rather than being re-derived (session-scale kin of O19/K2) | Typed by the user (`/opinionate:handoff`) or fired proactively by the main agent — the *decision* lives in B§handoff (about to `/clear`, or context pressure ending the session), so triggering never depends on listing luck; the residual description tax is bought deliberately for that proactive trigger (M5) |
 | CMD-audit | The audit keeps its user-typed slash form (`/opinionate:audit`) after moving to a dedicated agent | Thin shim: dispatches AUD, then the main agent ratifies the prioritisation, delivers, and offers capture — B§opinionate-audit stays the canonical routing (O36, O2) |
 
-### Docs (routed mechanics — def-directed conditional reads from `methodology/docs/`, probe P5)
+### Docs (routed mechanics — def-directed conditional reads from `.claude/opinionate/docs/`, the inlined home; authored upstream as `methodology/docs/` — probe P5)
 
 | id | why it exists | coordination |
 |---|---|---|
