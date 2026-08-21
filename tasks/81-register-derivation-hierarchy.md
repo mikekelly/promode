@@ -67,3 +67,23 @@ Non-blocking findings, for the ratification and the owner's parallel surfacing:
 **Register slugs cited:** M0, M1, M3, K5, PD5, P1, P5, P11, T7, T9, V5, A2, O14, O17, O34, O45, K6, M6, V6, PD11, R3, R5, F1–F10, `mk-orb-channels`.
 
 **Not verified:** the rendered (GitHub) table with a fourth column — read raw only, same limitation the Outcome declares; whether F1/F4/F8 earn an inline brief home (node follow-up 3, correctly deferred to a call); the owner's intent behind the seeds beyond their verbatim text — every F-row's generalisation is judged against the rows it must ground, not against intent. I did not run the suite to *decide* anything (R2): the green suite is the implementer's evidence; I re-ran it as corroboration and read the guard, its test and 40+ edges to judge. No background processes started or left running; the review worktree was removed.
+
+### Post-review pass — 2026-08-22 (chief-technology-officer, on the coordinator's instruction after round-1 APPROVED `e959731`)
+
+Applied (mechanical findings), one pathspec commit, re-inlined + manifest rewritten, `check-hooks.sh` green (guard: 244 rows, 11 foundations, **424** edges — three co-parents added):
+
+- **(2) F8 trimmed** to thesis + why; the P1/P11/T9/V5 clauses are now cited ("stated once, in the rows that derive from it"), not forked (K5). New text, mine; no task-80 wording touched.
+- **(4) `mk-orb-channels`** re-homed ← `mk-directories-are-foundation`, `mk-third-party-beats-own-site` — the row's own clauses ("everything funnels back into owned" = build the destination first; "borrowed buys credibility" = appear where the ICP is). **Not F9**: ORB classifies channels by durability, it does not cut them; "rented buys speed not stability" is a decay observation, and the row is tier-1 durable, so neither F9 nor F2 is its premise.
+- **(5) O17** ← F1, **F8** (a validated schema cannot be silently wrong). **(6) O14** ← F8, **F10** (F10 says *when* to fan out — high stakes; F8 *why* the answers stay independent); **PD11** ← PD3, **PD9** (the lenses are what the PD9 consult carries to a "real-trade-off / growth-psychology" change; persona-grounding alone does not yield behavioural-economics or network-effects lenses — a real second parent, not a single).
+- **(7) Doc slips fixed**: node says 14 opinion tables and "two block moves (four blocks relocated)"; the fixture count is now **16 breakage fixtures + baseline + real register** in both the node and here (the earlier "16" in this Outcome was wrong at the time — it was 15 — and is correct now because of (8)).
+- **(8) Duplicate-id fixture** added; it fires.
+- **`--report` named in the Foundations intro** as the human reading surface for the hierarchy.
+- **(1) A2 vs F10 — proposed, not performed**: node follow-up 0 states both resolutions; **recommendation: keep A2 as the Architecture-block head, re-worded to its altitude (what F10 demands of a design draft — tag every decision with its reversibility class; depth and tier follow the tag)**, not a pointer row (no precedent for a live pointer-row kind; A2's CTO/brief homes carry a distinct draft-side instruction). HELD with F10's existence for the owner.
+
+**HELD for the owner — not edited. F2's two widenings.** The register's F2 merges the seed with the corpus's existing decay stance (CM's overriding design goal). If the owner wants the seed widened in *scope only* (context management → all mechanisms) and the decay axis left to the pinned rows' own text, the alternative statement is — one line, drop-in for F2's generalised clause, seed quote and homes unchanged:
+
+> *Generalised to what the rows need: a harness and a model are the **substrate** an opinion is applied through — each affords different mechanisms (for context management first, and equally for delivery, dispatch, memory, effort and verification), so the same opinion realises differently on each; hence opinions are stated substrate-free, their mechanisms are bound per harness and model in the goals layer, and scaffolding is calibrated to the pinned model.*
+
+Cost of picking it: "re-verified as a maintained property" and the market-pinned clause leave F2, so O34/O45/K6/M6/V6 and `mk-platform-doctrine-time-pinned` / `mk-content-decays` keep F2 as parent only for the *difference* half; their decay half would then rest on CM's design goal, which is not a register row — a gap the owner would be accepting knowingly (or closing by minting the decay axis as its own foundation, F11, which the ≤10 aim argues against).
+
+**Not verified:** rendered-table legibility (raw only, as before); the owner's intent behind the seeds beyond their verbatim text. No background processes left running.

@@ -139,6 +139,10 @@ f="$(make_fixture retired-with-parent)"
 sed -i.bak 's/^| ~~A3 `retired-row`~~ | \*\*Superseded\*\* — retired, not silently deleted | — | — |$/| ~~A3 `retired-row`~~ | **Superseded** — retired, not silently deleted | — | A1 |/' "$f"
 expect_fail "a retired row carrying a live derivation instead of the dash" "$f"
 
+f="$(make_fixture duplicate-id)"
+printf '%s\n' '| A1 `head-row-again` | a second row reusing the id A1 | B | F1 |' >> "$f"
+expect_fail "two rows carrying the same id" "$f"
+
 # --- the parser must not be vacuous ------------------------------------------------------------
 f="$tmproot/empty.md"; printf '# nothing here\n' > "$f"
 expect_fail "a file with no opinion rows at all (a parser that matched nothing)" "$f"
