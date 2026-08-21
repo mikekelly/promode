@@ -14,6 +14,11 @@
 > (task 55) and then by the `methodology/` relayout this note announces. The historical record
 > of *why* `managing-promode` was retired stands unchanged below; read "no per-project install /
 > no per-project update" as true of the plugin era this doc documents, not of the current design.
+> **Rev 8 (2026-08-21, owner ruling 4) amends the note above, not the doc:** the install does not *copy the
+> methodology text* by necessity — it **realises each delivery goal** in the project, copying opinionate's
+> reference implementation where the project's harness/model point matches the rows it cites (the cheapest
+> rung, never mandated) and deriving one where it doesn't, verified either way by external evidence. See
+> `docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md`.
 
 Status: decided (commits `36145c3`, `148d01f`). The `managing-promode` skill no longer exists in the tree; this doc is the only place it is named, as history.
 

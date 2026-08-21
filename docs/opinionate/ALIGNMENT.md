@@ -53,7 +53,7 @@ upstream.ref: main
 upstream.tag: none
 upstream.sha: 683c54188583af89cc598692f6c2a8cb075469d5
 upstream.reconciled_at: 2026-08-21
-audited_up_to: 5ee641dcc400fcb0e53c7a1159bf8f5dd3200340
+audited_up_to: 742bd1b83527287a88d872873c777892199af763
 targets: [claude-code]
 harness.claude-code.version_last_verified: 2.1.237
 goals:
@@ -72,7 +72,7 @@ goals:
 - {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: blocked-provisional, note: "whether the harness bundles the verify skill is inconclusive upstream, so no install step may rest on it"}
 artifacts:
 - {path: .claude/agents/agent-analyzer.md, sha256: 8a4e7f978c36c8a3ffcf5a3894eb56de632b0bc1fc8ac321ec267aa726d4db94}
-- {path: .claude/agents/auditor.md, sha256: 066a5d18e452fbf38cf304a63af9c9cb68311748a16f8c878efda48233185f88}
+- {path: .claude/agents/auditor.md, sha256: cd533a6f71205c49e6b4472994b9b80652b966bcbee72213c0f05e7cf9265f8d}
 - {path: .claude/agents/cheap-worker.md, sha256: fdfd7dd8d2e240628e309b77ab1698a189f1953f90282c0ec9ec6411787d3c8c}
 - {path: .claude/agents/chief-marketing-officer.md, sha256: 2096f9e0d3759187149ce389cd3a33926a988b9887d60dc6fce0b4b68d19c4a6}
 - {path: .claude/agents/chief-product-officer.md, sha256: 9f9eed3dd65d5906afe453f622725c74b3709af5661213695b4d6b876d1f9f41}
@@ -90,15 +90,15 @@ artifacts:
 - {path: .claude/agents/senior-marketer.md, sha256: a6beaa6c49563327cbdca700aca5b81d7448c2fbb489f53d92213d2d6a8a04e0}
 - {path: .claude/agents/senior-product-designer.md, sha256: 09ba2824b76ec79e689a7f4184d5b10000850eabdf7320f83e2cb8bbcb533f71}
 - {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d}
-- {path: .claude/commands/opinionate/audit.md, sha256: 1eabe825fe305bfd7abf046b36fbba42d26f6d6cef385697b0ac6e4740945b48}
+- {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1}
 - {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 31afaad565f837361d84a0a535a5113d43ec0f9cac13ea760f6e3453ac489f33}
-- {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 88cbd041fb3893a1a848dff115ada5c664c2bc719fef55d2e15f5e79d272404a}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: fe39a686740aaee1696f07000a938817347195ead1c9dd137e2df375665a6e9c}
+- {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: c77eab9a699fd8a6b6fb4b3ddf4247c59b1661974dcc3151f058dfbe81c7bf3d}
 - {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e}
 - {path: .claude/opinionate/docs/harness-register.md, sha256: ef4c8aa9c4d62d17ec0455b890798a57f7497ce9c12c594119d0996a2b21139a}
-- {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: 9de5ff353e004d94f46533b5e0704e4fc542c4a3e65eec892a377236a8f1e94e}
-- {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: fb1788303a0686816d0e48672a913fa2a36841ca216cc860455dcb7dff352b25}
+- {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: ea0493283e9817fe81f7532b7c61e48fa6764a06135585ffed62adaf49a2711f}
+- {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: eaf1162abe6d7ae351920c8d2b968b11c807d6d3f75ca8384259f2f74eca17ed}
 - {path: .claude/opinionate/docs/marketing-ai-search.md, sha256: 95f486ca3e568f054c9e83b2699dadfc43997f153ccbae4fabf25ca9e2175ce0}
 - {path: .claude/opinionate/docs/marketing-council.md, sha256: b8fe522f49823184623afa63ebcf79f1efbdfa40e4523e219f8ddab55f32c2de}
 - {path: .claude/opinionate/docs/marketing-creative-and-copy.md, sha256: ab16a24fa4c37a57029d1bf472582270c86528e4229f0d7e0057faacd3209f29}
@@ -111,7 +111,7 @@ artifacts:
 - {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2}
 - {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479}
 - {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: 9e25a438f257f0a92b8623f318e4ea86830c7574e87b64b40c17a66642d3e660}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: 5a1ff2f3bef601801c8afb6df386648564cbc54220c9f9ace032ae4faf8e6d29}
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a}
