@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Gherkin style: feature files agents and humans both read
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves writing or amending Gherkin `.feature` scenarios or their step definitions, organising a feature directory, or running/judging a Gherkin-driven headless acceptance suite.

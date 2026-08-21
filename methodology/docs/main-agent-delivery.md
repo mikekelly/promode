@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Why the main-agent brief is delivered by a hook
 
 **Supersession notes (2026-08-20, owner rulings, M3):**

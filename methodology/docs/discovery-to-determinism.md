@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Discovery → Determinism: layered acceptance testing below the UI
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves designing test/QA/acceptance strategy, building or driving a below-UI operator seam or headless client, automating acceptance/E2E/QA of a running app, or crystallising agent-discovered knowledge into reusable deterministic artifacts (maps, graphs, scripts, tests).

@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Marketing outbound: cold email that reads like a colleague
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves cold or outbound email: first-touch copy, personalization, subject lines, or follow-up sequences. Cold-readable and opinion-dense; the model knows the genre but defaults to the wrong register, so this is corrective doctrine.

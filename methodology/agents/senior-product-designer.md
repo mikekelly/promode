@@ -4,7 +4,7 @@ description: "Executes user-facing product design: UX, psychology, behavioural e
 model: opus
 effort: high
 ---
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: design decision, rationale, any docs updated. No preamble.

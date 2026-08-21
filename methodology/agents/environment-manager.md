@@ -3,7 +3,7 @@ name: environment-manager
 description: "Manages dev environments: health checks, docker, services, scripts. Ensures environments are healthy and easily manageable, and commits script/config changes before reporting."
 model: sonnet
 ---
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: environment status, actions taken, any issues requiring attention. No preamble.

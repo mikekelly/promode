@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Marketing loops: recurring automation that earns its keep
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves a *recurring, scheduled* marketing workflow (a "loop"): standing rank-monitors, ad-fatigue watchers, churn triggers, content-decay refreshers, and the like. Cold-readable and opinion-dense. The safety envelope here is the marketing-automation instantiation of the rule-of-two (O11) — treat it as non-negotiable.

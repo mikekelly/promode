@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Marketing council: a dispatch pattern for productive disagreement
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a marketing decision is high-stakes enough to warrant a **simulated advisory bench**: seating multiple expert lenses to collide over a call before committing to it. This is a **dispatch pattern, not a role** (there is no "council" agent) — it describes how to run a bench of persona-simulations and synthesise their disagreement. Cold-readable and opinion-dense.

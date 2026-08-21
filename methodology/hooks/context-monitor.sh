@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
+# opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh)
 # =============================================================================
 # context-monitor.sh — opinionate main-agent context-pressure advisory (Stop hook).
 # =============================================================================

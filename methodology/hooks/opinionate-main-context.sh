@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh)
+# opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh)
 # opinionate — deliver the main-agent orchestration brief to the MAIN agent only.
 #
 # T-9a (2026-08-20, rev 7 §6.4) + owner ruling 4 (2026-08-21, rev 8 §6.3): this is the Claude

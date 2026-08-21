@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Marketing paid ads: durable doctrine + time-pinned platform playbooks
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves building, scaling, or diagnosing a paid-ads program (Meta, Google, LinkedIn, ABM). The **durable doctrine** below is stable; the **platform playbooks** at the end are perishable, dated, and link their upstream source rather than vendoring it — currency-check before acting (`mk-platform-doctrine-time-pinned`).

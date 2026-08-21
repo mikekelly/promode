@@ -1,4 +1,4 @@
-<!-- opinionate-source: unstamped (methodology/ template — inlined by scripts/inline-methodology.sh) -->
+<!-- opinionate-source: unstamped (methodology/ reference implementation — inlined by scripts/inline-methodology.sh) -->
 # Decision: retire `managing-promode`, fold its residue into `promode-audit`
 
 > **SUPERSESSION NOTE (2026-08-20, T-9a, owner ruling 3 / rev 7 §6.4 — M3, text below kept
