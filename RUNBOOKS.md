@@ -23,7 +23,8 @@ cold-readable and states one idea in one home.
   Defers to [`scripts/check-hooks.sh`](scripts/check-hooks.sh) (CI-gated), and carries the
   live-render tier (probes 21 + 22) that is the only evidence Claude Code still runs the binding.
 - **Re-inline this repo's own install** — this repo is the first consumer of its own methodology,
-  by real copy (no plugin, architecture rev 7 §6.4). Edit `methodology/`, then run
+  by real copy (no plugin, architecture rev 7 §6.4). This repo *copies* because it sits at the
+  point its references were probed at (rev 8 §0.5) — a consumer elsewhere derives instead. Edit `methodology/`, then run
   [`scripts/inline-methodology.sh`](scripts/inline-methodology.sh); never edit `.claude/` directly.
   The one-page why-and-where is [`.claude/README.md`](.claude/README.md); CI enforces it via
   [`scripts/check-inlined-copies.sh`](scripts/check-inlined-copies.sh). No separate runbook file:

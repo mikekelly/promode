@@ -1,8 +1,8 @@
 # `.claude/` — this repo's own opinionate install
 
 **This directory is not hand-maintained. It is generated.** Everything under
-`agents/`, `commands/opinionate/` and `opinionate/` is a **real copy** of the templates in
-[`../methodology/`](../methodology), written by
+`agents/`, `commands/opinionate/` and `opinionate/` is a **real copy** of the reference
+implementations in [`../methodology/`](../methodology), written by
 [`../scripts/inline-methodology.sh`](../scripts/inline-methodology.sh), plus the hook
 registrations that script merges into `settings.json` from
 `../methodology/hooks/settings.hooks.json`.
@@ -10,11 +10,23 @@ registrations that script merges into `settings.json` from
 ## Why a copy, and not a symlink
 
 Opinionate has no plugin packaging on any harness (architecture rev 7,
-[`§6.4`](../docs/design/2026-08-20-multiharness-architecture.md)): every consumer receives the
-methodology as text copied into its own files. **This repo is the first consumer of that
-form** — which only means something if it eats the same meal it serves. A symlinked dogfood
-would run something no consumer runs, so the copy is real. The price is challenge **C11**:
-two copies of every template inside one repo.
+[`§6.4`](../docs/design/2026-08-20-multiharness-architecture.md)): every consumer receives a
+project-resident **realisation** of each delivery goal in its own files. **This repo's
+realisation is a verbatim copy of its reference implementations, because this repo *is* the
+point those references were probed at** (owner ruling 4, 2026-08-21; rev 8
+[`§0.5`](../docs/design/2026-08-20-multiharness-architecture.md) and the
+[decision node](../docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md)).
+Copying is the cheapest rung of the constraint ladder here, never a rule a consumer inherits:
+a project whose harness or model sits elsewhere **derives** its realisation from the goal, its
+hazards and the opinion register's homes column, and verifies it the same way — externally.
+
+That the copy is *real* and not a symlink is the dogfood point: a symlinked dogfood would run
+something no consumer runs. The price is challenge **C11**: two copies of every reference
+implementation inside one repo.
+
+*(Supersedes, M3: the 2026-08-21 pre-ruling-4 reading of this section — "every consumer
+receives the methodology as text copied into its own files" — which made copying the
+definition of an install rather than its cheapest available rung.)*
 
 ## The dev loop (the one thing to remember)
 
@@ -26,15 +38,18 @@ edit methodology/<file>        # the source of truth — ALWAYS here
 
 **Editing a file in here directly is the mistake.**
 [`../scripts/check-inlined-copies.sh`](../scripts/check-inlined-copies.sh) fails loudly on it
-in CI: every inlined file must byte-match its template modulo the one
+in CI: every inlined file must byte-match its reference modulo the one
 `opinionate-source:` provenance banner line, with no missing copies, no orphans and no
 symlinks. That friction is deliberate — the first consumer must never be the one that drifts.
+**This guard is *this repo's* crystallised check on *its own* (copy) realisation, not a
+consumer requirement** (§0.5): a consumer that copied may copy the guard; one that derived
+writes its own.
 
 ## What is where, and why
 
 | path | source | why here |
 |---|---|---|
-| `settings.json` | merged from `methodology/hooks/settings.hooks.json` | the harness reads hook registrations only from here |
+| `settings.json` | merged from `methodology/hooks/settings.hooks.json` (the reference registration) | the harness reads hook registrations only from here |
 | `opinionate/OPINIONATE_MAIN_AGENT.md` | `methodology/` | the main-agent brief the SessionStart hook delivers, in 6 chunks |
 | `opinionate/hooks/` | `methodology/hooks/` | the delivery hook + the context-pressure Stop hook |
 | `opinionate/docs/` | `methodology/docs/` | routed mechanics docs + the three registers, reached by def-directed reads |

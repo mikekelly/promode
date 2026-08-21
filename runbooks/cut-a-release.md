@@ -7,9 +7,11 @@ What is being versioned is the **opinion corpus** — the register and the brief
 that carry it. **T-9a (rev 7, §6.4) retired manifest-based versioning**: there is no plugin, so
 there is no `plugin.json` to hold a `"version"` field any more. Versioning is now an **annotated
 git tag** (`vX.Y.Z`) on the opinionate repo, with no manifest field anywhere. Consumers pin **by
-SHA** in their alignment node (`upstream.sha`); the inlined brief's banner line reads
-`source: <tag> (<short sha>, <date>)`, stamped by each harness's playbook at inline time (T-4b) —
-SHA is the truth, the tag is the human label. **Tags are never moved**: a moved tag silently
+SHA** in their alignment node (`upstream.sha`); a *copied* artifact's banner line reads
+`source: <tag> (<short sha>, <date>)`, stamped by each harness's playbook at copy time (T-4b) —
+SHA is the truth, the tag is the human label. A *derived* artifact carries no reference banner:
+it is re-judged against the register delta on re-run rather than re-stamped (owner ruling 4,
+2026-08-21, rev 8 §0.3). **Tags are never moved**: a moved tag silently
 changes what a label means while every SHA pin stays honest.
 
 ## Where the version lives
@@ -43,7 +45,8 @@ is tagging that commit.
    actually point at. If a tag was cut in error, cut a new one; do not re-point the old one.
 4. **Push** the default branch (if not already pushed) and the tag. That publishes it — a
    consumer's next reconcile (re-running the install) picks up the new corpus at the SHA it fetches
-   and re-stamps the inlined banner.
+   and re-stamps the banner of every *copied* artifact; derived ones are re-judged against the
+   register delta instead (owner ruling 4, 2026-08-21).
 
 ## See also
 

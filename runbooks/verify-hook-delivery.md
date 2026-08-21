@@ -6,6 +6,14 @@ What this is: how to confirm the main-agent brief still ships correctly after ed
 couple of real sessions and is the only one that can see whether Claude Code still *runs* any
 of it. The scripted tier defers to a script — the script *is* the check.
 
+**This runbook is the *reference verification* of the Claude Code realisation of the
+main-agent-orientation goal** (owner ruling 4, 2026-08-21): a project that **copied** the
+reference hook and brief runs it as-is; a project that **derived** its own realisation re-derives
+the sentinel check this describes — assert that its mechanism *fired*, recorded by the harness,
+carrying a sentinel only its own artifact contains. The check below is crystallised because this
+finding is replayable, which is what "deterministic" names here — never a requirement imposed on
+a consumer.
+
 **Since T-9b (2026-08-21) this repo delivers the brief from its own inlined `.claude/`**, not
 from `methodology/` directly. Editing a template is therefore two steps, and the first one is
 easy to forget:
@@ -56,7 +64,8 @@ on violation). The five that bear on delivery:
    its *real* event must still work, or a check that reached no script at all would report
    "fails closed" while measuring nothing.
 5. **This repo is aligned** — [`scripts/check-inlined-copies.sh`](../scripts/check-inlined-copies.sh):
-   `.claude/` byte-matches `methodology/` modulo the one `opinionate-source:` provenance banner,
+   `.claude/` byte-matches `methodology/` modulo the one `opinionate-source:` provenance banner
+   — this repo's own check on its own (copy) realisation, not a consumer rule (rev 8 §0.5) —
    with no missing copies, no orphans, no symlinks, and no copy left carrying the template
    placeholder. Red here almost always means "you edited a template and forgot to re-inline",
    or "you edited `.claude/` directly" — see the two-step above.

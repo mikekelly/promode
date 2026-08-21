@@ -9,9 +9,12 @@
 # edit the template, re-run `scripts/inline-methodology.sh`, THEN the change is live in your
 # own next session. A maintainer who edits `.claude/` directly "to test quickly" creates drift
 # — this check is where that bites, loudly and immediately, instead of silently becoming the
-# state of the repo. It is the same manifest comparison a consumer's reconcile runs against
+# state of the repo. It is the same manifest comparison a consumer that *copied* runs against
 # its alignment node, run here in CI because the first consumer must never be the one that
-# drifts.
+# drifts. This repo copies because it IS the probed point (owner ruling 4, 2026-08-21; rev 8
+# §0.5) — so this guard is THIS repo's crystallised check on its OWN realisation, never a
+# requirement a consumer inherits: one that derived its realisation writes its own check, and
+# a derived artifact is never a finding for being derived.
 #
 # WHAT IT ASSERTS, per mapped file (map: scripts/inline-map.sh):
 #   1. the inlined copy exists;

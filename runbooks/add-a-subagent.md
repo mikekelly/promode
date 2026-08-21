@@ -45,6 +45,8 @@ the main agent delegates from it. The
      in `scripts/check-shared-principle-checksums.sh` and make its block byte-identical — the sync
      mechanics are in [`sync-a-shared-principle.md`](sync-a-shared-principle.md). A new rung that
      silently diverges is drift the check exists to catch.
+   - A new def is a new **reference implementation** — the realisation a project copies where its
+     harness/model point matches and derives from where it does not (owner ruling 4, 2026-08-21).
    - Body carries the agent's own methodology (it gets nothing from `CLAUDE.md`'s methodology — see
      the existing agents for the section shape: §reporting, §your-role, principles, etc.).
    - Match an existing sibling in `methodology/agents/` for structure.
