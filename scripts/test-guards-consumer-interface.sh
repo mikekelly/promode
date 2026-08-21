@@ -91,6 +91,18 @@ mv "$root/.claude/s.tmp" "$root/.claude/settings.json"
 expect_fail "a consumer missing the last chunk's registration" "FAIL" \
   run_hook_guard check-hook-chunk-registration.sh "$root"
 
+# --- check-hook-chunk-boundaries.sh ------------------------------------------------------------
+root="$(make_consumer boundaries-ok)"
+expect_pass "check-hook-chunk-boundaries.sh" run_hook_guard check-hook-chunk-boundaries.sh "$root"
+
+# Break it where a consumer's install really breaks: the brief the guard measures is gone. This
+# guard's only input is the brief — a missing one must FAIL, never the vacuous "nothing to
+# check" pass an earlier revision returned (round-2 REWORK, code-reviewer, task 89).
+root="$(make_consumer boundaries-broken)"
+rm "$root/.claude/opinionate/OPINIONATE_MAIN_AGENT.md"
+expect_fail "a consumer whose brief file is missing" "this guard's only input is missing" \
+  run_hook_guard check-hook-chunk-boundaries.sh "$root"
+
 # --- check-hook-agent-gating.sh ----------------------------------------------------------------
 root="$(make_consumer gating-ok)"
 expect_pass "check-hook-agent-gating.sh" run_hook_guard check-hook-agent-gating.sh "$root"

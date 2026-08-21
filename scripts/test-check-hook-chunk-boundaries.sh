@@ -23,6 +23,9 @@ trap 'rm -rf "$tmproot"' EXIT
 OUT="$tmproot/out"
 
 run_guard() { BRIEF_FILE="$1" "$CHECK" >"$OUT" 2>&1; }
+# <brief> <methodology-dir> — used by fixtures that also need a fixture-specific HOOK
+# (the guard resolves the hook path off METHODOLOGY_DIR, mirroring check-hook-chunk-registration.sh).
+run_guard_with_hook() { BRIEF_FILE="$1" METHODOLOGY_DIR="$2" "$CHECK" >"$OUT" 2>&1; }
 
 expect_pass() {  # <label> <brief-file>
   local label="$1"
@@ -85,6 +88,71 @@ expect_fail "a marker placed mid-section (not immediately before a heading)" \
   "$FIXTURE_A" "does not start with a \"## \" heading"
 expect_fail "a marker placed inside a fenced code block" \
   "$FIXTURE_B" "marker sits inside a fenced code block"
+
+# --- fixture C: the RAW FILE is correctly marked, but the DELIVERY HOOK diverges from it ------
+# Round-1 REWORK (code-reviewer, `5e78c19`): the original check reimplemented the hook's
+# split/strip pipeline inline, so it measured its OWN model of the split rather than what the
+# hook actually delivers — a hook-side change (or bug) would pass here while silently breaking
+# real delivery. This fixture is the direct regression proof: the brief's marker sits exactly
+# on a boundary (## Some section / ## Next section), but the fixture hook answers chunk 2 with
+# stray leading prose ahead of its heading, simulating exactly that kind of divergence. Only a
+# check that runs the real hook (not one that re-derives its own split) can catch this.
+FIXTURE_C_DIR="$tmproot/diverge-methodology"
+mkdir -p "$FIXTURE_C_DIR/hooks"
+FIXTURE_C_BRIEF="$FIXTURE_C_DIR/brief.md"
+cat > "$FIXTURE_C_BRIEF" <<'MD'
+<!--
+  opinionate-source: unstamped
+-->
+
+## Some section
+
+First paragraph of the section.
+
+<!-- CHUNK -->
+
+## Next section
+
+Body text.
+MD
+cat > "$FIXTURE_C_DIR/hooks/opinionate-main-context.sh" <<'SH'
+#!/usr/bin/env bash
+input=$(cat)
+if ! printf '%s' "$input" | grep -q '"hook_event_name"[[:space:]]*:[[:space:]]*"SessionStart"'; then exit 0; fi
+if printf '%s' "$input" | grep -q '"agent_id"'; then exit 0; fi
+chunk="${2:-}"
+if [ "$chunk" = "2" ]; then
+  printf '%s' 'stray leftover line from chunk 1 leaking into chunk 2
+
+## Next section
+
+Body text.' | jq -Rs '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:.}}'
+else
+  printf '%s' 'Opinionate — source: unknown — orchestration brief:
+
+## Some section
+
+First paragraph of the section.' | jq -Rs --arg msg x '{systemMessage:$msg, hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:.}}'
+fi
+exit 0
+SH
+chmod +x "$FIXTURE_C_DIR/hooks/opinionate-main-context.sh"
+
+if run_guard_with_hook "$FIXTURE_C_BRIEF" "$FIXTURE_C_DIR"; then
+  printf 'FAIL  expected breakage to be flagged: a raw file on-boundary but the delivery hook diverges\n'
+  sed 's/^/        | /' "$OUT"; fail=1
+elif ! grep -qF -- 'does not start with a "## " heading' "$OUT"; then
+  printf 'FAIL  flagged, but not for the stated reason: a raw file on-boundary but the delivery hook diverges\n'
+  sed 's/^/        | /' "$OUT"; fail=1
+else
+  printf 'ok    flagged: a raw file on-boundary but the delivery hook diverges from it (round-1 regression)\n'
+fi
+
+# --- fixture D: a missing brief must FAIL, never pass vacuously --------------------------------
+# It is this guard's ONLY input — a consumer whose brief file is gone has a broken install, not
+# an empty one to skip past silently (round-2 REWORK, code-reviewer, blocking 2).
+MISSING_BRIEF="$tmproot/does-not-exist.md"
+expect_fail "a missing brief file" "$MISSING_BRIEF" "this guard's only input is missing"
 
 # --- the shipped brief (regression guard — every marker in the real brief is on a boundary today) -
 REAL_BRIEF="$DIR/../methodology/OPINIONATE_MAIN_AGENT.md"

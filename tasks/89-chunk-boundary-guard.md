@@ -89,3 +89,51 @@ their own behaviour, not on the author's reconciliation account.
 absence of a matching process is not proof of termination); the guard's behaviour under a
 `CRLF`-line-ending or non-UTF-8 brief; that CI passes on the GitHub runner (judged by reading the
 workflow plus a local suite run — R2, the reviewer does not re-run the suite in CI).
+
+### Round 2 (2026-08-21) — REWORK addressed
+
+Addressed both blocking findings from the round-1 review (`5e78c19`):
+
+- **Blocking 1 (P7/P4 — stale-copy divergence).** `extract_chunk()` no longer reimplements the
+  hook's split/strip pipeline inline; `deliver_chunk()` invokes the REAL delivery hook
+  (`methodology/hooks/opinionate-main-context.sh`) with SessionStart-shaped stdin and the
+  brief/chunk-number args, the same way `check-hook-output-limits.sh` runs hooks under test, then
+  reads `additionalContext` back via jq. Chunk 1's two-line banner (`Opinionate — ... —
+  orchestration brief:\n\n`) is stripped before checking its first content line. The fence scan
+  (check 2 in the old numbering, now check 1) stays a raw-file scan as instructed — a marker
+  inside a fence never survives to a delivered chunk, so it can only be caught by reading the
+  source the hook reads. Header rewritten to state what the guard now actually does (invokes the
+  hook; breaks when the hook's real splitting behaviour changes) rather than the inverted claim
+  the reviewer flagged.
+  - **Regression proof, red-first.** Built a fixture (`FIXTURE_C` in the test companion) where the
+    raw brief's marker sits correctly on a boundary but a fixture delivery hook answers chunk 2
+    with stray leading prose ahead of its heading — simulating exactly the hook-side divergence
+    the round-1 implementation was blind to. Ran it against the SAVED round-1 script
+    (`c0a07ce:scripts/check-hook-chunk-boundaries.sh`): passed vacuously (green) — confirmed red
+    for the right reason (the exact gap named). Ran it against the new hook-invoking
+    implementation: correctly FAILs with `does not start with a "## " heading`. Fixture now lives
+    permanently in `scripts/test-check-hook-chunk-boundaries.sh`.
+- **Blocking 2 (missing brief must FAIL + consumer-interface coverage).** A missing `BRIEF_FILE`
+  now prints `FAIL  no brief found (...) — this guard's only input is missing, nothing was
+  checked` and exits 1 (previously `no brief — nothing to check` + exit 0 — a vacuous pass for a
+  broken consumer install). Added the pass+break pair to
+  `scripts/test-guards-consumer-interface.sh` (`boundaries-ok` / `boundaries-broken`, following the
+  existing `run_hook_guard` helper — it already sets `METHODOLOGY_DIR`, which is now the guard's
+  own hook-resolution path too). **Red-first, confirmed:** ran the new break case
+  (`a consumer whose brief file is missing`) against the saved round-1 script — it reported "the
+  guard passed a BROKEN consumer — it is not reading the consumer at all", i.e. failed the
+  expectation for the exact reason the reviewer named. Restored the fixed guard: the pair passes.
+- **Non-blocking (done, cheap).** Fence tracker now recognises `~~~` fences and indented fences of
+  either kind (`^[[:space:]]*(```|~~~)`), tracked as two independent toggles.
+
+**Verified this round:** `scripts/test-check-hook-chunk-boundaries.sh` — 5/5 fixtures pass (mid-
+section, in-fence, hook-divergence, missing-brief, real-brief); `scripts/test-guards-consumer-
+interface.sh` — full run green including the new pair; `scripts/check-hook-chunk-boundaries.sh` run
+directly against the real brief — unchanged result (6 chunks, all six headings). Full
+`scripts/check-hooks.sh` — exit 0, all entries green, no FAIL/WARN.
+
+**Not verified / assumptions:** did not re-confirm the stray child agent (`a9b6747191c00d606`) is
+terminated — same caveat as round 1, no new evidence either way this round. Did not test CRLF-
+line-ending or non-UTF-8 brief inputs (round-1 reviewer's note, not re-raised as blocking, not
+addressed here — flagging it stays live if wanted). CI-runner behaviour judged by local
+`scripts/check-hooks.sh` + reading the workflow diff, not an actual GitHub Actions run.
