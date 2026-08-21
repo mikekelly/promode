@@ -5,7 +5,6 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Root-goal restatement (M0) + coherence sweep — closure verification — [task 61](tasks/61-root-goal-coherence.md)
 - Apply the three owner rulings across the corpus (wording sweep, §6.5) — [task 62](tasks/62-rulings-wording-sweep.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
