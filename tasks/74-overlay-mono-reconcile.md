@@ -185,3 +185,125 @@ and J-2/J-3 both hang on it. I did not run `run_all_tests` — nothing in the di
 code. `.claude/settings.local.json` was deliberately left alone (it carries an empty
 `enabledPlugins: {}`, harmless). I assumed the project wants `autoMemoryDirectory:
 ./.opinionate/memory` committed per the README; the directory itself was not created.
+
+### 2026-08-21 — Verifier replay
+
+**Method (V3).** Read `INSTALL.md` + `playbooks/claude-code.md` cold, formed independent
+expectations, then walked the staged worktree at
+`…/scratchpad/overlay-mono-opinionate` (branch `opinionate/first-reconcile`) against them —
+before reading this Outcome's findings. Compared afterward.
+
+**PASS — INSTALL.md steps, replayed against the worktree:**
+- §1–2 (fetch/pin): local checkout used in place of a fetch (no repo yet); SHA
+  `0a8a6736849b59fefd4a4bcffd30aaa57f04d5b8` is a real, valid ancestor commit of this repo's
+  current HEAD (confirmed `merge-base --is-ancestor`) — consistent, not fabricated.
+- §3 (reconcile vs fresh-install): correctly detected fresh-install (no prior
+  `docs/opinionate/ALIGNMENT.md`).
+- §5 (playbook branch): Claude Code playbook followed; all 13 goal blocks addressed with a node
+  row apiece.
+- §6/§7 (realise, copy-or-derive, provenance-preserving, non-destructive): 49 artifacts written —
+  46 `copied` (byte-identical to `methodology/` sources, confirmed via
+  `scripts/check-alignment-node.sh` run from this repo against the worktree: **"✓ alignment node
+  verified (87 claim(s) checked: 13 goal row(s), 49 artifact(s))"**, exit 0) and 3 `derived`
+  (`CLAUDE.md` extension, `tools/check-opinionate-alignment.sh`, `system-tests/AGENTS.md`
+  symlink). `git diff --name-status HEAD` in the worktree: 49 `A`, 2 `M`, **zero `D`** — no
+  project content deleted. `CLAUDE.md` diff is a pure append with a superseding pointer-table,
+  never an overwrite (K1 honored).
+- §9 (alignment node + report): node present, well-formed, both status axes kept distinct, every
+  `blocked-user-step` row carries a `note:`, trust was correctly never forged.
+- The trust-gate discipline (playbook's cross-cutting section): correctly surfaced and stopped
+  on; `enabledPlugins: {"promode@promode": true}` residue correctly removed under M6; no trust
+  record written anywhere.
+- **Could I tell "done" from the runbook alone?** Partially. INSTALL.md/the playbook describe
+  *what* each goal requires but not *how a consumer checks it* — `scripts/check-alignment-node.sh`'s
+  env-var interface (`REPO_ROOT`/`GOALS_FILE`/`NODE_FILE`/`METHODOLOGY_DIR`/`CLAUDE_DIR`) is
+  undocumented in both files; I only found it by reading the script, exactly as this task's
+  finding P-3 already reports.
+
+**External-evidence checks run independently:**
+- `scripts/check-alignment-node.sh` (REPO_ROOT/NODE_FILE/CLAUDE_DIR → worktree;
+  GOALS_FILE/INSTALL_FILE/METHODOLOGY_DIR → this repo): **PASS**, exit 0, 87 claims / 13 goals /
+  49 artifacts, reproducing the Outcome's own run exactly.
+- `tools/check-opinionate-alignment.sh` (run from inside the worktree): **PASS**, exit 0 — 6
+  chunks non-empty and under the char cap (chunk 1 flagged >95%), all 4 `SessionStart` matchers
+  register chunks 1–6, subagent-shaped and off-harness-shaped payloads both emit nothing, no
+  `enabledPlugins` residue, 46/46 copied artifacts hash-match.
+- Independent hook-payload dry run against `.claude/opinionate/hooks/opinionate-main-context.sh`
+  with `.claude/opinionate/OPINIONATE_MAIN_AGENT.md`, 3 payload shapes:
+  - **Main-agent shaped** (`hook_event_name:SessionStart, source:startup`): emits
+    `additionalContext` on all 6 chunks. Sizes (chars via `jq length` / bytes via `wc -c`):
+    chunk 1 = 9847 / 10012, chunk 2 = 6960 / 7042, chunk 3 = 8098 / 8183, chunk 4 = 9085 / 9168,
+    chunk 5 = 1707 / 1723, chunk 6 = 8067 / 8171.
+  - **Subagent-shaped** (`agent_id` present): empty output — brief did not leak. Confirmed.
+  - **Off-harness-shaped** (`{"event":"session_start",...}`, no `hook_event_name`): empty
+    output — failed closed. Confirmed.
+  - This independently reproduces finding **P-5**: chunk 1 is 9847 chars (under the stated
+    "~10,000 chars" cap) but 10012 bytes (**over** a 10,000-byte cap) — a ~1.7% char/byte gap
+    from the corpus's heavy em-dash/multibyte prose. My byte figure differs from the Outcome's
+    "10,011 bytes" by exactly 1, accounted for by a trailing newline `jq -r` appends — same
+    finding, reproduced independently to within a rounding artifact.
+  - **New, beyond the Outcome:** `tools/check-opinionate-alignment.sh`'s own comment (line ~29)
+    says of this exact discrepancy "see the ALIGNMENT.md log" — but
+    `docs/opinionate/ALIGNMENT.md`'s log does **not** mention chars-vs-bytes or chunk 1 at all;
+    the detail lives only in this task doc's finding P-5. The crystallised script points at
+    documentation that was never written into the node it names. Minor, but the pointer is
+    wrong as committed.
+
+**Safety invariants — all PASS:**
+- `git -C ~/code/overlay-mono status --porcelain` → empty.
+- `git -C ~/code/overlay-mono rev-parse HEAD` → `b2ecbd61030699f4e2961394e9efc019dada6a75`,
+  matching the task's stated pin exactly.
+- Worktree branch `opinionate/first-reconcile`: `git log --oneline b2ecbd61..HEAD` → 0 commits.
+- `git -C <worktree> diff --name-status HEAD` → 49 `A`, 2 `M`, 0 `D`.
+- `find ~/.claude -newermt "2026-08-21 00:00:00" ...` (mtime only, no content read): touched
+  files are all normal session/telemetry/project bookkeeping (sessions/, telemetry/, backups/,
+  shell-snapshots/, projects/*.jsonl, daemon.log) — consistent with running Claude Code sessions
+  (this verification session included), never with an install writing outside the target repo.
+  `~/.claude/settings.json`, `~/.claude/settings.local.json`, `~/.claude/CLAUDE.md`; the global
+  `~/.claude/agents/` and `~/.claude/commands/` dirs are absent — none touched today.
+
+**Independent spot-checks of the Outcome's highest-severity claims — both confirmed by reading
+the actual mechanism, not by trusting the narration (R3):**
+- **P-1** (`scripts/inline-methodology.sh` would delete a consumer's own `.claude/agents/*.md`
+  not in opinionate's map): confirmed by reading the script — `INLINE_OWNED_DIRS=(opinionate
+  agents commands/opinionate)` (`scripts/inline-map.sh:57`) claims the **whole**
+  `.claude/agents/` directory as orphan-swept, and the orphan loop (`inline-methodology.sh`
+  L91–101) unconditionally `rm -f`s anything under it not in the map. The worktree's own
+  `.claude/agents/argent-environment-inspector.md` (a real pre-existing project def) would be
+  such an orphan. Not executed here (would be destructive and was correctly not run in this
+  task); read-verified only. Consistent with the already-opened follow-up (this repo's own log:
+  "Tasks 75 (inliner orphan-sweep safety) + 76 (probe 25 cap unit + chunk split) from task 74's
+  findings").
+- **P-4** (`check-component-frontmatter.sh` false-fails on the project's own valid
+  `argent-environment-inspector.md`): reproduced exactly —
+  `AGENTS_DIR=<worktree>/.claude/agents COMMANDS_DIR=<worktree>/.claude/commands/opinionate
+  scripts/check-component-frontmatter.sh` → `FAIL agent/argent-environment-inspector malformed
+  YAML (unexpected indentation)`. Confirmed the def uses a standard YAML folded block scalar
+  (`description: >`), which is valid YAML the guard's parser mishandles.
+- Diffstat cross-check: `git diff --shortstat HEAD` → `51 files changed, 3984 insertions(+), 3
+  deletions(-)`, an exact match to the Outcome's stated figure.
+- `.claude/settings.local.json`: `git status --porcelain` on it is empty (untouched), and its
+  content matches the Outcome's description (`enabledPlugins: {}`, unrelated permissions/MCP
+  keys) exactly.
+
+**Where I agree, disagree, or add to the Outcome's 13 findings:** Agree with all of I-1..I-7,
+P-1..P-6, P-1/P-4 independently re-derived (not just re-read), C-table judgement calls all
+reasonable and within §7 rule 4 ("not ours is not a conflict") for the flag-don't-remove calls
+on `.codex/promode/` and the marketing skills. Add one finding beyond the 13: the
+**tools/check-opinionate-alignment.sh → ALIGNMENT.md-log cross-reference is broken** (new,
+above). No disagreements found — every claim I could independently re-derive reproduced.
+
+**PASS overall** — INSTALL.md was followed correctly and legibly enough to be replayed by a
+second, unprimed agent to the same numbers; every external-evidence check available without the
+trust gate reproduces; all safety invariants hold; the Outcome's findings (including its
+highest-severity one, P-1) are real defects in the runbook/machinery, not narration — confirmed
+by reading the mechanism itself, never by trusting the report.
+
+**Not verified:** no live Claude Code session was opened against the worktree (would require the
+trust act, explicitly out of scope here) — so G1/G3/G5/G6/G7/G8/G10/G11/G12/G13's `install`
+states remain exactly as the Outcome recorded them (`blocked-user-step` /
+`installed-unverified`), and this replay adds no live-firing evidence for any of them. The
+byte-vs-char truncation question (P-5) is unprobed by design (would need a real Claude Code
+hook invocation against a 9847–10012-sized payload) and stays an open, reported risk, not a
+resolved one. `run_cross_product_system_tests` / `run_all_tests` were not run (no product code
+changed). Background processes: none were started; none to kill.
