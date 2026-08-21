@@ -436,3 +436,91 @@ committed — but it now records hashes for content task 70 has not committed ye
 re-inlines again, `./scripts/check-alignment-node.sh --write-manifest` must run in the same
 commit**, or CI goes red on hashes that describe a tree that moved. That is the guard working, not
 a defect; it is flagged because the fix belongs to whoever lands that re-inline, not to this task.
+
+### Code-reviewer round 3 — 2026-08-21 — **REWORK** (one prose claim; everything on the round-2 fix list is closed)
+
+Reviewed from a clean `--no-hardlinks` clone detached at `43355c7`. Suite green: `check-hooks.sh`
+26 sections exit 0, `test-check-alignment-node.sh` green on every fixture incl. 23c/23c-bis/23i–23l,
+`check-alignment-node.sh` green on the live node (82 claims). Hygiene clean: exactly the 5 stated
+files, no `.claude/`, no CI, no `check-hooks.sh` hunk, `CLAUDE.md` 49 lines. `audited_up_to` is
+`83aaece` — the immediate parent, i.e. fresher than the `3d20f04` named in the round-3 brief, and
+correct. The manifest's seven changed hashes are legitimate: `83aaece` (task 70 part 1) landed
+before this commit, and the guard is green against the committed tree.
+
+**The round-2 blocker is closed, and it holds under pressure.** I re-ran my three mutations and
+added eight more; every one now fails loudly, none silently:
+
+| mutation | result |
+|---|---|
+| `Codex CLI` → `Codex CLI tool` + ``99 `verified`, 1 `degraded` `` | FAIL ×2 (unresolved label **and** coverage) |
+| `| Grok CLI |` row deleted | FAIL (no row for 'grok') |
+| `INSTALL_FILE` absent | FAIL (missing entry runbook) |
+| **counts swapped between Codex and Grok** (both rows resolve) | FAIL ×7, one per wrong count |
+| **fourth harness row** (`Gemini CLI`, 13 `verified`) | FAIL (matches no harness GOALS.md binds) |
+| markers stripped | FAIL (no delimited block) |
+| empty grade cell | FAIL (no counts at all) |
+| non-grade word (`13 \`maybe\``) | FAIL (not a binding grade) |
+| duplicate `Codex CLI` row | FAIL (more than one row) |
+| extra column inserted before the grade cell | FAIL ×3 — fails safe rather than mis-reading |
+
+Both cases the brief asked me to press are genuinely covered: the swap is caught per-grade because
+each row is compared against its *own* harness in GOALS.md, and a fourth harness is rejected until
+GOALS.md binds it — the right ordering, since GOALS.md is canonical and the summary derives from it.
+"Unrecognised is a failure, never a skip" is the correct generalisation of the round-2 defect.
+
+**The other round-2 items are closed too, verified rather than taken on report.** The negative
+control is in the diff this time and rejects a reconstructed round-1 node with the exact spurious
+key `["and is machine-scoped"]`; it also guards against passing for the wrong reason by asserting
+the mutation actually applied before requiring rejection. The oracle is a real parser (Psych), not
+a proxy, so it is an independent oracle (T7). No-ruby-is-a-FAIL is the right call and matches the
+probe suite's own honesty rule that nothing-observed is never a pass. The backslash hazard is
+closed — I re-ran `note: "use the \q flag"` against the live node and the guard now refuses it.
+Both INSTALL.md citations name the decision node, which exists at this commit, and the §6/§5
+tension note points at architecture §0.4 (rev 8), which does carry the resolution: the per-goal
+block keeps verification in the playbook whether or not a reference exists.
+
+**Blocking — the node's honesty note 2 is now false of the tree it describes, and it went stale
+inside this commit.** It reads: "The 46 copies carry **three** different `-dirty` stamps … 
+`upstream.sha` records the **newest of the three**." At `43355c7` the 46 manifested files carry
+**five** distinct stamps — `62d3e64` ×34, `742bd1b` ×6, `10f46be` ×4, `3d20f04` ×1, `683c541` ×1 —
+and `upstream.sha` (`683c541`, 10:30) is **not** the newest: `742bd1b` and `3d20f04` (both 11:12)
+are later commits. At today's HEAD (`5555e71`) it is already **six**, with `bf2d891` added by task
+70 part 2. This commit rewrote seven manifest hashes and re-stamped `audited_up_to` — it was in
+this file regenerating claims about exactly these copies — and left the sentence describing them
+untouched.
+
+It is blocking for the reason the three rounds have applied throughout: a claim in the node must be
+true of the tree it describes, and this one sits in the section headed "things this node is honest
+about". It is also the very failure this task's own guard exists to prevent, one file over: *a
+derived number nobody re-derives is a number that lies.*
+
+The fix is two lines, and **must not be "change three to five"** — that number has been 3, then 5,
+then 6 within a day and will move again with every re-inline. Drop the count and the superlative:
+say the copies carry several distinct mid-flight `-dirty` stamps, that `upstream.sha` is not
+guaranteed to be the newest of them until a clean re-inline runs, and keep the existing (still
+correct, and now more load-bearing) point that banner↔pin equality is the playbook's verify step.
+That phrasing is stable under further re-inlines. If a number is wanted, it has to be derived by
+the guard, not typed.
+
+**Non-blocking.**
+
+- **CI ruby.** GitHub's `ubuntu-latest` images have long shipped Ruby as a preinstalled language
+  runtime alongside Python/Node/Go, so the oracle should find it — but I cannot verify the current
+  image's tool list from here, so treat that as **unverified**, not as my assurance. The risk is
+  bounded in the safe direction: a missing interpreter turns CI red with an actionable message, it
+  never produces a false pass. If you want it deterministic, either assert `ruby -v` as its own
+  workflow step (so the failure names the image rather than the test) or pin `ruby/setup-ruby`.
+- A markdown separator row written with alignment colons (`|:---|:---|:---|`) is rejected as a row
+  labelled `':---'`. Fail-safe but confusing for the next editor; skipping cells that are only
+  `-`/`:` characters is a one-line fix.
+- `upstream.sha` now genuinely lags the tree (several copies came from commits after it). The
+  shape check can't catch that and shouldn't try — the honesty note is the compensating control,
+  which is the second reason to get its wording right.
+- Task 70 part 2 has landed since this commit, so the manifest will want another
+  `--write-manifest` pass; RUNBOOKS already documents that, and the guard is green at HEAD.
+
+**Not verified:** no CI run, so `fetch-depth: 0` and the ruby-on-`ubuntu-latest` question are both
+reasoned rather than observed; nothing live-rendered, so every `install:` state still rests on the
+2026-08-21 probe record; INSTALL.md's §6 was read as a runbook, not executed against a foreign
+project; the working tree's task-70 files were deliberately not consulted beyond a read-only check
+of the banner stamps and the guard's exit status at HEAD.
