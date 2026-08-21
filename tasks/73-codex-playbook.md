@@ -167,8 +167,10 @@ clause in the node section, plus a matching half-sentence in G6's realisation ru
   it; a decision node is the heavier alternative.
 - **N3 — citation-form inconsistency.** `:584` cites `cx#10`, `cx#11` bare while every other
   citation uses the full `cx#NN-<name>` form. A resolver keyed on record section headings
-  (`### 10-project-config-is-trust-gated`) would not resolve the bare form — relevant to whoever
-  wires task 72's guard, given the Outcome's own standing-risk note.
+  (`### 10-project-config-is-trust-gated`) could fail to resolve the bare form. **Corrected
+  post-review:** task 72 landed during this review and its `scripts/check-playbook-citations.sh`
+  passes on both playbooks (`2 playbook(s), 26 block(s), 122 assertion(s)`) at `4163888`, so the
+  bare form does resolve today. N3 is therefore cosmetic consistency only, not a guard risk.
 - **Considered, not blocking:** the block headings read `Codex reference grade: verified` while
   the header says no Codex reference exists — reading rule 1 precedes every block and defuses it,
   and the Outcome records the interpretation deliberately. The three honesty rules
