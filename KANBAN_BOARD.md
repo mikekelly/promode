@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Ruling 8: make choices easy — register row + brief §user-communication/§planning touch — [task 90](tasks/90-make-choices-easy.md) — draft landed `f8da22c` (O49 above O18/O42; brief §clarifying-outcomes + §planning; chunks 3/4 → 8,965/7,988), under review → ratification
+- Ruling 8: make choices easy — register row + brief §user-communication/§planning touch — [task 90](tasks/90-make-choices-easy.md) — REWORK round 1 (`2883ecc`: derives-from ran the wrong way; owner verdict unbanked — now on the board; carve-out missing from the brief) — rework in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
