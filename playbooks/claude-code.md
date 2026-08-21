@@ -146,6 +146,43 @@ registrations as a **fragment merged in**, never as a file to place:
   `scripts/test-inline-methodology-merge.sh`, which exists precisely because clobbering a
   consumer's keys and leaving the retired entry behind are both silent.
 
+### The other settings this install writes — and the one that traces to no goal
+
+**Auto-memory, and where it lands.** The install also writes two keys the `auditor` definition
+checks for, and they are named here for the same reason as G12's: an install step whose key lives
+only in `README.md` is a step an installer has to guess at.
+
+```json
+{ "autoMemoryEnabled": true, "autoMemoryDirectory": "./.opinionate/memory" }
+```
+
+The directory must be **in the repo and committed**, not gitignored and not the harness default
+under `~/.claude/projects/…`: auto-memory is the capture buffer the after-action review promotes
+from and prunes (register row O35 `memory-as-capture-buffer`), and out-of-repo it is invisible to
+teammates and to the audit, so the loop operates on the wrong store.
+
+**This step traces to an opinion and to no goal, which is a flag, not a licence.** O35 has no row
+in [`goals/GOALS.md`](../goals/GOALS.md), so by the two-way rule (PD5, root `CLAUDE.md`) either the
+step is superfluous or the goals layer is incomplete — and minting a goal is the owner's act, not
+a playbook's. It is recorded as an open flag in GOALS.md's *Flagged for the owner* section;
+until that is settled, write the keys, and record the write in the alignment node's log rather
+than as a goal row (there is no goal row to write it to).
+
+### Running upstream's guards against this project
+
+The per-goal blocks below name checks — `check-hook-output-limits.sh`,
+`check-hook-chunk-registration.sh`, `check-hook-agent-gating.sh`, `check-hook-on-harness-guard.sh`,
+`check-component-frontmatter.sh`, `check-no-plugin-prefixed-agent-names.sh`,
+`check-alignment-node.sh`. **An install does not copy any of them**: they are not in the inlining
+map, because a guard is one *realisation* of a check and a project that derived its install writes
+its own (§0.5). You run them **from the upstream checkout, pointed at this project**, and the
+invocation for each is in [`scripts/README.md`](../scripts/README.md) — the one place that
+interface is written down. Task 74 had to read the scripts to find it, and most of them could not
+be pointed at a project at all (findings P-2, P-3). Two caveats that section states and this one
+repeats because a step here is where they bite: a guard passing says the artifact is well-formed,
+never that the mechanism *fired* (§8 is where that is settled), and a project that derived its
+realisation is not failed for not matching upstream's bytes.
+
 ---
 
 ## The goals
@@ -564,13 +601,23 @@ isolated checkout's own log that the sentinel commit is present. Git's record is
 evidence; the agent's report that it "started from head" is not. If your project does not use
 isolation, this goal's honest state is not-applicable-with-a-note, not a silent omission.
 
-**Reference implementation(s).** **A recommended setting, not an artifact** — the worktree base-ref
-setting written into the project's own settings during the install. Grade **`provisional`**, held
-there by the `manual-only` row above; the point it stands at is `cc-worktree-baseref-head-manual`.
+**Reference implementation(s).** **A recommended setting, not an artifact** — one key, written
+into the project's own `.claude/settings.json` during the install:
+
+```json
+{ "worktree": { "baseRef": "head" } }
+```
+
+That is the whole reference, and naming it here is the point: it used to appear only in
+`README.md`'s recommended-settings block, which this playbook's own entry runbook files under
+human reading, so the step told an installer to write a setting it never named (task 74's finding
+P-6 — that run wrote the key from the README). Grade **`provisional`**, held there by the
+`manual-only` row above; the point it stands at is `cc-worktree-baseref-head-manual`.
 **Model half: not a factor.**
 
 **Realisation rule.** There is no file to copy, so this is a settings key to write and a
-verification to run. The opinion's other half — that isolation is *forbidden* for chained or
+verification to run. It is merged into the project's settings the same way the hook registrations
+are — key-wise, leaving every other key alone (see Settings merge above). The opinion's other half — that isolation is *forbidden* for chained or
 dependent work — forbids a mechanism rather than requiring one, so it applies unchanged whatever
 you find. Node records the settings write in the log; the merged settings file is not a manifest
 artifact.

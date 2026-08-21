@@ -444,7 +444,18 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    *goal* layer only, made because the inventory found two harness-pinned rows the seed left
    unaccounted for and both imply real playbook steps: a recommended-settings write (G12) and a
    capability check with a named escalation (G13).
-2. **§8-C12 understated the project-form evidence, and is now largely discharged.** C12 said the
+2. **An install step that traces to an opinion and to no goal: the auto-memory settings** (raised
+   2026-08-21, task 77, from task 74's finding P-6). The Claude Code install writes
+   `autoMemoryEnabled: true` and an in-repo `autoMemoryDirectory` — the `auditor` definition checks
+   for both, and the after-action loop's promote-and-prune operates on that store — but O35
+   `memory-as-capture-buffer` has **no goal row here**, so the step traces to an opinion and to
+   nothing in this layer. By the two-way rule that is either a superfluous step or an incomplete
+   goals layer, and it is not a playbook's call: minting a goal is ratified, never smuggled. The
+   step is named in the playbook (§"The other settings this install writes") with that status
+   stated, and its write is recorded in the alignment node's log rather than as a goal row. What is
+   *not* in question is the opinion — only whether the settings write is a delivery goal in its own
+   right or an implementation detail of one that already exists.
+3. **§8-C12 understated the project-form evidence, and is now largely discharged.** C12 said the
    project form "rests on task 49's guide research (docs-derived) for agents". It did not: the
    frontmatter probe wrote project-resident `.claude/agents/` defs and spawned them, and G3's
    Claude Code cell has always graded on that directly rather than inheriting a plugin-form fact.

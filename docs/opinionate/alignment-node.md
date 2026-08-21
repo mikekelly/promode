@@ -1,7 +1,13 @@
 # The alignment node — spec
 
-Every project opinionate is installed into carries **one** alignment node at
-`docs/opinionate/ALIGNMENT.md`, linked from the project's root orientation file. It is the only
+Every project opinionate is installed into carries **one** alignment node, **inside the project's
+own knowledge graph** and linked from its root orientation file. `docs/opinionate/ALIGNMENT.md` is
+the default *where the project already has a `docs/` tree*; a project whose graph is rooted
+elsewhere (`knowledge/`, say — task 74's consumer has no `docs/` directory at all) puts the node
+under **its** root, because creating a competing top-level tree in a repo that deliberately does
+not have one is K1's "integrate, don't fence" broken by the spec (finding I-6; the runbook step is
+[`INSTALL.md`](../../INSTALL.md) §9, and the checker takes the path as `NODE_FILE=`). What is
+invariant is *one* node, in the graph, linked from the root — not its path. It is the only
 place a later reconcile learns two things it cannot re-derive: **which upstream SHA this project
 was last aligned against**, and **what the install actually wrote**. Ratified shape:
 [`docs/design/2026-08-20-multiharness-architecture.md`](../design/2026-08-20-multiharness-architecture.md)
