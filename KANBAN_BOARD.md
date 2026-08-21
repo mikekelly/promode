@@ -5,7 +5,6 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — content APPROVED; guard round 2 landed `815e5ff` (three holes closed + two tightenings; two real marker gaps fixed in the playbook) — under review round 2
 - T-7 overlay-mono reconcile — [task 74](tasks/74-overlay-mono-reconcile.md) — landed `f4ca9b2`: staged diff in the worktree (51 files, 0 commits) **awaiting owner review**; 13 defects logged; unprimed verifier replay running
 - Inliner orphan sweep deletes project-owned files (74 P-1) — [task 75](tasks/75-inliner-orphan-sweep-safety.md)
 - Probe 25: 10k hook cap bytes vs chars + chunk-1 split (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md)
@@ -28,6 +27,7 @@ work in [DONE.md](DONE.md).
 ## Ready
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Probe 23/24 `claim:` strings → match `observed:` (one line each, in the probe scripts; regenerate the record) · orphan-hook-*event* check to complete `check-inlined-copies.sh` (64's reviewer)
+- `check-playbook-citations.sh` **before T-6**: a citation hard-wrapped inside its backticks falls through to prose (normalise internal whitespace before the namespace match — `codex.md:101–102` already wraps one); widen the namespace guard to `codex-`/`grok-`/model-register slugs (72's reviewer)
 - `playbooks/codex.md`: restore the dropped clause in the run-notes §3a quote ("which is the surface the brief-delivery hook would use") · tighten the routed-doc exemplar (73's reviewer N4/N5)
 - `check-alignment-node.sh`: add a duplicate-path check on artifact rows (71's reviewer NB1) · the oracle's negative control covers `goals:` only (NB2) · "template" residue in `inline-map.sh`/`inline-methodology.sh`/`check-inlined-copies.sh` output/`opinionate-main-context.sh:48,90`
 - CI workflow: `command -v X || apt install … && …` precedence runs the jq/ruby installs unconditionally — `if ! command -v …; then …; fi` (67's reviewer)
