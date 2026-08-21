@@ -251,3 +251,91 @@ quotes the wrong claim deliberately — that is its subject.
   C8 staleness reads from the sha, never the suffix.
 - **The off-harness discriminator is unchanged** and its disclosure stands. No Grok payload shape
   was invented.
+
+### Code-reviewer round 2 — 2026-08-21 — **APPROVED**
+
+Reviewed `4199b7e`, `15c1ce6`, `f56f316` from a clean archive checkout of `f56f316` (task 67's
+`INSTALL.md` and task 66's in-flight rework excluded). Both round-1 must-fixes are genuinely
+closed and all four also-dos landed; one of them (the `check-hook-output-limits.sh` comment) is
+better than what I asked for — it now names the residual it does *not* close instead of just
+dropping the false claim.
+
+**Must-fix 1 — closed.** Probe 23 is properly controlled: two defs, same directory, same shape,
+same pin, colon the only difference; the bare control appears in `init.agents`, the colon-named
+def under no name, no renamed form, `NO_SUCH_AGENT` on dispatch, and stderr carrying only an
+unrelated stdin-timing warning. The `observed:` lines on both probes are worded exactly to what
+was measured. All six claim sites now say "not exposed" — I re-grepped the repo: the only
+surviving "rejects" instances are the record quoting the superseded claim, the record's own
+reading instruction, probe 23's header quoting its subject, and task 66's brief (see note 4).
+Circularity broken: `inline-map.sh` → register rows → record → probe. Probe 24's discriminator is
+sufficient — the flat fixture separates "namespace from directory" from "everything namespaced",
+and the nested-bare case falls to `diverged`. The "unblocks, does not vindicate" caveat is the
+right call and I would have raised its absence.
+
+**Must-fix 2 — closed, and the framing is honest.** Verified: `15c1ce6` does not touch the merge
+logic (only the `METHODOLOGY_DIR`/`CLAUDE_DIR` defaults), so no red was available on it — my
+round-1 finding was *untested*, not *broken*, and characterization is the correct response.
+The negative control is a real red-equivalent for the assertions that need one: the vacuous-pass
+risk lives in the `jq -e` boolean tests, and the control covers all three of their classes (hook
+equality, key removal, key survival), while every `chk`-based assertion is inherently red-capable
+because a wrong jq path yields `null`, which string-compares as a mismatch rather than a pass.
+The guard extension **is** red-first and I checked it rather than taking the word for it: running
+the new `test-check-inlined-copies.sh` against the round-1 guard fails on all five settings
+fixtures (dropped chunk, dropped event, edited arg, missing file, plugin leftover) and passes
+against the new one. The symlink fixture is characterization of a pre-existing branch, which the
+commit says plainly.
+
+**Also verified:** suite green from a clean clone (23 checks); the production inliner path is
+unchanged — with the env vars unset a re-run is still a true no-op (46 already current, empty
+`git status`); a reordered matcher and a chunk dropped inside a present event are both caught
+(tested live); per-commit pathspec hygiene clean, with no task-66/67 file swept in.
+
+#### Notes, none blocking
+
+1. **The rendered `claim:` strings still outrun their evidence, where the `observed:` lines do
+   not.** Probe 23's claim reads *"Claude Code **rejects** … (':' being reserved for plugin-scoped
+   identifiers)"* under `verdict: confirmed`; neither "rejects" nor the reservation rationale is
+   distinguishable from this probe. Probe 24's says *"is **invoked** as"* where the measurement is
+   "is exposed in the `slash_commands` inventory as". **Not blocking**: CLAIM-is-the-a-priori-
+   hypothesis is the suite's established convention, the record's own round-2 preamble instructs
+   the reader how to read "rejects", and every *consuming* site — both register rows,
+   `inline-map.sh`, the brief, the guard's failure message — is worded to the measured limit. Fix
+   is one line each: tighten the CLAIM strings in the probe scripts so the *next* run renders them
+   right. Do not hand-edit the generated record.
+2. **The per-event settings comparison is blind to an *extra* hook event.** It iterates the
+   fragment's keys, so an event in `.claude/settings.json` that the fragment does not declare is
+   never examined — I confirmed a rogue `SubagentStart` registration pointing at the brief hook
+   passes the guard. **Not blocking**, two reasons: consumer-owned events are deliberately out of
+   scope (the guard says so, and whole-file equality would be unkeepable in a real repo), and the
+   round-1 fail-closed discriminator neutralises the worst case — I confirmed the brief hook emits
+   **0 chars** on a `SubagentStart` payload. Worth considering for *this* repo only, where the file
+   is generated: an orphan-*event* check mirroring the orphan-*file* check the guard already runs.
+3. **Chunk 1 headroom is down to 107 chars** (template 9,893; the delivered copy 9,853, since the
+   stamp is shorter than the placeholder) against the 10,000 cap, from 9,798 at round 1 — every
+   accuracy correction this task made lands in chunk 1. Not silent (CI fails on it), but the next
+   couple of §delegation-map edits will trip it, and M4's answer is a new chunk boundary, never
+   demoting a principle to a pointer.
+4. **Cross-task collision risk.** `4199b7e` edits `scripts/check-no-plugin-prefixed-agent-names.sh`
+   — task 66's artifact — while 66 is in rework on that same file. Legitimate (the wording it
+   corrects is 64's own claim), but worth the main agent's attention on merge. Relatedly,
+   `tasks/66-bare-agent-names-sweep.md:4` still orients task 66 on the superseded *"reserves `:`
+   … rejects"* wording; the Outcome names it as deliberately untouched, correctly, so it needs to
+   land in 66's own round rather than being lost between the two.
+
+#### Considered and dismissed
+
+- **The new env overrides changing the production path** — they do not: unset, `M`/`C` resolve to
+  the same paths as before, and I confirmed the no-op re-run. `METHODOLOGY_DIR`/`CLAUDE_DIR` were
+  already `check-inlined-copies.sh`'s override names, so a stray export is not a new exposure, and
+  it would redirect writer and guard consistently rather than producing a false green.
+- **The merge test covering 3 of ~12 assertions in its negative control** — class-representative
+  rather than exhaustive, and the classes chosen are exactly the ones that can pass vacuously.
+- **Task 66's ~145-occurrence sweep** — out of scope here; probe 23 unblocks it, and the Outcome
+  is right that it does not vindicate it.
+
+**Not verified:** the suite was run from a clean clone at `f56f316`, not the live worktree (task
+67's untracked files and task 66's rework are in it). Probes 21–24 were read, not re-run — real
+spend — so their recorded evidence is taken as recorded; it does support both round-2 `observed:`
+lines. Probe 23 does not distinguish a loader that parses and refuses from one that never looks,
+and the record says so. Grok's actual hook payload shape remains unmeasured, here and repo-wide.
+I did not re-check task 66's sweep or task 67's files.
