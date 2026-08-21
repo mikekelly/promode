@@ -117,3 +117,78 @@ inventory-block notes.
 `check-hook-chunk-registration.sh`, `check-shared-principle-checksums.sh` (6/6 families), `check-register-integrity.sh`
 (41 rows), `check-goal-citations.sh` (119 citations), `check-inlined-copies.sh`, `check-alignment-node.sh`.
 `CLAUDE.md` = 49 lines (cap 50).
+
+### Code-reviewer round 1 — 2026-08-21 — **APPROVED**
+
+Reviewed from a clean detached worktree of `7dddfd4` (task 83's `scripts/*` WIP absent), so every
+green below is the commit's own.
+
+**Spec (R1).** All four brief items met. M2(a) lands in all four derived homes in one wording family
+(RB / brief header / CRF share "what one role does … how every role behaves" and the *actively wrong*
+why; CM carries the rule + smell test). The Components convention is one dated block-head note with
+back-pointers at Home keys and Documented calibrations. Re-inline + manifest in the same commit.
+No register row *statement* changed.
+
+**Standards (R1).** Ruling 4 honoured (the runbook names harness mechanics deliberately and says why);
+M3 rationale travels into every new copy; M1 respected — opinions and the non-derivable why, no
+mechanics tutorial; O16 inventory verified row by row.
+
+**Re-derived, not taken on trust**
+
+- *Home list.* Independent grep of `methodology/ CLAUDE.md runbooks/ docs/` for M2's live wording
+  surfaces exactly CM, RB, B-header, CRF. No missed home. `playbooks/codex.md` cites M2 but is
+  excluded by the task's own Not-do.
+- *O16 P1–P3.* Every rule the replaced RB/CRF text carried has a real surviving home. The clause the
+  table sends to "RB intro (l.4–5, untouched)" — the two *sides* and several agent homes — is genuinely
+  there. Provenance of the retired quote confirmed: **task 08 / commit `f82bb81`, 2026-07-07** replaced
+  "Principles live in two places by design" with the current wording, so the §See also citation had been
+  stale for six weeks and the dated correction is right (M3).
+- *Chunk sizes.* Re-measured in codepoints on both the pre-image and the commit: 9909 / 6960 / 8098 /
+  9085 / 1707 / 8067 — identical, exactly as recorded. Strip verified end-to-end: no line of the new
+  header block appears in any delivered chunk. The inlined copy's chunk 1 delivers at **9853** (the real
+  stamp is shorter than the placeholder), also inside the 9,950 measured bound.
+- *Checksum families.* `check-shared-principle-checksums.sh`'s explicit membership lists confirm CRF is
+  in none — it is named as a deliberate non-member of §reporting. No family sync was owed.
+- *Components tooth.* All 22 entries across the three Components tables cite at least one row slug.
+  No line violates the tooth the note keeps.
+- *Guards.* Full `check-hooks.sh` green in the clean worktree: output limits (7 outputs, no WARN),
+  chunk registration 1..6, checksums, register integrity (41 rows), goal citations (119), derivations
+  (244 rows / 424 edges, DAG), inlined copies (46, banner-modulo), alignment node (82 claims). The three
+  manifest sha256s match the files byte-for-byte. `CLAUDE.md` = 49 lines. Ten files, none under
+  `scripts/` — no task-83 leakage.
+
+**Correction to the Outcome's recorded constraint (O46 — a wrong rule in the durable record is worse
+than none; corrected here rather than sent back).** The stripped-header half is right and load-bearing.
+The second half misnames the chunk: **§prompting-subagents is in chunk 2** (6,960 chars, ~2,990 to the
+measured bound), and §agent-knowledge — the more natural delivered home — is chunk 3 (8,098, ~1,850).
+Chunk 1 is not involved, and **no new `<!-- CHUNK -->` would be needed** to make M2(a) delivered
+main-agent text. Read the constraint as: *anything added to the maintainer header reaches readers of the
+file, not the delivered prompt; delivering it is a separate edit to a body section, and chunks 2 and 3
+have room for it.*
+
+**Non-blocking findings**
+
+1. **Broadcast-safety now has two homes at different scopes** (M2(a), M3, K1). CRF §guardrails was
+   generalised past the brief this commit; the *delivered* brief's §agent-knowledge bullet still carries
+   only the narrow case — "the main-agent brief never goes into `CLAUDE.md` or any orientation file,
+   because orientation reaches every subagent". The main agent is the role that bootstraps and integrates
+   `CLAUDE.md`, so the narrower rule is the operative one exactly where it bites: nothing in the delivered
+   prompt forbids hoisting *one role's execution method* into orientation. ~20 words in chunk 3 closes it.
+   Not blocking — the brief's line is true and CRF is the agent that actually hoists.
+2. **`main-agent-delivery.md` in M2's homes column — recommend NOT adding.** The flag was right to raise.
+   On the merits: M2 is harness-free after task 80, and a `w:` pointing at a Claude-Code delivery doc
+   re-imports harness specificity into the row; the row already routes the mechanism to G1. Note the
+   *stated* reason for declining ("outside this task's no-row-changes bound") does not hold — the homes
+   column **was** edited for CRF — so the main agent should settle this on the merits, not on the bound.
+
+**Considered, not blocking (R5).** CRF l.48's narrow "Never put the brief in an orientation file" sits
+inside the §inline-format fenced *example* of a hoisted constraint — correctly left as-is. CM l.45 carries
+(a)'s rule and smell test but not (a)'s behavioural why; the 50-line cap binds and the runbook is linked
+in the same paragraph — accepted. The 2026-08-22 dating of notes in a 2026-08-21 commit matches tasks
+80/81's existing convention in this repo, so it is not introduced here. CM l.16 and README l.82 restate
+the delivery split factually and are not M2 homes.
+
+**Not verified.** No live Claude Code session was driven — delivery was exercised by running the hook
+scripts directly, not by a real `SessionStart`. The 9,950 measured bound is the repo's recorded probe
+figure, taken as given. `playbooks/codex.md`'s M2 citations were not reviewed (out of scope per the
+task's Not-do).
