@@ -5,6 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
+- Post-AAR sync under ruling 9 (O30 clause; O6 default isolation; (a)/(b)/(e)/(f) through the three outcomes; two nits) — [task 91](tasks/91-post-aar-sync.md)
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
@@ -29,10 +30,7 @@ work in [DONE.md](DONE.md).
 ## Ready
 - (the review-derived hygiene cards formerly listed here were absorbed into [task 78](tasks/78-wave-carry-forwards-sweep.md) and all twelve are closed — see its Outcome; the two stale worktrees it was told only to LIST are `reviewer-model-selection-512068` and `sharp-davinci-dac8f4`, both clean and both fully merged into `main`: **owner's call to remove**)
 - Carry-forwards task 78 deliberately did NOT take (its Outcome names each with a why): "template" residue in `inline-map.sh` / `inline-methodology.sh` output / `check-inlined-copies.sh` / `opinionate-main-context.sh:48,90` (71's reviewer) · task 74's stronger P-1 remedy (orphan = a path previously in this project's manifest) · `check-hook-chunk-registration.sh`'s "nothing to check" exit-0 on a missing hooks file or brief — the same vacuous-pass class its siblings just closed, but closing it changes the consumer interface
-- Register placement rule: a half-line that id no longer implies position in a block with a non-foundation head (O49 — 90's reviewer)
-- `check-hook-chunk-boundaries.sh`: fence tracker — a lone `~~~` inside a backtick fence sticks the toggle (apply the CommonMark open/close rule); header list order; test footer count (89's reviewer)
-- AAR proposal (f), from task 89: a `mid-level-engineer` dispatch delegated its whole brief to a child and reported that as done — engineer defs execute; candidate clause: nested dispatch only for a bounded sub-question, never the brief itself (O33)
-- **AAR proposals awaiting owner ratification (O33)** — from [`docs/audits/2026-08-21-wave-aar-evidence.md`](docs/audits/2026-08-21-wave-aar-evidence.md): (a) a T2/T18-adjacent clause in the engineer defs: a new guard ships negative-controlled against a live mutation of the real tree, not a fixture alone (would have caught 65/66/72/75's "guard that cannot fail" class); (b) a P1/P14-adjacent clause in the engineer/worker reporting blocks + §prompting-subagents: a claim an artifact makes about itself (counts, sizes, "every", "delivered whole") is re-derived at write time, never carried from narration (would have caught 64/67/68/70/73/76's class); (c) brief §background-delegation: no `git stash` in a shared worktree — test at HEAD via `git archive` (task 72); (d) keep the receipt-confirmation steer protocol unchanged (24/24 this wave); (e) *added from task 79:* a sweep or grep whose result is "nothing found" gets a positive control first — an empty result is indistinguishable from a broken pipeline (same class as the guard-that-cannot-fail findings) — engineer/worker defs or §prompting-subagents
+- AAR proposals (a)–(f): decided 2026-08-21 under ruling 9 — see Owner rulings item 9; applied by task 91
 - Grok record completion — **user-gated**: owner is arranging a paid Grok account; then run `scripts/probes/grok/run.sh` (lands the nine account-refused rows + probes 12/13; converts task 51's [DEV-RUN]/[NO PASS] claims) — see [run notes](scripts/probes/grok/findings/2026-08-20-grok-1.0.5-run-notes.md)
 - Write opinionate's own docs/product/PERSONAS.md (PD3 on itself) — **routes to CPO** (positioning F2; README currently names the gap in its honesty ledger)
 - Positioning follow-ups: seed docs/marketing/ from the ratified node (F3) · name-collision sweep (F4)
