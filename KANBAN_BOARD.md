@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Register follow-ups: O5 for ruling 7 + brief touch; A3 homes += CMO; F5 no-bleed clause — [task 88](tasks/88-register-context-reuse-and-a3-homes.md) — running
+- Register follow-ups: O5 for ruling 7 + brief touch; A3 homes += CMO; F5 no-bleed clause — [task 88](tasks/88-register-context-reuse-and-a3-homes.md) — landed `3052b69`/`faf47fd`/`5a7631a` (O5; A3; F5; all five chunk markers re-placed — 6341/8341/8030/7632/6743/8067), under review
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
