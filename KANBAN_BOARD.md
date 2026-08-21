@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — landed `83aaece`…`5555e71` (all homes but the 67-gated trio), under review · second pass (INSTALL/GOALS/ALIGNMENT prose) released — 67 closed
+- Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — REWORK round 1 (`ee12826`: restated M6 + auditor description dropped ruling 3's "no packaging on any harness" clause; 6 nits) — folded into the second pass (INSTALL/GOALS/ALIGNMENT prose), in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
