@@ -14,3 +14,50 @@
 - **Pending goals / next step** — dispatch
 
 ## Outcome
+
+**Done 2026-08-21.** Two commits.
+
+**(1) Date reconciliation** (`f587cef`). 16 files (per grep, task 85's count) had every `2026-08-22`
+naming an event verified per-file against `git log --format=%ad --date=short -- <file>` (all 16 →
+2026-08-21) and corrected: `CLAUDE.md`, `DONE.md`, `KANBAN_BOARD.md`, `README.md`,
+`docs/decisions/…-register-derivation-hierarchy.md`, `docs/design/2026-08-20-opinionate-positioning.md`,
+`goals/GOALS.md`, `methodology/docs/opinion-register.md` (+ its inlined copy), `runbooks/sync-a-shared-principle.md`,
+tasks 79/80/81/82/84. Plus one file the task brief's 16 didn't name but the same grep-for-content pass
+found: `scripts/check-register-derivations.sh`'s header comment. The two dated files were `git mv`'d to
+`2026-08-21-…`; every link (KANBAN_BOARD.md, DONE.md, README.md, tasks 81/84, GOALS.md, the register ×2)
+now resolves. A dated correction note now heads `DONE.md`'s block.
+
+**Justified survivors** (grep still finds `2026-08-22`, all deliberate): `tasks/85-cto-def-a2-sync.md`
+(5 occurrences, all forensic — the reviewer quoting/analysing the discovered error; rewriting them would
+launder a correct finding about a wrong date into a claim that no discrepancy existed) · `tasks/86-…md`
+(this doc, describing the bug — same reasoning as 85) · `KANBAN_BOARD.md:8`'s task-86 card, the arrow
+notation `2026-08-22 → 2026-08-21` describing the fix itself · `DONE.md`'s new correction note (quotes
+the error on purpose) and the task-85 DONE entry (`said 2026-08-22`, past tense, quoting what was
+written) · `tasks/82-…md:187`, the reviewer's note that "the 2026-08-22 dating of notes … matches tasks
+80/81's existing convention" — analysis of the (then-normal-looking, now-known-wrong) practice, left
+intact rather than rewritten into a claim of a discrepancy that never existed. No genuinely future
+reference was found — the brief's "unlikely" held.
+
+**(2) A2 homes** (`a3c42e6`). Register A2 gained `CPO c; CMO c` in its homes column with a dated note.
+`chief-product-officer.md:14` and `chief-marketing-officer.md:14` — task 85's reviewer-found calibrated
+copies of the CTO's pre-supersession A2 sentence — now carry the same tagged-reversibility-class
+increment task 85 gave the CTO (`b4b33b8`), each in its own role voice (product one-way doors for CPO;
+marketing one-way doors for CMO). Confirmed against `check-shared-principle-checksums.sh`: neither
+paragraph is in a checksum family (A2 is a `c`-calibrated row, not a `v`-verbatim one). Re-inlined +
+`./scripts/check-alignment-node.sh --write-manifest` in the same commit.
+
+**Guards green throughout**: `check-hooks.sh`, `check-register-derivations.sh` (244 rows, 424 edges),
+`check-register-integrity.sh` (41 rows), `check-goal-citations.sh` (119 citations), `check-inlined-copies.sh`
+(46 files), `check-playbook-citations.sh` (122 assertions), `check-shared-principle-checksums.sh`.
+`CLAUDE.md` is 49 lines. Working tree clean; no background processes were started.
+
+**Not verified / assumptions:** did not run a live Claude Code session to confirm hook delivery — relied
+on the guard suite's simulation, same as the guards themselves rely on. Assumed (per the brief) no
+external consumer links to the two renamed files by their old date-stamped name — did not check
+`overlay-mono` or any other checkout. The "16 files by grep" count in the brief matched what I found via
+content-grep, plus one extra (`check-register-derivations.sh`'s comment) the brief didn't enumerate but
+which was clearly the same class of error and inside the same acceptance criterion (every `2026-08-22`
+naming an event → `2026-08-21`); I fixed it rather than leaving it, on the grounds that the brief's file
+list was illustrative ("16 files by grep") not an exhaustive allowlist, and the acceptance grep is
+directory-wide. Did not re-derive `tasks/85`'s "~28 supersession notes" count independently — took it as
+given per that task's own caveat about it being approximate.
