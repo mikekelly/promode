@@ -114,3 +114,110 @@ goal; `provisional` / `unbound` / `degraded` re-readings; the M6 label at line 3
 **ALIGNMENT.md was touched in one narrow, mechanical way only**: `--write-manifest` regenerated
 the artifact hashes and `audited_up_to` after each re-inline, in the same commit as that re-inline
 (the standing coupling). No goal row, note, or prose line was edited.
+
+### Code-reviewer round 1 (2026-08-21) — REWORK
+
+Landed scope reviewed at `5555e71` from a clean archive checkout: `83aaece` (methodology tree),
+`bf2d891` (repo surfaces, runbooks, guard header, two node notes), `dab6a7c` (three script-comment
+homes), `5555e71` (Outcome). **The 67-gated trio — `INSTALL.md`, `goals/GOALS.md`,
+`docs/opinionate/ALIGNMENT.md`'s prose head — is out of scope here and pending a second pass**;
+this verdict does not cover it. `goals/GOALS.md:394`'s M6 label still reads "(restated: installs
+are project-resident and reconciled)" — correctly deferred, and it must move on that pass.
+
+**Blocking — one clause of a ratified owner ruling was dropped, and the O16 inventory says it
+survived (M3, O16, M6).** The 2026-08-20 M6 statement led with "**Installs are project-resident
+and reconciled, with no packaging on any harness.**" The restated M6 drops the third clause.
+Inventory row #1 claims all seven rules "survive verbatim in the restated M6" — six do; *no
+packaging on any harness* does not. `methodology/agents/auditor.md`'s frontmatter description
+dropped the same clause in `83aaece`, uninventoried (the inventory's row #6 covers line 14 only).
+Measured: after the sweep, "packaging" appears in **no** opinion row of
+`methodology/docs/opinion-register.md`, **nowhere** in `methodology/OPINIONATE_MAIN_AGENT.md`, and
+**nowhere** in `methodology/agents/auditor.md`. Its only surviving living homes are root
+`CLAUDE.md:43`, `README.md:13`, and `KANBAN_BOARD.md:22` (a dated record).
+
+Why this blocks rather than being noted: rulings 3 and 4 are cumulative — rev 8 did not reverse
+rev 7 — and M6 is the *only* register home for ruling 3's no-packaging opinion. The register is
+`@`-imported in this repo only; consumers receive the opinions pre-compiled into the brief, defs
+and routed docs, so with the clause gone from all three, a consumer install now carries no
+statement of ruling 3 anywhere in its methodology text. Before `83aaece`, `auditor.md`'s
+description carried it. That is a reach regression, not only a canonical-row one. §6.6's
+restatement text omitting the clause is not a defence: the O16 inventory exists precisely to catch
+what a restatement drops, and here it reported green while red (R3 — the narration was weighed at
+zero against the diff).
+
+Fix (additive, non-conflicting with ruling 4):
+1. Restore "with no packaging on any harness" to M6's statement in `methodology/docs/opinion-register.md`.
+2. Restore it to `methodology/agents/auditor.md` (description or the pre-flight paragraph).
+3. Re-inline + `check-alignment-node.sh --write-manifest` in the same commit pathspec.
+4. Correct inventory row #1 to name the clause and its restored home.
+
+**Non-blocking findings (act on the second pass; not gating this verdict):**
+
+1. **Second-sweep pattern gap — three more same-class script comments survive.**
+   `scripts/check-json-valid.sh:7-9` asserts unconditionally that "the only JSON template left is
+   the settings-fragment the CC playbook **copies into a consumer's** `.claude/settings.json`";
+   `scripts/inline-map.sh:2` ("which `methodology/` template **lands where in a consumer's**
+   `.claude/` tree"); `scripts/check-hook-chunk-registration.sh:4` ("the consumer-settings template
+   fragment"). The Outcome's second-sweep pattern
+   (`inlining template|inlined into consumer|copied into a consumer|copies of every template`)
+   matches none of these phrasings. Same class as the three fixed in `dab6a7c`; comment-only.
+2. **New rev-8 note carries a link broken in the home agents actually read.**
+   `methodology/docs/main-agent-delivery.md:7` links
+   `../../docs/decisions/2026-08-21-reference-implementations-not-compiled-defaults.md`, which
+   resolves from `methodology/docs/` but **not** from `.claude/opinionate/docs/` (the def-directed
+   read path). The sibling rev-5 note on line 5 uses `../../../docs/design/…`, correct for the
+   inlined home. Pre-existing sibling defect at line 54; this adds one instance. Fix: `../../../`.
+3. **P7's new `INSTALL c` home is phantom until the gated pass lands conduct rule 7.** §6.6
+   mandated it and the Outcome discloses the gating, so this is disclosed, not hidden — but the
+   board already tracks one M6 phantom home, so close this one on the same pass.
+4. **M5 evidence transfer: sound for P5, loose for P3.** P5 → `cc-project-def-directed-relative-read`
+   is supported by the row's own text ("the replacement for `${CLAUDE_PLUGIN_ROOT}`-rooted
+   def-directed reads"). For P3, neither `cc-project-resident-binding-delivers` (hook chunks + def
+   dispatchability) nor `cc-project-command-namespace-from-path` (namespace exposure via
+   `slash_commands`) measures the *`$ARGUMENTS` expands in a command body* half of
+   `cc-plugin-commands-args-and-root`; the 2026-08-21 record contains no `$ARGUMENTS` finding at
+   all (checked). Nothing is untraceable — both plugin rows stay named as superseded evidence — but
+   "P3's successors" over-claims by that half. Either probe it at the project form or name the
+   residual explicitly.
+5. **Ruling-3 residue passed over inside lines the sweep was already editing.**
+   `methodology/docs/agent-knowledge-wiki.md:81` still says "canonical: **the plugin's**
+   `docs/opinion-register.md`" — in the very paragraph `83aaece` extended;
+   `methodology/docs/opinion-register.md:4` still says "the **plugin** commands". Out of ruling-4
+   scope, cheap to take.
+6. `runbooks/verify-hook-delivery.md:18,69,70` keeps "template" framing beside the new rev-8
+   paragraph. Cosmetic, same class as the deliberately-deferred `inline-methodology.sh` banner.
+
+**Verified by re-running, not by reading the Outcome:**
+- Chunk map reproduces **exactly** as claimed — 9893 / 6960 / 8098 / 9085 / 1707 / 8067 against the
+  10k cap; 5 `<!-- CHUNK -->` markers (N=6); §opinionate-audit is **chunk 5**, §agent-knowledge
+  **chunk 3**; 6 hook commands registered in each of the 4 `SessionStart` matchers. §6.6's "line
+  155 is in chunk 1, land it as a new `<!-- CHUNK -->`" was wrong, and the author measured rather
+  than obeyed (P1). Finding (a) **upheld**; M4 satisfied with no rationale trimmed.
+- Finding (b) — the three homes beyond §6.6 are real, carried the superseded framing, and are
+  comment-only. **Sound**, but incomplete: see non-blocking 1.
+- The one §6.6 row deliberately not taken (`inline-methodology.sh` banner) is **acceptable** —
+  §6.6 itself recommends leaving it, and T-3b/task 71 regenerates the manifest anyway.
+- Guards green at `5555e71`: `check-hooks.sh`, `check-inlined-copies.sh`,
+  `check-shared-principle-checksums.sh`, `check-alignment-node.sh` (82 claims: 13 goal rows, 46
+  artifacts), `check-goal-citations.sh`, `check-register-integrity.sh`, `check-claude-md-imports.sh`.
+- Pathspec hygiene **clean**: no `INSTALL.md`, no `goals/GOALS.md`, no task-67 file in any of the
+  four commits. `ALIGNMENT.md` diffs are **machine-section only** — zero prose lines changed.
+- Decision-node edits are **one dated clause each**, appended inside the existing 2026-08-20 note;
+  both holdings untouched.
+- Every changed line in `scripts/` and `methodology/hooks/` is a comment — zero behaviour change.
+- Residual grep re-run independently over living surfaces: every surviving hit is either inside a
+  dated supersession quotation, a dated record (`KANBAN_BOARD.md`, `DONE.md`, the rev-8 draft), or
+  names the framing as **rejected** — except the three in non-blocking 1.
+- O16 spot-check of three replaced passages: row #6 (`auditor.md:14`, five rules) **all survive**;
+  row #10 (root `CLAUDE.md`, eight rules, file still 49 lines) **all survive**; row #12
+  (`.claude/README.md` §Why a copy, four rules) **all survive**. Row #1 is the failure above.
+
+**Considered, not blocking:** the long explanatory parentheticals added to P6/P7's homes column read
+as more prose than the register's "slug + one-line statement + homes" convention invites, but rows
+M0, O11 and R4 already carry comparable calibration clauses — within project norms (R5).
+
+**Not verified:** no live Claude Code session was run, so hook delivery of the edited chunks was
+measured only through `opinionate-main-context.sh` directly, not observed in a real session; the
+manual tier of `runbooks/verify-hook-delivery.md` was not exercised. I did not run the test suite
+(R2) — the guards above were run as read-time evidence for claims in the Outcome, not as a suite
+baseline. The gated trio was not reviewed. No background processes were left running.
