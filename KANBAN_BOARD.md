@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — draft landed `a928559`…`9fa34d7` (11 foundations, `derives-from` on 244 rows, 2 block moves, guard 421 edges) — under review; Foundations block surfaced to the owner
+- Register derivation hierarchy: Foundations block + `derives-from` per row + ordering rule + guard (owner direction) — [task 81](tasks/81-register-derivation-hierarchy.md) — draft APPROVED as draft (`e959731`); mechanical fix-ups in flight; **ratification held for the owner**: react to the Foundations block, F2's decay-over-time widening beyond the seed, F10 vs A2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
