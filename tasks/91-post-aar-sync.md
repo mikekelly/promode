@@ -32,3 +32,50 @@ written down to be a decision rather than an omission.
   to "the wave AAR transcript-derived confirmation rate" as a citable precedent. It is a mechanism
   pointer into a dated audit doc, it costs brief budget under M4, and the practice it would justify is
   already the default behaviour — flagged here rather than added.
+
+## Outcome (2026-08-21 — draft for main-agent ratification, O33)
+
+### Per-finding verdict table (ruling 9's three outcomes)
+
+The test was applied by reading **the failing role's actual prompt** — the def or the delivered brief
+section, not the register row — and each verdict names which prompt was read.
+
+| finding | prompt read (the failing role's own) | what was already there | outcome | what landed |
+|---|---|---|---|---|
+| **(a)** a deterministic checker must be shown able to fail on the real tree | `methodology/agents/senior-engineer.md` §test-driven-development (byte-identical in `mid-level-engineer.md`; `chief-technology-officer.md` shares the §TDD family) | **T2 verbatim** — "Confirm red for the expected reason … read the failure message" | **(3) under-stated** — T2 pins the *reason* for a red and is silent on its *subject*; all five wave cases (65/66/72/75, 71-adjacent) produced a genuine red **on a fixture** and still shipped a checker that could not fail on the corpus it guards, so the row as written was satisfied by the defect | one clause on **T2** (the red must come from the real subject; a fixture-only red shows the fixture is wrong), synced across the §TDD family; `derives-from` += P1 |
+| **(b)** a durable record's claims about itself are measured when written | engineer body §Principles (P1 verbatim, identical in the worker body) + §Reporting; brief §Principles | **P1** — "never infer behaviour from **names**"; **F8** — claims about **behaviour** | **(3) under-stated** — both letters are about behaviour and about what you *read*; neither covers a static claim an artifact makes about **itself** (a count, "every row carries X", an inference wearing an `OBSERVED:` label). Six round-1 blockers by six different agents in one wave (64, 67×2, 68, 70, 73, 76) plus the orchestrator's own handoff (§5) = systematic, not a lapse | face (i) of one **P1** clause |
+| **(e)** a negative result is evidence only when the instrument was shown able to produce a positive | same prompts as (b); plus the brief's calibrated P1 copy | the brief carries **half** of it, main-agent-only and about a *report's* silence ("a negative claim … requires a search, never an inference from a report's silence") — nothing about an *instrument's* silence, and **no subagent def carries any of it** | **(3) under-stated at altitude, and unhomed where it failed** — the two are one gap, so this is face (ii) of the same clause, not a second row | face (ii) of the **P1** clause; synced across the v family (engineer body ×2, worker body ×4) and the brief's copy |
+| **(f)** a role executes its own brief; nested dispatch only for a bounded sub-question | `methodology/agents/mid-level-engineer.md` (the role that failed, task 89) | **O38** gives the lane's *direction* (bounce up, absorb down) and never says what a role does with work it **holds**; **O8** is dispatcher-side and brief-resident (main agent only); F5/F7 ground it without stating it. The *worker* body already carries the idea in prose — "take the task you were dispatched with and execute it well at the tier you were given" — the engineer body does not | **(3) missing on the receiver's side** | one clause on **O38** (execute or bounce; a child only for a bounded sub-question), landed in the engineer body's "Know your rung" paragraph; `derives-from` += F5 |
+| **(d)** receipt-confirmed steers | — (proposes keeping a practice) | O5 + F8 already reach the orchestrator; the mechanism is a harness-register fact | **(1) nothing to write** | no edit — see the Item 4 section above, incl. the §5 brief pointer deliberately not taken |
+
+**Two judgement calls a reviewer should check.** (i) (b) and (e) landed as **one** P1 clause with two named
+faces, because they are one gap — the evidence standard applied to *your own work* rather than to the code
+you read — and F9 says the second row has to earn itself. (ii) the clause went into P1's **`v` family + the
+brief** and *not* into the ten calibrated (`c`) homes; the homes column now says so explicitly rather than
+letting the copies diverge silently. Both are reversible in either direction.
+
+### Commits (one pathspec commit per numbered item; nothing swept)
+
+1. `ee96bb5` — item 1: ruling 9 into **O30** (`derives-from` += F6, F9) + brief §after-action-review + `agent-analyzer`.
+2. `40d603f` — item 2: **O6** restated (isolation is the default for parallel work; shared tree = chained work, serially) + the brief's worktree bullet, `worktree.baseRef: "head"` kept as this reference implementation's mechanism (ruling 4).
+3. `349d77b` — item 3: **T2**, **P1**, **O38** clauses + every def home (§TDD ×3, engineer body ×2, worker body ×4) + the brief's P1 copy.
+4. `d79e97b` — item 4: **(d)** recorded as no-change.
+5. `c3bc07d` — item 5: the placement-rule half-line (an id no longer implies a position) + the CommonMark fence tracker, red-first.
+6. `b5567ea` — add-on: **rulings 10 + 11** — F1–F7 state the strongest grounded form, owner words moved to provenance notes; F4 sharpened; brief §clarifying-outcomes clause.
+7. `2d2102a` — add-on: **ruling 13** — **O43** sharpened (prepare, then *instruct*; self-compact where the substrate allows) + brief §context-pressure-advisory + a dated part-supersession note on the 2026-07 context-monitor decision node.
+
+### Measurements (re-derived in the commit that changed them, not carried)
+
+- Chunks, final: **7,221 / 8,341 / 9,412 / 7,988 / 6,743 / 9,076** (cap 10,000; N=6 unchanged, no marker moved).
+- `scripts/check-hooks.sh` green after every commit; checksum families 6/6 byte-identical; derivations **435 edges**, DAG in file order; register integrity 41/41; the boundary harness 6/6 (fixture E added).
+- `CLAUDE.md` 49 lines (untouched by this task).
+- Zero `Owner seed, verbatim:` leads remain in the register (measured with `grep -c` after the F-block pass).
+
+### Flagged, not fixed (P10)
+
+- `scripts/check-hooks.sh`'s header still says `check-hook-chunk-boundaries.sh` "replays the hook's exact
+  extraction/strip logic" — false since task 89's round-1 rework made it invoke the real hook. Same class as
+  finding (b), in a file this task did not otherwise touch.
+- The board's Ready cards for the AAR proposals, the (f) proposal and the fence-tracker nit are now applied
+  and can be closed; `KANBAN_BOARD.md` was left alone deliberately — the main agent was editing it
+  concurrently in this shared tree (which is O6's new statement demonstrating itself).
