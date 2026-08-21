@@ -64,3 +64,97 @@ copies with a dirty-SHA banner, task 64's surface), only
 **Not verified:** no playbook consumes these goals yet (T-4b/T-5b/T-6 are the first readers); the
 `goals/` doc is reachable from the graph only via the register's pointer — a root `CLAUDE.md`
 link belongs to T-8's corpus sync.
+
+## Review — code-reviewer, round 1 (2026-08-21): **REWORK**
+
+Reviewed commit `f532006` on both axes. The goals doc itself is sound and unusually honest; the
+**guard shipped with it checks only 73% of the surface it claims to check**, and that is the
+blocking issue.
+
+### Blocking
+
+1. **`check-goal-citations.sh` parses only the FIRST physical line of each
+   `**Serves (opinion register):**` block.** Eight of the shipped doc's thirty opinion-slug
+   citations sit on wrapped continuation lines and are never checked. Measured: substituting
+   `bogus-first-line` on a marker line (G3) goes red; substituting `bogus-continuation` for
+   `principle-complete-brief` (G1, continuation line) leaves the guard green, still reporting
+   "92 citations". Unchecked: `principle-complete-brief`, `delegate-by-default`,
+   `hook-only-install-hygiene` (G1) · `orient-before-acting` (G4) ·
+   `principles-live-in-multiple-homes`, `owner-preferences-root` (G9) ·
+   `steer-resume-vs-fresh-spawn` (G10) · `model-effort-ladder` (G11). **All eight resolve
+   today** — the doc is correct, the guard is not. This is the load-bearing direction of the
+   whole layer ("a goal tracing to no register slug is a new opinion smuggled in"), now asserted
+   in the commit message, in GOALS.md, and — canonically — in the opinion register's own new
+   pointer paragraph, which tells every reader the checker fails the build on it.
+   **Fix:** accumulate the Serves block to the next blank line, and add a wrapped-Serves fixture
+   to `test-check-goal-citations.sh` — all ten existing fixtures use a single-line Serves, which
+   is precisely why nothing caught this.
+
+### Should-fix (not blocking)
+
+2. **The §2 hard rule has two halves; the guard checks one.** It rejects a raw probe id with no
+   `TODO-mint` note, but accepts a raw probe id *even where a slug already covers the fact* —
+   swapping `cc-hook-output-10k-truncation` for `cc#07-hook-output-10k-cap` (TODO-mint) stays
+   green. Audited all 23 shipped raw ids against both registers' citation columns: **none is
+   slug-covered**, so this is guard coverage, not a doc defect. ~8 lines to close.
+3. **Three `verified` cells carry a `manual-only` citation** beside their confirmed ones — G3 CC
+   (`haiku-no-effort-control`), G7 CC (`cc-fanout-notification-bubbling-manual`), G10 CC
+   (`cc-sendmessage-queued-to-running-agent-lost-manual`). The treatment is *consistent* (G12 is
+   `provisional` precisely because its manual row IS the mechanism, whereas these three are
+   caveats), but nothing marks which citation is load-bearing, and §7 rule 2 forbids a playbook
+   step's `provenance:` line from resting on a `manual-only` verdict. A playbook author pulling a
+   `verified` cell's citations forward wholesale would violate it. Mark caveat citations.
+4. **Slug collisions across layers:** goal `G7 audit-fan-out` vs opinion `O36 audit-fan-out`;
+   goal `G8 context-pressure-advisory` vs opinion `O43 context-pressure-advisory`. Playbooks cite
+   both layers by slug; a bare citation is ambiguous. Prefix goal slugs, or make `G<n>` mandatory.
+5. **Narration nit:** commit message and Outcome say "20 checks"; `check-hooks.sh` runs **21**
+   (19 before, +2).
+
+### Verified clean
+
+- **(a) goals, not opinions.** Spot-checked G1/G3/G4/G9/G13 Serves lines against their register
+  rows: each goal is the delivery *objective*, not a restatement. M6's parenthetical "(restated:
+  installs are project-resident and reconciled)" matches the register's own current M6 text
+  (restated 2026-08-20 per the rev-5/7 rulings) — an echo, not an unflagged amendment.
+- **(b) inventory.** The register carries exactly 11 `harness-pinned` rows: 9 decomposed +
+  O14/T23 ruled out = 11, complete. All 3 model-register rows accounted for as in-binding
+  evidence. Both rulings-out are sound (O14's pinned fact is a per-machine environment property
+  no install step can satisfy; T23's is an ecosystem venue whose doctrine already rides G5/G6).
+  Reverse trace complete too: all 23 distinct Serves slugs appear in one of the three inventory
+  tables. G12/G13 cite existing opinions (O6; V6/V1) — **no opinion minted**, both flagged.
+- **(c) grading.** G3's stated exception verified at the source:
+  `scripts/probes/claude-code/probes/10-agent-frontmatter-model-and-effort.sh` writes
+  `$proj/.claude/agents/*.md` and both defs spawn and resolve frontmatter — genuine project-form
+  evidence, not a plugin-form inheritance. The corollary honesty holds: G1 correctly notes its
+  settings arrived via `--settings`, not a project-resident `.claude/settings.json`. G6 (the pair
+  C12 names) stays `provisional` citing plugin-form rows explicitly un-upgraded. **No cell
+  upgraded from plugin-form evidence.** The §7-rule-2 → `provisional` mapping is faithful: rule 2
+  admits only committed-record `confirmed`/`diverged`, so `manual-only`/`inconclusive` landing at
+  `provisional` is that rule restated at the binding layer, and the doc cites rules 2–3 where it
+  says so. Grok cells honest — the committed record does carry exactly three real verdicts (01
+  confirmed, 02 diverged, 03 confirmed), everything else inconclusive/dev-run and graded so; G11's
+  Grok `unbound` refuses a tautological verdict on a single-model account rather than inventing
+  one. Every Codex raw id resolves `confirmed` except cx#07, cited only under a `degraded` cell
+  that explicitly refuses to build on the lean.
+- **(d) checker.** Green (92 citations). Each mutation class injected into the *real* doc goes
+  red: bad opinion slug (marker line), bad harness-register slug, unmapped shorthand, probe id
+  absent from record, TODO-mint stripped, invalid grade, dropped harness row, `verified` with
+  empty evidence. The test suite is red-capable on all 11 fixtures, and its baseline-passes +
+  real-doc-passes cases guard both failure directions.
+- **(e) register pointer** describes the layer, forks no opinion text, added identically to
+  source and inlined copy.
+- **(f) C11.** `.claude/opinionate/docs/opinion-register.md` is byte-identical to its
+  `methodology/` template modulo line 1's banner; it is the only `.claude/` path in the commit;
+  `check-inlined-copies.sh` green across all 46 files.
+- **Standards.** Full suite green at `f532006` in a clean archive checkout (21 checks); CI runs
+  `check-hooks.sh` plus the new guard's-guard explicitly; no file outside the stated surface.
+
+**TDD:** guard + guard's-guard landed in one commit with no separate RED commit — this repo's
+convention for its other guards. Judged by reading: the ten failure fixtures are spec-shaped
+(mutate a valid fixture, assert non-zero exit), not back-fitted, and each class was independently
+confirmed red against the real doc. The one place the fixtures are unrepresentative is the
+single-line Serves block — which is finding 1.
+
+**Not verified:** did not re-run the probe suites (no live harness calls); did not assess whether
+task 64's now-landed `cc-project-*` rows would upgrade the CC `provisional` cells — that is task
+64's promotion path, correctly out of scope here.
