@@ -54,6 +54,7 @@ jobs:
           ./scripts/test-check-hook-output-limits.sh
           ./scripts/test-check-hook-agent-gating.sh
           ./scripts/test-check-hook-chunk-registration.sh
+          ./scripts/test-check-hook-chunk-boundaries.sh
           ./scripts/test-check-shared-principle-checksums.sh
           ./scripts/test-check-register-integrity.sh
           ./scripts/test-check-goal-citations.sh

@@ -48,6 +48,13 @@
 # (isolation is structural on 2.1.237, probe 04), which is precisely why it needs a test: a check
 # nothing routinely trips can rot for a whole version, and the day the undocumented behaviour
 # changes is the day it has to work.
+# `check-hook-chunk-boundaries.sh` (task 89) closes the other half of M4 the registration guard
+# doesn't touch: a split MUST land at a section boundary, never mid-section — a mid-section split
+# is invisible to both the cap check (still under-cap) and the registration check (still one
+# marker, fully registered), and Claude Code's unordered SessionStart merge can reassemble it with
+# the two halves swapped, silently garbling the brief. Its own test replays the hook's exact
+# extraction/strip logic against a mid-section-split fixture and a fence-internal-marker fixture,
+# and regression-guards the real brief.
 # `test-guards-consumer-interface.sh` is a different question about the same guards: not "does
 # this check catch its defect" but "can a consumer's project be checked at all". The playbook
 # names six guards as the crystallised half of its verification steps, a consumer receives none of
@@ -79,6 +86,8 @@ for check in \
   test-check-hook-agent-gating.sh \
   check-hook-chunk-registration.sh \
   test-check-hook-chunk-registration.sh \
+  check-hook-chunk-boundaries.sh \
+  test-check-hook-chunk-boundaries.sh \
   check-hook-on-harness-guard.sh \
   check-version-in-context.sh \
   check-claude-md-imports.sh \
