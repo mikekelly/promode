@@ -59,3 +59,113 @@ and probe-grade harness rows to grade.
 `check-register-derivations.sh` (246 rows, 432 edges, DAG in file order),
 `check-register-integrity.sh`, `check-goal-citations.sh`, `check-claude-md-imports.sh`,
 `check-alignment-node.sh`.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Reviewed `f8da22c` from a clean tree at that SHA. Spec axis (does it do what ruling 8 + the brief
+asked) and standards axis (register conventions) reported separately below.
+
+**Re-derived independently — the new-row call holds (spec).** O49 is not an O18 restatement.
+Grepped the orchestration/product/review blocks: `O18` is scoped to the pre-work interview,
+`O42` to the ratification artifact (and already records the A3 kinship O49 inherits transitively),
+`A3` is the *subagent draft's* content not the main→user presentation, `O41` is comprehension of
+accumulated risk, `PD10` holds demonstrate-over-describe only at the product surface (its own
+homes column says "mechanics of O29"). Nothing in the register carries (a) demonstrate-rather-than-
+describe *at the decision surface* or (b) surface-sized-to-the-choice. The row earns its place.
+
+**Verified green, by running them here:** `check-hooks.sh` (incl. output-limits, agent-gating,
+chunk-registration), `check-inlined-copies.sh` (46 files match, settings fragment verbatim),
+`check-shared-principle-checksums.sh`, `check-register-derivations.sh` (**246 rows, 11 foundations,
+432 edges, DAG in file order**), `check-register-integrity.sh` (41), `check-goal-citations.sh`
+(119), `check-claude-md-imports.sh`, `check-alignment-node.sh` (82 claims / 13 goals / 46
+artifacts). Chunk sizes measured, not taken on trust: 6341 / 136 / 8341 / **8965** / **7988** /
+6743 / 8067 — exactly the Outcome's numbers, all under the 9,950 WARN bound, no 7th marker needed.
+`CLAUDE.md` untouched; commit carries 7 files, all in scope; dates match `date` (2026-08-21).
+
+**Blocking 1 — the row's `derives-from` points the opposite way from the row's own claim (M0-kin
+internal coherence; Foundations preamble).** The statement says the rule "sits *above* the surfaces
+that already instantiate it (O18 …, O42 …)", but the field lists `O18, O42` as **parents** —
+"what you would have to reject first to reject this row". Follow O49 upward and you arrive at two
+rows it declares to be below it; reject O49 and neither instance falls with it, which is precisely
+what the field promises a fork. The register's own precedent for extracting a general rule above
+existing ones runs the other way: when `F9 less-is-the-default` was minted, the pre-existing
+instances were amended to derive from it (`P5 → F9`, `P6 → P5, F9`, `O12 → F9, F1`, `PD1 → F9`,
+`T18 → F9, T12`), and family heads behave the same (`T11 → O29`, `PD10 → O29`) — heads are parents
+and sit earlier. Placement rule 3 has the branch for exactly this case ("at the block head if its
+parents are all foundations"), and `check-register-derivations.sh` rule 4 (a non-foundation target
+must appear earlier) means the two readings are not interchangeable — they imply different
+positions in the block. Pick one and make prose and field agree: **(a)** O49 at the Orchestration
+block head with foundation-only parents (F4, and F9/F10 which its carve-outs already cite),
+amending O18 and O42 to add O49 — the F9 precedent, and the wiring the prose asserts; or **(b)**
+keep the sibling wiring (`F4, O18, O42, O48`) and drop the "sits above … rather than inside either"
+framing for "states once what O18 and O42 each apply at their own surface". (a) is the stronger
+reading — the row's whole argument for existing is that it generalises two instances — but this is
+a hierarchy call the owner ratifies, so state the choice and its why in the Outcome either way.
+Note ruling 8's own wiring ("deriving from F4, O48") is compatible with (a); the O18/O42 edges were
+added on top of it by this draft.
+
+**Blocking 2 — the load-bearing owner quote is not banked anywhere it can be checked (F3, F8, R3).**
+`grep -rn "very dense"` finds it in exactly two places: this task doc and the register row itself.
+`KANBAN_BOARD.md` §Owner rulings item 8 — the canonical verbatim home, and the one the row's own
+parenthetical points at ("verbatim on `KANBAN_BOARD.md` §Owner rulings item 8") — carries only the
+"demonstrating options, contextualising it, possibly even using temporary html pages" seed, not the
+structured-question density verdict and not the card-page acceptance. Yet the **entire sizing
+clause** and the brief's `AskUserQuestion` line rest on that verdict, relayed through the
+coordinator. Rulings 4 and 5 set the pattern: the owner's words are banked inline in the rulings
+block. Fix: append a dated addendum to ruling 8 with the verdict verbatim, or, if it was never
+typed by the owner directly, label it in the row as coordinator-relayed rather than quoted — a
+quotation whose source the repo cannot produce is the narration risk R3 exists for.
+
+**Blocking 3 — the bounding carve-out never reaches the brief (M2, M3).** The row bounds itself:
+"a decidable choice is still few options, one thread, one next step (O48, F9), and a demonstration
+never stands in for the gate an irreversible action needs (F10)". Neither home carries it.
+§clarifying-outcomes now says a multi-dimensional choice "earns a rendered page, one panel per
+option" with no bound, and §user-communication's closing carve-out line ("walk them through when
+asked, gate the irreversible, let a *why* run long") is O48's, not this rule's — so the brief, the
+only text the main agent actually reads, licenses a six-panel page without the few-options /
+one-thread bound that makes it safe. M2's rule is that a doc (or a register row) never substitutes
+for the inline copy, and M3 that the why travels with it. One clause fixes it; chunk 3 has ~985
+characters of headroom to the WARN bound.
+
+**Not blocking — considered, with reasons.**
+1. **Length/altitude.** At 3,235 characters O49 is now the **longest row in the register** — past
+   M0 (3,181) and 45% over O48 (2,233) — against a preamble that says the register carries the
+   statement while the full opinionated text lives in the homes, whose combined text here is about
+   a third of it. Not blocking (provenance, the carve-outs and the why all earn their words), but
+   three trims are available and two of them are M1/F6 tutorial: **"one panel per option"** is
+   rendering mechanics the pinned model does not need taught (it appears in the brief too — trim
+   both); the five-form list ("a page, a mock, a diff, a side-by-side, a worked example")
+   duplicates the mechanism clause's substrate enumeration; and the sentence justifying placement
+   relative to O18/O42 is task-doc material — this doc already carries it in full. Resolving
+   blocking 1 as (a) removes the need for that sentence entirely.
+2. **The sizing clause is an opinion, correctly.** Proportioning the surface to the choice is taste,
+   not mechanism, and the harness-specific forms are properly quarantined in the mechanism clause.
+   One residue: "earns a **rendered page**" presumes a rendering surface exists, which F2 calls
+   substrate — a phrasing like "a surface that can hold the options side by side" would carry the
+   same opinion on a harness with no page. Not blocking: the row carries no `harness-pinned` marker
+   *and* flags the missing evidence rather than minting a goal or a harness row, which is the
+   honest call absent a probe (V5).
+3. **The verdict is recorded as fit, not ban** — explicitly ("about *fit to the choice*, not a ban
+   on the tool") and consistently in the brief ("fit a small, shallow choice and go dense fast past
+   that"). Correct, and dated 2026-08-21 throughout, matching `date`.
+4. **A3 overlap** ("what it costs, the evidence, your recommendation" vs recommendation + strongest
+   rejected + why) is real but not a duplication: A3 governs a subagent's draft, O49 the main
+   agent's presentation to the user, and O42 — already labelled A3's presentation-side kin — sits
+   between them. Considered, not blocking.
+5. **Brief §planning clause** is right at its altitude: decision + why ("has only moved the work,
+   not carried it") + an in-brief pointer rather than a second copy of the surfaces. Ruling 4 is
+   honoured — `Artifact`, an inline widget and `AskUserQuestion` are *named* as this reference
+   implementation's forms, never taught.
+6. **GOALS §Flagged item 6** is honest, appended without renumbering, and correctly refuses to mint.
+   Its section preamble frames only one direction ("a goal needing an opinion the register does not
+   carry"); item 6 is the reverse (an opinion whose mechanism no goal binds), so at a glance it
+   reads as misfiled — a one-clause widening of that preamble would fix it. Non-blocking.
+7. **§user-communication carries no pointer** to the new rule though it is O48's home and the
+   nearest neighbour in subject. Both chunks are delivered, so nothing is lost; noted only because
+   blocking 3's fix may naturally land there.
+
+**Not verified:** I did not run a live session to confirm the two edited chunks are delivered whole
+(the size check is the proxy, per its own header); inlined-copy equivalence rests on
+`check-inlined-copies.sh`'s hashes, not an eyeball diff of `.claude/`; and the owner's verdict could
+not be checked against any repo record — that absence *is* blocking 2. Per R2 I ran the repo's
+invariant checks (they are not the test suite) but judged the change itself by reading.
