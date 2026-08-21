@@ -56,3 +56,96 @@
 - Task 74's stronger P-1 remedy — orphan = a path previously in *this project's* manifest — still unimplemented; the banner rule remains the storage-free approximation.
 - Architecture §2 seed table's stale G7/G8 slug names (task 65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66). Both are rewrites of ratified text, so both want the same dated-note treatment item 2 got, not an in-place edit.
 - `check-hook-chunk-registration.sh` exits 0 with "nothing to check" when its hooks file or brief is missing. That is a vacuous pass of the same class the other two guards just closed, but changing it is a consumer-interface change (a project with neither file would start failing), so it is named here rather than taken quietly.
+
+### Code-reviewer round 1 — 2026-08-21 — **REWORK**
+
+Reviewed at `d12a308` (tree had moved to `da933a8`, a board-only edit — guards unaffected). Red
+re-derived independently for items 1, 3, 5, 9 and 11 by exporting `d12a308` with `git archive` and
+reverting each guard to its own parent, then running the shipped test against it.
+
+**Spec axis (R1): all twelve items do what the brief asked.** Standards axis: one blocking defect,
+introduced by the diff, in item 3.
+
+**Blocking — item 3's namespace widening + whitespace normalisation interact to fail the build on
+ordinary prose.** `normalise_span` strips *all* whitespace, so a backticked shell invocation
+collapses into the newly-derived namespace shape. Demonstrated: inserting the line
+``Check the installed version with `codex --version` before running these steps.`` into
+`playbooks/codex.md`'s G1 block makes `check-playbook-citations.sh` fail with
+
+```
+FAIL  playbooks/codex.md's G1 block cites `codex--version`, which is slug-shaped in a register
+      namespace but resolves to no row — a renamed, mistyped or invented slug reads as provenance
+      and is not
+```
+
+Neither change alone does this: without normalisation the space keeps it prose; without the
+widening `codex-` is not a namespace. The header's justification — *"one that is not [a row] is a
+citation nobody can resolve, which is the thing this guard exists to say out loud"* — is falsified
+by the counterexample: `codex--version` is not a citation at all, and the diagnostic tells the
+author their shell command is a mistyped slug. The measurement in the commit message is honest but
+answers the wrong question: I confirmed all 37 namespace-shaped backticked spans in today's
+playbooks resolve (37/37), *and* that the repo already carries 25 non-resolving occurrences of that
+shape elsewhere — `codex--version`, `codex-cli`, `grok--help`, `grok--agent-profile`,
+`grok--trust--version`, and `per-area-mirror` (a real *opinion*-register slug the guard's set does
+not know). This is round 1's own warning — *"a guard that fails on writing gets switched off"* —
+and the commit landed it deliberately **before T-6, the Grok playbook**, which is where those
+`grok --…` spans live. The trigger is imminent by the change's own sequencing (M0/P7: a guard that
+fires on legitimate writing is a guard that gets disabled, which costs the crystallisation).
+
+Remedy, and it is small: a hard wrap splits a slug *inside* a token, so the folded form never has
+whitespace immediately **before** a hyphen; a CLI flag always does. Decline normalisation (or the
+namespace match) when the raw span matches `[[:space:]]-`. That keeps every wrapped-citation fixture
+green (`demo-soft-\n  fact-manual` is hyphen-then-space) and rejects `codex --version` /
+`codex -v` / `grok --help`. Ship it with the fixture that is missing: **a backticked shell
+invocation inside a goal block must PASS** — the negative control this widening needed and does not
+have (T18 proportionality: one discriminator, one fixture, no harness).
+
+**Verified, item by item.**
+
+| # | finding |
+|---|---|
+| 1 | Red re-derived: the 9,975 fixtures passed silently on *both* counting branches against `b6ce007^`. `PROVEN=9950` is cited to probe 25 and matches its record (`…-hook-output-cap-unit.md`: 9,950 whole / 10,400 head-only) and register row `cc-hook-output-10k-truncation`. Shipped chunk 1 measures 9,909 — the "next 41 characters" claim is exact. **WARN semantics: yes, a WARN can be missed.** The guard exits 0 and its *last* line is still the unqualified `✓ all N hook output(s) … within the 10000-character cap`; the WARN block prints above it, so a tail-reading CI eye sees green. The FAIL-vs-WARN judgement itself is right (R2/P1 — inventing an unmeasured bound is the worse error). Non-blocking: fold the count into the summary line. Narration nit (R3): the Outcome says "two fixtures (9,975 and **9,950**) passed silently" — the 9,950 fixture is a control that is *supposed* to pass silently; only the 9,975 pair is red evidence. |
+| 3 | Red re-derived (4 new fixtures + the retargeted glob fixture). **Old decision preserved, not deleted (M3):** the `KNOWN RESIDUAL` block is replaced by a note that restates round 1's reasoning verbatim in substance and says what made the trade wrong — supersession with provenance, not a silent overwrite. Measurement honest as stated. Blocked on the defect above. |
+| 5 | Red re-derived: both NB1 fixtures passed against `1ea8d75^`. **No false positive on the legitimate case** — `NODE_PATHS` is written in exactly one place (the artifacts loop, `check-alignment-node.sh:407`), so a file mapped once and recorded once cannot collide; the real node passes with 46 artifacts. (A third FAIL in my scratch run is environmental — `git archive` output is not a git repo, so `audited_up_to` is unverifiable there; it reproduces on the *new* guard too.) |
+| 9 | Red re-derived: the orphan-event fixture passed against `f0614ba^`. **Consumer-owned event with a consumer script passes** — the pre-existing `ownkeys` control registers `./mine.sh` on the same undeclared `PreToolUse` and is green; ownership keys off the `.claude/opinionate/` script path, which is the honest JSON analogue of the banner rule. |
+| 11 | Both tests are spec-shaped, not back-fitted: each case states the failure it exists to catch before the fixture. Gating: red re-derived on the vacuous floor. Chunk-registration made no production change (a guard's guard by construction), so I mutation-tested it — `markers+1 → markers` **killed**, prefix-match-instead-of-equality **killed**, last-matcher-only **killed**. Two mutants survived: dedupe-`got` (unavoidable — a duplicate is also short, so no fixture can separate them) and **first-matcher-only**, which survives only because the skew fixture happens to break the alphabetically-first matcher (`resume:1,2` beside `startup:1,2,3`). Non-blocking: add the mirrored skew (`startup:1,2 resume:1,2,3`) — one line, closes the direction. |
+| 12a | The `head`→`default` strengthening is real and correct: the old assertion agreed with the recommendation by accident and proved nothing; at `default` it proves non-clobber. Fill-if-absent and non-clobber are both held — disagreement (`baseRef: default` survives, sibling `keepMe` survives), silence (empty consumer gets all three), explicit-`false` (stays `false`), and `recommended` is asserted absent from consumer settings. This repo's `settings.json` is byte-unchanged since `b65fa1f`, as claimed. **Scope judgement: within the ratified conduct rule, not new scope for the owner.** Both key sets were already ratified install steps — `playbooks/claude-code.md` §"The other settings this install writes" for the auto-memory pair, and GOALS.md G12 explicitly says *"the recommended `baseRef: head` setting is a real install step"*. What changed is the carrier (README paste → fragment + inliner), which is M0's structural-delivery clause applied, and the merge is strictly non-destructive, satisfying rev-6's conduct rule (non-destructive of non-conflicting knowledge). GOALS.md's owner flag is updated to say carrier-changed/status-unchanged rather than quietly minting a goal — correct under PD5's two-way rule. |
+| 2 / 7 / 8 | All three are additive. The rev-8 addendum sits above the rev-7 block and applies nothing in place; the C12 note explicitly leaves the paragraph as written; the probe edits touch `23-…sh` and `24-…sh` only. README's `4 confirmed` matches the record (four rows, all `confirmed`). |
+| 12b / 12c | Both verified independently, not taken on narration: zero `migration note` strings in the register and M6's homes read `CM, AUD`; `lucid-agnesi` / `amazing-dirac` are absent from `git worktree list`; `reviewer-model-selection-512068` (`c653d04`) and `sharp-davinci-dac8f4` (`125b9a8`) both clean with `rev-list --count main..HEAD` = 0. |
+| 4 / 10 | Citations check out: `cc-project-agent-name-colon-not-exposed` is a real register row; `main-agent-delivery.md`'s own supersession notes do use `../../../`, so the corrected link now agrees with the rest of the file; the playbook names exactly nine `check-*` guards and `test-guards-consumer-interface.sh` covers exactly the seven that are not framework-dev-only. `methodology/` edits were re-inlined with the manifest in the same commit and `check-inlined-copies.sh` is green. |
+
+**Guards at `d12a308`.** `check-hooks.sh` green — **32 checks** — plus `check-playbook-citations.sh`
+(2 playbooks / 26 blocks / 122 assertions), `check-alignment-node.sh` (82 claims / 13 goal rows / 46
+artifacts), `check-goal-citations.sh` (119), `check-inlined-copies.sh` (46 files + the fragment's
+registrations), `check-register-integrity.sh` (41 rows), `check-claude-md-imports.sh`.
+`CLAUDE.md` = 49 lines. **Pathspec hygiene: clean** — eight commits, each carrying only files its
+stated items touch; `README.md` appears twice in different sections, which is the theming working.
+
+**Non-blocking, carried (R5 — considered, not blocking, with the reason):**
+- **`scripts/inline-methodology.sh` reports success when its settings merge fails.** `jq … > "$tmp"
+  && mv "$tmp" "$SETTINGS"` under `set -e` does **not** exit — measured, not reasoned: the shell
+  ignores `-e` for a non-final member of an `&&` list, so jq's failure leaves `$SETTINGS` untouched
+  and the script prints `… + merged hook registrations into …` anyway. That is a half-installed
+  brief announcing nothing — the exact failure the same commit's new comment says there is no room
+  for. Reachable via a consumer whose own `worktree` (or `hooks`) key is a scalar:
+  `fill_absent_leaves` raises *"Cannot index string with baseRef"*. **Not blocking** because the
+  `&& mv` pattern predates this task, item 12a only widens which consumer keys can trip it
+  (`worktree` joins `hooks`), and no acceptance criterion reaches it — but it deserves its own card,
+  and the fix is one line (`if ! jq … > "$tmp"; then echo FAIL…; exit 1; fi`).
+- **Item 8 fixed the half a reader does not cite.** The scripts now say "does not expose" / "exposed
+  as"; the *record* — the artifact `check-playbook-citations.sh` resolves citations to — still
+  carries `claim: … rejects …` and `claim: … is invoked as …` at lines 176 and 206. Declining to
+  hand-edit a generated record is right (R3), but item 7 demonstrated the correct remedy on that
+  very file in the same commit: a dated note beside the claim, naming the corrected wording, with
+  the record's own `observed:` and verdict text (already correctly worded) as the evidence. Cheaper
+  than a re-run and it closes the reader-facing gap.
+- Item 1's summary line and item 11's skew-fixture asymmetry, both above.
+
+**Not verified.** I did not run the CI workflow (judged by reading the YAML — the `if !` precedence
+fix is correct and the two new tests are wired, though they also run inside `check-hooks.sh` in the
+same job, so the explicit lines are redundant rather than wrong). I did not re-run probe 25 or any
+probe; item 1's bound is checked against the committed record, not re-measured. I did not exercise
+`context-monitor.sh` or the live hook delivery. Mutation testing was applied to
+`check-hook-chunk-registration.sh` only, not to every guard this task touched. The prospective
+collision measurement for item 3 covers `.md` files repo-wide; non-markdown carriers were not
+scanned.
