@@ -7,7 +7,7 @@ work in [DONE.md](DONE.md).
 ## Doing
 - Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md) — REWORK round 1 (`5ee641d`: G6 cell prose/marking self-contradicting; node note 3 + log misdescribe G8/G9/G12/G13; INSTALL.md counts stale → handed to 67) — rework in flight
 - Corpus sync for ruling 4 — [task 70](tasks/70-ruling4-corpus-sync.md) — rev 8 §6.6 inventory; INSTALL/GOALS/ALIGNMENT last, after 67+68 close
-- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — round 2 landed `2198095` (alignment-pass step under ruling 4; quoted notes; grade summary guard-derived) — under review round 2
+- T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — REWORK round 2 (`e471b6e`: the new grade-summary leg false-closes on a renamed label / deleted row / missing file) — round 3 in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
