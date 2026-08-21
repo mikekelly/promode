@@ -135,15 +135,21 @@ every consumer**, and M4's failure mode is precisely that this is silent. Not se
 probe, and out of my scope to fix (no edits to `methodology/`). Reported.
 
 > **CLOSED 2026-08-21 by task 76 — the cap counts CHARACTERS, so chunk 1 is not over.** Probe
-> `25-hook-output-cap-unit-bytes-or-chars` straddled the cap in each unit on one session: a
-> 9,600-char / 10,300-byte `additionalContext` arrived head-and-tail intact while a 10,400-char
-> / 10,400-byte one lost its tail (record
+> `25-hook-output-cap-unit-bytes-or-chars` measured it on one session: a 9,600-char /
+> 12,600-byte `additionalContext` arrived head-and-tail intact while a 10,400-char / 10,400-byte
+> one lost its tail — so a byte threshold would have to be both above 12,600 and at most 10,400,
+> which eliminates the byte reading rather than merely arguing against it (record
 > `scripts/probes/claude-code/findings/2026-08-21-claude-code-2.1.237-hook-output-cap-unit.md`,
 > verdict **confirmed**). The two readings no longer disagree: the guard's character count was
-> the right unit all along, the register row's tilde is gone, and chunk 1 (9,909 chars upstream
-> / 9,853 in the copy at that commit — both over 10k bytes) is delivered whole. No chunk split
-> was needed. The finding was still worth raising: it was unsettleable from the corpus, and the
-> failure it postulated would have been silent for every consumer.
+> the right unit all along. **Chunk 1's delivery is measured, not inferred from the docs' 10,000**
+> — the same session carried a 9,950-char / 10,150-byte payload built to dominate a real chunk-1
+> emission on all four measures (field chars, field bytes, and raw stdout chars/bytes: 10,575 /
+> 10,774 against chunk 1's 10,223 / 10,391), and it arrived whole. So chunk 1 (9,909 chars
+> upstream / 9,853 in the copy at that commit — both over 10k bytes) is delivered whole whichever
+> string the harness counts, and no chunk split was needed. The row keeps its tilde: the UNIT is
+> measured, the THRESHOLD is bracketed at 9,950 survives / 10,400 does not, never pinned. The
+> finding was still worth raising: it was unsettleable from the corpus, and the failure it
+> postulated would have been silent for every consumer.
 
 **P-6 · G12 never names the settings key it tells you to write.** "A recommended setting, not an
 artifact — the worktree base-ref setting written into the project's own settings during the

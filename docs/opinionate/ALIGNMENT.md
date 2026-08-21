@@ -122,7 +122,7 @@ artifacts:
 - {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
 - {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
-- {path: .claude/opinionate/docs/harness-register.md, sha256: d80523669de686e025e413f2cd44abd46599f111bd0d273aa6e0d306d86bc2d3, realised: copied}
+- {path: .claude/opinionate/docs/harness-register.md, sha256: 20abf918bf271eac9981a801a4484397710e21dd886a1481882ffc8a616409b9, realised: copied}
 - {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: b0e81392923c3520baf67b53a9be951c30903c17309bc3d406232d0ee06e264a, realised: copied}
 - {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: eaf1162abe6d7ae351920c8d2b968b11c807d6d3f75ca8384259f2f74eca17ed, realised: copied}
 - {path: .claude/opinionate/docs/marketing-ai-search.md, sha256: 95f486ca3e568f054c9e83b2699dadfc43997f153ccbae4fabf25ca9e2175ce0, realised: copied}

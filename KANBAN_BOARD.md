@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - INSTALL.md/playbook/machinery fixes from the overlay-mono run — [task 77](tasks/77-install-runbook-fixes-from-overlay-mono.md) — running · also: `check-inlined-copies.sh`'s orphan check is still directory-scoped (75's flag)
-- Probe 25: 10k hook cap bytes vs chars (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md) — unit measured: **characters**; REWORK round 1 (`c6121bd`: label the unit→threshold inference, restore the row's threshold hedge; chunk 1 at 9,909 sits above the measured 9,600 ceiling → one more run at ~9,950) — rework in flight
+- Probe 25: 10k hook cap bytes vs chars (74 P-5) — [task 76](tasks/76-hook-cap-bytes-vs-chars.md) — **rework round 2 done, under review.** Unit measured: **characters** — the byte reading is now *eliminated* (9,600 chars/12,600 bytes survived in the same session a 10,400/10,400 lost its tail, so a byte threshold would have to be both >12,600 and ≤10,400). Threshold stays the docs' **~10,000**, bracketed 9,950 survives / 10,400 does not, unpinned. Chunk-1 delivery now **measured**: a payload dominating chunk 1's emission on all four measures (field chars/bytes + raw stdout chars/bytes) arrived whole → **no split**. Register row keeps its tilde; 74 P-5 closed
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)

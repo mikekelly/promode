@@ -50,7 +50,7 @@ as measured and cites the new record — the earlier wording's "~10,000 chars" w
 carried through probe 07's ASCII-only filler, which could not distinguish the units.
 (2) `check-hook-output-limits.sh` now names its unit in its own output and comments, and counts
 the *same* unit on both branches: its plain-stdout branch used `wc -m`, which counts bytes
-under `LC_ALL=C` (demonstrated: `a—b` reads 4 under `en_US.UTF-8`, 6 under `C`) — so the guard's
+under `LC_ALL=C` (demonstrated: `printf 'a—b' | wc -m` reads 3 under `en_US.UTF-8`, 5 under `C` — round-1 text said 4 and 6, which counted a trailing newline the guard's own `printf '%s'` never emits; corrected in round 2) — so the guard's
 unit silently depended on the environment, in the one file whose whole job is now to assert a
 unit. Both branches use jq `length`.
 
@@ -157,3 +157,64 @@ Tasks 75 and 77 were out of scope and not reviewed.
 (evidence over assumptions), P7 (crystallise discovery), P14 (assumptions noted), R1 (two-axis),
 R2 (judged by reading, not running the probe), R3 (narration weighted zero against the diff),
 R5 (dismissed findings stated), T7 (independent oracle), T18 (proportionality).
+
+
+## Outcome — round 2 (2026-08-21, after code-reviewer REWORK `c6121bd`)
+
+The verdict did not change; the *evidence for it* did. All three findings were one family: the
+step from "the unit is characters" (measured) to "the threshold is 10,000" (the documentation's
+figure) was unlabelled.
+
+**1 · Probe 25 rebuilt — three payloads became four, and the inferences are labelled.** Round 1
+put two inferences inside its own `OBSERVED:` clause while its `diverged` branch honoured rule 2
+with `INFERRED (not measured here)`. Both are now labelled, and the evidence channel is stated
+in the verdict line itself (rule 3), so the record's summary table cannot read as a recorded
+measurement. Two substantive strengthenings, not just wording:
+
+- **The byte reading is now ELIMINATED, not argued against.** Round 1's discriminator straddled
+  10,000 at 10,300 bytes, which left a byte threshold in (10,300, 10,400] fitting every
+  observation — the reviewer's point. The discriminator is now 9,600 chars / **12,600 bytes**,
+  past the over-cap control's byte length, so a byte threshold would have to exceed 12,600 (it
+  survived) *and* be at most 10,400 (the control did not): a contradiction. One assumption
+  remains and is named in the verdict — that the cap is a single threshold in a single unit.
+- **Chunk 1's delivery is measured, not inferred.** A fourth `ceiling` payload was added at
+  9,950 field chars / 10,150 field bytes. Building it showed the gap was *wider* than the review
+  stated: chunk 1's **raw stdout** is 10,223 chars / 10,391 bytes, because the delivery hook also
+  emits a `systemMessage` — so a bare 9,950-char ceiling (~10,051 raw chars) would still have sat
+  BELOW chunk 1 on the raw reading, leaving chunk 1 open on exactly the which-string-is-capped
+  residual this probe declines to close. `ceiling` therefore mirrors the delivery hook's own
+  two-field shape and pads its systemMessage until it dominates chunk 1 on **all four** measures
+  (9,950 / 10,150 field; 10,575 / 10,774 raw), asserted as floors before the paid turn.
+
+**2 · The measured bracket, verbatim from the record:**
+
+> INFERRED: nothing here pins the threshold — it is BRACKETED at 9950 characters survives /
+> 10400 does not, and '10,000' remains the documentation's figure, not this probe's. What that
+> licenses concretely: C was built to dominate a real brief chunk-1 emission on all four
+> measures (field chars, field bytes, raw stdout chars, raw stdout bytes), so a ~9.9k-character
+> chunk is delivered whole whichever of those strings the harness counts
+
+`ceiling` arrived head-and-tail intact (model reply carried seven of eight sentinels; only
+`OVERTAIL_` came back ABSENT). **No chunk-1 split**: the split branch was live — the probe
+returns `diverged` and says "split at a section boundary" if `ceiling` loses its tail — and did
+not fire. So no 7th `<!-- CHUNK -->`, no `settings.hooks.json` change, no brief edit.
+
+**3 · The register row keeps its tilde.** Round 1 dropped it, promoting the docs' quantity to a
+measured one in the row's first sentence. It now reads "truncated past a cap of ~10,000 that
+counts CHARACTERS, not bytes", and separates the two explicitly: unit measured (by elimination),
+threshold bracketed at 9,950 / 10,400 and never pinned.
+
+**Non-blocking, done.** The guard header's `wc -m` illustration read "4 and 6" (a trailing
+newline the guard's own `printf '%s'` never emits); it now reads `printf 'a—b' | wc -m` → 3 and
+5, and the round-1 Outcome text above is corrected in place with the reason. The findings record
+carries a note that probe 07 is now cited by **no** register row and why — the row's citation
+moved because probe 25 measures both halves of its claim while probe 07's ASCII-only filler
+measures only the truncation half — so a future suite run does not read an un-cited entry as
+index rot. `test-check-hook-output-limits.sh` was routed to task 77 and landed there (`caa228b`).
+
+**Cost:** one additional paid session (four payloads, one turn, no retry), as authorised.
+
+**Concurrency note.** Task 77 committed `scripts/check-hook-output-limits.sh` in `0541e87` /
+`caa228b` while this rework was in flight, sweeping in the uncommitted round-2 header edits to
+that file (the `a—b` fix and the bracket wording). The content is correct and in the tree; it is
+simply attributed to 77's commits rather than to a task-76 one. Nothing was lost or reverted.
