@@ -37,7 +37,7 @@ done < <(jq -r --arg brief "OPINIONATE_MAIN_AGENT.md" '
 ' "$HOOKS") > /tmp/chunk-reg.$$ 2>/dev/null
 # group per matcher
 matchers=$(cut -f1 /tmp/chunk-reg.$$ | sort -u)
-[ -n "$matchers" ] || { echo "FAIL  no brief-delivery hooks found in hooks.json"; rm -f /tmp/chunk-reg.$$; exit 1; }
+[ -n "$matchers" ] || { echo "FAIL  no brief-delivery hooks found in settings.hooks.json"; rm -f /tmp/chunk-reg.$$; exit 1; }
 
 for m in $matchers; do
   got=$(awk -F'\t' -v M="$m" '$1==M{print $2}' /tmp/chunk-reg.$$ | sort -n | tr '\n' ' ' | sed 's/ $//')
@@ -56,7 +56,7 @@ rm -f /tmp/chunk-reg.$$
 echo
 if [ "$fail" -ne 0 ]; then
   echo "✗ chunk registration incomplete — part of the brief will be silently dropped on delivery."
-  echo "  Fix: register the delivery hook for every chunk 1..$expected in each matcher in hooks.json,"
+  echo "  Fix: register the delivery hook for every chunk 1..$expected in each matcher in settings.hooks.json,"
   echo "  or adjust the <!-- CHUNK --> markers in OPINIONATE_MAIN_AGENT.md to match."
   exit 1
 fi

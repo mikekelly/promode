@@ -47,7 +47,7 @@ This section used to drive a real session against the shipped plugin via `--plug
 simulates. Rev 7's owner ruling removed all plugin packaging — there is no `.claude-plugin/`,
 no marketplace pairing, and no `--plugin-dir` target any more, so this lane retires *as a lane*
 (record kept here, dated, per M3 — not silently deleted). The scripted probe it mirrored,
-`scripts/probes/claude-code/retired/20-shipped-plugin-marketplace-load.sh` (retired with the plugin form), retires alongside it
+`scripts/probes/claude-code/retired/20-shipped-plugin-marketplace-load.sh.retired` (retired with the plugin form), retires alongside it
 for the same reason (see the probe's own retirement note).
 
 The underlying need — confirm delivery in a **real session**, not just the script's simulation —
