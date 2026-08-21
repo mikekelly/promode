@@ -15,3 +15,10 @@
 - **Pending goals / next step** — dispatch on 87 landing
 
 ## Outcome
+**2026-08-21 — done, three pathspec commits.**
+
+1. `3052b69` — **O5 restated to owner ruling 7.** Register row (slug unchanged; M3 dated note quoting the superseded text *and* preserving the task-80 generalisation it in turn superseded): re-use is the default a fresh spawn must justify; fresh only where an uncontaminated perspective is the point (reviews, verification) or the held context is stale/oversized. Mechanisms stay unnamed as substrate (F2), cited to G10. `derives-from` = F1, F2, F8. Brief: §background-delegation's steer/resume bullet became "Re-use established context — rebuilding it is paid again in full" (the five rules the old bullet carried are inventoried in the commit message, O16); §subagent-scoping's reuse sentence restated as re-use of established context. `goals/GOALS.md` §Flagged item 5 names the evidence gap — no harness-register row covers waking a *completed* agent as a path of its own, and none on any harness covers fork-from-a-prebuilt-context — flagged, not invented; G10's bindings unchanged.
+2. `faf47fd` — **A3 homes += `CMO c`**, dated note quoting the superseded homes reading. No def text changed: `chief-marketing-officer.md` §reporting already carried the rule.
+3. `5a7631a` — **F5 gains the no-bleed clause** (owner verbatim), placed after the seed's own why, with the M3 note on the seed-only form; `derives-from` gains F1; M2(a) now cites F5 in prose as well as in its field.
+
+**Constraint for the next agent:** the five CHUNK markers in `methodology/OPINIONATE_MAIN_AGENT.md` were re-placed to rebalance all six chunks (N unchanged at 6, so the settings fragment's registration is untouched). Sizes 9909/6960/9085/9085/1707/8067 → 6341/8341/8030/7632/6743/8067; chunk 1 had 91 chars of headroom before this, every chunk now has ≥1.6k. Each `methodology/` edit was re-inlined and the manifest rewritten in the same commit; `scripts/check-hooks.sh` green after each.
