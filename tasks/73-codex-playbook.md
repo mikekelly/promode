@@ -14,3 +14,72 @@
 - **Pending goals / next step** — per-goal blocks → cross-cutting sections → citation check → Outcome
 
 ## Outcome
+
+**Delivered:** `playbooks/codex.md` (676 lines), in the ratified rev 8 §0.4 shape, cold-readable by
+an agent arriving from `INSTALL.md` §5 with no other context.
+
+**Shape as built:** header (provenance + currency rule + two reading rules) → trust gates & user
+steps → the carriers and the evidence channels (with the suite's three honesty rules, stated once
+so the per-goal Verify lines can be short) → thirteen per-goal blocks (goal id+slug → hazards as
+slugs/probe ids with one consequence clause each → verify by external evidence → reference
+implementation + point + grade → realisation rule) → shared-surface register → first run vs later
+runs → what the alignment node records → what is provisional/inconclusive today (dated) →
+rollback/remove.
+
+**Decisions recorded in the playbook (each with its why):**
+
+1. **Every goal's realisation on Codex is `derive`.** No Codex reference implementation exists in
+   `methodology/`, so there is no copy rung to offer and inventing one would be a claim nobody
+   measured. The header says this once and each block's realisation rule repeats only what is
+   Codex-specific. Corollary stated in "what the node records": every artifact row on this harness
+   carries `realised: derived`, so the reconcile re-judges rather than hash-compares — a derived
+   artifact reported as drift is a reconcile bug, not a finding.
+2. **A Codex cell's grade reads as "the mechanism named is evidenced at 0.148.0", not "a shipped
+   reference is graded"** — the honest reading of §0.2 when the `binding` column names a mechanism
+   and no artifact backs it.
+3. **Reusing harness-free methodology prose inside a derived carrier is not the copy rung.** The
+   copy rung copies a *realisation* whose point matches; the text (brief body, def bodies, routed
+   docs) is harness-free content a derivation reads. Said explicitly so an installer does not
+   record `realised: copied` for a role file whose body came from a CC def.
+4. **Trust gate — opinionate never writes a trust record the human did not grant.** Probes 10/13
+   make both records file-writable; that makes them *forgeable*, not delegable. The install writes
+   files (inert until granted, which is what makes staging reviewable), surfaces both grants, stops,
+   and then reads state back through `codex app-server` → `hooks/list` (`trustStatus: trusted` is
+   the evidence; belief is not). `--dangerously-bypass-hook-trust` is rejected as an install outcome
+   (per-invocation, so a flag the human must remember — the opposite of structural delivery).
+   The two-step, content-bound, cannot-be-computed-offline properties are named as updater hazards.
+5. **The project-scoped two-gate composition is named as unprobed with its deadlock risk** (run
+   notes §3b), with honest outcomes prescribed (stage, report the ordering question,
+   `installed-unverified` + note) instead of a guessed sequence.
+
+**Acceptance:** every block cites its goal id (all 13 present, ids checked against `goals/GOALS.md`
+headings) and at least one resolving citation plus at least one opinion-register slug. Citations
+were resolved by hand with `check-goal-citations.sh`'s own idiom (opinion-slug set, analysis-register
+slug set, record-shorthand table + probe-id presence in the record): all resolve; the only
+non-resolving backticked tokens are prose placeholders (`cc-import-*`, `codex-*` as families,
+`codex-cli` as a binary name, `cx#NN-…` as the citation-form explainer, and the upstream issue
+`openai/codex#15250`). `scripts/check-hooks.sh` green. No fact graded `manual-only`/`inconclusive`
+is asserted as confirmed — `cx#07` is stated as inconclusive with the lean explicitly not built on,
+and the manual-only/docs-only facts (`cx#50`, the AGENTS.md size cap, `per-model-context-windows-manual`,
+`cc-verify-skill-bundling-inconclusive`, `cc-commands-model-invocable-manual`,
+`cc-worktree-baseref-head-manual`) carry their verdicts inline.
+
+**Not done, deliberately:** no citation check added and `scripts/check-hooks.sh` / the CI workflow
+untouched (task 72 owns that). Proposed check, if task 72's lands and wants extending: run the same
+resolver over `playbooks/*.md` — (a) every `cx#`/`cc#`/`gk#` raw id resolves through GOALS.md's
+record-shorthand table and its probe id appears in the record; (b) every `<harness>-*` backticked
+token that matches a register-slug shape resolves to a row; (c) every `### G<n> \`slug\`` heading
+matches a goal heading in GOALS.md and all 13 are present; (d) each block contains at least one
+resolving citation. The one design note that cost time here: (b) needs an allowlist or a stricter
+token shape, or prose globs (`cc-import-*`) and binary names (`codex-cli`) read as broken slugs —
+red-first against a fixture playbook containing exactly those.
+
+**Not verified / assumptions:** (1) no Codex binary was run — every Codex fact is read from the
+committed record and run notes, not re-measured; (2) `INSTALL.md` untouched, so its "none of the
+three playbooks is written yet" blockquote is now stale for this row — the orchestrator's edit;
+(3) task 71 had landed by the time this was written (`docs/opinionate/alignment-node.md` already
+carries `realised: copied|derived` and the retired `blocked-provisional`), so the node section is
+written against the landed spec rather than rev 8 §0.3's text — they agree; (4) the assertion that
+no Codex reference exists in `methodology/` is from reading the tree (brief, 19 defs, 2 commands,
+hooks fragment + 2 scripts, routed docs — all Claude Code-shaped), not from a manifest;
+(5) grades are transcribed from `goals/GOALS.md`'s Codex cells, not re-derived from the records.
