@@ -57,3 +57,97 @@ pathspec list. Working tree is clean and `git ls-tree -r HEAD` confirms zero `pl
 48 `methodology/` entries, as of `0bfaca5`.
 
 No background processes left running.
+
+## Review — code-reviewer, 2026-08-21 (round 1): **REWORK**
+
+Reviewed `1260fa1` + `0bfaca5` + the current tree against the Brief and rev 7 §1/§6.4/§9 T-9a.
+Narration weighted at zero (R3): every claim below was checked against the diff, the tree, or a
+live run.
+
+**Verified good (evidence, not the Outcome's word):**
+
+- **Move complete, history preserved.** `git ls-tree -r HEAD` has **0** `plugins/` entries; no
+  `plugins/` dir, no `.claude-plugin` anywhere, `git status --porcelain --ignored` clean.
+  `git log --follow` walks `methodology/{OPINIONATE_MAIN_AGENT.md,docs/opinion-register.md}` and
+  the retired probe back through `d1f04df`/`f3034d3`. `settings.hooks.json` does not `--follow`
+  to `hooks.json` (rename + heavy content rewrite defeats similarity detection) — inherent, not
+  a defect.
+- **Packaging gone:** root `.claude-plugin/marketplace.json`, `methodology/.claude-plugin/plugin.json`,
+  `hooks.json`, `scripts/bump-version.sh` all deleted. The author's flag that rev 7's "no root
+  `marketplace.json` exists" was false is **confirmed** (it was tracked and is deleted in `1260fa1`);
+  flagging rather than editing the dated spec was the right call (kept-rule).
+- **`settings.hooks.json` is a correct consumer fragment:** top-level `hooks` key (merges into
+  `.claude/settings.json`), 4 SessionStart matchers × chunks 1–6, `Stop` → `context-monitor.sh`;
+  brief has 5 `<!-- CHUNK -->` markers → N=6, so registration is exactly complete. Non-schema
+  `description` dropped. Every arg native `.claude/opinionate/...`; zero `${CLAUDE_PLUGIN_ROOT}`
+  on any living surface (own grep: only negations, dated records, the banner-kept
+  `managing-promode-retirement.md`, and the harness-generic probes 11/12/19 + `lib/cc.sh`, which
+  test Claude Code's own plugin mechanism and correctly stay).
+- **Guard-fate table honoured, and none of it vacuous** — I injected drift and confirmed RED:
+  extra `<!-- CHUNK -->` → chunk-registration FAILs on all 4 matchers; banner text removed →
+  version-in-context FAILs; trailing comma in the fragment → json-valid FAILs; `agent_id` grep
+  neutered → agent-gating FAILs ("brief leaked to subagent"); `name:` mismatch in a real def →
+  component-frontmatter FAILs; import repointed at a missing file → claude-md-imports FAILs;
+  11k chars appended to the last chunk → output-limits FAILs. Tree restored after each.
+  `check-hooks.sh` (16 checks) green; `test-check-component-frontmatter.sh` green after its
+  skills-leg rewrite. The prefix-swap in output-limits/agent-gating is honestly documented as a
+  test-harness accommodation, not a surviving rewrite step.
+- **Retirements are dated with successors, not deletions:** `retired/README.md` + the
+  `.sh.retired` file (outside `run.sh`'s `probes/` dir *and* its `*.sh` glob),
+  `verify-hook-delivery.md`'s live-load lane marked `blocked-provisional` → T-9b/T-4b.
+  `cut-a-release.md` is coherent tag-based (annotated tag, never moved, SHA is truth,
+  `RUNBOOKS.md` index matches, no version field left anywhere in the tree).
+- **Kept-rule honoured:** no file under `docs/{decisions,design,audits,research}/`, `DONE.md`, or
+  another task doc touched; `managing-promode-retirement.md` diff is **banner-only** (zero
+  deleted lines).
+- **Root `CLAUDE.md` 49 lines**, `@methodology/docs/opinion-register.md` resolves, import guard
+  green. CI workflow references only existing scripts and no `plugins/` path.
+- **O16 inventory** matches what the diff actually retired — I diffed the name-status list
+  against the table and found no retired/deleted item missing (pure path retargets legitimately
+  carry no row).
+
+**BLOCKING — one item.**
+
+1. **Root `CLAUDE.md` (§"Where the brief + hook live") and the new `.claude/README.md` assert a
+   live delivery path that does not exist, and contradict `README.md` in the same commit.**
+   `CLAUDE.md`: *"Until then it still delivers straight out of `methodology/hooks/`
+   (`settings.hooks.json` + `opinionate-main-context.sh`)"*. `.claude/README.md`: *"`/opinionate:audit`
+   and this repo's own `SessionStart` brief delivery … run from `methodology/` directly"*.
+   Both are false as of `0bfaca5`: `.claude/settings.json` has **no `hooks` key**, there is no
+   `.claude/settings.local.json`, and both plugin manifests are deleted — so nothing registers
+   those hooks and `/opinionate:audit` does not exist here. `settings.hooks.json` is an unmerged
+   *template*, and its args point at `.claude/opinionate/...`, which does not exist until T-9b.
+   `README.md`, edited in the same commit, states the truth (*"`/opinionate:audit` is not yet
+   reachable in this repo's own session until T-9b lands"*), so this is an internal contradiction,
+   not an interpretation gap. The pre-change sentence was true (the plugin loaded); this diff
+   broke its truth condition while retargeting the paths inside it. It sits on the auto-loaded
+   orientation root, where a future agent will read "delivery works" and not investigate a
+   missing brief — the exact silent-drop failure class this repo's guard suite exists for.
+   *Fix (two sentences):* say plainly that this repo currently has **no live brief delivery or
+   command surface** — the plugin form is gone, the inlined `.claude/` copy lands in T-9b, and
+   until then `scripts/check-hooks.sh` exercising the templates in place is the only delivery
+   evidence (the wording `verify-hook-delivery.md` and `README.md` already use). Same correction
+   in `.claude/README.md`. While there, drop or evidence the unverified *"harmless … resolves to
+   nothing"* claim about the stale `enabledPlugins` entry.
+
+**Non-blocking (noted, not gating):**
+
+- `.claude/README.md`'s T-9b ownership story **is accurate** — `tasks/64-this-repo-cutover.md`
+  exists and its scope (settings merge, `.claude/opinionate/**` copy, removing `enabledPlugins`
+  in the same landing) matches. Leaving the entry rather than half-fixing it was right.
+- Stale *plugin* framing survives on three living surfaces — `opinion-register.md` line 3 ("the
+  plugin commands"), `discovery-to-determinism.md` line 112 ("beside this doc in the plugin's
+  `docs/`"), `main-agent-delivery.md` line 12 (covered by its own rev-7 banner). Correctly out of
+  task 63's scope ("NOT content/wording changes beyond path retargets") — route to the wording lane.
+- `verify-hook-delivery.md` line 50 cites the retired probe at its **old** path
+  (`probes/20-…sh`) and says "see the probe's own retirement note" without giving
+  `retired/20-…sh.retired`; a reader following it finds nothing.
+- The hook script's CHUNKING comment and `check-hook-chunk-registration.sh`'s header/failure text
+  still say "hooks.json" — a filename that no longer exists.
+- `README.md` line 44 says the brief arrives "in five chunks"; it is six (5 markers + 1).
+  Pre-existing (`4f314af`), not introduced here.
+- Accepted, spec-mandated consequence worth naming: every def-directed routed-doc read and the
+  `inspect-agent.sh` path now name `.claude/opinionate/...`, which does not resolve in this
+  checkout until T-9b. Correct per rev 7 §6.4 (templates carry consumer paths natively), and the
+  live roster here comes from elsewhere, so nothing regresses today.
+- The table's **new** "this-repo-is-aligned check" is T-9b's, not T-9a's — correctly absent.
