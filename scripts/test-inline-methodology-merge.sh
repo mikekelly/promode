@@ -167,6 +167,43 @@ else
   bad "negative control: only $neg of 3 assertions reacted to a broken merge — they are not measuring what they claim"
 fi
 
+# --- A FAILED MERGE MUST BE FATAL (round 2, non-blocking (a)) --------------------------------
+# `jq ... > "$tmp" && mv "$tmp" "$SETTINGS"` hides a failure twice over: `&&` short-circuits, and a
+# non-final `&&` member does not trip `set -e` either — so a jq parse error left settings.json
+# untouched while the script exited 0 and printed "merged hook registrations into …". That is the
+# worst shape an install failure can take: the brief is never delivered, and the run says it was.
+# Task 78's item 12a widened the surface that can trip it — the merge now reads a `recommended`
+# block as well as `.hooks` — so both inputs get a fixture. Three assertions each, because
+# "exited non-zero" alone would pass for a script that failed AFTER clobbering the file.
+merge_fatal_case() { # <label> <settings-content> <fragment-content>
+  local label="$1" scontent="$2" fcontent="$3"
+  local root="$tmproot/fatal-$RANDOM" m="" c=""
+  m="$root/methodology"; c="$root/.claude"
+  mkdir -p "$m/hooks" "$c"
+  printf '%s' "$fcontent" > "$m/hooks/settings.hooks.json"
+  printf '%s' "$scontent" > "$c/settings.json"
+  local before out rc
+  before="$(cat "$c/settings.json")"
+  out="$(METHODOLOGY_DIR="$m" CLAUDE_DIR="$c" "$INLINER" 2>&1)"; rc=$?
+  if [ "$rc" -eq 0 ]; then
+    bad "$label — the inliner exited 0 on a merge that could not happen"
+  else
+    ok "$label — the inliner exits non-zero"
+  fi
+  case "$out" in
+    *"merged hook registrations"*) bad "$label — it still reported a successful merge" ;;
+    *) ok "$label — it does not claim to have merged" ;;
+  esac
+  chk "$label — settings.json is left exactly as it was, never half-written" \
+    "$before" "$(cat "$c/settings.json")"
+}
+merge_fatal_case "a consumer settings.json that is not valid JSON" \
+  '{ this is not json' \
+  '{"hooks":{"Stop":[]},"recommended":{"a":1}}'
+merge_fatal_case "a settings FRAGMENT that is not valid JSON (12a widened what can trip this)" \
+  '{"hooks":{}}' \
+  '{"hooks":{"Stop":[]},"recommended":{"a":1}'
+
 # --- the orphan sweep: OWNERSHIP IS THE BANNER, NEVER THE DIRECTORY --------------------
 # The sweep used to delete every file in an owned dir the map does not name. The first
 # real-consumer run (task 74, finding P-1) evidenced that deleting a project's own agent defs —

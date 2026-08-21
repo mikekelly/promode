@@ -176,13 +176,28 @@ done
 # on every reconcile. Held by scripts/test-inline-methodology-merge.sh, both directions.
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 tmp="$(mktemp)"
-jq --slurpfile frag "$FRAGMENT" '
+# A FAILED MERGE IS FATAL, and it has to be said explicitly. `jq ... > "$tmp" && mv ...` hid a
+# failure twice: `&&` short-circuits the `mv`, and a non-final `&&` member does not trip `set -e`
+# either — so a jq parse error (an invalid consumer settings.json, or an invalid fragment) left
+# settings.json untouched while this script exited 0 and printed "merged hook registrations into
+# …". That is the worst shape an install failure can take: the brief is never delivered, and the
+# run reports success. Held red-first by scripts/test-inline-methodology-merge.sh, which also
+# asserts the file is left exactly as it was rather than half-written.
+if ! jq --slurpfile frag "$FRAGMENT" '
   def fill_absent_leaves($src):
     reduce ($src | paths(scalars)) as $p (.;
       if getpath($p) == null then setpath($p; $src | getpath($p)) else . end);
   .hooks = ((.hooks // {}) + $frag[0].hooks)
   | fill_absent_leaves($frag[0].recommended // {})
   | del(.enabledPlugins)
-' "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
+' "$SETTINGS" > "$tmp"; then
+  rm -f "$tmp"
+  echo "FATAL: could not merge $FRAGMENT into $SETTINGS — one of them is not valid JSON." >&2
+  echo "       NOTHING was written to $SETTINGS, so no hook is registered and the brief will not" >&2
+  echo "       be delivered. Fix the JSON and re-run; do not read the file copies above as a" >&2
+  echo "       successful install." >&2
+  exit 1
+fi
+mv "$tmp" "$SETTINGS"
 
 echo "inlined $n file(s) into ${C#$REPO/} ($((n - kept)) written/re-stamped, $kept already current) + merged hook registrations into ${SETTINGS#$REPO/}"

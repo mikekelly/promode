@@ -165,6 +165,12 @@ expect_warn_both() {  # <label> <hooks-file>
     elif ! grep -qF 'probe 25' "$OUT"; then
       printf 'FAIL  LC_ALL=%-12s warned without naming the probe the bound comes from: %s\n' "$loc" "$label"
       sed 's/^/        | /' "$OUT"; fail=1
+    elif grep -qE '^\xe2\x9c\x93 all [0-9]+ hook output\(s\) non-empty and within the [0-9]+-character cap$' "$OUT"; then
+      # A WARN buried above an unqualified tick is a WARN nobody reads: CI shows the last line, and
+      # "✓ all N hook output(s) … within the cap" is the same sentence a clean run prints. The
+      # summary has to carry the warning, or the band might as well be silent.
+      printf 'FAIL  LC_ALL=%-12s warned, then closed with an unqualified tick: %s\n' "$loc" "$label"
+      sed 's/^/        | /' "$OUT"; fail=1
     else
       printf 'ok    LC_ALL=%-12s warned (past the measured bound, under the documented cap): %s\n' "$loc" "$label"
     fi

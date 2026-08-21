@@ -98,6 +98,28 @@
 > (`Explore`, `Plan`, `general-purpose`, `statusline-setup`, and any user-level agents), and
 > per probe 23 no prefix can be restored on that roster. Commands are unaffected (probe 24).
 > The corpus sweep is task 66.
+>
+> **Dated note (2026-08-21, task 78 item 8 — about the GENERATED lines below, which are left
+> exactly as rendered).** Probes 23 and 24 state `claim:` lines that reach past their own
+> `observed:` lines, and both are corrected **in the probe scripts**, not here:
+>
+> - **`### 23-project-agent-name-with-colon`** reads *"Claude Code **rejects** a project `.claude/agents/` definition
+>   whose name: contains a colon"*. What was measured is the roster: the colon-named def was **not
+>   exposed** under any name, beside a bare-named positive control that was. That cannot tell a
+>   loader which parses and refuses from one that never looks, so "rejects" asserts a mechanism the
+>   run did not observe. Read it as **not exposed**, which is also how the register row is named
+>   (`cc-project-agent-name-colon-not-exposed`) and how `scripts/inline-map.sh` already cites it.
+> - **`### 24-project-command-namespacing`** reads *"…is **invoked as** `/<dir>:<name>`"*. What was measured is the
+>   session's **command inventory** — the nested fixture was *exposed as* `probens:nested24`,
+>   the flat one as `flat24`. Nothing in this run invoked either. Read it as **exposed as**.
+>
+> Why the lines are not simply edited: this file is machine-rendered by
+> `scripts/probes/lib/runner.sh` from `results.jsonl`, so its `claim:` lines are the probe
+> scripts' `CLAIM=` strings as they stood at run time. Hand-editing them here would make the
+> record disagree with the run that produced it and assert a wording no execution ever emitted —
+> the same over-claim in a worse place. The scripts now carry the corrected wording, and the next
+> run of this suite renders it; until then this note is the correction, and the `observed:` lines
+> below have always been accurate.
 
 Produced by `scripts/probes/claude-code/run.sh`. Verdicts: **confirmed** (the recorded claim held) · **diverged** (the harness does something else) · **inconclusive** (the probe could not observe the fact — not a pass) · **manual-only** (not scriptable headless; the procedure is named).
 

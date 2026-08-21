@@ -141,10 +141,16 @@ if [ "$fail" -ne 0 ]; then
   echo "  (missing file / out-of-range chunk; the brief would be silently dropped)."
   exit 1
 fi
+# The SUMMARY LINE has to carry the warning, not just the per-output line above it. CI shows the
+# last line, and an unqualified "✓ all N hook output(s) … within the cap" is the same sentence a
+# clean run prints — a WARN buried above it is a WARN nobody reads, which would make the whole
+# measured band silent in the one place people actually look. Held by the guard's own test.
 if [ "$warn" -ne 0 ]; then
-  echo "  ${warn} output(s) sit past the ${PROVEN}-character MEASURED bound but under the ${CAP}-character"
-  echo "  DOCUMENTED cap — legal by the docs, unevidenced by us. Treat a re-chunk as cheap insurance"
-  echo "  (probe 25, harness-register row cc-hook-output-10k-truncation)."
+  echo "⚠ ${warn} of ${checked} hook output(s) are within the ${CAP}-character DOCUMENTED cap but PAST the"
+  echo "  ${PROVEN}-character MEASURED bound — legal by the docs, unevidenced by us. Nothing is over the"
+  echo "  cap, so this is not a failure; treat a re-chunk as cheap insurance (probe 25,"
+  echo "  harness-register row cc-hook-output-10k-truncation)."
+  exit 0
 fi
 echo "✓ all ${checked} hook output(s) non-empty and within the ${CAP}-character cap"
 echo "  (characters = Unicode codepoints, which is the unit Claude Code counts in — probe 25,"

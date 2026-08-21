@@ -116,6 +116,12 @@ expect_fail "a duplicated chunk — right length, wrong sequence" \
 # this guard would ever surface it.
 expect_fail "one matcher complete, another missing a chunk" \
   "$(hooks_file skew startup:1,2,3 resume:1,2)" "$B3" "expected: [1 2 3]"
+# ...and the same skew the other way round. The pair is the point: a loop that checked only the
+# FIRST matcher and a loop that checked only the LAST both pass one of these two fixtures, so
+# either one alone leaves the "every matcher, separately" claim resting on which order the
+# matchers happened to come out of jq.
+expect_fail "the skew reversed — the FIRST matcher short, the second complete" \
+  "$(hooks_file skew-rev startup:1,2 resume:1,2,3)" "$B3" "expected: [1 2 3]"
 
 # --- the vacuous floor ----------------------------------------------------------------------------
 expect_fail "a registrations file declaring no brief-delivery hook at all" \
