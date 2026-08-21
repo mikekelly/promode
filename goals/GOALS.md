@@ -489,3 +489,17 @@ never a mint (root `CLAUDE.md`'s two-way fix).
    in question, only whether "an agent's transcript is inspectable compactly" is a delivery goal of
    its own or an implementation detail of the analyzer's role prompt (G5). Not minted here; the
    register row cites this item instead of a goal.
+5. **O5's re-use mechanisms beyond steer/resume have no harness-register row on any harness**
+   (raised 2026-08-21, task 88, with O5's restatement to owner ruling 7). The ruling names the
+   family — wake a completed agent, steer a running one, fork a new agent from another's prebuilt
+   context, "all the mechanisms a given harness affords for efficient re-use of already-established
+   context" — and G10's Claude Code cell has evidence for the dispatch half plus a manual-only
+   caveat on the steer half (`cc-dispatch-defaults-to-background`,
+   `cc-sendmessage-queued-to-running-agent-lost-manual`). Nothing in `harness-register.md` covers
+   waking a *completed* agent as a path in its own right — the SendMessage row mentions the idle
+   "Resuming agent" path only in passing, as the contrast case for the steer failure it measured —
+   and nothing at all, on any harness, covers forking an agent from another's prebuilt context. The
+   gap is named, not filled: no row is invented here and G10's bindings are unchanged, so the
+   restated opinion currently rides a goal whose evidence covers one of its three named mechanisms.
+   What would close it is a probe pass per supported harness on the re-use mechanisms it affords,
+   minting rows G10's cells can then cite.
