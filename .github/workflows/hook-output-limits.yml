@@ -48,6 +48,7 @@ jobs:
           ./scripts/test-check-shared-principle-checksums.sh
           ./scripts/test-check-register-integrity.sh
           ./scripts/test-check-goal-citations.sh
+          ./scripts/test-check-playbook-citations.sh
           ./scripts/test-check-inlined-copies.sh
           ./scripts/test-check-alignment-node.sh
           ./scripts/test-check-no-plugin-prefixed-agent-names.sh

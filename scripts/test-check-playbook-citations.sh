@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# Test harness for check-playbook-citations.sh — the guard's guard. Self-contained: builds fixture
+# repos in temp dirs (a two-goal GOALS.md with its record-shorthand map, a two-row harness
+# register, a one-row model register, a findings record, and a conforming playbook), points the
+# check at them via the REPO_ROOT / PLAYBOOKS_DIR / GOALS_FILE / *_REGISTER overrides, and asserts
+# it FAILS on every way a playbook's citations rot — and PASSES on well-formed input, including
+# this repo's real playbooks/.
+#
+# WHY this test exists at all: the guard's whole job is set membership over three parsed sets
+# (goals, register slugs, record shorthands), and a parser that quietly matches nothing makes
+# every membership test vacuous — the check then reports every playbook sound while checking none.
+# That is the same failure class test-check-goal-citations.sh and test-check-register-integrity.sh
+# guard one and two layers up the spine (§8-C6), and it is the failure a human reviewer cannot
+# see, because a vacuous green and a real green print the same line. The baseline-passes case
+# catches a checker that has started failing everything; the real-shipped-playbooks case catches
+# one that has started passing everything.
+set -uo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$DIR/.." && pwd)"
+CHECK="$DIR/check-playbook-citations.sh"
+
+fail=0
+tmproot="$(mktemp -d)"
+trap 'rm -rf "$tmproot"' EXIT
+
+run_check() {
+  local root="$1"
+  REPO_ROOT="$root" \
+  PLAYBOOKS_DIR="$root/playbooks" \
+  GOALS_FILE="$root/goals/GOALS.md" \
+  HARNESS_REGISTER="$root/methodology/docs/harness-register.md" \
+  MODEL_REGISTER="$root/methodology/docs/model-register.md" \
+  "$CHECK" >/dev/null 2>&1
+}
+
+expect_fail() {
+  local label="$1" root="$2"
+  if run_check "$root"; then
+    printf 'FAIL  expected breakage to be flagged: %s\n' "$label"; fail=1
+  else
+    printf 'ok    flagged: %s\n' "$label"
+  fi
+}
+
+expect_pass() {
+  local label="$1" root="$2"
+  if run_check "$root"; then
+    printf 'ok    passed: %s\n' "$label"
+  else
+    printf 'FAIL  expected to pass: %s\n' "$label"; fail=1
+  fi
+}
+
+# make_fixture_repo <case-name> — a minimal valid repo: two goals, three register rows (one below
+# record grade, so the honesty rule has something real to bite on), a findings record with one
+# confirmed and one manual-only probe, and a playbook whose two blocks both conform. G1 cites by
+# slug; G2 cites by raw record id, which is the lane a harness whose facts are not minted yet has
+# to use — both must count.
+make_fixture_repo() {
+  local name="$1"
+  local root="$tmproot/$name"
+  mkdir -p "$root/methodology/docs" "$root/goals" "$root/playbooks" "$root/rec"
+
+  cat > "$root/goals/GOALS.md" <<'GOALS'
+# Goals
+
+<!-- RECORD-SHORTHANDS:START -->
+| key | record |
+|---|---|
+| dm | `rec/demo-findings.md` |
+<!-- RECORD-SHORTHANDS:END -->
+
+### G1 `first-objective` — the first objective
+
+### G2 `second-objective` — the second objective
+GOALS
+
+  cat > "$root/rec/demo-findings.md" <<'REC'
+# Demo findings
+### 01-solid-probe
+- **verdict:** confirmed
+### 50-manual-probe
+- **verdict:** manual-only
+REC
+
+  cat > "$root/methodology/docs/harness-register.md" <<'HR'
+# Harness register
+<!-- REGISTER-ROWS:START -->
+| slug | claim | citation | verified-as-of | verdict |
+|---|---|---|---|---|
+| demo-solid-fact | A measured thing. | `rec/demo-findings.md#01-solid-probe` | demo 1.0.0 | confirmed |
+| demo-soft-fact-manual | A thing nobody drove headlessly. | `rec/demo-findings.md#50-manual-probe` | demo 1.0.0 | manual-only |
+<!-- REGISTER-ROWS:END -->
+HR
+
+  cat > "$root/methodology/docs/model-register.md" <<'MR'
+# Model register
+<!-- REGISTER-ROWS:START -->
+| slug | class | claim | citation | verified-as-of | verdict |
+|---|---|---|---|---|---|
+| demo-model-fact | mechanism | A model-pinned thing. | `rec/demo-findings.md#01-solid-probe` | demo-model-1 | confirmed |
+<!-- REGISTER-ROWS:END -->
+MR
+
+  cat > "$root/playbooks/demo.md" <<'PB'
+# Demo playbook
+
+## The goals
+
+### G1 `first-objective` — how the first objective is realised here
+
+**Known hazards.**
+- `demo-solid-fact` — the installer loses the tail without noticing.
+- `demo-soft-fact-manual` (manual-only) — nobody has driven this headlessly.
+
+**How to verify by external evidence.** A harness-recorded payload carrying a sentinel.
+
+**Reference implementation(s).** Graded verified at `demo-model-fact`. See also `openai/demo#4321`.
+
+**Realisation rule.** Copy where the point matches; derive otherwise; record `realised:`.
+
+### G2 `second-objective` — how the second objective is realised here
+
+**Known hazards.**
+- `dm#01-solid-probe` — a fact with no register row of its own yet.
+
+**How to verify by external evidence.** A recorded stream event.
+
+**Reference implementation(s).** None; the goal is unbound here.
+
+**Realisation rule.** Derive.
+PB
+
+  printf '%s' "$root"
+}
+
+# --- baseline ---------------------------------------------------------------------------------
+root="$(make_fixture_repo baseline)"
+expect_pass "a conforming two-block playbook (one slug-cited, one raw-id-cited)" "$root"
+
+# Non-vacuity: the passing run must actually have asserted things. A guard that parses nothing
+# passes this fixture too, which is the whole reason this file exists.
+out="$(REPO_ROOT="$root" PLAYBOOKS_DIR="$root/playbooks" GOALS_FILE="$root/goals/GOALS.md" \
+  HARNESS_REGISTER="$root/methodology/docs/harness-register.md" \
+  MODEL_REGISTER="$root/methodology/docs/model-register.md" "$CHECK" 2>&1)"
+n_blocks="$(printf '%s' "$out" | grep -oE '[0-9]+ block' | grep -oE '[0-9]+' | head -1)"
+n_assert="$(printf '%s' "$out" | grep -oE '[0-9]+ assertion' | grep -oE '[0-9]+' | head -1)"
+if [ "${n_blocks:-0}" -ge 2 ] && [ "${n_assert:-0}" -ge 8 ]; then
+  printf 'ok    non-vacuous: %s block(s), %s assertion(s)\n' "$n_blocks" "$n_assert"
+else
+  printf 'FAIL  the passing run asserted almost nothing (%s block(s), %s assertion(s)) — a vacuous green\n' "${n_blocks:-0}" "${n_assert:-0}"; fail=1
+fi
+
+# --- the ways a playbook rots -------------------------------------------------------------------
+root="$(make_fixture_repo missing-block)"
+awk '/^### G2 /{exit} {print}' "$root/playbooks/demo.md" > "$root/playbooks/demo.tmp" \
+  && mv "$root/playbooks/demo.tmp" "$root/playbooks/demo.md"
+expect_fail "a goal with no block at all (silence where a named gap belongs)" "$root"
+
+root="$(make_fixture_repo unknown-goal)"
+sed -i.bak 's/^### G2 `second-objective`/### G9 `ninth-objective`/' "$root/playbooks/demo.md"
+expect_fail "a block naming a goal id GOALS.md does not carry" "$root"
+
+root="$(make_fixture_repo wrong-slug)"
+sed -i.bak 's/^### G2 `second-objective`/### G2 `renamed-objective`/' "$root/playbooks/demo.md"
+expect_fail "a block whose slug disagrees with GOALS.md's slug for that id" "$root"
+
+root="$(make_fixture_repo no-slug-in-heading)"
+sed -i.bak 's/^### G2 `second-objective` —/### G2 —/' "$root/playbooks/demo.md"
+expect_fail "a block heading with no backticked slug beside the id" "$root"
+
+root="$(make_fixture_repo duplicate-block)"
+printf '\n### G1 `first-objective` — a second answer\n\n**Known hazards.** `demo-solid-fact` — x.\n\n**Realisation rule.** copy.\n' >> "$root/playbooks/demo.md"
+expect_fail "two blocks for one goal" "$root"
+
+root="$(make_fixture_repo renamed-away-slug)"
+sed -i.bak 's/`demo-solid-fact`/`demo-renamed-fact`/g; s/`demo-model-fact`/`demo-renamed-fact`/g; s/`demo-soft-fact-manual` (manual-only)/`demo-renamed-fact`/g' "$root/playbooks/demo.md"
+expect_fail "a block whose every register citation was renamed out from under it" "$root"
+
+root="$(make_fixture_repo unmarked-below-record-slug)"
+sed -i.bak 's/`demo-soft-fact-manual` (manual-only)/`demo-soft-fact-manual`/' "$root/playbooks/demo.md"
+expect_fail "a below-record register slug cited with its verdict nowhere in the block" "$root"
+
+root="$(make_fixture_repo caveat-marked-below-record)"
+sed -i.bak 's/`demo-soft-fact-manual` (manual-only)/`demo-soft-fact-manual` (caveat)/' "$root/playbooks/demo.md"
+expect_pass "a below-record slug marked with the corpus's existing (caveat) marker" "$root"
+
+root="$(make_fixture_repo bad-probe-id)"
+sed -i.bak 's/`dm#01-solid-probe`/`dm#99-no-such-probe`/' "$root/playbooks/demo.md"
+expect_fail "a raw record citation whose probe id is not in the record" "$root"
+
+root="$(make_fixture_repo unmarked-below-record-raw)"
+sed -i.bak 's/`dm#01-solid-probe`/`dm#50-manual-probe`/' "$root/playbooks/demo.md"
+expect_fail "a raw record citation the record grades manual-only, unmarked in the block" "$root"
+
+root="$(make_fixture_repo issue-ref-is-not-a-citation)"
+sed -i.bak 's/`dm#01-solid-probe`/`openai\/demo#4321`/' "$root/playbooks/demo.md"
+expect_fail "a GitHub-style ref counted as provenance (it must not be — the block then cites nothing)" "$root"
+
+root="$(make_fixture_repo blockless-playbook)"
+printf '# Demo playbook\n\nProse only, no blocks.\n' > "$root/playbooks/demo.md"
+expect_fail "a playbook file with no per-goal blocks (a stub that would otherwise pass)" "$root"
+
+root="$(make_fixture_repo empty-goals)"
+printf '# Goals\n\nNo goals yet.\n' > "$root/goals/GOALS.md"
+expect_fail "an empty goal set (every block would resolve vacuously)" "$root"
+
+root="$(make_fixture_repo empty-registers)"
+printf '# Harness register\n' > "$root/methodology/docs/harness-register.md"
+printf '# Model register\n' > "$root/methodology/docs/model-register.md"
+expect_fail "empty registers (every citation would resolve vacuously)" "$root"
+
+# --- no playbooks yet is a pass, and says so ------------------------------------------------------
+root="$(make_fixture_repo no-playbooks)"
+rm -f "$root/playbooks"/*.md
+expect_pass "a repo with no playbooks yet" "$root"
+
+# --- the real shipped playbooks -------------------------------------------------------------------
+real_out="$("$CHECK" 2>&1)"
+real_rc=$?
+real_blocks="$(printf '%s' "$real_out" | grep -oE '[0-9]+ block' | grep -oE '[0-9]+' | head -1)"
+if [ "$real_rc" -eq 0 ] && [ "${real_blocks:-0}" -ge 13 ]; then
+  printf "ok    passed: this repo's real playbooks/ (%s blocks)\n" "$real_blocks"
+elif [ "$real_rc" -ne 0 ]; then
+  printf '%s\n' "$real_out"
+  printf '%s\n' "FAIL  the real playbooks/ do not pass their own guard"; fail=1
+else
+  printf 'FAIL  the real playbooks/ passed on only %s block(s) — fewer than one playbook of goals, so the pass is near-vacuous\n' "${real_blocks:-0}"; fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "✗ check-playbook-citations.sh does not behave as specified"
+  exit 1
+fi
+echo "✓ check-playbook-citations.sh behaves as specified"

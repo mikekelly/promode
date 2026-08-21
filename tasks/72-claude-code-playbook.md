@@ -14,3 +14,37 @@
 - **Pending goals / next step** — per-goal blocks → cross-cutting sections → citation check → Outcome
 
 ## Outcome
+
+**Landed 2026-08-21.** `playbooks/claude-code.md` in the ratified rev 8 §0.4 shape: header
+(provenance + currency + the C15 model-half caveat), a how-to-read-a-block key, three cross-cutting
+mechanics sections placed *before* the blocks because the blocks depend on them (trust gate; first
+run vs later runs; settings merge), then `## The goals` with one `### G<n> \`slug\`` block per goal
+for all thirteen, then shared-surface register → what the node records → what is provisional today
+(dated) → rollback/remove.
+
+Decisions taken, as constraints for whoever touches this next:
+
+- **Block headings are `### G<n> \`slug\`` under a `## The goals` parent**, matching `goals/GOALS.md`
+  and the Codex playbook. The guard accepts `##` or `###`, so grouping stays a document-structure
+  choice, not a traceability property.
+- **The citation guard checks citation integrity, not block shape.** The five-part block is a
+  review matter: the two playbooks that exist word their labels differently (`**Known hazards.**`
+  vs `**Hazards**`, `**Realisation rule.**` vs `**Realise — derive.**`), and pinning one wording
+  would have made the guard a style enforcer that fails on prose. What is mechanised: goal id +
+  slug resolve against GOALS.md and agree with each other; every goal has exactly one block
+  (completeness — `unbound` is a state, silence is not, V5); every block cites at least one
+  resolving fact; a fact graded below record is named as such *in the block that uses it*.
+- **A raw record id counts as a citation, a GitHub-style ref does not.** A harness whose facts are
+  not minted as register rows yet has only raw ids to cite, which GOALS.md already permits — so
+  raw ids resolve through GOALS.md's own RECORD-SHORTHANDS map. The discriminator for "is this a
+  citation" is *the shorthand key being in that map*, never the presence of a `#`, or the guard
+  fails on ordinary prose (`openai/codex#15250` in the Codex playbook was the live case).
+- **`(caveat)` is accepted as the below-record marker** alongside the verdict word itself: that is
+  GOALS.md's own ratified marker for exactly this, and a playbook inheriting it is citing the
+  convention rather than minting a rival one (K5).
+- **Hazard consequence clauses never restate the register claim** — the claim is the row's; the
+  clause is what it costs the installer. Three bullets were reworded during the pass because they
+  had attached the *trust* fact to `cc-project-resident-binding-delivers`, which does not carry it;
+  trust's only citation is probe 19 in the retired plugin-enablement record, and that is said where
+  it belongs (the trust-gate section and G9).
+

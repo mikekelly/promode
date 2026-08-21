@@ -33,6 +33,12 @@
 # the alignment node (§3): that node is the only record of which upstream SHA this repo was
 # reconciled against and what the install wrote, so a guard whose fence extractor or manifest
 # comparison silently matched nothing would report every claim sound while checking none.
+# `test-check-playbook-citations.sh` is the same pattern at the LAST link of the spine: a
+# playbook is the only layer a consumer actually reads, and its guard is pure set membership over
+# three parsed sets (goals, register slugs, record shorthands) — so a parser that quietly matched
+# nothing would pronounce every playbook traceable while a renumbered goal, a renamed row, or a
+# `manual-only` fact presented as measured sat unnoticed in the document an installer is executing
+# from.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fail=0
@@ -51,6 +57,8 @@ for check in \
   test-check-register-integrity.sh \
   check-goal-citations.sh \
   test-check-goal-citations.sh \
+  check-playbook-citations.sh \
+  test-check-playbook-citations.sh \
   check-inlined-copies.sh \
   test-check-inlined-copies.sh \
   check-alignment-node.sh \
