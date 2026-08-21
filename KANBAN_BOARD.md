@@ -6,7 +6,7 @@ work in [DONE.md](DONE.md).
 
 ## Doing
 - Architecture rev 8 + decision node for ruling 4 — [task 69](tasks/69-architecture-rev8-reference-implementations.md)
-- Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md) — landed `9e7d972` (G1/G5/G6 → verified), under review
+- Upgrade GOALS.md CC cells on 64's `cc-project-*` rows — [task 68](tasks/68-goals-cc-cells-upgrade.md) — REWORK round 1 (`5ee641d`: G6 cell prose/marking self-contradicting; node note 3 + log misdescribe G8/G9/G12/G13; INSTALL.md counts stale → handed to 67) — rework sequenced after 67 round 2 (shared `ALIGNMENT.md`)
 - T-3 `INSTALL.md` + alignment node + fence guard — [task 67](tasks/67-install-entry-and-alignment-node.md) — REWORK round 1 (`6c42d33`: INSTALL.md never commands the alignment pass; comma in `note:` breaks the fence's real-YAML claim) — rework in flight
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
@@ -15,7 +15,7 @@ work in [DONE.md](DONE.md).
 - Corpus sync for ruling 4 (M6/K1 restatement, brief §opinionate-audit, auditor def, INSTALL.md, README, `.claude/README.md`) — [task 70](tasks/70-ruling4-corpus-sync.md) — after 69
 - CC + Codex playbooks (T-4b/5b) — **re-shaped by ruling 4: goal + hazards + verify + reference per harness**, after 69/70 · **must land C10** (first-run-unnarrowed reconcile; carried nowhere yet — reviewer of 62) and the CC trust-record decision (never forge the dialog — probe 19)
 - Promode archive pointer (T-0d) — after 59 + repo seeded
-- Real-consumer reconcile (T-7) — **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail · carries: `promode:auditor` at `managing-promode-retirement.md:36` (66's reviewer); architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66); brief chunk 1 at 9885/10000 — next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
+- Real-consumer reconcile (T-7) — **owner-designated target: `~/code/overlay-mono`** (existing CLAUDE.md/AGENTS.md/.claude — exercises the judgement-driven reconcile conduct rule against real project content + real goals; this repo's self-dogfood secondary) · corpus sync + decision node (T-8) — tail · carries: README harness table "2 confirmed" for the 2026-08-21 record (now 4) + the record's C12 paragraph reading the hook count as subagent-isolation corroboration (68's reviewer); `promode:auditor` at `managing-promode-retirement.md:36` (66's reviewer); architecture §2 seed table's stale G7/G8 slug names (65's reviewer); `main-agent-delivery.md` §How-it's-delivered still says "the plugin ships the hook… nothing is copied" (flagged by 66); brief chunk 1 at 9885/10000 — next chunk-1 edit needs a 7th `<!-- CHUNK -->` + registration
 
 
 ## Owner rulings 2026-08-20 — binding; being absorbed into the architecture draft (rev 5–7) and task 62
