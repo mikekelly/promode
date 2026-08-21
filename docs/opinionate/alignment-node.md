@@ -36,12 +36,22 @@ not copied here — the playbook carries them, and a fork of provenance rots.
 | axis | whose knowledge | vocabulary |
 |---|---|---|
 | `binding` | **upstream's** knowledge about the harness — copied verbatim from `goals/GOALS.md` | `verified` · `provisional` · `degraded` · `unbound` |
-| `install` | **this project's** state | `absent` · `installed-unverified` · `verified` · `blocked-user-step` · `blocked-provisional` · `drifted` · `stale` |
+| `install` | **this project's** state | `absent` · `installed-unverified` · `verified` · `blocked-user-step` · `drifted` · `stale` |
 
 Conflating them is how "we installed it" gets read as "we know it works". They move
 independently and often disagree: a goal can be `binding: provisional` (upstream's evidence for
 the mechanism is below record grade) while its `install: verified` (a verify step exercised it
 here), and the reverse is just as common.
+
+**`install: blocked-provisional` is retired (rev 8 §0.3(b), task 71).** Under owner ruling 4 a
+reference's grade no longer gates a project: a `provisional` reference is copied-or-derived and
+then externally verified like any other, so a row's install state has nothing left to couple to
+its binding grade. The token's former cases are covered by `installed-unverified` plus the
+mandatory `note:` — the carrier is in place, unexercised, and the note says why it hasn't been.
+The checker rejects the token outright rather than accepting it as a synonym, because a silently
+accepted retired token is exactly the kind of state that quietly stops meaning what it says. No
+consumer node has ever carried this token — the vocabulary change ships with no migration to run
+(P16).
 
 `install: verified` means **a verify step exercised the installed carrier, on the harness version
 recorded in `harness.<target>.version_last_verified`, on the date in
@@ -71,7 +81,7 @@ harness.claude-code.version_last_verified: 2.1.237
 goals:
 - {harness: claude-code, goal: G1, slug: main-brief-delivery, binding: provisional, install: verified}
 artifacts:
-- {path: .claude/agents/auditor.md, sha256: <64-hex>}
+- {path: .claude/agents/auditor.md, sha256: <64-hex>, realised: copied}
 ```
 
 **Keys.** The scalar vocabulary is **closed** — `schema`, `upstream.{url,runbook,ref,tag,sha,
@@ -86,7 +96,7 @@ quietly stops being recorded while the node still looks complete. Required: `sch
 rename on the other into a build failure instead of a silent mis-citation. Coverage is **complete**:
 every declared target × every goal in `GOALS.md`. An omitted row reads as "not applicable" where
 the honest answer is a state word, so omission is a failure (V5). An optional `note:` tail carries
-one clause of context; a `blocked-user-step` or `blocked-provisional` row **must** carry one,
+one clause of context; a `blocked-user-step` row **must** carry one,
 because a blocked state that does not name what blocks it hands the next reconcile an unexplained
 stop.
 
@@ -106,6 +116,26 @@ and each hash is taken from the file on disk. The checker asserts set equality i
 a mapped artifact missing from the manifest is invisible to drift detection; a manifest entry the
 map no longer writes is a retired artifact left recorded (M6's stale-artifact rule). Regenerate
 with `./scripts/check-alignment-node.sh --write-manifest` after re-inlining.
+
+**Every `artifacts:` entry carries `realised: copied|derived` (rev 8 §0.3(a), task 71) — why the
+field exists at all.** A `copied` entry has a reference to compare against: if the reference moved,
+re-copy; if the on-disk bytes disagree with the manifest's recorded hash and the reference did not
+move, the project edited its copy, and that is a finding. A `derived` entry has no reference —
+there are no upstream bytes for it (C13: a derivation realises the goal from the goal, its hazards,
+and the opinion register's homes column, not from a template) — so there is nothing honest to
+compare its hash against; the reconcile re-judges it against the *register delta* instead, and
+being derived is never itself a finding. Untagged, a derived artifact reads as `drifted` on the
+next reconcile exactly like an edited copy would, and the reconcile then "fixes" it by re-copying —
+clobbering a deliberate derivation with a reference that was never its source. The checker
+therefore requires the tag on every row, rejects a value outside `copied`/`derived`, and skips the
+hash comparison entirely for `derived` rows: it still asserts the file exists (an artifact the
+install claims to have written must be on disk), just never that its bytes match what was recorded
+at the last write. `--write-manifest` (Claude Code's writer, driven by `scripts/inline-map.sh`)
+always emits `realised: copied` for every path it writes, because everything that map names is, by
+construction, copied from a reference — a project that derives writes those rows by other means,
+never through this map. Provenance stays in the log, never only there: the log is for humans, and
+the reconcile's drift comparison is mechanical and runs before any human reads it, so log-only
+provenance is provenance the comparison cannot see (the rejected alternative, rev 8 §0.3).
 
 **The `audited_up_to` anchor must be an ancestor of HEAD.** It is what makes a later reconcile's
 narrowing deterministic (C10): diff the register between `upstream.sha` and the new upstream SHA,

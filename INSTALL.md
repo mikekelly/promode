@@ -97,8 +97,9 @@ the note below): `verified` — the reference at this point rests on a committed
 verify it externally here; never copy-and-trust.** *(Supersedes the earlier reading — "a step
 resting on it is a marked, inert stub that the runbook skips and reports as `blocked-provisional`"
 — which made a reference's grade block the pass; nothing blocks on a grade any more, because a
-provisional reference is copied-or-derived and then externally verified like any other. Retiring
-the `blocked-provisional` install-status token itself is task 71's, so §9 still names it.)*
+provisional reference is copied-or-derived and then externally verified like any other. The
+`blocked-provisional` install-status token is retired, task 71: the guard rejects it and §9 below
+no longer names it.)*
 `degraded` — the reference at this point realises the goal through a **weaker mechanism than the
 best-known one**, and the playbook says so at the step. `unbound` — no reference exists at this
 point: **derive**. A named gap, never a silent omission.
@@ -218,7 +219,8 @@ Then report to the human:
 
 - a per-target, per-goal status table, **saying for each goal whether it was realised by copying a
   reference or by deriving one**, and on what evidence it was verified;
-- the gaps by name — `unbound`, `blocked-user-step`, `blocked-provisional`;
+- the gaps by name — `unbound`, `blocked-user-step` (`blocked-provisional` is retired, task 71:
+  nothing blocks on a reference's grade any more);
 - any **drift** found in a **copied** artifact (one whose hash no longer matches the manifest) —
   surfaced, never silently overwritten: customisation belongs upstream in a fork, so consumer-side
   drift in a copy is a finding. A **derived** artifact has no reference to compare against and is

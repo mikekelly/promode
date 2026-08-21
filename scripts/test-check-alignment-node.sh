@@ -154,8 +154,8 @@ goals:
 - {harness: claude-code, goal: G1, slug: example-objective, binding: verified, install: verified}
 - {harness: claude-code, goal: G2, slug: second-objective, binding: degraded, install: absent}
 artifacts:
-- {path: .claude/agents/alpha.md, sha256: $h_alpha}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: $h_brief}
+- {path: .claude/agents/alpha.md, sha256: $h_alpha, realised: copied}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: $h_brief, realised: copied}
 \`\`\`
 
 ## Log
@@ -230,6 +230,14 @@ root="$(make_fixture_repo bad-install-state)"
 sed -i.bak 's/install: absent/install: probably-fine/' "$root/docs/opinionate/ALIGNMENT.md"
 expect_fail "install state outside the §3 vocabulary" "$root" "install state 'probably-fine'"
 
+# --- 10a. `install: blocked-provisional` is RETIRED (rev 8 §0.3(b), task 71) — nothing blocks on
+# a reference's grade any more, so the token is no longer a legal install state. Carries a note so
+# the failure is unambiguously about the retired token, not the note-required rule.
+root="$(make_fixture_repo retired-blocked-provisional)"
+sed -i.bak 's/install: absent}/install: blocked-provisional, note: "was: whether the harness bundles the verify skill is inconclusive upstream"}/' \
+  "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "install: blocked-provisional is rejected as a retired token" "$root" "install state 'blocked-provisional'"
+
 # --- 11. a target with no row for one of the goals: omission reads as not-applicable (V5) ---
 root="$(make_fixture_repo missing-goal-row)"
 sed -i.bak '/goal: G2, slug: second-objective/d' "$root/docs/opinionate/ALIGNMENT.md"
@@ -257,7 +265,7 @@ h="$(sha256_of "$root/.claude/agents/alpha.md")"
 python3 - "$root/docs/opinionate/ALIGNMENT.md" "$h" <<'PY'
 import sys
 p, h = sys.argv[1], sys.argv[2]; s = open(p).read()
-s = s.replace("artifacts:\n", "artifacts:\n- {path: .claude/agents/retired.md, sha256: %s}\n" % h)
+s = s.replace("artifacts:\n", "artifacts:\n- {path: .claude/agents/retired.md, sha256: %s, realised: copied}\n" % h)
 open(p, "w").write(s)
 PY
 expect_fail "manifest carries an entry the inlining map does not name" "$root" "which the inlining map does not write"
@@ -297,6 +305,31 @@ expect_fail "upstream.sha is abbreviated rather than a full 40-hex id" "$root" "
 root="$(make_fixture_repo malformed-hash)"
 sed -i.bak 's/sha256: [0-9a-f]\{64\}/sha256: notahash/' "$root/docs/opinionate/ALIGNMENT.md"
 expect_fail "a manifest entry's sha256 is malformed" "$root" "which is not a sha256"
+
+# --- 20a. an artifact entry carrying no `realised:` tag at all (the old two-field shape) ---
+# Without the tag every derived file reads as `drifted` on the next reconcile and gets clobbered
+# by a copy — the exact failure rev 8 §0.3(a) exists to prevent, so a missing tag is a build
+# failure, not a silent default.
+root="$(make_fixture_repo artifact-missing-realised-tag)"
+sed -i.bak 's/, realised: copied}/}/' "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "an artifact entry carries no realised: tag" "$root" "carries no realised: copied|derived tag"
+
+# --- 20b. an artifact entry whose `realised:` value is outside the closed copied|derived vocab ---
+root="$(make_fixture_repo artifact-unknown-realised-value)"
+sed -i.bak 's/, realised: copied}/, realised: mirrored}/' "$root/docs/opinionate/ALIGNMENT.md"
+expect_fail "an artifact entry's realised value is outside the vocabulary" "$root" "not one of: copied derived"
+
+# --- 20c. a `realised: derived` entry whose on-disk bytes disagree with the manifest hash is NEVER
+# hash-compared — a derived artifact has no upstream bytes to compare against (C13), so the
+# reconcile re-judges it against the register delta instead of reading it as drift and clobbering
+# a deliberate derivation with a re-copy. This is the fixture the whole tag exists for: edit the
+# file on disk, mark the row `derived`, and the guard must stay silent about the hash.
+root="$(make_fixture_repo derived-entry-never-drift-flagged)"
+printf -- '---\nname: alpha\n---\nDERIVED CONTENT, deliberately diverging from the recorded hash\n' \
+  > "$root/.claude/agents/alpha.md"
+sed -i.bak 's/path: .claude\/agents\/alpha.md, sha256: \([0-9a-f]*\), realised: copied/path: .claude\/agents\/alpha.md, sha256: \1, realised: derived/' \
+  "$root/docs/opinionate/ALIGNMENT.md"
+expect_pass "a derived entry that would otherwise read as drifted is never hash-compared" "$root"
 
 # --- 21. the node file missing entirely is a failure, not a pass-by-absence ---
 root="$(make_fixture_repo node-absent)"

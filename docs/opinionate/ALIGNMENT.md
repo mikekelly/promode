@@ -55,17 +55,19 @@ and that is what the `install` axis says.
    `install: verified` already rested on, G1, G5 and G6 showed the sharpest form of that
    disagreement — a `provisional` binding under a verified install — and that re-grade was the
    separate, cited act the gap was waiting for. **After it, no row is graded below its install
-   state.** The four rows still `binding: provisional` are not that case: G8 and G12 are
-   `installed-unverified`, which says only that nothing has exercised the carrier *here*; G9 is
-   `blocked-user-step`, not installed at all, because the trust act is the human's and
-   machine-scoped; and G13 is `blocked-provisional` — the one row where the axes are genuinely
-   coupled, its install blocked *because* the binding is provisional. **That coupling is what
-   ruling 4 removes**: nothing blocks on a reference's grade any more (a provisional reference is
-   copied-or-derived and then externally verified like any other), so `blocked-provisional` is
-   retired from the install vocabulary — the schema change and this row's re-statement are
-   **task 71's**, and until it lands the token stands as written here. Expect them to disagree
-   again in either direction: a verify step here can outrun upstream's evidence, and an upstream
-   re-probe can outrun this tree.
+   state.** The four rows still `binding: provisional` are G8, G9, G12 and G13, and none of them
+   couples the two axes any more: G8, G12 and G13 are `installed-unverified` — each carrier
+   (the `Stop` hook's band arithmetic, the `worktree.baseRef: head` setting, the verifier def's
+   route to `/verify`) is in place and simply unexercised here — and G9 is `blocked-user-step`,
+   not installed at all, because the trust act is the human's and machine-scoped. **`install:
+   blocked-provisional` — the token that used to couple a row's install state to its binding
+   grade — is retired (task 71, rev 8 §0.3(b)): nothing blocks on a reference's grade any more**
+   (a provisional reference is copied-or-derived and then externally verified like any other), and
+   the guard now rejects the token outright. G13 held the one row that carried it, re-stated above
+   from "blocked *because* the binding is provisional" to `installed-unverified` with a note naming
+   the real state: the carrier is installed, unexercised, and no longer blocked. Expect the two axes
+   to disagree again in either direction: a verify step here can outrun upstream's evidence, and an
+   upstream re-probe can outrun this tree.
 
 ## State (machine section — reconciled by the entry runbook; hand-edits are drift)
 
@@ -93,54 +95,54 @@ goals:
 - {harness: claude-code, goal: G10, slug: background-delegation-protocol, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G11, slug: frontier-tier-routing, binding: verified, install: installed-unverified}
 - {harness: claude-code, goal: G12, slug: isolated-parallel-work, binding: provisional, install: installed-unverified}
-- {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: blocked-provisional, note: "whether the harness bundles the verify skill is inconclusive upstream, so no install step may rest on it"}
+- {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: installed-unverified, note: "the verifier def is installed and routes to the harness's built-in /verify skill (V6); nothing has exercised that carrier here, and ruling 4 retired blocked-provisional so a provisional binding no longer blocks the install state"}
 artifacts:
-- {path: .claude/agents/agent-analyzer.md, sha256: 8a4e7f978c36c8a3ffcf5a3894eb56de632b0bc1fc8ac321ec267aa726d4db94}
-- {path: .claude/agents/auditor.md, sha256: bb39e308b0f936c4f9d655da7ff3368b3bdd34d124f9a48ac411269ca7089143}
-- {path: .claude/agents/cheap-worker.md, sha256: fdfd7dd8d2e240628e309b77ab1698a189f1953f90282c0ec9ec6411787d3c8c}
-- {path: .claude/agents/chief-marketing-officer.md, sha256: 2096f9e0d3759187149ce389cd3a33926a988b9887d60dc6fce0b4b68d19c4a6}
-- {path: .claude/agents/chief-product-officer.md, sha256: 9f9eed3dd65d5906afe453f622725c74b3709af5661213695b4d6b876d1f9f41}
-- {path: .claude/agents/chief-technology-officer.md, sha256: 9e29764ba935dc9692594089d5902cc7a18cd7070aaa40e48863ae3beb272729}
-- {path: .claude/agents/code-reviewer.md, sha256: 1e6d4691fd1092e53044aa4edc528b56a426d4ee2a1a8ac17f5540473e35eb46}
-- {path: .claude/agents/constraint-reinforcer.md, sha256: 45a43460c71bcb480e45c17a24967625f7db3ecc44c6a3f5c742b5731e7167a0}
-- {path: .claude/agents/debugger.md, sha256: 82787495a8ef5b33167828f2d784585bcb3f9ec102f59b75af4b3b213ed5e156}
-- {path: .claude/agents/elite-worker.md, sha256: 1fa55434cab2e57db35cd8dabadfa5ab1cb5065d4e49ef1ae9a8ed282081a449}
-- {path: .claude/agents/environment-manager.md, sha256: 53ae2b5c3d212030d4801fb7939a9570230410c37d7178d898656afc59f9f24f}
-- {path: .claude/agents/fast-worker.md, sha256: f1c693a4766e6e6153b2a1de57424ca018977ef5eafc10b9160825b60c452cd1}
-- {path: .claude/agents/gui-driver.md, sha256: 91fc33c804842bb6276f86c7c6d3783793d6c2e3bd7c811ae3aadde922b494e1}
-- {path: .claude/agents/high-level-worker.md, sha256: abb521f73c3316f7f93684b497d7a43cd5c95edb8c82addf0626251ac42bc223}
-- {path: .claude/agents/mid-level-engineer.md, sha256: c43e2f1538725533bb8a751784802e79ded8727e9934117c12ab43a1eb82eda1}
-- {path: .claude/agents/senior-engineer.md, sha256: c39cb37740b1d998a2a6fd2a3eafb375c4be7b4bf34a775529f13745814b0445}
-- {path: .claude/agents/senior-marketer.md, sha256: a6beaa6c49563327cbdca700aca5b81d7448c2fbb489f53d92213d2d6a8a04e0}
-- {path: .claude/agents/senior-product-designer.md, sha256: 09ba2824b76ec79e689a7f4184d5b10000850eabdf7320f83e2cb8bbcb533f71}
-- {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d}
-- {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1}
-- {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: fe39a686740aaee1696f07000a938817347195ead1c9dd137e2df375665a6e9c}
-- {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438}
-- {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6}
-- {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e}
-- {path: .claude/opinionate/docs/harness-register.md, sha256: ef4c8aa9c4d62d17ec0455b890798a57f7497ce9c12c594119d0996a2b21139a}
-- {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: b0e81392923c3520baf67b53a9be951c30903c17309bc3d406232d0ee06e264a}
-- {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: eaf1162abe6d7ae351920c8d2b968b11c807d6d3f75ca8384259f2f74eca17ed}
-- {path: .claude/opinionate/docs/marketing-ai-search.md, sha256: 95f486ca3e568f054c9e83b2699dadfc43997f153ccbae4fabf25ca9e2175ce0}
-- {path: .claude/opinionate/docs/marketing-council.md, sha256: b8fe522f49823184623afa63ebcf79f1efbdfa40e4523e219f8ddab55f32c2de}
-- {path: .claude/opinionate/docs/marketing-creative-and-copy.md, sha256: ab16a24fa4c37a57029d1bf472582270c86528e4229f0d7e0057faacd3209f29}
-- {path: .claude/opinionate/docs/marketing-customer-research.md, sha256: 156fdfa422c57db2f7628169ae5fdc4214d7238136bd63877dec344664e887ce}
-- {path: .claude/opinionate/docs/marketing-distribution.md, sha256: 0c521bb7e433705299b22c05c7172ee5debf1896ce6240e448a86f6270d3f016}
-- {path: .claude/opinionate/docs/marketing-loops.md, sha256: af5c4f92d9922231fe47661b83a40e96f606496a7dc4311d3c720efde95ddbee}
-- {path: .claude/opinionate/docs/marketing-offers.md, sha256: 721304ebf95b49abcd9a5f6a38b3643ce1cd88d10d7241cb7a3bcd5691792c64}
-- {path: .claude/opinionate/docs/marketing-outbound.md, sha256: a074f5f56a0553e6bd332b099d22bcf4b8b6bd0d9f6949df3bad03c7ce15f813}
-- {path: .claude/opinionate/docs/marketing-paid-ads.md, sha256: 05717821868db6d76a3d00408d1346df06a45fa5a16007a6a1699233f4182a5e}
-- {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2}
-- {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479}
-- {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: bc39f3b4d9ccf45932a4671ea396a4dfa03c4ecd0109cb2c8c7be28e11329b8b}
-- {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f}
-- {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3}
-- {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a}
-- {path: .claude/opinionate/hooks/opinionate-main-context.sh, sha256: 9031927e895a6946370c264d6d86d10582f7f9c34a0a4b6f0ed1041261641960}
-- {path: .claude/opinionate/scripts/inspect-agent.sh, sha256: 5c54713acf944f335e0a275c19743645effaea3a2a3417d5d50cd0b9cb98d0fe}
+- {path: .claude/agents/agent-analyzer.md, sha256: 8a4e7f978c36c8a3ffcf5a3894eb56de632b0bc1fc8ac321ec267aa726d4db94, realised: copied}
+- {path: .claude/agents/auditor.md, sha256: bb39e308b0f936c4f9d655da7ff3368b3bdd34d124f9a48ac411269ca7089143, realised: copied}
+- {path: .claude/agents/cheap-worker.md, sha256: fdfd7dd8d2e240628e309b77ab1698a189f1953f90282c0ec9ec6411787d3c8c, realised: copied}
+- {path: .claude/agents/chief-marketing-officer.md, sha256: 2096f9e0d3759187149ce389cd3a33926a988b9887d60dc6fce0b4b68d19c4a6, realised: copied}
+- {path: .claude/agents/chief-product-officer.md, sha256: 9f9eed3dd65d5906afe453f622725c74b3709af5661213695b4d6b876d1f9f41, realised: copied}
+- {path: .claude/agents/chief-technology-officer.md, sha256: 9e29764ba935dc9692594089d5902cc7a18cd7070aaa40e48863ae3beb272729, realised: copied}
+- {path: .claude/agents/code-reviewer.md, sha256: 1e6d4691fd1092e53044aa4edc528b56a426d4ee2a1a8ac17f5540473e35eb46, realised: copied}
+- {path: .claude/agents/constraint-reinforcer.md, sha256: 45a43460c71bcb480e45c17a24967625f7db3ecc44c6a3f5c742b5731e7167a0, realised: copied}
+- {path: .claude/agents/debugger.md, sha256: 82787495a8ef5b33167828f2d784585bcb3f9ec102f59b75af4b3b213ed5e156, realised: copied}
+- {path: .claude/agents/elite-worker.md, sha256: 1fa55434cab2e57db35cd8dabadfa5ab1cb5065d4e49ef1ae9a8ed282081a449, realised: copied}
+- {path: .claude/agents/environment-manager.md, sha256: 53ae2b5c3d212030d4801fb7939a9570230410c37d7178d898656afc59f9f24f, realised: copied}
+- {path: .claude/agents/fast-worker.md, sha256: f1c693a4766e6e6153b2a1de57424ca018977ef5eafc10b9160825b60c452cd1, realised: copied}
+- {path: .claude/agents/gui-driver.md, sha256: 91fc33c804842bb6276f86c7c6d3783793d6c2e3bd7c811ae3aadde922b494e1, realised: copied}
+- {path: .claude/agents/high-level-worker.md, sha256: abb521f73c3316f7f93684b497d7a43cd5c95edb8c82addf0626251ac42bc223, realised: copied}
+- {path: .claude/agents/mid-level-engineer.md, sha256: c43e2f1538725533bb8a751784802e79ded8727e9934117c12ab43a1eb82eda1, realised: copied}
+- {path: .claude/agents/senior-engineer.md, sha256: c39cb37740b1d998a2a6fd2a3eafb375c4be7b4bf34a775529f13745814b0445, realised: copied}
+- {path: .claude/agents/senior-marketer.md, sha256: a6beaa6c49563327cbdca700aca5b81d7448c2fbb489f53d92213d2d6a8a04e0, realised: copied}
+- {path: .claude/agents/senior-product-designer.md, sha256: 09ba2824b76ec79e689a7f4184d5b10000850eabdf7320f83e2cb8bbcb533f71, realised: copied}
+- {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d, realised: copied}
+- {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1, realised: copied}
+- {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4, realised: copied}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: fe39a686740aaee1696f07000a938817347195ead1c9dd137e2df375665a6e9c, realised: copied}
+- {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
+- {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
+- {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
+- {path: .claude/opinionate/docs/harness-register.md, sha256: ef4c8aa9c4d62d17ec0455b890798a57f7497ce9c12c594119d0996a2b21139a, realised: copied}
+- {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: b0e81392923c3520baf67b53a9be951c30903c17309bc3d406232d0ee06e264a, realised: copied}
+- {path: .claude/opinionate/docs/managing-promode-retirement.md, sha256: eaf1162abe6d7ae351920c8d2b968b11c807d6d3f75ca8384259f2f74eca17ed, realised: copied}
+- {path: .claude/opinionate/docs/marketing-ai-search.md, sha256: 95f486ca3e568f054c9e83b2699dadfc43997f153ccbae4fabf25ca9e2175ce0, realised: copied}
+- {path: .claude/opinionate/docs/marketing-council.md, sha256: b8fe522f49823184623afa63ebcf79f1efbdfa40e4523e219f8ddab55f32c2de, realised: copied}
+- {path: .claude/opinionate/docs/marketing-creative-and-copy.md, sha256: ab16a24fa4c37a57029d1bf472582270c86528e4229f0d7e0057faacd3209f29, realised: copied}
+- {path: .claude/opinionate/docs/marketing-customer-research.md, sha256: 156fdfa422c57db2f7628169ae5fdc4214d7238136bd63877dec344664e887ce, realised: copied}
+- {path: .claude/opinionate/docs/marketing-distribution.md, sha256: 0c521bb7e433705299b22c05c7172ee5debf1896ce6240e448a86f6270d3f016, realised: copied}
+- {path: .claude/opinionate/docs/marketing-loops.md, sha256: af5c4f92d9922231fe47661b83a40e96f606496a7dc4311d3c720efde95ddbee, realised: copied}
+- {path: .claude/opinionate/docs/marketing-offers.md, sha256: 721304ebf95b49abcd9a5f6a38b3643ce1cd88d10d7241cb7a3bcd5691792c64, realised: copied}
+- {path: .claude/opinionate/docs/marketing-outbound.md, sha256: a074f5f56a0553e6bd332b099d22bcf4b8b6bd0d9f6949df3bad03c7ce15f813, realised: copied}
+- {path: .claude/opinionate/docs/marketing-paid-ads.md, sha256: 05717821868db6d76a3d00408d1346df06a45fa5a16007a6a1699233f4182a5e, realised: copied}
+- {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2, realised: copied}
+- {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479, realised: copied}
+- {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e, realised: copied}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: bc39f3b4d9ccf45932a4671ea396a4dfa03c4ecd0109cb2c8c7be28e11329b8b, realised: copied}
+- {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f, realised: copied}
+- {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3, realised: copied}
+- {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a, realised: copied}
+- {path: .claude/opinionate/hooks/opinionate-main-context.sh, sha256: 9031927e895a6946370c264d6d86d10582f7f9c34a0a4b6f0ed1041261641960, realised: copied}
+- {path: .claude/opinionate/scripts/inspect-agent.sh, sha256: 5c54713acf944f335e0a275c19743645effaea3a2a3417d5d50cd0b9cb98d0fe, realised: copied}
 ```
 
 ### How each `install` status above was reached
@@ -156,15 +158,27 @@ resolved a repo-relative def-directed doc read (G6).
 `@`-import (G2), root-orientation loading (G4), the audit's fan-out (G7), the `Stop` hook's band
 behaviour (G8 — the hook is registered and fired, the band arithmetic was not observed), the
 background-delegation protocol and the inherit seats (G10, G11 — brief text, delivered but not
-exercised), and the `worktree.baseRef: head` setting (G12). **G3 belongs in this list too, and the
-distinction is worth stating**: probe 21 established that all 19 definitions *dispatch* from this
-tree, which is G5's mechanism, not G3's — G3's objective is that the model+effort pins are
-structural, and nothing here read those pins back. The register row behind the binding
-(`cc-frontmatter-model-and-effort-live`) rests on the 2026-08-20 frontmatter probe, a different
-tree from this one. Upgrading any of these needs a verify step, which is the Claude Code
+exercised), the `worktree.baseRef: head` setting (G12), and the verifier def's route to the
+harness's built-in `/verify` skill (G13 — installed, no verify pass has run here). **G3 belongs in
+this list too, and the distinction is worth stating**: probe 21 established that all 19 definitions
+*dispatch* from this tree, which is G5's mechanism, not G3's — G3's objective is that the
+model+effort pins are structural, and nothing here read those pins back. The register row behind
+the binding (`cc-frontmatter-model-and-effort-live`) rests on the 2026-08-20 frontmatter probe, a
+different tree from this one. Upgrading any of these needs a verify step, which is the Claude Code
 playbook's (T-4b), not this node's.
 
 ## Log (append-only, newest first — supersede, don't overwrite)
+
+- **2026-08-21 — manifest gains `realised: copied|derived`; G13 re-stated off the retired
+  `blocked-provisional` token (task 71, rev 8 §0.3).** Every artifact entry now carries
+  `realised: copied` (this repo copies every reference it installs, by construction — §0.5); the
+  guard requires the tag on every row and never hash-compares a `derived` entry against its last
+  recorded hash, since a derived artifact has no upstream bytes to compare against (C13). Separately,
+  `install: blocked-provisional` is retired from the vocabulary — nothing blocks on a reference's
+  grade any more — and the guard now rejects it outright. G13, the one row that carried it, is
+  re-stated `installed-unverified` with a note naming the real state (the verifier def's route to
+  `/verify` is installed and unexercised here); honesty note 3 above is amended to match. Not a new
+  measurement: no carrier here was exercised as part of this change.
 
 - **2026-08-21 — G3 re-graded `install: verified` → `installed-unverified`, and both `note:` values
   quoted (task 67 round 2).** Neither is new evidence; both are corrections to *this node's own

@@ -49,7 +49,18 @@ esac
 
 # §3's two vocabularies. `binding` is not listed here: it is never authored in the node, only
 # copied from goals/GOALS.md, and this guard compares it there.
-INSTALL_VOCAB="absent installed-unverified verified blocked-user-step blocked-provisional drifted stale"
+# `blocked-provisional` is RETIRED (rev 8 §0.3(b), task 71): nothing blocks on a reference's
+# grade any more — a provisional reference is copied-or-derived and then externally verified like
+# any other — so the token is no longer legal here; its cases are covered by
+# `installed-unverified` plus the mandatory `note:`.
+INSTALL_VOCAB="absent installed-unverified verified blocked-user-step drifted stale"
+# The two ways a manifest entry can have been produced (rev 8 §0.3(a)): `copied` from a matching
+# reference (compared against it — reference moved -> re-copy, or the project edited it -> a
+# finding) or `derived` from the goal/hazards/register when no reference matches this project's
+# point (no upstream bytes exist to compare against — C13 — so it is re-judged against the
+# register delta by the reconcile, never re-copied). Untagged, every derived file would read as
+# `drifted` on the next reconcile and get clobbered by a copy.
+REALISED_VOCAB="copied derived"
 # The binding grades, for the entry runbook's summary leg only — the node itself never authors a
 # binding grade, it copies one from goals/GOALS.md and this guard compares it there.
 GRADE_VOCAB="verified provisional degraded unbound"
@@ -244,7 +255,7 @@ for row in "${GOAL_ROWS[@]}"; do
   # A blocked state names a gap, and a gap with no name is the silence V5 forbids: "blocked" on
   # its own tells the next reconcile nothing about what would unblock it.
   case "$install" in
-    blocked-user-step|blocked-provisional)
+    blocked-user-step)
       [ -n "$note" ] || flag "$gid/$h records install '$install' with no note — a blocked state must name what blocks it, or the next reconcile inherits an unexplained stop"
       ;;
   esac
@@ -314,9 +325,12 @@ write_manifest() {
   fi
   # The block goes through a FILE, not `awk -v`: a -v assignment carrying newlines is a syntax
   # error on BSD awk and silently truncated the node the first time this ran.
+  # Every path this map names is one this repo COPIES from a reference (§0.5 — this repo is the
+  # probed point); `--write-manifest` therefore always emits `realised: copied`. A project that
+  # derives writes those rows by hand (or its own tooling), never through this map.
   blockfile="$(mktemp)"
   while IFS= read -r p; do
-    printf -- '- {path: %s, sha256: %s}\n' "$p" "$(sha256_of "$REPO_ROOT/$p")"
+    printf -- '- {path: %s, sha256: %s, realised: copied}\n' "$p" "$(sha256_of "$REPO_ROOT/$p")"
   done < <(mapped_paths) > "$blockfile"
   tmp="$(mktemp)"
   awk -v bf="$blockfile" '
@@ -337,19 +351,35 @@ fi
 
 declare -a NODE_PATHS=()
 for row in "${ART_ROWS[@]}"; do
-  if [[ ! "$row" =~ ^-\ \{path:\ ([^,{}]+),\ sha256:\ ([^}[:space:]]+)\}$ ]]; then
-    flag "artifacts entry does not match the specified shape \`- {path: p, sha256: h}\`: $row"
+  if [[ ! "$row" =~ ^-\ \{path:\ ([^,{}]+),\ sha256:\ ([^,{}]+),\ realised:\ ([^,{}]+)\}$ ]]; then
+    case "$row" in
+      *', realised: '*) : ;;
+      *) flag "artifacts entry carries no realised: copied|derived tag — every entry must say how it was realised (§0.3), or a derived artifact reads as drifted on the next reconcile and gets clobbered by a re-copy: $row"
+         continue ;;
+    esac
+    flag "artifacts entry does not match the specified shape \`- {path: p, sha256: h, realised: copied|derived}\`: $row"
     continue
   fi
-  p="${BASH_REMATCH[1]}"; h="${BASH_REMATCH[2]}"
+  p="${BASH_REMATCH[1]}"; h="${BASH_REMATCH[2]}"; realised="${BASH_REMATCH[3]}"
   pass
   NODE_PATHS+=("$p")
   if [[ ! "$h" =~ ^[0-9a-f]{64}$ ]]; then
     flag "artifacts entry for $p carries '$h', which is not a sha256"
     continue
   fi
+  if ! vocab_has "$realised" "$REALISED_VOCAB"; then
+    flag "artifacts entry for $p records realised '$realised', which is not one of: $REALISED_VOCAB"
+    continue
+  fi
   if [ ! -f "$REPO_ROOT/$p" ]; then
     flag "manifest records $p, which is not on disk — the install's own record of what it wrote is wrong"
+    continue
+  fi
+  if [ "$realised" = "derived" ]; then
+    # No upstream bytes exist for a derived artifact (C13): there is nothing to compare its hash
+    # against. The reconcile re-judges it against the register delta instead of re-copying it, so
+    # this guard never reads a derived entry's on-disk drift as a finding — that is precisely the
+    # false positive §0.3(a) exists to prevent.
     continue
   fi
   actual="$(sha256_of "$REPO_ROOT/$p")"
