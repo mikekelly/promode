@@ -118,7 +118,7 @@ artifacts:
 - {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d, realised: copied}
 - {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1, realised: copied}
 - {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4, realised: copied}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 1292fee05b00a23071c1433d01df17648399e09bac892758233e1a13f710cb82, realised: copied}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 9578102d64ff7ef1df5fdb5045e3a6e8674f1fb9352b5d3cdd1d88064cd41145, realised: copied}
 - {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
 - {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
@@ -137,7 +137,7 @@ artifacts:
 - {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2, realised: copied}
 - {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479, realised: copied}
 - {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e, realised: copied}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: e0c86c08fcc4e8d45cf71524790e1f3d2c0aa27b4f1b03b37f4d071702163faa, realised: copied}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: b36087193a3632f7466b125a416f0aa2fa017bd4b4c474a8609d2dbd7c23ddc9, realised: copied}
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f, realised: copied}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3, realised: copied}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a, realised: copied}

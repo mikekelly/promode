@@ -14,3 +14,15 @@
 - **Pending goals / next step** — dispatch
 
 ## Outcome
+**Landed 2026-08-21 — draft for main-agent ratification (all guards green).**
+
+- **Licence verdict: MIT** (`ayghri/i-have-adhd`, Copyright (c) 2026 Ayoub Ghriss; the SKILL.md frontmatter declares `license: MIT` independently). Reuse — including copying — is permitted with the notice attached. **We copied nothing anyway**, on house-style grounds, not licence grounds: M5 (no skill installed — the content rides the register + brief, non-voluntary surfaces) and F6/M1 (most of the source's volume is bad/good example pairs teaching a model to phrase things it already phrases — importing it would be the tutorial trap). Source credited as inspiration in the row's homes column and in the note.
+- **Source note:** `docs/research/2026-08-21-adhd-friendly-interaction-source.md` — licence verdict, currency, a **13-behaviour inventory** each mapped to a matching row or marked NEW (**6 new · 3 partially matched · 3 matched · 1 mechanics-only**), plus what we deliberately did not take (the five ADHD facts, the example pairs, the "stop adhd mode" off-switch, the forbidden-openers word list) and why.
+- **Register row:** `O48 adhd-friendly-user-interaction`, placed after O47 in the Orchestration block, `derives-from: F4, O47`. Harness-free, no mechanism, why carried.
+- **Brief:** one paragraph appended to `methodology/OPINIONATE_MAIN_AGENT.md` §User communication — **628 chars**; chunk 3 went **8242 → 8872 chars** (cap 10,000; 1,128 headroom). **No new `<!-- CHUNK -->` needed**, so `settings.hooks.json` is untouched.
+- **Re-inlined** (`inline-methodology.sh`, 2 files re-stamped) and **manifest rewritten** (`check-alignment-node.sh --write-manifest`) in the same commit. `scripts/check-hooks.sh` fully green — derivations guard reports 245 rows / 426 edges as a DAG in file order; register integrity 41/41.
+- **Confirmed:** §user-communication belongs to **no** checksum family — all six families in `check-shared-principle-checksums.sh` are agent-def blocks (engineer body, worker body, §reporting, §behavioural-authority, §test-driven-development, Maintaining orientation).
+- **Constraint decision recorded for the next agent:** the ADHD row is a *shape* opinion sitting beside O47's *register* opinion — both main-agent-surface only. Subagent reports stay governed by P13; do not propagate either into agent defs.
+
+**Not verified / assumptions:** the source was read as data on 2026-08-21 at `main` (no version tag) — the fetched text is not pinned in-repo, so a later re-read may differ. Behaviour matching is judgement, not a check: "matched" means the corpus holds the behaviour somewhere, not that the brief states it at the user-facing surface. The brief addendum's effect on actual main-agent output is unexercised — no live session drove it. The 628-char length is a character count, not a delivered-payload measurement.
+
