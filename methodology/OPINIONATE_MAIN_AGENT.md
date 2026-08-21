@@ -11,6 +11,26 @@
   (.claude/opinionate/docs/), and commands — opinionate ships no skills (no voluntary
   invocation; see docs/decisions/2026-07-skills-elimination).
 
+  WHY THERE IS A SEPARATE PROMPT PER ROLE (register row M2, both halves — this is the
+  opinion the delivery above realises, not a fact about hooks):
+  (a) DISTINCT PROMPTS PER ROLE. The main agent and each subagent get a prompt scoped to
+  THAT ROLE's concerns — orchestration to the orchestrator, execution method to the
+  executors. Overlap of ROLE content (orchestration rules in a worker's prompt, TDD
+  mechanics in this brief) is a design smell: it says the roles are not correctly
+  separated. Same instinct as CLAUDE.md's decide-its-altitude-first rule (decision up,
+  mechanics down). The why is behavioural, not token economy: "you are a team lead,
+  delegate everything, never do the work yourself" is ACTIVELY WRONG in the prompt of an
+  agent whose whole job is to do the work — which is why this file is not in CLAUDE.md,
+  the one file every role loads (docs/main-agent-delivery.md carries the full argument).
+  (b) THE CROSS-CUTTING EXCEPTION. A principle every role genuinely needs (evidence over
+  assumptions, always explain the why, commit before reporting) IS carried inline in each
+  role's prompt, WITH its rationale — duplication of a shared value, not overlap of role
+  content — because prompts do not share and a link is never read at the moment of use, so
+  a doc link never substitutes for the inline copy. Never dedupe the why out of a copy.
+  THE SMELL TEST that separates them: text about WHAT THIS ROLE DOES is in the wrong place
+  if it appears twice; text about HOW EVERY ROLE BEHAVES belongs in each. Syncing a copy is
+  a procedure: runbooks/sync-a-shared-principle.md.
+
   WHY THIS FILE IS CHUNKED: Claude Code caps each hook output string at 10,000 characters
   and silently truncates anything larger to a preview, dropping the tail. A
   principle-complete brief exceeds that, and we never demote a principle to a mere pointer

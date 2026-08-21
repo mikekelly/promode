@@ -6,19 +6,42 @@ that carries it (the TDD block alone lives in three) — change one copy, you mu
 
 ## Why multiple homes (don't "fix" this by centralising)
 
-This is deliberate, stated in `CLAUDE.md` ("Principles live in two places by design" — the two
-*sides*: the brief side and the definition side; on the definition side a principle may have
-several agent homes) and in the brief's design notes:
+Register row **M2** `principles-live-in-multiple-homes` has **two halves**, and they pull against
+each other — which is why the smell test below, not either half on its own, is the thing you
+actually apply when deciding whether a copy belongs.
+
+**(a) Distinct prompts per role.** The main agent and each subagent get a prompt scoped to *that
+role's* concerns — orchestration to the orchestrator, execution method to the executors. Overlap of
+**role** content (orchestration rules in a worker's prompt, TDD mechanics in the orchestrator's
+brief) is a design smell: it says the roles are not correctly separated, and centralising the copies
+is the wrong repair for it. Same instinct as `CLAUDE.md`'s decide-its-altitude-first rule (decision
+up, mechanics down). The why is behavioural, not economy: "you are a team lead, delegate everything,
+never do the work yourself" reaching an implementing agent is *actively wrong* for the agent whose
+whole job is to do the work — fullest telling in
+[`methodology/docs/main-agent-delivery.md`](../methodology/docs/main-agent-delivery.md).
+
+**(b) The cross-cutting exception — inline in each role, with its rationale.** A principle every
+role genuinely needs (TDD non-negotiable, evidence over assumptions, crystallise discovery into
+determinism, the operator-seam test strategy, runbooks/knowledge capture, commit before reporting)
+is carried **inline in every prompt that needs it**. That is duplication of a shared *value*, not
+overlap of *role* content, so it is not the (a) smell. A doc link won't do — prompts don't share,
+and a link is never read at the moment of use, so the inline copy is load-bearing in each home.
+
+**The smell test that separates them.** Text about *what this role does* is in the wrong place if it
+appears twice; text about *how every role behaves* belongs in each. Run it before you either
+centralise (which breaks (b) — those copies were doing work) or copy (which can break (a) — you may
+be papering over a role boundary that is actually wrong).
+
+How this repo's Claude Code reference implementation realises (a) — harness mechanics named
+deliberately here, because a runbook operates the compiled point (ruling 4, 2026-08-21):
 
 - The **main agent** gets principles from the hook-delivered brief
   (`methodology/OPINIONATE_MAIN_AGENT.md`, §principles and the surrounding decision sections).
   It must be self-contained because a pointer may not be read.
 - **Subagents** get nothing from the brief or `CLAUDE.md` methodology — each carries its own
   methodology inline in its definition (`methodology/agents/*.md`).
-
-So a shared principle (TDD non-negotiable, evidence over assumptions, crystallise discovery into
-determinism, the operator-seam test strategy, runbooks/knowledge capture) is intentionally
-duplicated. A doc link won't do — the inline copy is load-bearing in each home.
+- `CLAUDE.md` itself is neither: every role loads it, so it holds project knowledge and cross-cutting
+  rules — never one role's content. `constraint-reinforcer` enforces that limit when it hoists.
 
 **The rationale travels with the rule.** When syncing, don't dedupe the *why* out of any copy to
 save tokens: explaining why is as important as the rule itself — it's the frame for the judgement
@@ -148,7 +171,8 @@ version in the same commit (see [cut-a-release.md](cut-a-release.md)).
 1. Decide the principle change (an architectural call — this stays with the main agent, not delegated).
 2. Edit the **brief** copy.
 3. Re-grep the agent definitions for the old wording; edit **every** definition that carries it so
-   the working agents match the brief. Don't add it to agents the principle doesn't apply to.
+   the working agents match the brief. Don't add it to agents the principle doesn't apply to — run
+   the §why-multiple-homes smell test: if it is *role* content, it belongs in exactly one prompt.
 4. If your edit touched a member of a **byte-identical family** (above — engineer body, worker body,
    §reporting, §behavioural-authority, §test-driven-development), re-run
    `./scripts/check-shared-principle-checksums.sh` and fix any drift before committing — it fails CI
@@ -161,5 +185,7 @@ version in the same commit (see [cut-a-release.md](cut-a-release.md)).
 
 ## See also
 
-- `CLAUDE.md` — "Principles live in two places by design"
+- `CLAUDE.md` — "Principles are deliberately duplicated …" (M2(b)) and "Placing anything new — decide
+  its altitude first" (the rule M2(a) cites). *(The old citation here quoted "Principles live in two
+  places by design", wording `CLAUDE.md` no longer carries; corrected 2026-08-22.)*
 - Hub: [`RUNBOOKS.md`](../RUNBOOKS.md)
