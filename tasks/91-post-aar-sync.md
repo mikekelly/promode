@@ -235,3 +235,7 @@ comparing the inlined register to its template with a one-line offset reported a
 template carries an `unstamped` banner line of its own, so the guard strips a banner from *both*
 sides and the two files are byte-identical once it is removed. The guard was right and the ad-hoc
 comparison was wrong — no drift exists.
+
+## Main-agent ratification (2026-08-21)
+
+Ratified against owner rulings 9–13 (board §Owner rulings) after the round-2 APPROVED (`3e8cd75`). Each finding's three-outcome verdict stands as reasoned: (a) T2's subject clause, (b)/(e) one P1 clause on your own work and your instruments, (f) O38's execute-or-bounce clause, (d) nothing to write. Add-ons taken: F1–F7 re-grounded in established concepts with the owner's seeds moved to provenance (ruling 11), F4 sharpened (ruling 10), O43 prepare-then-instruct (ruling 13). The two one-word residuals (the "one cell later" descriptor; O6's moved bold) are left for the next editor of those rows. Closed to DONE.
