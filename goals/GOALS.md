@@ -26,6 +26,12 @@ Two directions of the same trace (PD5 applied to opinionate's own delivery):
   root `CLAUDE.md` applies: cut the goal, or the register earns the opinion **by ratification**
   (never minted here; see [Flagged for the owner](#flagged-for-the-owner)).
 
+**Goal slugs are citable IDs, and they never repeat a slug from another layer.** A playbook step
+cites a goal, the opinions it serves, and the facts its binding rests on — three layers, one
+citation syntax — so a goal named after the opinion it serves (`audit-fan-out` for both O36 and
+its goal) would make a bare citation ambiguous. A goal slug names the *objective*
+(`audit-runs-off-main-context`), and the guard fails the build on a collision or a repeat.
+
 **Which register rows decompose:** only delivery-mechanics rows. Pure-opinion rows (TDD, product,
 marketing, review doctrine) are already harness-free — they travel *inside* the role prompts and
 routed docs and need no goal row. The full audit of that boundary is
@@ -52,11 +58,23 @@ Each goal carries one table, three rows — Claude Code, Codex, Grok — with fo
 | `degraded` | the objective is reachable, but only through a weaker mechanism than the reference binding — the playbook says so at the step |
 | `unbound` | no mechanism identified on this harness yet. A named gap (V5), never a silent omission. Only this grade may leave the evidence cell empty (`—`) — an empty cell under any other grade is a claim with no provenance, and the checker fails it |
 
+**Load-bearing provenance vs caveats.** In a `verified` cell every citation reads as provenance
+unless it says otherwise — so a citation whose verdict is below record grade (`manual-only`,
+`inconclusive`, a dev-run record) carries a **`(caveat)`** marker directly after it. The unmarked
+citations are the load-bearing ones: a playbook step's `provenance:` line may cite only those,
+because §7 rule 2 permits only a committed-record `confirmed`/`diverged` verdict behind an
+executable step. A `verified` cell must keep at least one unmarked citation — caveats alone
+verify nothing — and both halves are checked (`scripts/check-goal-citations.sh` reads each
+verdict from the register row for a slug, and from the record section's own `- **verdict:**`
+line for a raw id). Three cells use the marker today: G3, G7 and G10's Claude Code rows, each
+resting on confirmed facts with one `manual-only` hazard cited alongside.
+
 **Citation rule (§2, hard rule).** An evidence cell cites **harness-register or model-register
 slugs wherever a slug exists** — the slug carries both the pointer to the record row *and* the
 currency stamp, so every goal binding inherits currency-checking for free; a raw probe-id
 citation silently opts out of it. Raw probe-id citations are legal **only** for facts no slug
-covers yet, and such a cell must carry a `TODO-mint` note. A fact cited from two places has
+covers yet, and such a cell must carry a `TODO-mint` note. Both halves are enforced: a raw id
+naming a fact some register row already cites fails the build, whatever note sits beside it. A fact cited from two places has
 earned a slug (the second-consumer rule) — minting one is a **semantic-lane, ratified** act
 (architecture §2a), so this doc proposes rather than mints: see
 [the TODO-mint queue](#todo-mint-queue).
@@ -137,7 +155,7 @@ harness fact, which is why it needs a goal rather than a paragraph.
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | verified | Per-definition `model:` + `effort:` frontmatter; a per-dispatch `effort` is accepted and silently discarded, so rungs must be defs. Two live hazards the playbook inherits: `CLAUDE_CODE_SUBAGENT_MODEL` outranks def frontmatter (a stray env var collapses the whole roster onto one tier), and the Haiku rung has no effort control at all. **Measured on the project-resident form**: the frontmatter probe wrote `.claude/agents/` defs, not a plugin — so this cell is not one of §8-C12's plugin-form inheritances | `cc-frontmatter-model-and-effort-live`, `cc-effort-param-silently-discarded`, `cc-env-override-outranks-frontmatter`, `haiku-no-effort-control` |
+| Claude Code | verified | Per-definition `model:` + `effort:` frontmatter; a per-dispatch `effort` is accepted and silently discarded, so rungs must be defs. Two live hazards the playbook inherits: `CLAUDE_CODE_SUBAGENT_MODEL` outranks def frontmatter (a stray env var collapses the whole roster onto one tier), and the Haiku rung has no effort control at all. **Measured on the project-resident form**: the frontmatter probe wrote `.claude/agents/` defs, not a plugin — so this cell is not one of §8-C12's plugin-form inheritances | `cc-frontmatter-model-and-effort-live`, `cc-effort-param-silently-discarded`, `cc-env-override-outranks-frontmatter`, `haiku-no-effort-control` (caveat) |
 | Codex | verified | Better than the reference: a role file resolves **both** model and effort per role, and repo-local `.codex/agents/` roles are honoured in a trusted project — so the ladder ships inside the repo with no silent-discard hazard | `codex-role-pins-model-and-effort`, `cx#05-project-local-agent-roles` (TODO-mint: the repo-local-roles fact) |
 | Grok | provisional | `.grok/agents/*.md` definitions are the candidate carrier, but neither `reasoning_effort` nor `reasoningEffort` in a definition changed a child's effort in the dev run, and the model half is unmeasurable on a single-model account. If the dev run holds, this binding is `degraded`, not merely unproven — the effort half of the ladder would have no carrier | `gk-notes#08-effort-resolution`, `gk#50-manual-model-resolution` (TODO-mint: both) |
 <!-- GOAL-BINDINGS:END -->
@@ -194,7 +212,7 @@ already executing the def) and user-typed commands (the human fired it).
 | Grok | degraded | Same split, weaker floor: the def-directed half rides `.grok/agents/*.md` (provisional, see G5), and the skills surface — including a compat read of `.claude/skills/` and `.claude/commands/` — is again a listing, not a dispatch | `gk#02-claude-compat-bleed`, `gk-notes#07-agent-frontmatter-schema` (TODO-mint: both) |
 <!-- GOAL-BINDINGS:END -->
 
-### G7 `audit-fan-out` — the audit runs as parallel assessors out of the main context
+### G7 `audit-runs-off-main-context` — the audit runs as parallel assessors out of the main context
 
 **Why:** the audit is opinionate's central operation and it reads widely; running its assessors in
 the main context spends the orchestrator's window on material only the synthesis needs. Whether the
@@ -206,12 +224,12 @@ harness fact — and it changes the auditor's own design, not just its speed.
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | verified | A subagent can dispatch its own subagent, so the auditor fans out itself — but as a **foreground** batch: background fan-out inside a subagent bubbles duplicate task notifications to the root session | `cc-nested-fanout-works`, `cc-fanout-notification-bubbling-manual` |
+| Claude Code | verified | A subagent can dispatch its own subagent, so the auditor fans out itself — but as a **foreground** batch: background fan-out inside a subagent bubbles duplicate task notifications to the root session | `cc-nested-fanout-works`, `cc-fanout-notification-bubbling-manual` (caveat) |
 | Codex | degraded | Nesting is inconclusive-leaning-unavailable and the harness's own orchestration prompt says the opposite of what the probe observed — a live docs-vs-behaviour gap. Do not build on the lean: degrade to a main-session foreground batch | `cx#07-subagent-nesting-depth` (TODO-mint) |
 | Grok | provisional | Depth-1 is documented and the mechanism was seen in a scratch recon run (the parent's rendered prompt names the spawn tool, the child's does not), but the probe has never completed. Same degradation as Codex if it holds | `gk-notes#12-subagent-nesting-depth` (TODO-mint) |
 <!-- GOAL-BINDINGS:END -->
 
-### G8 `context-pressure-advisory` — live context occupancy surfaces to the main agent at bands
+### G8 `occupancy-surfaces-at-bands` — live context occupancy surfaces to the main agent at bands
 
 **Why:** context exhaustion arrives without warning and destroys in-flight state; the advisory
 exists so the main agent prepares durable state at a yield boundary rather than being cut off
@@ -259,7 +277,7 @@ the caller on completion; where it does not, the orchestration section's advice 
 <!-- GOAL-BINDINGS:START -->
 | harness | grade | binding | evidence |
 |---|---|---|---|
-| Claude Code | verified | A dispatch that does not specify `run_in_background` runs asynchronously and notifies on completion — the default *is* the protocol, so the brief's rule is "never opt out" rather than "remember to opt in". The steer half is weaker than the dispatch half: a message queued to a mid-turn agent is not reliably acted on, so a steer needs receipt confirmation | `cc-dispatch-defaults-to-background`, `cc-sendmessage-queued-to-running-agent-lost-manual` |
+| Claude Code | verified | A dispatch that does not specify `run_in_background` runs asynchronously and notifies on completion — the default *is* the protocol, so the brief's rule is "never opt out" rather than "remember to opt in". The steer half is weaker than the dispatch half: a message queued to a mid-turn agent is not reliably acted on, so a steer needs receipt confirmation | `cc-dispatch-defaults-to-background`, `cc-sendmessage-queued-to-running-agent-lost-manual` (caveat) |
 | Codex | unbound | No probe covers dispatch asynchrony or a notification wake on Codex. Named gap, not a workaround — the evidence cell is empty because nothing here is evidence *for* a binding | — |
 | Grok | unbound | A `background` spawn parameter is documented; nothing is probed, and the account-refused suite never reached it | — |
 <!-- GOAL-BINDINGS:END -->

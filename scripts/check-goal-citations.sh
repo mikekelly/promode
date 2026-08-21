@@ -88,6 +88,74 @@ vocab_has() {
   return 1
 }
 
+# register_citations — `<file>#<frag>\t<slug>` for every analysis-register row, so a raw probe
+# citation can be tested against the facts a slug already covers (§2's hard rule, second half).
+register_citations() {
+  local f cite_col
+  for f in "$HARNESS_REGISTER" "$MODEL_REGISTER"; do
+    [ -f "$f" ] || continue
+    # citation is column 3 in the harness register, column 4 in the model register (it carries
+    # the extra `class` column) — keyed off the header row rather than the filename.
+    awk -F'|' '
+      /REGISTER-ROWS:START/ { inrows = 1; next }
+      /REGISTER-ROWS:END/   { inrows = 0; next }
+      inrows && /^\|/ && NF > 2 {
+        slug = $2; gsub(/^[ \t]+|[ \t]+$/, "", slug)
+        if (slug == "slug" || slug ~ /^-*$/) next
+        col = (NF >= 8) ? 5 : 4      # NF counts the empty fields either side of the row
+        cite = $col
+        if (match(cite, /`[^`]*`/)) cite = substr(cite, RSTART + 1, RLENGTH - 2); else next
+        print cite "\t" slug
+      }
+    ' "$f"
+  done
+}
+
+# register_verdicts — `<slug>\t<verdict>` for every analysis-register row, so a `verified`
+# binding can be held to §7 rule 2: its load-bearing provenance must be a committed-record
+# confirmed/diverged verdict, never a manual-only/inconclusive/provisional one.
+register_verdicts() {
+  local f
+  for f in "$HARNESS_REGISTER" "$MODEL_REGISTER"; do
+    [ -f "$f" ] || continue
+    awk -F'|' '
+      /REGISTER-ROWS:START/ { inrows = 1; next }
+      /REGISTER-ROWS:END/   { inrows = 0; next }
+      inrows && /^\|/ && NF > 2 {
+        slug = $2; gsub(/^[ \t]+|[ \t]+$/, "", slug)
+        if (slug == "slug" || slug ~ /^-*$/) next
+        col = (NF >= 8) ? 7 : 6
+        v = $col; gsub(/^[ \t]+|[ \t]+$/, "", v)
+        print slug "\t" v
+      }
+    ' "$f"
+  done
+}
+
+verdict_of() {
+  printf '%s\n' "$REGISTER_VERDICTS" | awk -F'\t' -v s="$1" '$1 == s { print $2; exit }'
+}
+
+# record_verdict <abs-record-path> <probe-id> — the verdict a findings record states for one
+# probe, read from that probe's own `### <id>` section. A run-notes file has no such section
+# (its rows are `[DEV-RUN]`, below record grade by construction), so this correctly reports
+# nothing for it rather than reading the word "confirmed" out of a dev-run table.
+record_verdict() {
+  awk -v id="$2" '
+    $0 ~ ("^### " id "$") { insec = 1; next }
+    insec && /^### / { exit }
+    insec && /^- \*\*verdict:\*\*/ {
+      sub(/^- \*\*verdict:\*\*[[:space:]]*/, "")
+      gsub(/[[:space:]]+$/, "")
+      print; exit
+    }
+  ' "$1"
+}
+
+covering_slug() {
+  printf '%s\n' "$REGISTER_CITATIONS" | awk -F'\t' -v c="$1" '$1 == c { print $2; exit }'
+}
+
 set_has() {
   printf '%s\n' "$2" | grep -qxF -- "$1"
 }
@@ -96,22 +164,84 @@ set_has() {
 OPINIONS="$(opinion_slugs)"
 SHORTHANDS="$(record_shorthands)"
 REGISTERS="$(register_slugs)"
+REGISTER_CITATIONS="$(register_citations)"
+REGISTER_VERDICTS="$(register_verdicts)"
 
-# --- the Serves lines ------------------------------------------------------------------------
+# --- goal slugs are citable IDs -----------------------------------------------------------
+# A playbook cites all three layers by slug (goal, opinion, harness/model fact), so a goal slug
+# that repeats one from another layer — or another goal — makes a bare citation ambiguous, and
+# the ambiguity lands in exactly the artifacts that are hardest to re-verify later. Minted as a
+# convention before any playbook cites a goal (O22).
+seen_goal_slugs=""
 while IFS= read -r line; do
   case "$line" in
-    '**Serves (opinion register):**'*) : ;;
+    '### G'*) : ;;
     *) continue ;;
   esac
+  gslug="$(printf '%s' "$line" | grep -o '`[^`]*`' | head -1 | tr -d '`')"
+  gid="$(printf '%s' "$line" | awk '{print $2}')"
+  if [ -z "$gslug" ]; then
+    echo "FAIL  goal $gid has no backticked slug in its heading — a goal with no citable ID cannot be referenced by a playbook step"
+    fail=1
+    continue
+  fi
+  checked=$((checked + 1))
+  if set_has "$gslug" "$OPINIONS" || set_has "$gslug" "$REGISTERS"; then
+    echo "FAIL  goal $gid's slug '$gslug' collides with a register slug — a bare citation would be ambiguous between the layers; name the objective instead"
+    fail=1
+  fi
+  case "$seen_goal_slugs" in
+    *"<$gslug>"*)
+      echo "FAIL  goal slug '$gslug' is used by more than one goal — a repeated ID is not an ID"
+      fail=1
+      ;;
+  esac
+  seen_goal_slugs="$seen_goal_slugs<$gslug>"
+done < "$GOALS_FILE"
+
+# --- the Serves blocks -----------------------------------------------------------------------
+# A Serves citation list WRAPS: the doc is hard-wrapped at 100 columns, so a goal serving three
+# opinions routinely spills onto continuation lines. Reading only the marker line checks the
+# first slug or two and silently ignores the rest — measured on the shipped doc, that was 8 of
+# 30 citations unchecked while the guard still reported success (round-1 review). So the block
+# is accumulated from the marker line to the next BLANK line, which is where it ends: the
+# binding table below it is always separated by one, and its backticked prose must not be read
+# as opinion slugs.
+in_serves=0
+serves_block=""
+check_serves_block() {
+  [ -n "$serves_block" ] || return 0
+  local slug
   while IFS= read -r slug; do
     [ -n "$slug" ] || continue
     checked=$((checked + 1))
     if ! set_has "$slug" "$OPINIONS"; then
-      echo "FAIL  Serves line cites '$slug', which is not an opinion-register slug — a goal tracing to no register slug is a new opinion smuggled in (§2)"
+      echo "FAIL  Serves block cites '$slug', which is not an opinion-register slug — a goal tracing to no register slug is a new opinion smuggled in (§2)"
       fail=1
     fi
-  done < <(backticked "$line")
+  done < <(backticked "$serves_block")
+  serves_block=""
+}
+while IFS= read -r line; do
+  case "$line" in
+    '**Serves (opinion register):**'*)
+      check_serves_block
+      in_serves=1
+      serves_block="$line"
+      continue
+      ;;
+  esac
+  if [ "$in_serves" -eq 1 ]; then
+    if [ -z "$(trim "$line")" ]; then
+      in_serves=0
+      check_serves_block
+    else
+      serves_block="$serves_block
+$line"
+    fi
+  fi
 done < "$GOALS_FILE"
+check_serves_block
 
 # --- the binding tables ----------------------------------------------------------------------
 # Rows between the GOAL-BINDINGS markers are | harness | grade | binding | evidence |. Only the
@@ -166,6 +296,7 @@ while IFS= read -r line; do
   fi
 
   cites_in_row=0
+  load_bearing=0
   while IFS= read -r cite; do
     [ -n "$cite" ] || continue
     checked=$((checked + 1))
@@ -188,6 +319,28 @@ while IFS= read -r line; do
           echo "FAIL  $rowlabel binding cites probe id '$frag', which does not appear in $path (record superseded, or the citation typo'd)"
           fail=1
         fi
+        covering="$(covering_slug "$path#$frag")"
+        if [ -n "$covering" ]; then
+          echo "FAIL  $rowlabel cites raw id '$cite', but register slug '$covering' already covers that fact — cite the slug, which carries the currency stamp a raw id opts out of (§2)"
+          fail=1
+        fi
+        if [ -n "$path" ] && [ -f "$REPO_ROOT/$path" ]; then
+          rv="$(record_verdict "$REPO_ROOT/$path" "$frag")"
+          case "$rv" in
+            confirmed|diverged) load_bearing=$((load_bearing + 1)) ;;
+            *)
+              if [ "$grade" = "verified" ]; then
+                case "$evidence" in
+                  *"\`$cite\` (caveat)"*) : ;;
+                  *)
+                    echo "FAIL  $rowlabel is graded 'verified' but cites '$cite' (record verdict: ${rv:-none — dev-run or run-notes}) unmarked — a below-record citation in a verified cell must carry a '(caveat)' marker so no playbook provenance line rests on it (§7 rule 2)"
+                    fail=1
+                    ;;
+                esac
+              fi
+              ;;
+          esac
+        fi
         case "$evidence" in
           *TODO-mint*) : ;;
           *)
@@ -200,6 +353,23 @@ while IFS= read -r line; do
         if ! set_has "$cite" "$REGISTERS"; then
           echo "FAIL  $rowlabel binding cites '$cite', which is not a harness- or model-register slug (renamed row, or a typo) — cite slugs, never raw ids where a slug exists (§2)"
           fail=1
+        elif [ "$grade" = "verified" ]; then
+          # In a `verified` cell every citation reads as provenance unless it says otherwise, so
+          # a below-record verdict must be marked `(caveat)` — the marker is what stops a
+          # playbook author pulling the wrong citation into a `provenance:` line (§7 rule 2).
+          v="$(verdict_of "$cite")"
+          case "$v" in
+            confirmed|diverged) load_bearing=$((load_bearing + 1)) ;;
+            *)
+              case "$evidence" in
+                *"\`$cite\` (caveat)"*) : ;;
+                *)
+                  echo "FAIL  $rowlabel is graded 'verified' but cites '$cite' (verdict: $v) unmarked — a below-record citation in a verified cell must carry a '(caveat)' marker so no playbook provenance line rests on it (§7 rule 2)"
+                  fail=1
+                  ;;
+              esac
+              ;;
+          esac
         fi
         ;;
     esac
@@ -210,6 +380,10 @@ while IFS= read -r line; do
   # what §7's authoring rule forbids a playbook step from resting on.
   if [ "$cites_in_row" -eq 0 ] && [ "$grade" != "unbound" ]; then
     echo "FAIL  $rowlabel binding is graded '$grade' but cites no evidence — only 'unbound' may cite nothing (§7)"
+    fail=1
+  fi
+  if [ "$grade" = "verified" ] && [ "$load_bearing" -eq 0 ]; then
+    echo "FAIL  $rowlabel is graded 'verified' but carries no load-bearing citation — a verified binding needs at least one committed-record confirmed/diverged verdict behind it (§7 rule 2); caveats alone do not verify anything"
     fail=1
   fi
 done < "$GOALS_FILE"

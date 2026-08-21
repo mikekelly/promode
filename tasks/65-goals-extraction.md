@@ -19,7 +19,7 @@
 **Landed 2026-08-21.** `goals/GOALS.md` (13 goals), the citation guard
 `scripts/check-goal-citations.sh` + its guard's-guard `scripts/test-check-goal-citations.sh`
 (both wired into `check-hooks.sh` and CI), and the opinion register's goals-layer pointer
-paragraph. Full suite green (20 checks); the guard resolves 92 citations in the shipped doc.
+paragraph. Full suite green (21 checks); the guard resolves 113 citations in the shipped doc (92 at round 1, before the guard was fixed to read wrapped Serves blocks and goal slugs — round 2).
 
 **Inventory — harness-pinned / model-pinned rows, decomposed vs ruled out.** Decomposed (12):
 O4→G10 · O6→**G12 (new)** · O13→G3+G11 · O39→G11 · O43→G8 · O44→G11 · O45→G3 · K6→G4 ·
@@ -158,3 +158,47 @@ single-line Serves block — which is finding 1.
 **Not verified:** did not re-run the probe suites (no live harness calls); did not assess whether
 task 64's now-landed `cc-project-*` rows would upgrade the CC `provisional` cells — that is task
 64's promotion path, correctly out of scope here.
+
+### Round 2 (2026-08-21) — REWORK addressed, commit `PLACEHOLDER`
+
+Blocking item and all four ruled-in should-fixes closed. Guard grew from 10 fixtures to 21, and
+from 92 to 113 checked citations on the shipped doc.
+
+1. **BLOCKING — wrapped `Serves` blocks.** The guard read only the marker line, so 8 of 30
+   opinion citations were unchecked. It now accumulates from the marker line to the next blank
+   line (which is where the block ends — the binding table below is always blank-separated, and
+   its backticked prose must not be read as slugs). Two fixtures added red-first: a bogus slug on
+   a continuation line (was green, now flagged) and a wrapped block whose slugs all resolve
+   (guards against the accumulator swallowing the table). Verified against the reviewer's exact
+   reproduction: `principle-complete-brief` → `bogus-continuation` on G1's continuation line now
+   fails. All 8 previously-unchecked slugs resolve — the doc was correct, the guard was not.
+2. **§2's second half.** A raw probe id naming a fact some register row already cites now fails,
+   whatever note sits beside it. The guard builds a `file#frag → slug` map from both analysis
+   registers' citation columns; the reviewer's case (`cc-hook-output-10k-truncation` →
+   `cc#07-hook-output-10k-cap` with a TODO-mint note) is caught. None of the 23 shipped raw ids
+   is slug-covered, so no doc change was needed.
+3. **Load-bearing vs caveat — enforced, not just documented.** In a `verified` cell every
+   citation reads as provenance unless marked `(caveat)`; a below-record verdict must carry the
+   marker, and a `verified` cell must keep at least one unmarked citation. Verdicts are read
+   from the register row for a slug and from the record's own `### <id>` / `- **verdict:**`
+   section for a raw id — deliberately, a run-notes table row has no such section, so a
+   `[DEV-RUN]` "confirmed" can never be read as record grade. Marked in the doc: G3, G7, G10
+   Claude Code (`haiku-no-effort-control`, `cc-fanout-notification-bubbling-manual`,
+   `cc-sendmessage-queued-to-running-agent-lost-manual`). Convention stated in the reading rules.
+4. **Goal slugs are citable IDs.** Collision check added red-first — it flagged exactly the two
+   the reviewer named on the live tree before the rename. `G7 audit-fan-out` →
+   **`audit-runs-off-main-context`**, `G8 context-pressure-advisory` →
+   **`occupancy-surfaces-at-bands`**: a goal slug names the *objective*, never the opinion it
+   serves. The guard also rejects a repeated goal slug and a heading with no slug, and checks
+   goal slugs against all three registers (playbooks cite all three layers by slug). Convention
+   minted before any playbook cites a goal (O22).
+5. **"20 checks" → 21** in the Outcome above (the commit message is history, left alone).
+
+**Constraint honoured, and one near-miss worth recording:** `scripts/check-hooks.sh` and
+`.github/workflows/hook-output-limits.yml` both show working-tree diffs right now, but those
+diffs are **task 66's** (their `check-no-plugin-prefixed-agent-names.sh` line) — my lines landed
+at `f532006`. Neither file is in this round's pathspec. For the same reason the live suite is red
+on three checks (`check-inlined-copies`, its guard's-guard, and task 66's new check) — task 66 is
+mid-sweep with `methodology/OPINIONATE_MAIN_AGENT.md` edited and `.claude/` not yet re-inlined.
+Green was therefore verified on a **clean clone of HEAD + only this round's files**: exit 0, 21
+checks, 113 citations.

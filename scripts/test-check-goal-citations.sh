@@ -59,6 +59,10 @@ make_fixture_repo() {
 # Demo findings
 ### 01-example-probe
 - **verdict:** confirmed
+### 02-uncovered-probe
+- **verdict:** confirmed
+### 03-uncovered-manual-probe
+- **verdict:** manual-only
 REC
 
   cat > "$root/methodology/docs/opinion-register.md" <<'OPR'
@@ -76,6 +80,7 @@ OPR
 | slug | claim | citation | verified-as-of | verdict |
 |---|---|---|---|---|
 | cc-example-fact | An example fact holds. | `scripts/probes/demo/findings/rec.md#01-example-probe` | claude-code 9.9.9 | confirmed |
+| cc-example-caveat | An example caveat fact. | `scripts/probes/demo/findings/rec.md#01-example-probe` | claude-code 9.9.9 | manual-only |
 <!-- REGISTER-ROWS:END -->
 HR
 
@@ -107,7 +112,7 @@ MR
 | harness | grade | binding | evidence |
 |---|---|---|---|
 | Claude Code | verified | a mechanism with `inline code` in the prose | `cc-example-fact`, `model-example-fact` |
-| Codex | provisional | another mechanism | `demo#01-example-probe` (TODO-mint) |
+| Codex | provisional | another mechanism | `demo#02-uncovered-probe` (TODO-mint) |
 | Grok | unbound | no mechanism identified | — |
 <!-- GOAL-BINDINGS:END -->
 GOALS
@@ -131,12 +136,12 @@ expect_fail "binding evidence cites a slug absent from both analysis registers" 
 
 # --- 4. a raw probe id the record no longer carries (superseded record, or a typo) ---
 root="$(make_fixture_repo rotted-probe-id)"
-sed -i.bak 's/demo#01-example-probe/demo#99-never-existed/' "$root/goals/GOALS.md"
+sed -i.bak 's/demo#02-uncovered-probe/demo#99-never-existed/' "$root/goals/GOALS.md"
 expect_fail "binding cites a probe id absent from the cited record" "$root"
 
 # --- 5. a shorthand key with no entry in the RECORD-SHORTHANDS table ---
 root="$(make_fixture_repo unknown-shorthand)"
-sed -i.bak 's/demo#01-example-probe/nosuch#01-example-probe/' "$root/goals/GOALS.md"
+sed -i.bak 's/demo#02-uncovered-probe/nosuch#02-uncovered-probe/' "$root/goals/GOALS.md"
 expect_fail "binding cites an unmapped record shorthand" "$root"
 
 # --- 6. a raw probe citation with no TODO-mint note silently opts out of currency-checking ---
@@ -163,6 +168,102 @@ expect_fail "binding table omits a supported harness" "$root"
 root="$(make_fixture_repo evidence-free-claim)"
 sed -i.bak 's/| `cc-example-fact`, `model-example-fact` |/| none |/' "$root/goals/GOALS.md"
 expect_fail "verified binding cites no evidence" "$root"
+
+# --- 12. a Serves block that WRAPS onto a continuation line is checked whole ---
+# Every fixture above uses a single-line Serves, which is exactly how the shipped guard came to
+# check only 73% of the real doc's opinion citations (round-1 review): eight of thirty sat on
+# continuation lines and were never read. The doc wraps at 100 columns, so this is the normal
+# shape, not an edge case.
+root="$(make_fixture_repo wrapped-serves-bogus)"
+python3 - "$root/goals/GOALS.md" <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace(
+    "**Serves (opinion register):** `principles-live-in-multiple-homes` (M2)",
+    "**Serves (opinion register):** `principles-live-in-multiple-homes` (M2) ·\n`no-such-continuation-opinion` (M9)")
+open(p, "w").write(s)
+PYEOF
+expect_fail "bogus opinion slug on a wrapped Serves continuation line" "$root"
+
+# --- 13. ...and a wrapped Serves block whose slugs all resolve still passes ---
+# The other half of the same fix: accumulating to the blank line must not swallow the binding
+# table below it (which legitimately carries backticked prose that is not an opinion slug).
+root="$(make_fixture_repo wrapped-serves-valid)"
+python3 - "$root/goals/GOALS.md" <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace(
+    "**Serves (opinion register):** `principles-live-in-multiple-homes` (M2)",
+    "**Serves (opinion register):** `principles-live-in-multiple-homes` (M2) ·\n`mk-example-marketing-row` (MK)")
+open(p, "w").write(s)
+PYEOF
+expect_pass "wrapped Serves block whose continuation slugs all resolve" "$root"
+
+# --- 14. a raw probe id for a fact a register slug ALREADY covers (§2's other half) ---
+# The hard rule has two halves: cite slugs wherever one exists, and raw ids only where none
+# does. Enforcing only the TODO-mint half lets a binding opt out of currency-checking with a
+# note attached, which is the failure the rule exists to prevent.
+root="$(make_fixture_repo slug-covered-raw-id)"
+sed -i.bak 's/demo#02-uncovered-probe/demo#01-example-probe/' "$root/goals/GOALS.md"
+expect_fail "raw probe id cites a fact already covered by a register slug" "$root"
+
+# --- 15. a `verified` cell citing a manual-only row without marking it as a caveat ---
+# §7 rule 2: a playbook step's `provenance:` line may cite only a committed-record
+# confirmed/diverged verdict. A `verified` cell that mixes a manual-only citation in unmarked
+# invites a playbook author to pull all of its citations forward wholesale and rest the step on
+# the wrong one.
+root="$(make_fixture_repo unmarked-caveat)"
+sed -i.bak 's/`cc-example-fact`, `model-example-fact`/`cc-example-fact`, `cc-example-caveat`, `model-example-fact`/' \
+  "$root/goals/GOALS.md"
+expect_fail "verified cell cites a manual-only row with no (caveat) marker" "$root"
+
+# --- 16. ...and the same citation marked (caveat) passes ---
+root="$(make_fixture_repo marked-caveat)"
+sed -i.bak 's/`cc-example-fact`, `model-example-fact`/`cc-example-fact`, `cc-example-caveat` (caveat), `model-example-fact`/' \
+  "$root/goals/GOALS.md"
+expect_pass "verified cell marks its manual-only citation (caveat)" "$root"
+
+# --- 17. a verified cell whose ONLY citation is a caveat has no load-bearing provenance ---
+root="$(make_fixture_repo all-caveat)"
+sed -i.bak 's/`cc-example-fact`, `model-example-fact`/`cc-example-caveat` (caveat)/' \
+  "$root/goals/GOALS.md"
+expect_fail "verified cell carries no load-bearing (non-caveat) citation" "$root"
+
+# --- 18. a raw citation into a CONFIRMED record section is load-bearing provenance ---
+# The load-bearing rule reads the verdict wherever the fact lives: a register row's verdict
+# column for a slug, the record section's own `- **verdict:**` line for a raw id. Codex and Grok
+# bindings are cited almost entirely by raw id (no slugs minted yet), so treating raw ids as
+# never-load-bearing would fail every verified non-CC cell in the shipped doc.
+root="$(make_fixture_repo raw-id-load-bearing)"
+sed -i.bak 's/| Codex | provisional |/| Codex | verified |/' "$root/goals/GOALS.md"
+expect_pass "verified cell whose only citation is a raw id with a confirmed record verdict" "$root"
+
+# --- 19. ...but a raw citation into a manual-only record section is not ---
+root="$(make_fixture_repo raw-id-manual-only)"
+sed -i.bak 's/| Codex | provisional |/| Codex | verified |/' "$root/goals/GOALS.md"
+sed -i.bak 's/demo#02-uncovered-probe/demo#03-uncovered-manual-probe/' "$root/goals/GOALS.md"
+expect_fail "verified cell rests on a raw id whose record verdict is manual-only" "$root"
+
+# --- 20. a goal slug that collides with a register slug is an ambiguous citation ---
+# Playbooks cite both layers by slug; a bare `audit-fan-out` that could mean the opinion or the
+# goal defeats the point of a stable citable ID. Convention minted now, before any playbook
+# cites these (O22: convention before content).
+root="$(make_fixture_repo goal-slug-collides)"
+sed -i.bak 's/### G1 `example-goal`/### G1 `principles-live-in-multiple-homes`/' "$root/goals/GOALS.md"
+expect_fail "goal slug collides with an opinion-register slug" "$root"
+
+# --- 21. two goals sharing one slug are equally ambiguous ---
+root="$(make_fixture_repo duplicate-goal-slug)"
+python3 - "$root/goals/GOALS.md" <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+head = s[s.index("### G1 "):]
+open(p, "w").write(s + "\n" + head.replace("### G1 ", "### G2 ", 1))
+PYEOF
+expect_fail "two goals share one slug" "$root"
 
 # --- 11. the real, shipped goals doc in this repo must be green ---
 if REPO_ROOT="$REPO" GOALS_FILE="$REPO/goals/GOALS.md" \
