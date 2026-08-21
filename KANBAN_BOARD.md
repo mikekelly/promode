@@ -5,9 +5,9 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — landed `83f3c8f` (+ `check-playbook-citations.sh`), under review · INSTALL.md blockquote → Grok-only after 71's INSTALL hunk commits
-- T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — landed `73196d2`/`dbabaf5`, under review · INSTALL.md links after 72 lands
-- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md) — REWORK round 1 (`43c0e5e`: `derived` rows rejected at unmapped paths; `--write-manifest` downgrades derived→copied) — rework in flight
+- T-4b Claude Code playbook — [task 72](tasks/72-claude-code-playbook.md) — landed `83f3c8f` (+ `check-playbook-citations.sh`), under review
+- T-5b Codex playbook — [task 73](tasks/73-codex-playbook.md) — landed `73196d2`/`dbabaf5`, under review
+- T-3b alignment-node `realised: copied|derived` + retire `blocked-provisional` + banner wording — [task 71](tasks/71-alignment-node-realised-tag.md) — round 2 landed `d46bc79` (derived rows exempt from manifest→map only; writer carries derived rows through) — under review round 2
 
 ## Ratified 2026-08-20 (owner: "just go") — remaining §9 queue from the [architecture draft](docs/design/2026-08-20-multiharness-architecture.md)
 - Create + seed `opinionate` repo (T-0a) — **blocked: needs empty private repo or gh CLI** (owner)
