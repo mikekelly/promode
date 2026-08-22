@@ -1,0 +1,59 @@
+# Decided: MDL lands as a register row (M8), and only the C6 pairs that survive re-derivation retire — 2 of 23 (2026-08-22)
+
+A decision node (conventions: [agent-knowledge-wiki.md](../../methodology/docs/agent-knowledge-wiki.md) → decision/rejected-work capture). Executed by `senior-engineer` under task [92](../../tasks/92-register-consolidation.md), on the main agent's rescope of 2026-08-22 and the owner's ratification of the evidence-first half ("ah I see ok yes retire"). Inputs: [owner ruling 12](../../KANBAN_BOARD.md) (2026-08-21), [ruling 11](../../KANBAN_BOARD.md), and the CTO's [register MDL assessment](../audits/2026-08-21-register-mdl-assessment.md) §C6 / §3 / §7.
+
+## What was decided
+
+1. **Ruling 12 is a register row, not a convention** — **M8 `minimum-description-length`**, at the head of the Meta block of [`methodology/docs/opinion-register.md`](../../methodology/docs/opinion-register.md). Strongest established form (ruling 11): minimum description length, Rissanen — the best model of a body of behaviour is the one that describes it in the fewest bits. The owner's words are quoted in the row's dated provenance note only, never in the statement.
+2. **`derives-from: F9, F6`.** MDL over the register is F9 (`less-is-the-default`) turned on the register's own rows, with F6 (`prompts-carry-opinions-not-tutorials`) supplying why density matters at all.
+3. **The row corrects the ruling's own instrument claim.** Ruling 12 names the derivation DAG as the instrument. The DAG measures *derivability*, and by construction every non-foundation row is derivable (434 edges, 0 orphans) — so a DAG walk alone returns "cut" for nearly everything and leaves the ruling's own caveat ("a derivable row whose absence changes behaviour stays") nothing to bite on. M8 names **ablation** as the effect instrument, and licenses exactly one cut in the meantime: the **duplicate index entry**.
+4. **The duplicate-index-entry test, as applied here.** A row retires only if **(a)** the survivor's *statement* contains a clause carrying the opinion the retired row's slug names, **and (b)** the retired row leaves a fork no decision the survivor does not already put to it. (b) is M0's fork lifecycle used as the tiebreak, and it is what stops (a) from swallowing a second, un-homed opinion that happens to share a sentence with the first. Residue that is genuine mechanics is inventoried to a named home per O16.
+5. **Two of twenty-three rows retire: AN1 → O7, T28 → T26.** Twenty-one stay, each with the clause that disproves the identity (table below). Retirements follow the T21 / AG-product-design-expert convention — strikethrough slug, statement replaced by a dated supersession pointer, homes `— retired; see <survivor>`, `derives-from: —` — so every existing citation still resolves (M3: superseded, never deleted).
+6. **No def or brief prose changed.** The only edits outside the two rows are citation hygiene inside the register itself.
+
+## The per-pair verdict — all 23 rows the assessment's §C6 listed
+
+`(a)` = the survivor's statement carries the slug's opinion. `(b)` = no second fork decision is left homeless.
+
+| pair | (a) survivor clause | verdict |
+|---|---|---|
+| **AN1 → O7** | O7: *"the notification first, the transcript only for what it cannot give"* — word for word | **RETIRED**; no residue (the rule also stands in `agent-analyzer.md`, O7's own home) |
+| **T28 → T26** | T26: *"consumes deterministic, version-pinned renders"* — verbatim; a live preview is by construction not one | **RETIRED**; residue (preview-serves-iteration, EM-owned) inventoried to `environment-manager.md` §reference-conformance-services + refcon (O16); T26 absorbs the `EM c` home |
+| O15 → M1 | none — M1's subject is **defs** ("Defs never teach the pinned model *how* to do what it already knows"); O15's is the **dispatch brief** the orchestrator writes, and no M1 clause states the four-part orient / specify / why / verified-vs-assumed shape | stays |
+| O34 → M1 | M1 has "scaffolding calibrated to the pin" — the *static* rule; no clause fires on a pin **change**. O34's own words are what the register's Documented calibrations quote for the whole-body-identical `mid-level-engineer` decision ("calibrated omissions tuned for the old weaker Sonnet would degrade Sonnet 5") — a recorded effect on a non-register artifact | stays |
+| M5 → F5 | (a) passes: F5 carries *"never by a library of capabilities a generic agent may select from a listing … more reliable than voluntary selection"*. **(b) fails**: F5 names two of M5's four licensed surfaces (role dispatch, prompt-directed read). The **user-typed flow** — what the Components §Commands entries rest on — would be licensed by no row, and Components entries "cite, never duplicate" | stays |
+| O9 → O8 | none — O8 is generic ("prefer two tight agents over one broad one"); *which* pair is always split is a selection (M1's selection clause), and O9 anchors a **receiver**-side rule in DBG and VER that O8 does not home | stays |
+| O25 → O24 | none — O24 governs how far to plan ("only to the fog edge"); O25 governs revising a plan the work proved stale. Different brief sections (§planning vs §execution) | stays |
+| O20 → O19 | none — O19 has no board/column clause. "The column owns status — task docs never carry a competing live status field" resolves an ambiguity O19 alone leaves open | stays |
+| O46 → O19 | none — open-loop, decisions-as-constraints and durability are three opinions O19's statement does not state | stays |
+| P8 → P7 | none — P7 says findings harden into checks; it says nothing about triaging a check that **fails** (flake / intended change / regression) | stays |
+| K4 → P7 + K2 | none — K2's trigger is *discovery*, P7's output list names scripts but no runbook and no `RUNBOOKS.md` hub. "A repeatable procedure earns a runbook; prefer a script" is neither | stays |
+| E2 → P7 + K2 | none — P7 hardens *discovery*; E2's trigger is *repetition*. (Its nearest duplicate is K4, which also stays, so no retirement either way — flagged below) | stays |
+| D6 → P4 | none — P4 is the why of a **judgement call**; D6 records the **confirmed hypothesis**, which is what closes D2's ranked-hypotheses loop. Delete D6 and the loop has no closing move | stays |
+| D5 → V5 | none — V5 reports a **missing** thing you needed; D5 obliges every debrief to name the **prevention**. The row's own "(family: V5)" is the register's marker for kinship short of identity | stays |
+| PD7 → T4 | none — and the assessment's cited evidence is disprovable: **T4's row carries no parenthesis**. The claims are converses (T4: the test traces to the story; PD7: the story **is** the test), and T22 derives from PD7 | stays |
+| PD10 → O29 | none — O29 states the spike's *shape* (throwaway, keep the answer); PD10 states the *reacting-beats-imagining* claim about tacit taste plus the variant discipline. O49 (ruling 8, 2026-08-21) cites PD10 by slug as a distinct kin — a live row treating it as its own idea | stays |
+| T24 → T23 | none — T23 has no clause about `DESIGN_SYSTEM.md`, "reconciled UP", "never gates", or the recognise-and-demote move on the ecosystem's `DESIGN.md` convention | stays |
+| T29 → T23 | (a) passes: T23 carries *"the truth for layout, styling, AND copy"*. **(b) fails**: T29 also carries the `VOCABULARY.md` copy-voice governance and its dated banned machine-voice patterns — and says in its own words that **PD12's copy tells ride here, "no separate row"**, so T29 *is* the row standing in for them. PD12's statement names neither | stays |
+| V6 → V1 | (a) passes: V1 carries *"the real running app was exercised from the outside"*. **(b) fails**: V6's escalate-when-no-surface-fits clause is cited **by slug, as load-bearing**, in [`goals/GOALS.md`](../../goals/GOALS.md) §G13 and [`playbooks/codex.md`](../../playbooks/codex.md) §G13 ("V6's escalation clause is therefore load-bearing here, not a fallback") — the closest thing to effect evidence in the whole C6 set | stays |
+| O44 → O45 | none — O45 only *names* the lever and cites O44 for it. When to lift (rare frontier-worthy execution, not design), which rung, never-fabricate the tier signal, and the rejected standing frontier rung are all absent from O45 | stays |
+| O42 → O49 | none — O49's statement is about what each option **carries**; O42 is about **ordering** the artifact (lead with the tweakables, bury the mechanical tail). "Lead with the tweakables" appears only in O49's *homes* column, as a pointer to where O42 lives | stays |
+| P17 → O19 + P12 | none — each element lives elsewhere, but neither survivor states the **conjunction as a gate**. Definition-of-done is what stops "done" being reported on a green suite with nothing committed | stays |
+| K8 → K1 | none — K1 names no area convention and no area ownership. K8 carries `docs/product/` + `docs/marketing/` as named, unit-maintained areas with a named owner, which K7's marketing clause resolves against | stays |
+
+**Score: 2 retired, 21 stay.** The §C6 headline ("≈20 clause-for-clause identities") does not survive re-derivation: 21 of 23 rows put a fork decision the survivor does not.
+
+## Rejected alternatives
+
+- **Retire all ~21 pairs on the assessment's reading.** Rejected on the check the rescope itself demanded: the survivor must be quoted. Nineteen could not be. Retiring them would have deleted live opinions (M5's user-typed-flow surface; T29's `VOCABULARY.md` governance, which also carries PD12's copy tells; V6's escalation clause, cited as load-bearing in two live artifacts) while the register still asserted them elsewhere — an opinion with no row is the "new opinion smuggled in" defect from the other direction.
+- **Consolidate by the DAG now (the assessment's C1/C3/C4/C5/C7/C8, and C2's marketing demotion).** Rejected as out of scope and premature: each is effect-bearing, and ruling 12's own caveat protects derivable rows whose absence changes behaviour. Each waits for its own decision, and C1/C3 wait for the assessment §4 ablation.
+- **No consolidation at all — keep the DAG as documentation.** Rejected: two rows genuinely are one opinion indexed twice, and leaving them costs a reader two lookups for one idea while inflating every count taken over the register (M8's own point).
+- **Placement of M8: at the head of Meta deriving from M0, with F9 as an object-level sibling** (ruling 12's own words). Rejected in favour of `F9, F6`, per the assessment §7.6 and the main agent's rescope: the Foundations block reserves M0-only derivation for foundations ("minted only when rows in two or more blocks would otherwise derive from nothing"), and M8 governs one block. M8 is F9's register instance, not its sibling. **Recorded as the owner's stated alternative** — if the owner prefers the sibling reading, M8 becomes F11 and the placement rule takes the exception.
+- **Minting a foundation (F11) for MDL.** Rejected by the Foundations block's own test: nothing in two or more blocks derives from it. It grounds the register's own governance, which is the Meta block's job.
+
+## Flagged, not decided here
+
+- **E2 `script-repeated-operations` vs K4 `runbooks-prefer-scripts`** — E2 self-describes as "the script half of K4". The assessment paired E2 with P7+K2 (which it fails against), but E2→K4 was never tested. It is the one plausible identity the C6 list mis-paired.
+- **M5 becomes retirable if F5's statement absorbs the licensed-surface set** (adding the user-typed flow to F5's two). That is an effect-bearing statement edit, not bookkeeping, so it needs its own decision.
+- **T29 becomes retirable if PD12 absorbs the `VOCABULARY.md` copy-voice governance** — same shape, same reason.
+- **The dated decision nodes and task docs that record AN1's and T28's minting were left as history**, not re-pointed: a node dated 2026-07 records what was decided then, and rewriting it would falsify the record. This node is where the retirement lives.
