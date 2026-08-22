@@ -98,7 +98,7 @@ goals:
 - {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: installed-unverified, note: "the verifier def is installed and routes to the harness's built-in /verify skill (V6); nothing has exercised that carrier here, and ruling 4 retired blocked-provisional so a provisional binding no longer blocks the install state"}
 artifacts:
 - {path: .claude/agents/agent-analyzer.md, sha256: 05bbe02513fbf7bddecc0d9a48eccd364fc7349f94dd78363af5ae11d183f188, realised: copied}
-- {path: .claude/agents/auditor.md, sha256: da2c88157344639f20f511b82ba6bf48eb7dfa64dcd0ec2c0d3f64549f2e578f, realised: copied}
+- {path: .claude/agents/auditor.md, sha256: 906b5a527856d5ede48f9fd98ad8910c941920833b18d114e44821b4ebe5b7b8, realised: copied}
 - {path: .claude/agents/cheap-worker.md, sha256: abf9e1fd06d4f7a4c02f639a344f096c7d75336d68d4ce1205de246adb7cebbb, realised: copied}
 - {path: .claude/agents/chief-marketing-officer.md, sha256: a14e59035cec3991f83632317ed8b8b01392f0f7edfa7d000eb4dca249552b01, realised: copied}
 - {path: .claude/agents/chief-product-officer.md, sha256: 6a456a49f2fd66e8c4b85d8b23c171748034f85801f29920b1e3da6b89b56261, realised: copied}
@@ -120,7 +120,7 @@ artifacts:
 - {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4, realised: copied}
 - {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 6a1b7cc38eece1282ea15c1f274b454c0c2e72beae5fe6b236873d34fb42adf2, realised: copied}
 - {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
-- {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: ab902a0f348d7e091c4653fa7abb07632d6bdef4c54be24e8d91ad4e8130dcb5, realised: copied}
+- {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: af76a766e9cd83ffcf541262ee36bb14f3c4d5473c8233d73df3ef07761cbeca, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
 - {path: .claude/opinionate/docs/harness-register.md, sha256: 20abf918bf271eac9981a801a4484397710e21dd886a1481882ffc8a616409b9, realised: copied}
 - {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: 821b89ccf1cb4eb6a43dc9a0c2d755c6e1cda3eade129679168324cc6f785ee1, realised: copied}

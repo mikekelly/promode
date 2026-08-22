@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (c59b82b-dirty, 2026-08-22) -->
+<!-- opinionate-source: untagged (db2cc3b-dirty, 2026-08-22) -->
 # Discovery → Determinism: layered acceptance testing below the UI
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves designing test/QA/acceptance strategy, building or driving a below-UI operator seam or headless client, automating acceptance/E2E/QA of a running app, or crystallising agent-discovered knowledge into reusable deterministic artifacts (maps, graphs, scripts, tests).
@@ -6,7 +6,7 @@ Routed mechanics doc — consuming agent defs direct a read of this file when a 
 ## Objective
 There is an asymmetry at the heart of agent-driven engineering. **Discovery** — perceiving an unknown system, exercising judgement, handling the open-ended — is what *agents* are uniquely good at; it is also expensive and non-deterministic. **Exact repetition** — doing the same thing the same way, fast, every time — is what *code* is uniquely good at; it is cheap and deterministic but discovers nothing new.
 
-This doc teaches how to run that asymmetry as a **flywheel** (discovery hardens into determinism; determinism makes the next discovery cheaper and sharper), and how to cash it out architecturally: by carving a clean **operator seam** below the UI so most behaviour is driven by fast deterministic code instead of the slow, flaky GUI — a seam that, built well, serves both a headless test client and AI-agent tools, because tests and agents are both *non-human operators* needing scriptable access to the real logic.
+This doc teaches how to run that asymmetry as a **flywheel** (discovered *facts* harden into determinism — never judgements, §disciplines; determinism makes the next discovery cheaper and sharper), and how to cash it out architecturally: by carving a clean **operator seam** below the UI so most behaviour is driven by fast deterministic code instead of the slow, flaky GUI — a seam that, built well, serves both a headless test client and AI-agent tools, because tests and agents are both *non-human operators* needing scriptable access to the real logic.
 
 The principle leads; testing is its first worked embodiment. Keep it general; the worked example illustrates, it does not define.
 
