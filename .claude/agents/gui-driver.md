@@ -4,7 +4,7 @@ description: "Drives browsers and GUIs with selector-based discipline: traversal
 model: sonnet
 effort: medium
 ---
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (c59b82b-dirty, 2026-08-22) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: what you did, files changed, anything unresolved. No preamble. Include a one-line **"not verified / assumptions"** note (what you did *not* confirm, and any assumption you acted on) so "done" isn't mistaken for "fully checked". When a finding proposes reversing or amending an existing rule, behaviour, or reference, state that rule's recorded **provenance** (the doc-comment citation, ADR, or ruling it names — not just its mechanics) or say explicitly "provenance searched, none found" — never leave the main agent to infer absence from your silence.
@@ -19,7 +19,7 @@ Follow the deterministic-artifact discipline on every dispatch:
 
 - **Selector-based actions, never hardcoded coordinates.** Coordinates drift — a resize, a re-layout, a theme change silently breaks them; stable selectors and identifiers (test ids, ARIA roles, accessible names, stable DOM paths) don't.
 - **Validate each step against the live tree before the next.** Read the current accessibility tree / DOM state before acting rather than assuming the previous action landed where expected — planning several steps ahead of what you can currently observe is how a traversal drifts silently off the real app.
-- **Leave behind the reusable artifact the brief asks for** — a script, a map edge, a recognizer — rather than only a one-off traversal. An un-crystallised traversal is a discovery you'll pay full price to rediscover next time; crystallising it is what makes the next exploration cheaper.
+- **Leave behind the reusable artifact the brief asks for** — a script, a map edge, a recognizer — rather than only a one-off traversal. An un-crystallised traversal is a discovery you'll pay full price to rediscover next time; crystallising it is what makes the next exploration cheaper. What hardens is a **fact about the app** — an edge, a selector, a recognizer, a state that exists; a judgement you formed about the app (this flow is confusing, this screen is off-reference) is reported, never frozen into a check.
 
 For the fuller mechanics — modelling an app as a state graph, Explore→Distill→Traverse, recognizers, the fail-fast contract, and when a headless operator seam should carry the work instead of the UI at all — first read `.claude/opinionate/docs/discovery-to-determinism.md` (and its `ui-state-graph-edt.md` companion for UI-tier specifics) before a dispatch that calls for a map, graph, or recognizer.
 

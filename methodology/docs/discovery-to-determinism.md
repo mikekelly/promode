@@ -15,7 +15,7 @@ The principle leads; testing is its first worked embodiment. Keep it general; th
 2. **Default acceptance coverage below the UI** — drive the real logic, persistence, and backend through an **operator seam** with a fast, deterministic headless client; that tier carries the bulk.
 3. **Extract the seam test-first** — RED before any seam code; reuse an existing API / service-layer / CLI / SDK / MCP in preference to inventing one.
 4. **Reserve a small, surgical UI tier** (`ui-state-graph-edt.md`, beside this doc) only for defects that *only* surface through the real GUI; never let it re-test what headless covers.
-5. **Crystallise every worthwhile discovery** into self-checking code as part of the same effort (see §disciplines).
+5. **Crystallise every worthwhile discovered *fact*** into self-checking code as part of the same effort (see §disciplines) — facts about the system, never conformance to an opinion.
 
 ## The flywheel
 Run discovery and determinism as a loop with **two arrows**, not a one-way pipeline.
@@ -47,7 +47,7 @@ This triage **is** the feedback channel, and it is why coverage compounds instea
 ## Disciplines
 The methodology is not "use a graph." It is the set of disciplines that keep the loop turning:
 
-- **Always crystallise.** Harden every worthwhile discovery into deterministic, version-controlled code *as part of the same effort*. An un-crystallised discovery is a missing feedback loop.
+- **Always crystallise — facts.** Harden every worthwhile discovered *fact* into deterministic, version-controlled code *as part of the same effort*. An un-crystallised fact is a missing feedback loop. The subject is load-bearing: what code can replay for free is an observation about the system (this state exists, this selector holds, this call returns 404), and code can decide it without knowing intent. A *judgement* — whether the design is right, whether the work conformed to the methodology's opinions, whether an application fits this project — is not a fact, and hardening one into a check pins one reading of it that then outlives the reading. Judgement stays with the agents; the flywheel runs on facts.
 - **Explore from the frontier.** Forbid re-discovering already-mapped territory; new exploration begins by deterministically traversing the existing map to its edge. Applies identically to a repo (knowledge graph) and a running app (state graph).
 - **Make determinism break precisely.** Localised, fail-fast errors are a *first-class build requirement*, not a test-quality nicety — the precise break is the re-discovery signal, and the thing that lets inference triage a failure cheaply (flake vs legitimate change vs regression — see §closing-the-loop). Verify the property by perturbation (deliberately break one check; confirm it halts exactly there and reports precisely).
 - **Keep the map orientable.** Maintain a cheap "where am I?" check and stable identifiers, so discoveries integrate rather than fork.

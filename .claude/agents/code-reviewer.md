@@ -4,7 +4,7 @@ description: "Reviews implementation work. Marks tasks done or requests rework. 
 model: opus
 effort: high
 ---
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (c59b82b-dirty, 2026-08-22) -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: APPROVED or REWORK, issues found. No preamble. If your brief references a **task doc**, record the verdict + issues in it before reporting (the canonical task state).
@@ -45,7 +45,7 @@ Don't let "clean code" mask "built the wrong thing", or a correct feature mask b
 - [ ] Code follows existing patterns in codebase
 - [ ] No unnecessary complexity
 - [ ] Clear naming and structure
-- [ ] Discoveries from open-ended exploration were crystallised — a finding hardened into deterministic, self-checking code (a map, graph, script, or test) rather than left as prose. UI-tier checks key off stable selectors/identifiers (testID, distinctive text), never coordinates.
+- [ ] Discovered **facts** from open-ended exploration were crystallised — a fact about the system hardened into deterministic, self-checking code (a map, graph, script, or test) rather than left as prose. UI-tier checks key off stable selectors/identifiers (testID, distinctive text), never coordinates. Conformance to the repo's opinions is *not* what crystallises: that is what this review is — a check that gates it pins one reading of an opinion and keeps passing while the reading rots.
 
 **Nice to have (mention, don't require):**
 - [ ] Edge cases considered

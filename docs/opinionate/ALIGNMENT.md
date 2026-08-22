@@ -98,18 +98,18 @@ goals:
 - {harness: claude-code, goal: G13, slug: outside-in-verification-surface, binding: provisional, install: installed-unverified, note: "the verifier def is installed and routes to the harness's built-in /verify skill (V6); nothing has exercised that carrier here, and ruling 4 retired blocked-provisional so a provisional binding no longer blocks the install state"}
 artifacts:
 - {path: .claude/agents/agent-analyzer.md, sha256: 05bbe02513fbf7bddecc0d9a48eccd364fc7349f94dd78363af5ae11d183f188, realised: copied}
-- {path: .claude/agents/auditor.md, sha256: bb39e308b0f936c4f9d655da7ff3368b3bdd34d124f9a48ac411269ca7089143, realised: copied}
+- {path: .claude/agents/auditor.md, sha256: da2c88157344639f20f511b82ba6bf48eb7dfa64dcd0ec2c0d3f64549f2e578f, realised: copied}
 - {path: .claude/agents/cheap-worker.md, sha256: abf9e1fd06d4f7a4c02f639a344f096c7d75336d68d4ce1205de246adb7cebbb, realised: copied}
 - {path: .claude/agents/chief-marketing-officer.md, sha256: a14e59035cec3991f83632317ed8b8b01392f0f7edfa7d000eb4dca249552b01, realised: copied}
 - {path: .claude/agents/chief-product-officer.md, sha256: 6a456a49f2fd66e8c4b85d8b23c171748034f85801f29920b1e3da6b89b56261, realised: copied}
 - {path: .claude/agents/chief-technology-officer.md, sha256: 3d374d421fb720ea3aeca7135797ff9dd1a06037fb8946fc2dfe84a0f8a60a4f, realised: copied}
-- {path: .claude/agents/code-reviewer.md, sha256: 1e6d4691fd1092e53044aa4edc528b56a426d4ee2a1a8ac17f5540473e35eb46, realised: copied}
+- {path: .claude/agents/code-reviewer.md, sha256: 5f1674448717a6417808a0476eea1dba7732263754eae7abf07be57d55dd7829, realised: copied}
 - {path: .claude/agents/constraint-reinforcer.md, sha256: f211340a9262fd14be9c0c448b06221811e28b4b82426cc58e1a517b5e283a6a, realised: copied}
 - {path: .claude/agents/debugger.md, sha256: 82787495a8ef5b33167828f2d784585bcb3f9ec102f59b75af4b3b213ed5e156, realised: copied}
 - {path: .claude/agents/elite-worker.md, sha256: 7e29c9ce80a990bee09974798feca13961582d4a486f42599e1cdb3bcbcce7ce, realised: copied}
 - {path: .claude/agents/environment-manager.md, sha256: 53ae2b5c3d212030d4801fb7939a9570230410c37d7178d898656afc59f9f24f, realised: copied}
 - {path: .claude/agents/fast-worker.md, sha256: fa7f3a4d145a92d45b58df7ed198e61f2db5373589e71bca034097b6f1c03270, realised: copied}
-- {path: .claude/agents/gui-driver.md, sha256: 91fc33c804842bb6276f86c7c6d3783793d6c2e3bd7c811ae3aadde922b494e1, realised: copied}
+- {path: .claude/agents/gui-driver.md, sha256: dbcc09cd75d6e4a229649e0c3694cbd2d62485005772a333988d382ec52727c9, realised: copied}
 - {path: .claude/agents/high-level-worker.md, sha256: 7f589fe5a8e01a3dc975aeefdc8068523488d69a050413e816b2935f0b196ed0, realised: copied}
 - {path: .claude/agents/mid-level-engineer.md, sha256: 9c7255d979eab24b5437a35d2f8b87c2ab82dd3d460f07b1d091c3e380b2ca05, realised: copied}
 - {path: .claude/agents/senior-engineer.md, sha256: 09461500ff20da0c5d79c2bd5c2579fa3fe8bce025adfdb0386b03ba2b3107ea, realised: copied}
@@ -118,9 +118,9 @@ artifacts:
 - {path: .claude/agents/verifier.md, sha256: dde59e6659cd3ed74fa56462d8d67b6b4a67cf03c64644d7f109dcd173ea5f3d, realised: copied}
 - {path: .claude/commands/opinionate/audit.md, sha256: ff688e5d21f4451f73f4588cba23565e00bcd324cfafde30ba0f6ef88564c6c1, realised: copied}
 - {path: .claude/commands/opinionate/handoff.md, sha256: 594cdd02d164ebd49add95c7f4d945a419d336045ece2ffd83050f137638c4e4, realised: copied}
-- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 9884bf735a0667de3b5965b188b96d81179b1495aea14a77a0923c30b009f189, realised: copied}
+- {path: .claude/opinionate/OPINIONATE_MAIN_AGENT.md, sha256: 6a1b7cc38eece1282ea15c1f274b454c0c2e72beae5fe6b236873d34fb42adf2, realised: copied}
 - {path: .claude/opinionate/docs/agent-knowledge-wiki.md, sha256: 79b7811998f3dceadb2492381389726d03bcc594b04e5a345e6c93fd440cd438, realised: copied}
-- {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: bd494475ba0609f82f5c34e46f306071d1423cc511636b378b49d1d2c48f09c6, realised: copied}
+- {path: .claude/opinionate/docs/discovery-to-determinism.md, sha256: ab902a0f348d7e091c4653fa7abb07632d6bdef4c54be24e8d91ad4e8130dcb5, realised: copied}
 - {path: .claude/opinionate/docs/gherkin-style.md, sha256: 11fa7efd22a41a165a49a638923a5d5f9573fb56a76ab218137525ad10263a3e, realised: copied}
 - {path: .claude/opinionate/docs/harness-register.md, sha256: 20abf918bf271eac9981a801a4484397710e21dd886a1481882ffc8a616409b9, realised: copied}
 - {path: .claude/opinionate/docs/main-agent-delivery.md, sha256: 821b89ccf1cb4eb6a43dc9a0c2d755c6e1cda3eade129679168324cc6f785ee1, realised: copied}
@@ -137,7 +137,7 @@ artifacts:
 - {path: .claude/opinionate/docs/marketing-planning.md, sha256: e5d0003607bc793703e146ee2bd53eaf6bc27a6e5e7e5c6a3ffdf3055994ead2, realised: copied}
 - {path: .claude/opinionate/docs/model-register.md, sha256: 59b474d1cb0c3adb4c9b22f6e756146486e9a20db56ada809f01d03eb4eb3479, realised: copied}
 - {path: .claude/opinionate/docs/operator-seam-and-agent-tools.md, sha256: f30380ee2ff5d00826e9a0813b8f0d0127de672f386ad4e56306b81ca005759e, realised: copied}
-- {path: .claude/opinionate/docs/opinion-register.md, sha256: 4a2e80adca1d045c6efc90d2a9536ed6859235b118ddaaa10fe99e9aabf51ba0, realised: copied}
+- {path: .claude/opinionate/docs/opinion-register.md, sha256: ab02a332f2bf9e01b89c4f5ae221b9467cbfeae56ed714505ad23cd2cdc40754, realised: copied}
 - {path: .claude/opinionate/docs/reference-conformance.md, sha256: dcd724f69b32665139538756542005eb699a890c2b1cba4de55a072a4924d56f, realised: copied}
 - {path: .claude/opinionate/docs/ui-state-graph-edt.md, sha256: 10b46f9c4f8f3655aab9fbcb3dc715814f73dd24848dbbad94b9840d1ec6d3f3, realised: copied}
 - {path: .claude/opinionate/hooks/context-monitor.sh, sha256: 4abea5fa58381ec599f45b89156d3a8f64ed673198a0451bb0a798df2f896e8a, realised: copied}

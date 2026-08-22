@@ -231,7 +231,10 @@ context** — the deliverable is the goal met here, never a fixed artifact place
   reported as unverified, not as done.
 - **Crystallise the check into the project.** The verification that just passed becomes a check the
   project keeps, so the next reconcile replays it instead of re-deriving it. That is what
-  determinism is for here: a replayable finding, not a gate on the pass itself. **A crystallised
+  determinism is for here: a replayable finding, not a gate on the pass itself. What the check
+  watches is the **mechanical fact** the verification observed — the hook fired, the def loaded, the
+  import was not dropped — and never whether the project conforms to an opinion, which stays judged
+  here and reviewed in the diff (F11). **A crystallised
   check may only point at a record that exists**: task 74's run left one whose comment said "see
   the ALIGNMENT.md log" for a detail that was never written there, so the next reader is sent to a
   page that does not mention it. Write the log entry first, or state the fact in the check itself
