@@ -104,3 +104,7 @@ All three blocking findings closed, both non-blocking ones taken, and the revers
 **Residual quibble, not worth a commit:** the cell puts rule 1 ("every row carries the field") with citation resolution; a row added with no field is arguably a placement gap rather than a dangling citation, while the header's 4th-column check is a vacuity guard and clearly mechanical. Either way the class is `mixed` and the disposal question is per rule, so nothing actionable turns on it.
 
 **Not verified:** no live Claude Code session, so delivery of the enlarged §principles bullet still rests on the cap/chunk/boundary guards (§principles sits in chunk 1 at 7844/10000 chars, ample headroom); 12 of 19 guard classifications still rest on script headers; the grok test-lib P7 comment is carried forward on the board rather than fixed, correctly — task 93's exit condition forbids script changes.
+
+## Main-agent ratification (2026-08-22)
+
+Ratified against owner ruling 14 after the round-2 APPROVED (`ea83fb2`). F11 carries the ratified substance in its strongest form with the owner's words in provenance; P7 narrowed in every real home (three glosses the first pass missed were caught by the reverse sweep and round-1 review); M8's effect instrument is the audits' field findings, the ablation dropped. The two nice-to-haves (a pointer at `agent-knowledge-wiki.md:81`; an M5 line in the node's does-not-abolish list) go to the board. Closed to DONE.
