@@ -27,7 +27,7 @@
 
 **Checked and left as found** (mechanical facts, not gates on opinions): M6's crystallised-install-checks clause, K1's derived-prose clause, T26's reference-conformance gate (its subject is a design reference, not an opinion — named in the node so a later reader does not cite F11 to remove it).
 
-**19-guard triage** (classification only, nothing deleted): 14 mechanical-silent (incl. `check-inspect-agent.sh`, a tooling test), 3 mixed (`check-goal-citations.sh`, `check-playbook-citations.sh`, `check-register-integrity.sh` — resolution mechanical, the must-cite/currency rule an opinion), 1 opinion-conformance (`check-register-derivations.sh`), 1 runner (`check-hooks.sh`). Per-guard lines in the node's last table.
+**19-guard triage** (classification only, nothing deleted): 14 mechanical-silent (incl. `check-inspect-agent.sh`, a tooling test), 3 mixed, 1 opinion-conformance, 1 runner. **Superseded by the rework — see the Rework section: 14 / 4 / 0 / 1.** Per-guard lines in the node's last table.
 
 **Not verified / assumptions.** `derives-from: M0, F2, F8` for F11 taken as briefed and not challenged — F6 is a near-miss parent (the tutorial-trap argument appears in the statement) but is cited in-prose rather than as an edge, to keep the set at what you would have to reject first. The narrowing of P7 to "facts" is a judgement about where the line falls; the ratified substance (judged in context; deterministic checks only for mechanical facts with a silent failure mode) is fixed and unchanged. The guard classification is a reading of each script's header + purpose, not an execution-level audit of what each actually asserts. Guard suite green; nothing was run in a live Claude Code session, so brief delivery of the enlarged §principles bullet is verified only by the cap/chunk guards, not by observing a session receive it.
 
@@ -54,3 +54,32 @@
 M6's crystallised-install clause, K1's derived-prose clause and T26's register row were re-read against F11 and are correctly left as found — every subject is a mechanical fact with a silent failure class. The 19 guards were classified, not touched; no script changed; no marketing rows; chunk markers unmoved; `CLAUDE.md` under 50 lines. TDD is not engaged (prose-only change, no production code); the one structural invariant carried RED→GREEN evidence and it re-derives.
 
 **Not verified:** no live Claude Code session was run, so delivery of the enlarged §principles bullet rests on the cap/chunk guards, as the Outcome states; 12 of 19 guard classifications were not read at source.
+
+
+## Rework — round 2 (2026-08-22)
+
+All three blocking findings addressed; both non-blocking ones taken.
+
+- `db2cc3b` — **Blocking 1.** `methodology/docs/reference-conformance.md` §objective no longer says the flywheel "crystallises judgement into checks" — the proposition `discovery-to-determinism.md` §disciplines now negates in terms. Rewritten in refcon's own voice with a dated note quoting the old clause (M3): the designer's judgement is never crystallised, it is *recorded once in a reference*, and the reference is then a fact about the design that a gate can score without knowing intent; taste moves by changing the reference, never by tuning the check. The gate is explicitly cleared in the same note.
+- `786bb13` — **Blocking 2.** `README.md` §The batteries: the superseded P7 bullet narrowed to *facts*, and a new **"Conformance is judged, not gated"** bullet added after evidence-over-assumptions (F11 derives from F8). Two further live-prompting hits found by the reverse sweep and fixed in the same commit — `discovery-to-determinism.md:9` (the flywheel gloss, unnarrowed while §disciplines below it was narrowed) and `auditor.md:61` (the Layered-coverage preamble, unnarrowed while its own item 3 was narrowed).
+- `bfe1e1b` — **Blocking 3.** `check-register-derivations.sh` reclassified **mixed** in the node, read against the script's six rules: rules 1 and 3 are citation resolution (field present; every target resolves to a live, non-retired row id) — a `derives-from` pointing at a renamed slug rots as silently as a goal citing one; rules 4–6 plus rule 2 are the placement convention. Retirement is therefore a **per-rule** question, not per-guard. Recount recorded with the old line quoted: **14 mechanical-silent / 4 mixed / 0 flatly opinion-conformance / 1 runner**, and the node now states that 7 of 19 were read at source and 12 rest on headers.
+- `a48b7a5` — **Non-blocking, both taken.** M8: "cut candidate" now says candidate ≠ licensed cut, and "field findings exist for a row" is satisfied by a finding of *absence* (audits that had occasion to raise it and did not), never by nobody having looked. F11's homes column: sibling rows M6/K1/P6 moved out of the homes list into a cited-not-carried clause, and the real carriers named (CM, README §The batteries, AUD, INSTALL, d2d §disciplines, refcon §objective).
+
+### Reverse sweep — every hit and its disposition
+
+Patterns grepped corpus-wide (`--include='*.md' --include='*.sh' --include='*.json'`): `hardens? into determin` · `discovery hardens` · `findings harden` · `never remain prose` · `crystallis[a-z]* judgement` · `judgement into checks` · `crystallis[a-z]* into a check`.
+
+| Hit | Disposition |
+|---|---|
+| `README.md:123` | **Fixed** (`786bb13`) — narrowed, and F11 added to the map |
+| `methodology/docs/discovery-to-determinism.md:9` | **Fixed** (`786bb13`) — flywheel gloss now names facts |
+| `methodology/agents/auditor.md:61` | **Fixed** (`786bb13`) — Layered-coverage preamble now names facts |
+| `methodology/docs/reference-conformance.md:7` | **Fixed** (`db2cc3b`) — blocking 1 |
+| `methodology/docs/opinion-register.md:56` (P7) · `CLAUDE.md:10` | Already narrowed in round 1 — the hit is the *new* wording |
+| `.claude/**` (4 hits) | Inlined copies; follow their templates, re-inlined with each commit |
+| `KANBAN_BOARD.md:34` | Ruling 14 verbatim — a quotation of the owner, and the main agent's file. Left |
+| `tasks/09`, `tasks/49`, `tasks/93` | Historical task records citing P7 as it read at the time (and, in 93, quoting the finding). Records are not re-written |
+| `docs/decisions/2026-08-22-register-identity-retirements.md:29` | Dated node quoting P7's then-current statement inside a P8-vs-P7 retirement analysis. Left: the node stands as of its date, and its conclusion is unaffected — triage of a *failing* check is still not what P7 states, narrowed or not |
+| `scripts/probes/grok/test-grok-lib.sh:377` | Comment "(P7: discovery hardens into a check)" on a per-file evidence assertion — its subject is a mechanical fact, so it conforms in substance; wording pre-dates the narrowing. Left untouched (task 93's exit condition forbids script changes). **Carry-forward: re-word on the next touch of that file** |
+
+**Round-2 not verified / assumptions.** The reverse sweep is a phrase grep, not a semantic one: a home that states the unnarrowed idea in *different words* would not appear in it, and I did not re-read all 46 corpus files to find that class. The `check-register-derivations.sh` split (rules 1+3 mechanical, 2+4–6 convention) is read from the script's header and its awk body; I did not mutation-test each rule. Rule 2's classification as convention is my call and differs slightly from the review's "rules 1–3 are citation resolution" — stated in the node's cell so a reader sees the line I drew. Guard suite green after every commit; still no live Claude Code session, so brief delivery of the enlarged §principles bullet rests on the cap/chunk/boundary guards.
