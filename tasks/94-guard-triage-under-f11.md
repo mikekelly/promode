@@ -193,3 +193,7 @@ conventions, and the retired guard is itself a cheap re-runnable instrument for 
 **Not re-verified:** the suite's greenness at each intermediate commit (HEAD verified; the
 review-bench commits interleave, so the intermediate state is not cleanly reproducible), and
 anything outside this repo depending on a retired rule's exit code.
+
+## Main-agent ratification (2026-08-23)
+
+Ratified after the round-1 APPROVED (`afc968d`). The owner's four accepted splits are executed exactly; the agent's two challenges (rule 2 is convention; "index-integral" never existed in code) both verified by the reviewer against the parent commits. The two V5 completeness rules and the table-presence check stay kept — the reviewer's asymmetry point (a missing `**Serves**` line also makes resolution vacuous for that goal) is recorded on the board as an owner call, not decided here. The reviewer's three wording findings were fixed by the main agent (`1183434`, then `d119551` after the first edit broke the awk string — the suite was not green between the two, one commit apart; committing before the suite result was read is the orchestrator's error, noted). Closed to DONE.
