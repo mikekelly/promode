@@ -1,35 +1,54 @@
 #!/usr/bin/env bash
-# Guardrail: the opinion register is an explicit derivation DAG — every row stacks on something
-# earlier, and the Foundations block is what everything else stacks on.
+# Guardrail: every `derives-from` citation in the opinion register resolves to a live row.
 #
 # WHY: since task 81 (2026-08-21) every row of methodology/docs/opinion-register.md carries a
 # `derives-from` field — "what you would have to reject first to reject this row" — so the
 # register reads as one argument rather than ~150 rules that each justify themselves in isolation
-# (the register's own "The derivation hierarchy" paragraph). An argument rots the same way a
-# citation layer does: a row citing a slug that was renamed, a row citing one that appears later
-# (the justification then points forward, and a reader going top-down meets the conclusion before
-# the premise), a "foundation" nothing actually derives from, or a row quietly added with no field
-# at all. None of those is visible by eye once the table is this long, and the prose rule alone is
-# what has failed every time this repo turned a rule into a check.
+# (the register's own "The derivation hierarchy" paragraph). That argument's CITATION layer rots
+# exactly the way every other citation layer in this repo does, and just as silently: a row citing
+# a slug that was renamed, a row citing one that has been retired, a row quietly added with no
+# field at all. None of those is visible by eye once the table is this long, and each leaves a
+# reader following the field upward at a dead end.
 #
-# What it enforces (the placement rule in the register's Foundations intro, crystallised):
+# What it enforces:
 #   1. every opinion table header carries `derives-from` as its 4th column, and every opinion row
 #      (a table row whose id cell carries a backticked slug) has the field;
-#   2. M0 is the first opinion row and the only live row whose field is `—`; a retired
-#      (struck-through) row carries `—` too and is otherwise ignored;
-#   3. every other row lists ≥1 target; each target is the id of a row in this file
-#      (`O13`, `F2`, `mk-offer-is-the-thing` — the citation form used corpus-wide), never itself;
-#   4. a non-foundation target must appear EARLIER in the file — a foundation (M0 / F<n>) may be
-#      cited from anywhere;
-#   5. a foundation (`F<n>`) derives only from M0 or an earlier foundation, and every foundation
-#      precedes every non-foundation row (the block is at the top, structurally);
-#   6. every foundation, and M0, has ≥1 dependant — a foundation nothing derives from is not one.
-# Acyclicity follows from 4+5 by construction: every edge points to a strictly earlier row, so the
-# file order IS a topological order. No separate cycle search is needed (or possible to trip).
+#   2. no id is used twice — an id is a citation key, and a repeated one makes every citation to
+#      it ambiguous, including the ones this guard resolves;
+#   3. every target of a live row resolves: it is the id of a row in this file (`O13`, `F2`,
+#      `mk-offer-is-the-thing` — the citation form used corpus-wide), is not the row itself, and
+#      is not a retired (struck-through) row. A row whose field is `—` cites nothing and is
+#      skipped; a retired row is outside the DAG and is skipped as a source.
+#
+# RETIRED 2026-08-23 — task 94, under F11 `conformance-is-judged` (owner ruling 14 of 2026-08-22
+# and its guard-triage addendum of 2026-08-23: shown this guard's six rules split into the
+# citation half and the convention half, "Follow all your recommendations"). Four rules are gone
+# from this script. They are quoted here verbatim rather than deleted (M3), because the
+# CONVENTIONS THEMSELVES STAND UNCHANGED — the register's Foundations intro still states the
+# placement rule, and a violation of it is still a defect. What changed is who catches it: the
+# audit and review, in context (`methodology/agents/auditor.md` dimension 3 carries the inverse
+# finding — a check that gates conformance to an opinion is itself a finding). F11's test is
+# whether a rule watches a mechanical fact with a SILENT failure mode; a forward reference, a
+# misplaced foundation and an orphan foundation all break nothing at runtime and are readable by
+# an agent reading the file, which is what puts them on review's side of the lint/review line:
+#   2. "M0 is the first opinion row and the only live row whose field is `—`; a retired
+#      (struck-through) row carries `—` too and is otherwise ignored";
+#   4. "a non-foundation target must appear EARLIER in the file — a foundation (M0 / F<n>) may be
+#      cited from anywhere";
+#   5. "a foundation (`F<n>`) derives only from M0 or an earlier foundation, and every foundation
+#      precedes every non-foundation row (the block is at the top, structurally)";
+#   6. "every foundation, and M0, has ≥1 dependant — a foundation nothing derives from is not one."
+# Named consequence, not overlooked: acyclicity used to follow from 4+5 by construction ("every
+# edge points to a strictly earlier row, so the file order IS a topological order"). With the
+# ordering rules gone, nothing here detects a cycle. A cycle is not a silent runtime failure
+# either — it is a reader following the field in circles — so it goes to review with the rest,
+# and the retirement does not smuggle a replacement check back in.
 #
 # Components rows (AG-/CMD-/DOC-) are instantiations that cite their rows in prose; they carry no
 # slug and are outside the DAG by design. Consumer interface: OPINION_REGISTER overrides the file;
-# `--report` prints the per-foundation fan-out (what each one grounds, live) after the checks.
+# `--report` prints the per-foundation fan-out (what each one grounds, live) after the checks — it
+# reads the edge map the resolution pass already builds and asserts nothing, so it survives the
+# retirement of rule 6 as the reading surface the Foundations intro points at.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${REPO_ROOT:-$(cd "$DIR/.." && pwd)}"
@@ -70,7 +89,7 @@ function show(id) { return (id in slug) ? id " `" slug[id] "`" : id }
   id = idcell; sub(/[ \t].*$/, "", id); gsub(/`/, "", id)
   s = idcell; match(s, /`[^`]*`/); sl = substr(s, RSTART + 1, RLENGTH - 2)
   if (id in pos) { fail("duplicate id " id " at line " NR); next }
-  rows++; order[rows] = id; pos[id] = rows; lineno[id] = NR; slug[id] = sl; isretired[id] = retired
+  rows++; order[rows] = id; pos[id] = rows; slug[id] = sl; isretired[id] = retired
   if (n < 6) { fail(show(id) " (line " NR ") has no derives-from field"); field[id] = ""; nofield[id] = 1; next }
   field[id] = trim(c[5])
   gsub(/\001/, "\\|", field[id])
@@ -78,27 +97,13 @@ function show(id) { return (id in slug) ? id " `" slug[id] "`" : id }
 
 END {
   if (rows == 0) { fail("no opinion rows parsed from the register — the parser matched nothing"); exit 1 }
-  if (order[1] != "M0") fail("the first opinion row must be M0 (the root), found " show(order[1]))
 
-  seen_nonfoundation = 0
   for (i = 1; i <= rows; i++) {
     id = order[i]
     if (id in nofield) continue
+    if (isretired[id]) continue                   # retired rows are outside the DAG
     f = field[id]
-    if (isretired[id]) {
-      if (f != "—") fail(show(id) " is retired and must carry `—` as its derives-from, found \"" f "\"")
-      continue
-    }
-    if (id == "M0") {
-      if (f != "—") fail("M0 is the root and must carry `—` as its derives-from, found \"" f "\"")
-      continue
-    }
-    if (is_foundation(id)) {
-      if (seen_nonfoundation) fail(show(id) " is a foundation placed after a non-foundation row — the Foundations block is at the top")
-    } else {
-      seen_nonfoundation = 1
-    }
-    if (f == "—" || f == "") { fail(show(id) " derives from nothing — a second root, a gap, or a cut candidate"); continue }
+    if (f == "—" || f == "") continue             # cites nothing — M0, or a row placed at a root
     gsub(/[ \t]*,[ \t]*/, " ", f)
     m = split(f, t, /[ \t]+/)
     for (j = 1; j <= m; j++) {
@@ -108,23 +113,11 @@ END {
       if (tgt == id) { fail(show(id) " derives from itself"); continue }
       if (isretired[tgt]) { fail(show(id) " derives from retired row " show(tgt)); continue }
       edges++; indeg[tgt]++
-      if (is_foundation(id)) {
-        if (!is_foundation(tgt)) { fail(show(id) " is a foundation but derives from non-foundation " show(tgt)); continue }
-        if (pos[tgt] >= pos[id]) { fail(show(id) " is a foundation deriving from a later foundation " show(tgt)); continue }
-      } else if (!is_foundation(tgt) && pos[tgt] >= pos[id]) {
-        fail(show(id) " (line " lineno[id] ") derives from " show(tgt) " (line " lineno[tgt] ") which appears later — a forward reference")
-      }
       if (report) dep[tgt] = dep[tgt] " " id
     }
   }
-  for (i = 1; i <= rows; i++) {
-    id = order[i]
-    if (is_foundation(id) && !(id in indeg))
-      fail(show(id) " is a foundation nothing derives from — not a foundation")
-    if (is_foundation(id) && !isretired[id]) foundations++
-  }
   if (failed) exit 1
-  printf "ok    %d opinion rows, %d foundations (incl. M0), %d derives-from edges — a DAG in file order\n", rows, foundations, edges
+  printf "ok    %d opinion rows, %d derives-from edges — every citation resolves to a live row\n", rows, edges
   if (report) {
     for (i = 1; i <= rows; i++) {
       id = order[i]

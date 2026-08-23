@@ -63,11 +63,14 @@
 # consumer per guard, because a guard that silently ignored the overrides and checked THIS tree
 # would otherwise print a green line for a project it never opened.
 # `test-check-register-derivations.sh` is the same pattern at the TOP of the spine: since task 81
-# the opinion register is an explicit derivation DAG (a Foundations block plus a `derives-from`
-# field on every row, each pointing at earlier rows), and its guard is pure set-and-order logic over
-# a parsed table — a parser that matched no rows would pronounce the register a valid hierarchy
-# while checking nothing, so the test feeds it a forward reference, a cycle, an orphan foundation,
-# a second root and an empty file, and requires the real register to pass.
+# every opinion-register row carries a `derives-from` field pointing at the rows it stacks on, and
+# its guard is pure set logic over a parsed table — a parser that matched no rows would pronounce
+# every citation resolved while checking nothing, so the test feeds it an unresolvable target, a
+# self-reference, a citation to a retired row, a duplicate id and an empty file, and requires the
+# real register to pass. Since task 94 (2026-08-23, F11) the guard resolves citations and nothing
+# else: the placement convention it used to enforce — ordering, foundation precedence, fan-out, the
+# sole root — is review's, and the fixtures that used to prove those rules now assert the opposite,
+# so a silent re-introduction turns one of them red.
 # `test-check-playbook-citations.sh` is the same pattern at the LAST link of the spine: a
 # playbook is the only layer a consumer actually reads, and its guard is pure set membership over
 # three parsed sets (goals, register slugs, record shorthands) — so a parser that quietly matched
