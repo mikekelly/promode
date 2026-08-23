@@ -214,9 +214,14 @@ root="$(make_fixture_repo unmarked-below-record-raw)"
 sed -i.bak 's/`dm#01-solid-probe`/`dm#50-manual-probe`/' "$root/playbooks/demo.md"
 expect_fail "a raw record citation the record grades manual-only, unmarked in the block" "$root"
 
+# NOW PERMITTED (task 94, 2026-08-23, F11): the cites>0 rule is retired, so a block left with no
+# provenance at all passes. What this fixture still asserts is the other half of the same
+# classification — a GitHub-style ref must not be mistaken for a BROKEN record citation and flagged.
+# The counting half is no longer observable through the exit code; that loss is named in the
+# script's header rather than papered over.
 root="$(make_fixture_repo issue-ref-is-not-a-citation)"
 sed -i.bak 's/`dm#01-solid-probe`/`openai\/demo#4321`/' "$root/playbooks/demo.md"
-expect_fail "a GitHub-style ref counted as provenance (it must not be — the block then cites nothing)" "$root"
+expect_pass "a GitHub-style ref is not read as a broken record citation (and no longer fails the block for citing nothing)" "$root"
 
 root="$(make_fixture_repo namespace-slug-resolves-to-nothing)"
 sed -i.bak 's/`demo-solid-fact` — the installer/`cx-agent-nesting-unavailable` — the installer/' "$root/playbooks/demo.md"
@@ -326,11 +331,12 @@ sed -i.bak 's|^\*\*How to verify by external evidence.\*\* A harness-recorded|Ch
 grep -q 'demo-cli --version' "$root/playbooks/demo.md" || { printf 'FAIL  the shell-invocation fixture did not insert its span\n'; fail=1; }
 expect_pass "backticked shell invocations (single and double flags) inside a goal block" "$root"
 
-# ...and the same span at the ONE place it could still hide: a block that has no other citation
-# would fail the cites>0 rule if the invocation were miscounted as one.
+# ...and the same span at the ONE place it could still hide: a block whose only backticked span is
+# a shell invocation. Until task 94 the cites>0 rule made the miscount visible; with that rule
+# retired (F11) the assertion is that the invocation is not flagged as a broken slug either.
 root="$(make_fixture_repo shell-invocation-not-counted-as-provenance)"
 sed -i.bak 's|^- `dm#01-solid-probe` — a fact with no register row of its own yet\.|- `demo-cli --version` — a command, not a fact.|' "$root/playbooks/demo.md"
-expect_fail "a shell invocation standing in for a block's only citation (it is not provenance)" "$root"
+expect_pass "a shell invocation as a block's only backticked span (no longer fails the block, and is not read as a broken slug)" "$root"
 
 # --- the third register: an OPINION slug is a name a playbook legitimately cites ------------------
 # `per-area-mirror` (T25) is a real opinion-register slug whose first token collides with the
@@ -347,9 +353,12 @@ root="$(make_fixture_repo opinion-slug-exemption-is-not-a-hole)"
 sed -i.bak 's|^- `demo-solid-fact` — the installer loses the tail without noticing\.|- `demo-solid-fact` — the installer loses the tail, per `per-demo-patern`.|' "$root/playbooks/demo.md"
 expect_fail "a MISTYPED slug in that same namespace (the opinion exemption must not become a hole)" "$root"
 
+# Same shape, same 2026-08-23 retirement: an opinion slug is still resolved as a name that exists
+# (not flagged as a broken hazard slug), but a block resting on one and nothing else no longer
+# fails here — whether a block rests on a measurement is the audit's judgement now.
 root="$(make_fixture_repo opinion-slug-is-not-provenance)"
 sed -i.bak 's|^- `dm#01-solid-probe` — a fact with no register row of its own yet\.|- `per-demo-pattern` — an opinion, not a measurement.|' "$root/playbooks/demo.md"
-expect_fail "an opinion slug standing in for a block's only hazard citation" "$root"
+expect_pass "an opinion slug as a block's only backticked span (resolved as prose, no longer failed for citing no measurement)" "$root"
 
 # --- the accepted residual, pinned so it is a decision and not an accident ------------------------
 # A span with NO whitespace whose first token is a namespace and which resolves to nothing still

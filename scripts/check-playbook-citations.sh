@@ -8,14 +8,37 @@
 #   - a block heading naming a goal id or slug that goals/GOALS.md no longer carries points a
 #     consumer at an objective that has been renumbered, renamed or cut — and the block still
 #     reads as authoritative;
-#   - a block citing no harness- or model-register fact at all is describing a mechanism nobody
-#     measured — §2's "smuggled-in claim" defect, one layer further down than GOALS.md;
+#   - (RETIRED 2026-08-23, see below) a block citing no harness- or model-register fact at all;
 #   - a block citing a fact the register grades `manual-only` / `inconclusive` / `provisional`
 #     without ever saying so reads as measured, which is exactly the laundering the per-fact
 #     currency discipline exists to prevent — and the playbook is the surface where somebody
 #     acts on it.
 # A missing block is the fourth: an omitted goal reads as "not applicable" where the honest
 # answer is a named gap (V5), which is why completeness is checked and not just resolution.
+#
+# RETIRED 2026-08-23 — task 94, under F11 `conformance-is-judged` (owner ruling 14, 2026-08-22;
+# guard-triage addendum 2026-08-23, "Follow all your recommendations"). One rule is gone, quoted
+# verbatim rather than deleted (M3) because THE RULE ITSELF STANDS — only its enforcer moved:
+#   "$rel's $gid block cites no register slug and no resolving record id — a block resting on no
+#    recorded fact is an assertion with no provenance (§7)"
+# A block resting on no measurement is still a defect. But "every block must cite" is conformance
+# to the traceability opinion, not a mechanical fact with a silent failure mode: an uncited block
+# reads as uncited to any agent reading it, and nothing downstream mis-executes because of it.
+# The audit judges it in context (`methodology/agents/auditor.md` dimension 3's inverse finding).
+# Kept, because each rots silently: every RESOLUTION rule (a renamed/mistyped slug, a family glob,
+# a probe id the record no longer carries, a block heading naming a cut or renumbered goal) and
+# the measured-vs-`manual-only` disclosure rule, where an undisclosed below-record fact reads as
+# measured at the surface someone acts on.
+# NAMED CONSEQUENCE, not overlooked: the retired rule was also what made three CLASSIFICATION
+# decisions observable — a GitHub-style `#`-ref, a backticked shell invocation and an opinion-
+# register slug each count as prose rather than provenance, and until now a block resting on one
+# of them alone failed. Their fixtures survive in the test asserting the other half (none of the
+# three is mis-flagged as a broken citation); that a block rests on no measurement is now read,
+# not counted.
+# Deliberately NOT retired with it, and out of the accepted split's scope: the per-goal block
+# completeness rule (every goal in GOALS.md gets a block in every playbook, V5). A missing block
+# does not merely go uncited — every per-block rule above then has nothing to run over for that
+# goal, so its absence makes the rest of this guard vacuous rather than merely unstated.
 #
 # WHAT IT DELIBERATELY DOES NOT CHECK: the block's internal shape. The ratified block answers
 # five questions (goal / known hazards / how to verify by external evidence / reference
@@ -67,8 +90,8 @@
 # `per-model-context-windows-manual`. Resolving against the opinion register too is the explicit
 # decision (the alternative, excluding the `per-` namespace, would have bought the same silence for
 # a mistyped `per-model-…` row). A span that resolves there is a name that exists, cited correctly:
-# it is treated as prose and does NOT count toward the cites>0 rule, because an opinion is not a
-# hazard fact and a block resting on one still rests on no recorded measurement.
+# it is treated as prose and is not read as a hazard citation (until 2026-08-23 it also did not
+# count toward the retired cites>0 rule, for the same reason: an opinion is not a measurement).
 #
 # ACCEPTED RESIDUAL, decided rather than overlooked: a span with NO whitespace whose first token is
 # a namespace and which resolves to nothing still FAILS even when it is plainly prose — `codex-cli`
@@ -277,8 +300,8 @@ opinion_slug_known() {
 # hyphen. One landing one character earlier produces the identical shape as a flag —
 # `demo-solid -fact`, indistinguishable by shape from `--version` — so the space-then-hyphen guard
 # above was, until now, also swallowing a genuinely wrapped, still-valid citation as an unresolved
-# miss: on a block that carried other real citations beside it, the cites>0 rule passed on the
-# others and the broken one was never flagged, silently. CLOSED for the case that matters most —
+# miss: on a block that carried other real citations beside it, the (since-retired) cites>0 rule
+# passed on the others and the broken one was never flagged, silently. CLOSED for the case that matters most —
 # resolve the fully-collapsed (whitespace-stripped) form against the KNOWN ROW SET first, and only
 # fall back to the flag-preserving heuristic when that resolution fails. A real row is unambiguous:
 # recognising one can never reopen the `codex --version` false positive above, because an ordinary
@@ -386,7 +409,6 @@ for pb in "${playbooks[@]}"; do
     # Walked unit by unit, and within a unit span by span, because both the resolution rule and
     # the marker rule are per-CITATION. Splitting a unit on the backtick gives alternating outside
     # / inside fields, so every odd field is a candidate citation — no regex over the prose.
-    cites=0
     while IFS= read -r unit; do
       [ -n "$unit" ] || continue
       IFS='`' read -ra parts <<< "$unit"
@@ -408,7 +430,6 @@ for pb in "${playbooks[@]}"; do
         nspan="$(normalise_span "$span")"
         [ -n "$nspan" ] || { scrubbed="$scrubbed $span"; continue; }
         if slug_known "$nspan"; then
-          cites=$((cites + 1))
           cited_spans+=("$nspan"); cited_verdicts+=("$(verdict_of "$nspan")")
         elif printf '%s' "$nspan" | grep -qE "^($NS)-[a-z0-9-]*\*\$"; then
           # A FAMILY GLOB offered as provenance — `cc-import-*`. It names no row, so it inherits no
@@ -428,8 +449,9 @@ for pb in "${playbooks[@]}"; do
           # here too rather than passing as prose.
           if opinion_slug_known "$nspan"; then
             # An OPINION-register slug (see the header's THIRD REGISTER note). A name that exists,
-            # cited correctly — prose, not a broken hazard citation, and deliberately not counted
-            # toward cites>0: an opinion is not a measurement.
+            # cited correctly — prose, not a broken hazard citation. (It was also deliberately
+            # not counted toward the cites>0 rule retired 2026-08-23: an opinion is not a
+            # measurement.)
             scrubbed="$scrubbed $span"
             continue
           fi
@@ -451,7 +473,6 @@ for pb in "${playbooks[@]}"; do
             elif ! grep -qF -- "$frag" "$REPO_ROOT/$path"; then
               flag "$rel's $gid block cites probe id '$frag', which does not appear in $path (record superseded, or the citation typo'd)"
             else
-              cites=$((cites + 1))
               rv="$(record_verdict "$REPO_ROOT/$path" "$frag")"
               # A run-notes id has no verdict section: below record by construction.
               cited_spans+=("$nspan"); cited_verdicts+=("${rv:-dev-run}")
@@ -483,8 +504,6 @@ for pb in "${playbooks[@]}"; do
       done
     done < <(units "$block")
 
-    checked=$((checked + 1))
-    [ "$cites" -gt 0 ] || flag "$rel's $gid block cites no register slug and no resolving record id — a block resting on no recorded fact is an assertion with no provenance (§7)"
   done <<< "$(printf '%s\n' "$seen_ids" | tr '<' '\n' | tr -d '>' | grep -E '^G[0-9]+$')"
 done
 
