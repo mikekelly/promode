@@ -5,7 +5,7 @@ status. Detail lives in task docs (the brief's §task-docs mechanics), raw ideas
 work in [DONE.md](DONE.md).
 
 ## Doing
-- CTO review of the target outcome (owner ask 2026-08-23: test the judgement-over-determinism direction, not defend it) → draft for ratification `docs/design/2026-08-23-target-outcome-review.md` — running
+- **Review bench (owner ask 2026-08-23: "a full overview from differing perspectives")** — five unprimed inherit-tier drafts, parallel, none shown the others, main agent synthesises (O14): CTO target outcome `docs/design/2026-08-23-target-outcome-review.md` · CTO consumer adoption `…-review-consumer-adoption.md` · CPO product `…-review-product.md` · CPO organisation `…-review-organisation.md` · CTO operations/currency `…-review-operations-currency.md` — running
 - Task 94: guard triage under F11 — retire the opinion-conformance rules of the four mixed guards, keep citation resolution — [doc](tasks/94-guard-triage-under-f11.md) — senior-engineer running
 - Fresh Fable-tier MDL assessment of the register — DONE 2026-08-21, [docs/audits/2026-08-21-register-mdl-assessment.md](docs/audits/2026-08-21-register-mdl-assessment.md) (verdict: fails ruling 12's bar as a whole; passes in four blocks; rows show little evidence of generating behaviour — ablation recommended before effect-bearing cuts). **Owner decided 2026-08-22: evidence first** — identities retired now (task 92); ablation and the marketing demotion each come as their own decision. Earlier framing: approach for task 92 — (A) retire the ~20 clause-for-clause identities now, gate effect-bearing consolidation on a 3-arm ablation of the engineer def; or (B) consolidate by the DAG now. The 63-row marketing demotion (C2) is a separate lane-level decision
 
