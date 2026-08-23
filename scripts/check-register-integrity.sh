@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Guardrail: asserts every row in the harness register and the model register (§2a of
-# docs/design/2026-08-20-multiharness-architecture.md) is index-integral against the records it
-# cites — because an index over records can silently rot relative to them (§8-C6): a stale
-# verified-as-of, a citation into a superseded/typo'd record, a claim outliving a flipped
-# verdict is a real, recurring failure class, and prose discipline alone is what failed every
-# time this repo turned a rule into a check.
+# docs/design/2026-08-20-multiharness-architecture.md) RESOLVES against the record it cites —
+# because a citation into a superseded, renamed or typo'd record rots with no signal at all
+# (§8-C6): the row goes on reading as evidence-backed while the evidence it names is gone, and
+# prose discipline alone is what failed every time this repo turned a rule into a check.
 #
 # For every row this checks:
 #   - the row parses to the documented column count (slug|claim|citation|verified-as-of|verdict
@@ -20,11 +19,30 @@
 #         must appear literally in the file — "the named record exists and contains the probe
 #         id" (§2a), not full anchor-slug resolution, because run-notes provisional rows table
 #         their probes without individual headings
-#   - verified-as-of is present and well-formed (non-empty, no stray `|`)
 #   - verdict is one of the record's own vocabulary: confirmed / diverged / inconclusive /
-#     manual-only / provisional (§2a, §7)
+#     manual-only / provisional (§2a, §7) — a word outside it is a verdict nothing downstream can
+#     read, and `check-goal-citations.sh` / `check-playbook-citations.sh` both resolve their
+#     load-bearing-vs-caveat decisions off this cell
 #   - the model register's class column is one of: mechanism / performance / docs-read /
-#     calibration (C7a)
+#     calibration (C7a) — the class selects which resolution branch above applies
+#
+# RETIRED 2026-08-23 — task 94, under F11 `conformance-is-judged` (owner ruling 14, 2026-08-22;
+# guard-triage addendum 2026-08-23, "Follow all your recommendations"). One rule is gone, quoted
+# verbatim rather than deleted (M3) because THE POLICY ITSELF STANDS — only its enforcer moved:
+#   "verified-as-of is present and well-formed (non-empty, no stray `|`)"
+# Every row still carries a currency stamp, and the decay-axis discipline in both registers'
+# headers still says what it means. But a stamp's presence is conformance to the currency policy,
+# not a mechanical fact with a silent failure mode: a blank or stale cell is visible in the row to
+# any agent reading it, nothing resolves differently because of it, and the thing that actually
+# decays — whether the stamp is still TRUE of the current harness or model — was never checkable
+# here anyway. Currency is judged by the audit and the re-probe flow in context
+# (`methodology/agents/auditor.md` dimension 3's inverse finding;
+# `runbooks/re-probe-the-harness.md`). A stray `|` is still caught, by the column-count rule
+# above: it shifts every field one column left, so the citation and verdict this guard resolves
+# stop being the ones the row states.
+# On "index-integral" (the framing this header opened with until today): the phrase described a
+# rule this script has never carried — nothing here walks the findings records to require a row
+# per record. The direction it does check, and keeps, is row → record.
 #
 # REPO_ROOT / HARNESS_REGISTER / MODEL_REGISTER exist for the test harness
 # (test-check-register-integrity.sh); default to this repo's real registers. Exit 1 on any
@@ -111,13 +129,6 @@ resolve_citation() {
   return 0
 }
 
-check_verified_as_of() {
-  local v; v="$(trim "$1")"
-  if [ -z "$v" ]; then return 1; fi
-  case "$v" in *'|'*) return 1 ;; esac
-  [[ "$v" =~ ^[A-Za-z0-9][A-Za-z0-9._\ -]*$ ]]
-}
-
 # process_register <file> <field-count> <register-label> — shared row loop. field-count is the
 # documented column count (5 for the harness register, 6 for the model register — see the
 # header). Rows are the lines between the REGISTER-ROWS markers that carry a backtick citation
@@ -158,11 +169,11 @@ process_register() {
     local rowlabel="$label $slug"
     checked=$((checked + 1))
 
-    local citation_idx verified_idx verdict_idx class_idx=""
+    local citation_idx verdict_idx class_idx=""
     if [ "$fieldcount" -eq 5 ]; then
-      citation_idx=3; verified_idx=4; verdict_idx=5
+      citation_idx=3; verdict_idx=5
     else
-      class_idx=2; citation_idx=4; verified_idx=5; verdict_idx=6
+      class_idx=2; citation_idx=4; verdict_idx=6
     fi
 
     if [ -n "$class_idx" ]; then
@@ -174,12 +185,6 @@ process_register() {
     fi
 
     if ! resolve_citation "${cells[$citation_idx]}" "$rowlabel"; then
-      fail=1
-    fi
-
-    local vaof; vaof="${cells[$verified_idx]}"
-    if ! check_verified_as_of "$vaof"; then
-      echo "FAIL  $rowlabel: verified-as-of is empty or malformed — '$(trim "$vaof")'"
       fail=1
     fi
 
@@ -199,4 +204,4 @@ if [ "$fail" -ne 0 ]; then
   echo "✗ register-integrity check failed ($checked row(s) checked)"
   exit 1
 fi
-echo "✓ all $checked register row(s) index-integral"
+echo "✓ all $checked register row(s) resolve to the record they cite"

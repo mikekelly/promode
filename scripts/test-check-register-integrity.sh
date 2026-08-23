@@ -143,17 +143,26 @@ insert_row_before_end "$root/methodology/docs/model-register.md" \
   '| model-good-perf | performance | A performance claim. | `docs/model-performance-sources.md#example-org`, https://example.com/dated-2026-01-01 | model-x | confirmed |'
 expect_pass "performance row cites a real source entry" "$root"
 
-# --- empty verified-as-of ---
+# --- NOW PERMITTED (task 94, 2026-08-23, F11): an empty verified-as-of ---
+# The currency policy — every row carries a stamp saying what it was measured against — stands
+# unchanged in the registers' own headers and in the decay-axis discipline. It is not a mechanical
+# fact with a silent failure mode, though: a blank stamp is visible in the row to any agent reading
+# it, and nothing resolves differently because of it, so the audit judges currency in context
+# rather than this script gating the cell's shape. Kept as a live assertion rather than deleted
+# (M3) — a silent re-introduction of the stamp rule turns this red.
 root="$(make_fixture_repo empty-verified-as-of)"
 sed -i.bak 's#| claude-code 9.9.9 | confirmed |#|  | confirmed |#' \
   "$root/methodology/docs/harness-register.md"
-expect_fail "empty verified-as-of" "$root"
+expect_pass "empty verified-as-of" "$root"
 
-# --- malformed verified-as-of (pipe injection breaks the row shape) ---
-root="$(make_fixture_repo malformed-verified-as-of)"
+# --- a pipe inside a field still breaks the row's SHAPE, which is mechanical and still checked ---
+# This fixture used to prove the verified-as-of format rule; with that rule retired it proves the
+# column-count rule instead — a stray `|` silently shifts every field one column left, so the
+# citation, stamp and verdict a reader (and this guard) resolve are not the ones the row states.
+root="$(make_fixture_repo pipe-inside-a-field)"
 sed -i.bak 's#claude-code 9.9.9#bad|value#' \
   "$root/methodology/docs/harness-register.md"
-expect_fail "malformed verified-as-of" "$root"
+expect_fail "a stray pipe inside a field (row no longer parses to its documented column count)" "$root"
 
 # --- verdict outside the allowed vocabulary ---
 root="$(make_fixture_repo bad-verdict)"
