@@ -17,7 +17,7 @@
 # suite is expected to add its own test-*-lib.sh here. `test-check-register-integrity.sh` is
 # the same guard's-guard pattern applied to the harness/model analysis registers (§2a of
 # docs/design/2026-08-20-multiharness-architecture.md): a silently-broken citation resolver
-# would report every row index-integral while checking nothing, which is exactly the class of
+# would report every citation resolved while checking nothing, which is exactly the class of
 # quiet decay the registers exist to catch (§8-C6). `test-check-goal-citations.sh` is the same
 # pattern one layer down the traceability spine: the goals layer (goals/GOALS.md, §2) is all
 # citations, and a resolver that silently matched nothing would report every goal traceable

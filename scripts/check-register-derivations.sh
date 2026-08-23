@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Guardrail: every `derives-from` citation in the opinion register resolves to a live row.
+# Guardrail: every `derives-from` citation made by a LIVE row in the opinion register resolves
+# to a live row (retired rows are skipped as sources — a retired row's own citations are not
+# checked; today every retired row carries `—`, so nothing is uncaught, but the residual is named).
 #
 # WHY: since task 81 (2026-08-21) every row of methodology/docs/opinion-register.md carries a
 # `derives-from` field — "what you would have to reject first to reject this row" — so the
@@ -117,7 +119,7 @@ END {
     }
   }
   if (failed) exit 1
-  printf "ok    %d opinion rows, %d derives-from edges — every citation resolves to a live row\n", rows, edges
+  printf "ok    %d opinion rows, %d derives-from edges — every live row's citations resolve to a live row\n", rows, edges
   if (report) {
     for (i = 1; i <= rows; i++) {
       id = order[i]
