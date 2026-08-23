@@ -105,3 +105,91 @@ these too, both are a two-line cut and a fixture flip.
   `81b8fde`, and nothing in this task moved a row.
 - The suite was run in the shared worktree while other work was landing; every commit here is
   pathspec-scoped and `git show --stat` on all five confirms no foreign file was swept in.
+
+## Review verdict — APPROVED (code-reviewer, 2026-08-23)
+
+**Spec axis: passes.** Each of the four splits retires exactly the rules the owner accepted
+(`docs/decisions/2026-08-22-conformance-is-judged.md` §Follow-up decision, board §Owner rulings
+item 14 + guard-triage addendum) and nothing else. Verified against the parent commits, not the
+narration:
+
+- **derivations** (`c4b80e6`) — rules 2/4/5/6 gone, rules 1 and 3 plus duplicate-id and
+  parser-not-vacuous kept; `--report` survives and still prints each foundation's fan-out,
+  including `<- 0 direct:` for an orphan (run live against a planted orphan F10).
+- **goals** (`c75ad07`) — only the `**Serves**`-presence branch cut; slug resolution in both the
+  Serves line and the binding cells still fails on a renamed slug (planted live: `owner-preferences-root`
+  → `owner-preferences-rooot`, `cc-hook-output-10k-truncation` → `…X`, both FAIL).
+- **playbooks** (`57cbc04`) — only the per-block `cites>0` assertion cut; 122 → 96 assertions is
+  exactly the 26 blocks (re-derived by running the parent script against the live tree: 122).
+- **integrity** (`5319d9a`) — only `check_verified_as_of` cut. The "index-integral" challenge is
+  **verified true**: the parent script (`5319d9a^`) contains no walk over the findings records —
+  every path it opens comes from a row's own citation — so nothing was cut for it and the header
+  correction is the right disposal.
+
+**Every kept rule fires on a planted live-tree defect; every retired rule now passes.** Planted
+against a copy of the real tree (not fixtures): unresolvable `derives-from` target, a target that
+is a retired row, a stripped `derives-from` field, a duplicate id, a missing GOAL-BINDINGS table,
+a missing playbook block, a mistyped playbook slug, a stripped `manual-only` marker, a citation to
+a non-existent record, an absent probe id, an out-of-vocabulary verdict, a stray `|` — all FAIL.
+Forward reference, cycle, second root, foundation-from-non-foundation, orphan foundation, missing
+Serves line, a block with every citation stripped, blank `verified-as-of` — all PASS.
+
+**TDD / RED evidence: reconstructed, not taken on trust.** Running each new test harness against
+its own parent-commit script reproduces exactly the claimed red and nothing more —
+derivations 9 `expected to pass` failures, goals 1, playbooks 3, integrity 1 (14 flipped fixtures
+total). Every flipped fixture is a live assertion, so a silent re-introduction turns it red.
+
+**M3: every retired rule is quoted verbatim.** Diffed the quotes against the parent text —
+derivations rules 2/4/5/6 and the acyclicity sentence, the goals FAIL string, the playbook FAIL
+string, and `"verified-as-of is present and well-formed (non-empty, no stray `|`)"` all match
+byte-for-byte. The prose sweep's two supersession quotes likewise
+(`"scripts/check-goal-citations.sh` fails the build on the latter"`, `"and
+`scripts/check-register-derivations.sh` enforces it"`).
+
+**Sweep: no stale "enforced by" prose found** in the register (both copies), `goals/GOALS.md`, the
+two playbooks, `scripts/README.md` (measured: it carries no row for any of the four — its table is
+the eight consumer-runnable guards), the runner header, `harness-register.md`,
+`runbooks/re-probe-the-harness.md`, `INSTALL.md` or the architecture doc. Re-inlining and the
+manifest are consistent (`check-inlined-copies.sh` 46/46, `check-alignment-node.sh` 82 claims, the
+register's new sha256 in `ALIGNMENT.md`). Full suite green. Dates match `date '+%F'` = 2026-08-23
+and `git log --date=iso-strict`.
+
+**One not-verified line can be closed.** "The register's own conformance to the now-unenforced
+placement rule" — running the *parent* guard against today's register exits 0 (`248 rows,
+12 foundations, 439 edges — a DAG in file order`), so the register still satisfies all four retired
+conventions, and the retired guard is itself a cheap re-runnable instrument for the audit.
+
+### Findings — none blocking
+
+1. **A citation sitting in a retired row is no longer resolved by anything, and the guard's own
+   success line overclaims** (`scripts/check-register-derivations.sh:104`, and the strings at
+   `:2` and `:120`). Retiring rule 2 made retired rows skip as *sources*, so a retired row carrying
+   `| T99, NOPE |` passes silently (planted live: exit 0; the parent guard caught it). The header's
+   rule 3 is worded accurately ("every target **of a live row** resolves"), but line 2's one-line
+   purpose and line 120's `ok` line both say "every citation resolves to a live row", which is now
+   false of that one case — a self-claim P1's second clause covers. The acyclicity residual was
+   named in the header; this one was not. Today's register has no such row (all five retired rows
+   carry `—`), so it is a wording fix plus a named residual, not a defect in the tree.
+2. **The V5-keep argument is not quite symmetric, and the task doc already offers it to the owner.**
+   "A missing block makes another check vacuous, a missing `**Serves**` line only leaves a goal
+   unstated" — but a goal with no Serves line also makes the slug-resolution rule vacuous *for that
+   goal*, in the same shape. The accepted card governs the Serves rule either way, and the Outcome
+   flags both keeps as a two-line cut if the owner reads the cards wider; recording the asymmetry
+   so the ratification is made on it, not around it. (R5: considered, not blocking — the owner's
+   card is the authority and the agent disclosed the open question.)
+3. **Nit — `scripts/check-hooks.sh:20` still says "index-integral"**, the framing `5319d9a`
+   corrected in the integrity script's own header (`check-register-integrity.sh:43`) and whose
+   output line now reads "resolve to the record they cite". No false enforcement claim, just a
+   term the correction left behind in the runner.
+4. **Out of scope, for the main agent, not this task:**
+   `docs/design/2026-08-23-review-operations-currency.md:42` claims "`check-register-integrity.sh`
+   checks the cell is *well-formed*, not *current*" — written at 11:50 by the parallel review bench,
+   35 seconds after `5319d9a` retired exactly that rule. Task 94's brief scoped the sweep to the
+   register / goals / playbooks, so this is a cross-workstream stale claim to fix where it lives.
+   Adjacent and softer: `goals/GOALS.md:91` ("every goal binding inherits currency-checking for
+   free") names no script, so it is not a false enforcement claim, but the currency half of it is
+   now judged rather than gated.
+
+**Not re-verified:** the suite's greenness at each intermediate commit (HEAD verified; the
+review-bench commits interleave, so the intermediate state is not cleanly reproducible), and
+anything outside this repo depending on a retired rule's exit code.
