@@ -26,6 +26,14 @@ Two directions of the same trace (PD5 applied to opinionate's own delivery):
   root `CLAUDE.md` applies: cut the goal, or the register earns the opinion **by ratification**
   (never minted here; see [Flagged for the owner](#flagged-for-the-owner)).
 
+Both directions are **judged, not gated** (2026-08-23, task 94, under F11 `conformance-is-judged`):
+`scripts/check-goal-citations.sh` used to fail the build on a goal section with no `**Serves**`
+line, and `scripts/check-playbook-citations.sh` on a block citing no recorded fact. Neither rule
+changed — both are still defects — but a must-cite is conformance to this traceability opinion and
+its violation is readable, so the audit finds it in context (`methodology/agents/auditor.md`
+dimension 3). What both guards keep is **resolution**: a slug, shorthand or probe id that does not
+resolve still fails the build, because a renamed row rots with no signal at all.
+
 **Goal slugs are citable IDs, and they never repeat a slug from another layer.** A playbook step
 cites a goal, the opinions it serves, and the facts its binding rests on — three layers, one
 citation syntax — so a goal named after the opinion it serves (`audit-fan-out` for both O36 and
