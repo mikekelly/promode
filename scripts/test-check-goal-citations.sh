@@ -154,10 +154,17 @@ root="$(make_fixture_repo bad-grade)"
 sed -i.bak 's/| Codex | provisional |/| Codex | probably-fine |/' "$root/goals/GOALS.md"
 expect_fail "binding grade outside verified/provisional/degraded/unbound" "$root"
 
-# --- 8. a goal that lost its Serves line traces to no opinion at all ---
+# --- 8. NOW PERMITTED (task 94, 2026-08-23, F11): a goal that carries no Serves line at all ---
+# "Every goal must cite at least one opinion slug" is the traceability opinion, not a mechanical
+# fact: a goal tracing to no row is still a defect (§2's two-way fix), but the violation is plain
+# to any agent reading the doc and breaks nothing at runtime, so the audit judges it
+# (`methodology/agents/auditor.md` dimension 3's inverse finding) instead of this script gating
+# it. What survives is RESOLUTION: fixture 1 above still fails a Serves line citing a slug the
+# register does not carry. Kept as a live assertion rather than deleted (M3) — a silent
+# re-introduction of the must-cite rule turns this red.
 root="$(make_fixture_repo missing-serves)"
 sed -i.bak '/^\*\*Serves (opinion register):\*\*/d' "$root/goals/GOALS.md"
-expect_fail "goal section carries no Serves line" "$root"
+expect_pass "goal section carries no Serves line" "$root"
 
 # --- 9. a binding table that does not cover all three supported harnesses ---
 root="$(make_fixture_repo missing-harness-row)"

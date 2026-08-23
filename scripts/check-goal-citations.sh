@@ -12,6 +12,23 @@
 #     superseded, silently opts that binding out of currency-checking (§2's hard citation rule:
 #     cite slugs, because the slug carries the currency stamp).
 # Prose discipline alone is what failed every time this repo turned a rule into a check.
+#
+# RETIRED 2026-08-23 — task 94, under F11 `conformance-is-judged` (owner ruling 14, 2026-08-22;
+# guard-triage addendum 2026-08-23, "Follow all your recommendations"). One rule is gone, quoted
+# here verbatim rather than deleted (M3) because THE RULE ITSELF STANDS — only its enforcer moved:
+#   "goal $goal_id has no '**Serves (opinion register):**' line — a goal tracing to no opinion is
+#    a new opinion smuggled in (§2)"
+# A goal that cites no opinion is still a defect and §2's two-way fix still says so. But "every
+# goal must cite at least one slug" is conformance to the traceability opinion, not a mechanical
+# fact with a silent failure mode: the missing line is plain to any agent reading the doc, and
+# nothing downstream mis-executes because of it. It is now judged by the audit in context
+# (`methodology/agents/auditor.md` dimension 3 carries the inverse finding — a check that gates
+# opinion conformance is itself a finding). What stays is RESOLUTION: a Serves line that cites a
+# slug the register does not carry still fails here, because a renamed slug rots silently.
+# Deliberately NOT retired with it, and out of the accepted split's scope: the per-goal
+# GOAL-BINDINGS table presence check below. A goal with no binding table does not merely trace to
+# nothing — it silently skips the per-harness completeness rule (V5) that runs over that table,
+# so its absence makes another check vacuous rather than merely unstated.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${REPO_ROOT:-$(cd "$DIR/.." && pwd)}"
@@ -389,18 +406,15 @@ while IFS= read -r line; do
 done < "$GOALS_FILE"
 
 # --- structural completeness ------------------------------------------------------------------
-# A goal that lost its Serves line or its binding table is not a lighter goal, it is an
-# untraceable one: nothing downstream can tell whether it serves an opinion or which harness it
-# binds on. Checked per `### G<n> ` section.
+# A goal that lost its binding table says nothing a playbook can install or verify — and, the
+# mechanical half, the per-harness completeness rule above (V5: every supported harness gets a
+# row, `unbound` being the honest answer) then has nothing to run over and passes vacuously.
+# Checked per `### G<n> ` section. The Serves-line half of this check was retired 2026-08-23
+# (see the header): a goal citing no opinion is a defect the audit judges, not one a script gates.
 goal_id=""
-have_serves=0
 have_bindings=0
 report_goal_structure() {
   [ -n "$goal_id" ] || return 0
-  if [ "$have_serves" -ne 1 ]; then
-    echo "FAIL  goal $goal_id has no '**Serves (opinion register):**' line — a goal tracing to no opinion is a new opinion smuggled in (§2)"
-    fail=1
-  fi
   if [ "$have_bindings" -ne 1 ]; then
     echo "FAIL  goal $goal_id has no GOAL-BINDINGS table — a goal with no per-harness binding says nothing a playbook can install or verify (§2)"
     fail=1
@@ -411,9 +425,8 @@ while IFS= read -r line; do
     '### G'*)
       report_goal_structure
       goal_id="$(printf '%s' "$line" | awk '{print $2}')"
-      have_serves=0; have_bindings=0
+      have_bindings=0
       ;;
-    '**Serves (opinion register):**'*) have_serves=1 ;;
     *'<!-- GOAL-BINDINGS:START -->'*) have_bindings=1 ;;
   esac
 done < "$GOALS_FILE"
