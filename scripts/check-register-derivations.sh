@@ -119,7 +119,7 @@ END {
     }
   }
   if (failed) exit 1
-  printf "ok    %d opinion rows, %d derives-from edges — every live row's citations resolve to a live row\n", rows, edges
+  printf "ok    %d opinion rows, %d derives-from edges — citations from live rows all resolve to live rows\n", rows, edges
   if (report) {
     for (i = 1; i <= rows; i++) {
       id = order[i]
