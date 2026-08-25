@@ -43,3 +43,76 @@ real mirror dir to a hash — `design:conformance` itself needs an emulator and 
 whole pipeline. Everything else in the audit's Now list (items 1, 2, 5, 7 — the install
 reconcile, the alignment-check blind spot, the fast-signal runners, the install's own
 self-counts) was out of this brief.
+
+## Review verdict — APPROVED (2026-08-25, `code-reviewer`, read-only in overlay-mono)
+
+**APPROVED.** All eight staged items close the finding they cite, at the smallest change that
+closes it (`P5`); the ninth is a genuine skip. Four non-blocking notes below. Nothing was fixed
+by this review.
+
+**Scope is clean.** 69 files staged; 51 are task 74's install (`.claude/**` 46 copies +
+`settings.json`, root `CLAUDE.md`, `docs/opinionate/ALIGNMENT.md`,
+`tools/check-opinionate-alignment.sh`, `system-tests/AGENTS.md` — matching that task's own
+51-file diffstat and the node's 46-copied + 3-derived manifest), leaving **exactly the 18
+claimed files**, disjoint. No unstaged or untracked residue. `HEAD` is still `b2ecbd61`, zero
+commits, zero stashes — the staged-diff-as-review-gate constraint held.
+
+**Load-bearing claims re-derived, not taken on narration (`R3`, `P1`).**
+
+| Claim | How it was checked |
+|---|---|
+| Preview server binds loopback | `server.listen(PORT, '127.0.0.1', …)`, one line + why-comment; matches the audit's disposition, correctly scoped (no extension allowlist — S-1 asked only for the bind). |
+| CI deviation is honest | YAML parses; `structural-gates` is a shape-faithful clone of `unit-tests` (same `needs`/`if`/checkout/setup-node/`npm ci`). `npm run validate` exists and its chain matches the job comment's enumeration **exactly** against `tinytill/package.json`. |
+| T30 pin works | `hashDesignDir` exists, returns `{hash}`, is import-safe (`isMain()` guard); `entry` is in scope and non-null by `:384`'s guard; `path.join(REPO_ROOT, entry.dir)` matches the existing convention at `:407`. Tests assert hardcoded literals, not values recomputed the code's way (no `T7` breach), and read as spec incl. the null case. `node --test` → **10/10 green**, re-run here. |
+| Deck qualifier survives the strip | Replayed the publish transform with the tool's **own** `stripSelector`/`stripCssSection` over HEAD vs staged `pitch/index.html`: counts identical (11/2/2/1 = manifest `expect`), qualifier **absent** from HEAD's published output and **present** in staged, tripwire hit set unchanged. |
+| Dev log format | `config.exs` configures the *same* key (`:logger, :default_formatter`) with `$metadata` + `metadata: [:request_id]`; deleting the dev override is exactly the audit's one-line fix. |
+| K6 placement | Both new `CLAUDE.md`s sit **above** every mirror root — all 16 `dir:` entries in `tools/design-areas.mjs` and all five `PROVENANCE.md`-marked roots are strictly deeper — so they *cannot* enter any drift hash. Structurally stronger than the Outcome's before/after-hash claim. Mirror-root enumerations match the tree; the five named hash exclusions match `design-hash.mjs` exactly; the "`menu/` is a live provenance fork" claim is true (recorded `0f19c788…` vs live `360f779f…`). |
+| `F-3` citations | All seven parent paths resolve; **zero** `overlay-mono:docs/` prefixes and **zero** `:<line>` anchors remain. Quoted claims land in the new targets ("processor-agnostic seam", "which markets first", "wedge device = the upsell device", nano-emv in `IMPLEMENTATION_PLAN.md`, Bookkeeper in `customers-and-personas.md`). |
+| `F-2` links | All six V1/PRODUCT_SPEC link targets exist, `parking-and-resuming.feature` included. |
+
+**The CI deviation, judged on its merits — sound.** The agent took neither briefed option and
+instead landed A-1's disposition (add the job) plus T-1's stated fallback (a dated note naming
+what is ungated). With Actions billing-blocked, restoring the triggers produces a *start*-failure
+red — the fake signal the 2026-06-24 authors explicitly refused three lines above, and `P1`'s
+negative-result clause: a red from a broken instrument is not evidence. `F11` was correctly **not**
+invoked — `validate` gates mechanical facts about the project's own code, not opinion-conformance.
+
+**The `O-1` skip is genuine, and the audit was wrong.** `OpenBankingPort.beginConnection(args:
+{ institutionId: string })` (`tinytill-shared/src/operations/ports.ts:582+`) carries **no** trace
+parameter, and `rnOpenBanking.ts` contains **zero** occurrences of `trace`/`traceparent`, posting
+only `content-type`. The audit's "the codec and `TraceContext` … are already threaded there" does
+not hold, so the fix crosses a shared money-path contract plus both adapters, the fake, and the
+Elixir side — `P16`, multi-package, outside a read-only pass. Correctly bounced under the brief's
+own escape clause, and rejecting a per-adapter self-minted id (correlates with nothing) is right
+under `V5`.
+
+**Notes — none blocking, none requiring rework of this diff.**
+
+1. **`ci.yml` header still frames four "required checks for merge"** while none can fire. The
+   *count* was corrected; the *framing* T-1 flagged survives. The adjacent dated NOTE says so
+   plainly, so no reader is misled — recorded rather than blocked.
+2. **The ungated list omits `check:system-gate:probe` and `check:e2e-gate:probe`**, both in the
+   `validate` chain. A completeness nit in a note whose value is completeness.
+3. **`M-1`'s second half is neither staged nor listed as open.** The audit asked for the *class*
+   to be crystallised (a `share:build` check failing when a claim-qualifying phrase lives **only**
+   inside a stripped selector). Out of brief — but `D-1(a)`, `D-3` and `F-2`'s third chain break
+   were each named as still-open, and this one was not (`P7`, disclosure).
+4. **`overlay-mono:README.md` is cited twice for "0.5% vs 2.5%" figures README no longer
+   contains** (neither string appears; the originally-cited lines 3 and 15 carry wedge/upsell
+   prose). The *path* resolves — all the Outcome claimed — but `F-3` exists to make the upward
+   trace **re-verifiable**, and this citation does not re-verify. Pre-existing, not introduced
+   here, so not a regression; worth a follow-up since it survived the task that made the rest
+   followable.
+
+**Consensus-audit (`R4`).** Approving 18 files across a payments monorepo with no blocker deserves
+one adversarial pass. The uncontested assumption is the CI job, judged by reading and never run:
+it is a clone of a job that ran historically, its only novel line is a `validate` script I
+confirmed exists, and while the triggers stay off its blast radius is zero — a mistake surfaces
+loudly on the first run after billing returns, never silently. That is why it does not block.
+
+**Not verified by this review.** No suite was run beyond `node --test
+tools/lib/conformance-run.test.mjs` (`R2` — the implementer owns the suite). The
+`structural-gates` job has still never executed. `design:conformance`, `share:build`, Jest and
+the Elixir suite were not run. Whether a subtree `CLAUDE.md` at `design-reference/` is actually
+loaded when an agent writes *below* it rests on the harness fact `cc-subtree-claude-md-transclusion`,
+not on anything measured here.
