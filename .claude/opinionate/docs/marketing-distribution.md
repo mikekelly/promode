@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing distribution: directories, launches, reviews
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves distribution work: directory submissions, launch sequencing, review acquisition, or a Product Hunt launch. Cold-readable and opinion-dense; the perishable platform-algorithm specifics are dated.

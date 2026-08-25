@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# opinionate-source: untagged (bf2d891-dirty, 2026-08-21)
+# opinionate-source: untagged (01be978-dirty, 2026-08-25) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's
 # opinionate — deliver the main-agent orchestration brief to the MAIN agent only.
 #
 # T-9a (2026-08-20, rev 7 §6.4) + owner ruling 4 (2026-08-21, rev 8 §6.3): this is the Claude
@@ -91,6 +91,13 @@ if [ "$chunk" = "1" ] || [ -z "$chunk" ]; then
   # version is worse than an honest "unknown".
   banner="$(sed -n "s/^[[:space:]]*\\(<!--[[:space:]]*\\)\\{0,1\\}#\\{0,1\\}[[:space:]]*opinionate-source:[[:space:]]*//p" "$brief" | head -1)"
   banner="${banner%%-->*}"
+  # The stamp also carries the upstream ORIGIN and a note about repo-relative citations, for
+  # readers of the copied FILES (see the stamp block in scripts/inline-methodology.sh). That
+  # half is not for this line: the brief is delivered banner-stripped, so nothing here can be
+  # resolved against an origin anyway, and pasting the clause into a per-session message the
+  # user reads would be noise in the one place opinionate speaks to them unprompted. Trim at
+  # the ` — upstream ` delimiter and keep what this line is for: which revision is running.
+  banner="${banner%% — upstream *}"
   banner="source: ${banner:-unknown (no opinionate-source stamp in ${brief##*/})}"
   msg="opinionate active in this session ($banner)"
   {

@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing planning: the fractional-CMO plan artifact
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves *constructing* a marketing plan under the CMO's ratified strategy: the AARRR spine, budget setting, the current-state assessment, and honest expectation-framing. The strategic calls (the budget ceiling, category ambition, the growth bet) are `chief-marketing-officer`'s; this doc is the *construction mechanics* for the artifact that carries them. Cold-readable and opinion-dense.

@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing outbound: cold email that reads like a colleague
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves cold or outbound email: first-touch copy, personalization, subject lines, or follow-up sequences. Cold-readable and opinion-dense; the model knows the genre but defaults to the wrong register, so this is corrective doctrine.

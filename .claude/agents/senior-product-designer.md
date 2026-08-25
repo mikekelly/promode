@@ -4,7 +4,7 @@ description: "Executes user-facing product design: UX, psychology, behavioural e
 model: opus
 effort: high
 ---
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: design decision, rationale, any docs updated. No preamble.

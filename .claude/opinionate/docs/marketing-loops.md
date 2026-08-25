@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing loops: recurring automation that earns its keep
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves a *recurring, scheduled* marketing workflow (a "loop"): standing rank-monitors, ad-fatigue watchers, churn triggers, content-decay refreshers, and the like. Cold-readable and opinion-dense. The safety envelope here is the marketing-automation instantiation of the rule-of-two (O11) — treat it as non-negotiable.

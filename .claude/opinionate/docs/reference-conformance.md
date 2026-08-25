@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (8681a24-dirty, 2026-08-22) -->
+<!-- opinionate-source: untagged (8681a24-dirty, 2026-08-22) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Reference conformance: reference screens are the visual truth
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves curating, obtaining, or hosting design reference screens, building or running a visual conformance gate, reconciling a design-system/token doc, governing copy voice, triaging generated design/copy output for machine defaults (anti-slop), or wiring preview/render services for visual work. (Supersedes `design-system-lookbook.md` + `live-reload-server.md`, 2026-07 — decision node: `docs/decisions/2026-07-reference-conformance.md`.)

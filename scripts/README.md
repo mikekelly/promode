@@ -21,8 +21,15 @@ Two facts about them that a consumer needs stated plainly, because the first rea
    **framework-dev-only** — the first guards this repo's own `@`-import lane (a consumer never
    makes the register ambient, so there is nothing there to check), the second guards this repo's
    own inlined copy against its `methodology/` source (a consumer's realisation is checked by its
-   alignment node instead). Neither has a consumer invocation because neither has a consumer
-   question, which is why neither has a row in the table below.
+   alignment node instead). [`check-consumer-resolvable-citations.sh`](check-consumer-resolvable-citations.sh)
+   is framework-dev-only for a different reason, and one worth saying out loud because its name
+   invites the opposite guess: it asks whether **upstream** is shipping copies that cite paths a
+   consumer will not have, so it earns its keep before the install, not after. A consumer whose
+   install came from a fixed upstream is right by construction, and pointing it at a project would
+   also judge that project's *derived* files — which are the project's, not opinionate's (owner
+   ruling 4). Decision: [`docs/decisions/2026-08-25-consumer-resolvable-citations.md`](../docs/decisions/2026-08-25-consumer-resolvable-citations.md).
+   None of the three has a consumer invocation because none has a consumer question, which is why
+   none has a row in the table below.
    `scripts/test-guards-consumer-interface.sh` holds the rest to it: for each of those guards it
    runs the documented invocation against a synthetic consumer, then **breaks the consumer and
    asserts the guard fails** — without that half, a green

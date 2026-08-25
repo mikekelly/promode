@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing offers: designing the thing, not the page
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves designing or diagnosing an offer: guarantees, bonuses, scarcity, naming, packaging, or a stuck-offer rescue. Cold-readable and opinion-dense; it wraps frameworks the pinned model already knows with opinionate's *when/which/why*, and spells out only the mechanics the model half-knows.

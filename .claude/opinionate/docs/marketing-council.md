@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing council: a dispatch pattern for productive disagreement
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a marketing decision is high-stakes enough to warrant a **simulated advisory bench**: seating multiple expert lenses to collide over a call before committing to it. This is a **dispatch pattern, not a role** (there is no "council" agent) — it describes how to run a bench of persona-simulations and synthesise their disagreement. Cold-readable and opinion-dense.

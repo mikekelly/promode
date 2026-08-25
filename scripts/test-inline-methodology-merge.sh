@@ -128,6 +128,52 @@ before="$(jq -S . "$S")"
 METHODOLOGY_DIR="$M" CLAUDE_DIR="$C" "$INLINER" >/dev/null 2>&1
 chk "re-running the inliner leaves settings.json byte-identical" "$before" "$(jq -S . "$S")"
 
+# --- the STAMP must name the UPSTREAM ORIGIN --------------------------------------------------
+# The copy leaves the repo where `docs/decisions/…`, `goals/GOALS.md` and `scripts/check-*.sh`
+# exist and lands in a tree that has none of them, so every repo-relative path the corpus cites
+# arrives unresolvable (field audit 2026-08-24, finding I-11: 37 such citations plus 3 hard
+# broken relative links, in a class hash-matching structurally cannot see — every copy was
+# byte-perfect). The banner is where that is answered, because it is the one line the inliner
+# writes into EVERY copy and the one line a reader of the copy has already loaded (K6: a link is
+# not a load). So the stamp must carry the origin the paths resolve against, and say that they
+# are not this project's — checked here on a real written copy, in each of the three banner
+# forms (markdown comment, shell comment, def-after-frontmatter), because a rewrite that only
+# worked for one of them would still ship two-thirds of the corpus bare.
+stamped=0; unstamped_forms=""
+for f in "$C/opinionate/docs/d.md" "$C/opinionate/hooks/h.sh" "$C/agents/a.md"; do
+  line="$(grep -E -- '^[[:space:]]*(#|<!--)?[[:space:]]*opinionate-source:' "$f" | head -1)"
+  if printf '%s' "$line" | grep -qE 'https?://' \
+     && printf '%s' "$line" | grep -qi 'upstream'; then
+    stamped=$((stamped + 1))
+  else
+    unstamped_forms="$unstamped_forms $f"
+  fi
+done
+if [ "$stamped" -eq 3 ]; then
+  ok "the stamp names the upstream origin in all three banner forms (md comment, sh comment, def)"
+else
+  bad "the stamp names no upstream origin in:$unstamped_forms — cited repo-relative paths are unresolvable in a consumer"
+fi
+
+# --- an OLD-FORMAT stamp on an UNCHANGED body is upgraded in place, provenance intact ---------
+# These two rules collide, and the collision is the whole case. A copy whose body already matches
+# its template is left alone, stamp included, because re-stamping it with today's SHA would claim
+# it was refreshed from a revision it never saw. But the ORIGIN clause is not a fact about the
+# revision — it is a fact about the format — so a copy carrying the old bare stamp would keep it
+# forever, and on a real reconcile that is not an edge case: 43 of this repo's own 46 copies had
+# unchanged bodies the day the clause was introduced. Upgrade the banner, keep the tag, SHA and
+# date exactly as they were: the reader learns where the cited paths live without being told a
+# lie about where the bytes came from.
+u="$tmproot/upgrade"; mkdir -p "$u/.claude/opinionate/docs"
+printf '<!-- opinionate-source: v0 (deadbee, 2026-01-01) -->\n# Doc\n' > "$u/.claude/opinionate/docs/d.md"
+METHODOLOGY_DIR="$M" CLAUDE_DIR="$u/.claude" "$INLINER" >/dev/null 2>&1
+up_line="$(head -1 "$u/.claude/opinionate/docs/d.md")"
+if printf '%s' "$up_line" | grep -qE 'https?://' && printf '%s' "$up_line" | grep -q 'v0 (deadbee, 2026-01-01)'; then
+  ok "an old-format stamp on an unchanged body gains the origin and keeps its tag/SHA/date"
+else
+  bad "old-format stamp not upgraded in place (got: $up_line)"
+fi
+
 # --- the RECOMMENDED block, on a consumer that has expressed no preference ------------------
 # `recommended` is the second thing in the fragment that is not a file copy, and its merge rule is
 # the OPPOSITE of the hooks rule: hook events opinionate declares are written verbatim, because a

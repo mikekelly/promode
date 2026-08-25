@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Customer / VOC research: turning voices into evidence, not narrative
 
 Routed mechanics doc — **shared by two agent defs.** The `senior-marketer` def directs a read when a dispatch involves a customer/voice-of-customer research *run* for campaign work (mining reviews, interviews, comments, communities for language and insight). The `senior-product-designer` def directs a read when research grounds *personas*. Cold-readable and opinion-dense.

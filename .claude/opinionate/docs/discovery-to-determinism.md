@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (db2cc3b-dirty, 2026-08-22) -->
+<!-- opinionate-source: untagged (db2cc3b-dirty, 2026-08-22) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Discovery → Determinism: layered acceptance testing below the UI
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves designing test/QA/acceptance strategy, building or driving a below-UI operator seam or headless client, automating acceptance/E2E/QA of a running app, or crystallising agent-discovered knowledge into reusable deterministic artifacts (maps, graphs, scripts, tests).

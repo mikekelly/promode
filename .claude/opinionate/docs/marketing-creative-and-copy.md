@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing creative & copy: generate, curate, edit
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves producing ad creative (statics, video, hooks), running the concept→curate loop, or editing copy (landing pages, emails, ads). It merges the source repo's ad-creative and copy-editing lanes because they are **one continuous content-craft surface** — generate wide, curate hard, then edit what survives — sharing the grounded-inputs corpus, the evidence ladder, and the house voice. Cold-readable and opinion-dense.

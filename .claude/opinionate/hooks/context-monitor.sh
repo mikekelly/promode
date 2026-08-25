@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# opinionate-source: untagged (62d3e64-dirty, 2026-08-21)
+# opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's
 # =============================================================================
 # context-monitor.sh — opinionate main-agent context-pressure advisory (Stop hook).
 # =============================================================================

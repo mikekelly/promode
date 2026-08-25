@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing paid ads: durable doctrine + time-pinned platform playbooks
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves building, scaling, or diagnosing a paid-ads program (Meta, Google, LinkedIn, ABM). The **durable doctrine** below is stable; the **platform playbooks** at the end are perishable, dated, and link their upstream source rather than vendoring it — currency-check before acting (`mk-platform-doctrine-time-pinned`).

@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (caa228b-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (caa228b-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Harness register
 
 A first-class surface, sibling of the opinion register (`opinion-register.md`), living beside it.

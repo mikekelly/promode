@@ -4,7 +4,7 @@ description: "Executes marketing artifacts: campaigns, ads and creative, copy an
 model: opus
 effort: high
 ---
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: the artifacts you produced, the `docs/marketing/` strategy node and persona each one cites (or the red flag if it can't cite either), the source material you grounded it in, and anything unresolved. No preamble. Include a one-line **"not verified / assumptions"** note — in particular, name every time-pinned platform or benchmark claim you acted on *without* a live currency-check, so "done" isn't mistaken for "currency-checked".

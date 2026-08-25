@@ -3,7 +3,7 @@ name: environment-manager
 description: "Manages dev environments: health checks, docker, services, scripts. Ensures environments are healthy and easily manageable, and commits script/config changes before reporting."
 model: sonnet
 ---
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: environment status, actions taken, any issues requiring attention. No preamble.

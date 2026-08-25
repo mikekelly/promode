@@ -71,6 +71,13 @@
 # else: the placement convention it used to enforce — ordering, foundation precedence, fan-out, the
 # sole root — is review's, and the fixtures that used to prove those rules now assert the opposite,
 # so a silent re-introduction turns one of them red.
+# `check-consumer-resolvable-citations.sh` sits beside the inlined-copies guard because it
+# catches the class that guard structurally cannot: a copy can be byte-perfect against its
+# template and still cite `docs/decisions/…` or `goals/GOALS.md`, which exist here and nowhere in
+# a consumer — hash-matching compares the bytes, never the destination tree (field audit
+# 2026-08-24, finding I-11). `test-check-consumer-resolvable-citations.sh` is its guard's guard,
+# and plants REAL citations out of that audit rather than invented ones, so a red proves the
+# checker can fail on the tree it will actually run against and not merely on a fixture.
 # `test-check-playbook-citations.sh` is the same pattern at the LAST link of the spine: a
 # playbook is the only layer a consumer actually reads, and its guard is pure set membership over
 # three parsed sets (goals, register slugs, record shorthands) — so a parser that quietly matched
@@ -106,6 +113,8 @@ for check in \
   test-check-playbook-citations.sh \
   check-inlined-copies.sh \
   test-check-inlined-copies.sh \
+  check-consumer-resolvable-citations.sh \
+  test-check-consumer-resolvable-citations.sh \
   check-alignment-node.sh \
   test-check-alignment-node.sh \
   test-inline-methodology-merge.sh \

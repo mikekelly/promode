@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Marketing AI search (GEO/AEO): getting cited, not ranked
 
 Routed mechanics doc — the `senior-marketer` def directs a read of this file when a dispatch involves AI-search / generative-engine optimization: structuring content for citation in ChatGPT/Claude/Perplexity/Google AI, auditing AI visibility, or reallocating content toward third-party surfaces. This is **the corpus's most currency-sensitive lane** — the durable strategic frame is stated plainly; the engine-specific mechanics are dated and link upstream (`mk-platform-doctrine-time-pinned`).

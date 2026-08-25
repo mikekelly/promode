@@ -103,7 +103,39 @@ sha="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo 'no-git')"
 git -C "$REPO" diff --quiet HEAD -- "$M" 2>/dev/null || sha="$sha-dirty"
 tag="$(git -C "$REPO" describe --tags --abbrev=0 2>/dev/null || echo 'untagged')"
 date="$(date +%Y-%m-%d)"
-STAMP="$tag ($sha, $date)"
+
+# THE STAMP ALSO CARRIES THE UPSTREAM ORIGIN, and says what it is for. A copy leaves the repo
+# where `docs/decisions/…`, `goals/GOALS.md` and `scripts/check-*.sh` all exist and lands in a
+# tree that has none of them, so every repo-relative path the corpus cites arrives
+# unresolvable — 37 such citations plus 3 hard-broken relative links in the first real consumer
+# audit (2026-08-24, finding I-11). **Hash-matching structurally cannot see that class**: every
+# copy was byte-perfect against its template; it is the destination tree that changed.
+#
+# The banner is where it gets answered, rather than rewriting ~110 citations into inline URLs
+# through the corpus's densest prose. Two reasons, both load-bearing. It is ONE machine-written
+# line per file instead of ~7KB of URL boilerplate no human would keep correct (F9, M8) — and it
+# is a line the reader has ALREADY LOADED, because it is line 1 of the file they are reading,
+# where a "see upstream" note filed elsewhere would be a link, and a link is not a load (K6).
+#
+# The origin is read from the checkout's own remote, never hardcoded: opinionate's lifecycle is
+# fork → modify → re-apply (M0), so a fork's copies must point at the FORK, which is the one
+# place its edited opinions actually live. No remote means nobody can resolve those paths, and
+# the banner says exactly that rather than inventing an address —
+# scripts/check-consumer-resolvable-citations.sh then fails, which is the honest outcome.
+origin="$(git -C "$REPO" remote get-url origin 2>/dev/null || true)"
+# Normalise to a browsable https URL. Order matters in the scp-style case: strip `git@` FIRST,
+# then turn the host/path colon into a slash, and only then prepend the scheme — replacing the
+# first colon while the scheme is already on the front eats the scheme's own colon and yields
+# `https///host:path` (caught red by test-inline-methodology-merge.sh's `https?://` assertion).
+case "$origin" in
+  "")        origin="(no git remote configured)" ;;
+  git@*:*)   origin="${origin#git@}"; origin="https://${origin/://}" ;;
+  ssh://*)   origin="${origin#ssh://}"; origin="https://${origin#git@}" ;;
+  *)         : ;;
+esac
+origin="${origin%.git}"
+ORIGIN_CLAUSE=" — upstream $origin ; repo-relative paths cited here are upstream's, not this project's"
+STAMP="$tag ($sha, $date)$ORIGIN_CLAUSE"
 echo "stamping: opinionate-source: $STAMP"
 
 # --- 1+2: copy and stamp ---------------------------------------------------
@@ -118,6 +150,27 @@ while IFS=$'\t' read -r src dst; do
   if [ -f "$out" ] && [ ! -L "$out" ] \
      && diff -q <(grep -Ev -- "$INLINE_BANNER_RE" "$src") <(grep -Ev -- "$INLINE_BANNER_RE" "$out") >/dev/null 2>&1 \
      && ! grep -E -- "$INLINE_BANNER_RE" "$out" | grep -q -- "$INLINE_PLACEHOLDER"; then
+    # ...but a stamp in the OLD FORMAT is upgraded in place first. The origin clause is a fact
+    # about the BANNER'S FORMAT, not about which revision the bytes came from, so the two rules
+    # do not actually conflict: rewrite the clause, keep the tag/SHA/date exactly as found.
+    # Without this the clause would only ever reach copies whose bodies happened to change —
+    # 3 of 46 on the reconcile that introduced it, leaving 43 files citing paths no consumer can
+    # resolve. Re-stamping them with today's SHA instead would buy the clause with a lie about
+    # provenance, which is the one thing the banner exists to tell the truth about.
+    if ! grep -E -- "$INLINE_BANNER_RE" "$out" | grep -q -- ' — upstream '; then
+      up="$(mktemp)"
+      awk -v clause="$ORIGIN_CLAUSE" -v re="$INLINE_BANNER_RE" '
+        !done && $0 ~ re {
+          closer = ($0 ~ /-->[[:space:]]*$/)
+          sub(/[[:space:]]*-->[[:space:]]*$/, "")
+          $0 = $0 clause (closer ? " -->" : "")
+          done = 1
+        }
+        { print }
+      ' "$out" > "$up" && cat "$up" > "$out"
+      rm -f "$up"
+      echo "upgraded banner (origin clause added, provenance kept): $dst"
+    fi
     n=$((n + 1)); kept=$((kept + 1)); continue
   fi
   rm -f "$out"

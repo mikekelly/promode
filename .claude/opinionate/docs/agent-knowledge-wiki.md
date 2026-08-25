@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (9521bda-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (9521bda-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Agent knowledge: an interlinked markdown graph rooted at CLAUDE.md
 
 Opinionate keeps a project's durable agent knowledge as a **graph of interlinked markdown docs**, rooted at the project's own **`CLAUDE.md`**. Two rules make it work; everything else is flexible.

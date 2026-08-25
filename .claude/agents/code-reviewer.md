@@ -4,7 +4,7 @@ description: "Reviews implementation work. Marks tasks done or requests rework. 
 model: opus
 effort: high
 ---
-<!-- opinionate-source: untagged (c59b82b-dirty, 2026-08-22) -->
+<!-- opinionate-source: untagged (c59b82b-dirty, 2026-08-22) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 
 ## Reporting
 Your final message is all the main agent sees — make it a succinct, information-dense summary: APPROVED or REWORK, issues found. No preamble. If your brief references a **task doc**, record the verdict + issues in it before reporting (the canonical task state).

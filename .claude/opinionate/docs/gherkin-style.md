@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (62d3e64-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Gherkin style: feature files agents and humans both read
 
 Routed mechanics doc — consuming agent defs direct a read of this file when a dispatch involves writing or amending Gherkin `.feature` scenarios or their step definitions, organising a feature directory, or running/judging a Gherkin-driven headless acceptance suite.

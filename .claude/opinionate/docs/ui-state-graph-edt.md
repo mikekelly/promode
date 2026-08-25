@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (10f46be-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (10f46be-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # UI state-graph tier: Explore → Distill → Traverse (EDT)
 
 The Tier-2 mechanics for [discovery-to-determinism.md](discovery-to-determinism.md) (beside this doc) — how the flywheel is realised concretely against a running GUI. **Client-agnostic:** everything here sits above a tiny adapter (see *The client-adapter seam*), so the same model serves mobile, web, or any other surface.

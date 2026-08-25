@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (3901d69-dirty, 2026-08-21) -->
+<!-- opinionate-source: untagged (3901d69-dirty, 2026-08-21) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Decision: retire `managing-promode`, fold its residue into `promode-audit`
 
 > **SUPERSESSION NOTE (2026-08-20, T-9a, owner ruling 3 / rev 7 §6.4 — M3, text below kept
