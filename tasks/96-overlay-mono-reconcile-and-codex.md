@@ -110,3 +110,112 @@ roster, editable in one rung table at the top of `tools/gen-codex-roles.sh`.
   Harmless today, invisible to the guard if repopulated. Outside Now item 2's I-1/I-8/I-9.
 - No overlay-mono suite was run (no installed deps, and read-only-ish scope); the only executions
   were the two opinionate gates, the upstream node guard, the inliner, and the generator.
+
+## Review verdict — REWORK (2026-08-25, `code-reviewer`, read-only in overlay-mono)
+
+**REWORK.** The Claude Code half is clean and every load-bearing number in it re-derived exactly.
+Three defects in the **derived Codex half**, all small and local, all of the one class this task
+was chartered to eliminate: an artifact telling a human or an agent something the realisation's
+own record says is not established. Nothing was fixed by this review.
+
+**Isolation held.** `HEAD` still `b2ecbd61`, `rev-list --count b2ecbd61..HEAD` = 0, 0 stashes, no
+unstaged or untracked residue. Read-only throughout; the probe was run only after confirming it
+builds every fixture under `mktemp -d` and never writes into the worktree.
+
+### Re-derived, not taken on narration (`R3`, `P1`)
+
+| claim | how it was checked |
+|---|---|
+| 109 staged, 40 disjoint | `--name-status` = 109 entries, +6688/−1028 (exact). 51 = task 74's (46 `.claude/**` + `settings.json` + `CLAUDE.md` + node + gate + `system-tests/AGENTS.md`); 18 = task 97's; the residue is exactly **40 new paths** (24 `A` + 16 `D`; the 3 `R` entries and `CLAUDE.md` reuse task-74 paths). Disjointness holds. |
+| 46 copies match HEAD templates | `methodology/` unchanged `5d27a97..HEAD`; `CLAUDE_DIR=<worktree>/.claude scripts/check-inlined-copies.sh` → **46/46 byte-identical below the banner**, no orphans, no symlinks, and `settings.json`'s SessionStart/Stop registrations equal the fragment verbatim. |
+| 22 rewritten / 24 banner-upgraded | banner stamps split exactly **22 × `5d27a97, 2026-08-25`** / **24 × `0a8a673, 2026-08-21`**. Origin clause present on **46/46**. |
+| chunk 1 7,782; longest 9,412; 6 chunks | `check-hook-output-limits.sh` against the consumer tree → 7782 / 8341 / **9412** / 8072 / 6743 / 9253. Exact. (The *before* figure 9,847 is not reproducible — the pre-reconcile copy is overwritten; upstream at `0a8a673` emits 9,909, consistent.) |
+| manifest 46/46 | project gate check 6 → `46 copied artifact(s) match the manifest`; all **27 derived** hashes also current. |
+| the gate can now go RED | Reconstructed the **unfixed** gate (check 2 back to a bare `while read < <(jq …)`, no `args[0]/args[1]` cross-check, 2b removed) in a throwaway tree and planted the real defects: (a) SessionStart deleted, (b) emptied, (d) Stop deleted, (e) bogus hook path, (f) wrong brief → **all 5 GREEN**; (c) chunk dropped → RED; control GREEN. Exactly the claimed 5-of-7. Against the fixed gate the shipped probe is **11/11** with the control GREEN, and the gate is GREEN on the real tree. |
+| the `*0*` glob bug | real (`case 4000 in *0*)` matches) and really fixed — `:153-157` matches exactly `"0"`, and probe case (i) is RED. |
+| self-counts (13 re-measured) | 19 `model:` · 8 `effort:` · 4 inherit seats · 30 `CLAUDE.md` → **29** launchpads, all 30 with an `AGENTS.md` symlink, **0** `AGENTS.override.md` · 8 `.codex/promode/docs` · **66** `.claude/skills` / **65** `.agents/skills`, delta = `sync-design-assets` · **47** `coreyhaines31` entries in `skills-lock.json` · all 13 named skills exist · `legacyCeilings` = **32** · **12 of 163** task docs carry a line-start `Status:` · Codex payload **51,687 bytes** (stable over 3 runs). All correct. |
+| `.codex/promode` retirement complete | all **19** `.codex/*promode*` paths at HEAD are staged `D`/`R`; nothing left under `.codex/`; `.codex/config.toml` contains **no** promode reference, so no dangling pointer was created. |
+| argent's `config.toml` untouched | not staged, `status --porcelain` empty. |
+| I-10 real and correctly flagged | gate `:108` reads only `$S` = `.claude/settings.json`; `settings.local.json` carries `"enabledPlugins": {}` and is untouched. Correct to flag under `P10` — outside Now item 2's scope. |
+| Codex grades honest | all 13 `binding:` values match upstream `goals/GOALS.md` and `playbooks/codex.md` cell-for-cell. G8 `absent` confirmed: `.codex/hooks.json` declares **only** `SessionStart`, and nothing under `.codex/` references `context-monitor` or any occupancy mechanism. G12 `absent` and G10 `installed-unverified` are the tokens the playbook prescribes (`codex.md:568-570`, `:511-513`). No invented mechanism anywhere. |
+
+### Blocking
+
+**B1 · `V5`, `M4`, `F8` · `.codex/hooks/opinionate-main-context.sh:74-91`** — the derived header
+names **four** gaps and omits the fifth the node itself records. `docs/opinionate/ALIGNMENT.md:56`
+(G6) states "`/opinionate:audit` and `/opinionate:handoff` have **no Codex carrier**" — yet the
+brief delivered to a Codex orchestrator instructs it to run `/opinionate:handoff` **proactively**
+(§handoff) and again as the prepare step inside §context-pressure-advisory, and cites
+`/opinionate:audit`. `grep -rn 'handoff' .codex/` finds no mention of the absence anywhere
+Codex-facing. `/opinionate:audit` degrades gracefully (the same line says "Dispatch `auditor`",
+and `.codex/agents/opinionate_auditor.toml` exists); **handoff does not** — there is no handoff
+role, so the mechanism is simply gone, silently. It bites hardest exactly where G8's `absent`
+occupancy instrument makes the handoff the prescribed fallback. This is the header's own stated
+purpose ("so Claude-Code-compiled prose does not hand a Codex orchestrator a borrowed default"),
+delivered four-fifths. Fix: a fifth bullet naming the G6 command gap and what to do instead.
+
+**B2 · `F8`, `V5`, `M6` · `.codex/README.md:26-27` and `:38-39`** — the hook-trust read-back
+(`codex app-server --listen stdio://` → `hooks/list`) is stated as *the* procedure for this
+**repo-shipped** `hooks.json`. `playbooks/codex.md:113-122` forbids exactly that: "**Named
+honestly: the project-scoped composition is UNPROBED** … a sequence built on the user-level
+procedure **deadlocks** … **Do not generalise the user-level procedure to repo-shipped hooks.**"
+Neither the README nor the node contains *composition*, *ordering*, *deadlock* or *user-level*
+anywhere. This is a user-level-only measurement handed to the owner as a project-scoped fact, in
+the document that governs the one reserved human act — and it is the same carry-the-named-gap
+move the run performed correctly for G6/I-12. Fix: carry the caveat and the ordering risk into
+the README (and G9's note).
+
+**B3 · `P1`(i) · `tools/gen-codex-roles.sh:75` vs `:91`** — the template opens "Running under
+Codex — **three facts** about this harness" and then emits **four** numbered items. Confirmed
+19/19 role files carry the wrong count; the node and the Outcome both correctly say "four", so
+it is the generator string that is wrong. A false claim an artifact makes about itself,
+replicated nineteen times, produced by the deliverable whose whole subject was false self-counts.
+One-word fix, then re-run the generator.
+
+### Non-blocking (for the owner's diff review; do not expand scope to chase these)
+
+1. **`P1`(i) — the skills number is the wrong harness's.** `ALIGNMENT.md:56` and
+   `.codex/README.md:23` say "**66** skills … register while the project is still UNTRUSTED".
+   Codex's registering paths are `$CODEX_HOME/skills`, `.codex/skills`, `.agents/skills`
+   (`codex.md:135`); `.codex/skills` does not exist and `.agents/skills` holds **65** — the 66th
+   (`sync-design-assets`) is the one real directory under `.claude/skills`, which Codex never
+   reads. Same for the byte floor: **39,306** is `name:` + `description:` over `.claude/skills`
+   (measured 39,301 here; description alone is 38,382), not the `.agents/skills` set Codex sees.
+   The counts are right for the Claude Code question and one-off for the Codex one they are cited
+   in — and they are the numbers quantifying the owner's duplication decision.
+2. **G8 is a playbook deviation, disclosed but not named as one.** `codex.md:552-553` says
+   *derive*; the run shipped nothing and recorded `absent`. The judgement is right — a carrier
+   known not to deliver is worse than a named gap, and the node argues it well — but the node
+   should say it departs from the playbook's instruction, not only why absence is honest. (G10
+   and G12 are playbook-faithful; the three-tokens-one-carrier appearance is not itself a defect.)
+3. **G11 inherit seats shipped past a stated precondition.** `codex.md:544-545`: "the inherit
+   seats only once the omit-key behaviour is checked on your binary." No binary exists here, so
+   the check could not run; 4 seats shipped anyway. Disclosed in **G3's** note, not G11's, and not
+   flagged as a deviation. The alternative (hardcoding a deep id above the user's ceiling) is
+   worse, so the call is right — name it.
+4. **Gate check 8 is over-strict in a safe direction.** `:149-157` joins every matching
+   registration with `,` then matches exactly `"0"`; two legitimate registrations of the same
+   carrier would read `0,0` and false-RED. Harmless (fails closed), noted only.
+5. **Outcome arithmetic.** "26 added, 19 deleted" — the index shows **24** new paths added;
+   24 + 19 − 3 renames = the claimed **40**, which is correct. "26" does not reconcile.
+   Separately, `.claude/settings.local.json`'s `enabledPlugins` is at **`:11`**, not `:10`
+   (carried from the audit).
+
+### Considered, not blocking (`R5`)
+
+- **"51687 bytes measured locally" is fine.** A first pass suggested 50,110 — that came from
+  running a *fragment* of the carrier rather than the carrier. The full script's stdout is
+  51,687 bytes on three consecutive runs. Claim verified, not a finding.
+- **`cx#04` cited at `opinionate-main-context.sh:31-33`** for the shape of *SessionStart* stdout
+  injection, where `cx#04` is the *SubagentStart* probe (G1 rests on `cx#03`/`cx#09`). Adjacent
+  evidence for the narrow claim it supports (plain text injected verbatim); loose, not wrong.
+- **The brief body's Claude Code tool names** (`run_in_background`, `TaskOutput`, `/compact`)
+  reaching a Codex orchestrator: inherent to keeping the brief `realised: copied` and hash-checked
+  rather than forking it, which is the right trade. The header covers the load-bearing ones
+  (G7/G8/G10/G12) — B1 is that one more belongs there, not that the approach is wrong.
+- **Deterministic-check proportionality under `F11`:** gate checks 7–9 all guard mechanical facts
+  with silent failure modes (an unregistered carrier, a middle-eliding limit, a roster that
+  stopped reproducing, a second live roster). Within F11's licensed class; not over-gating.
+- **`T2` subject-of-red:** satisfied properly — the probe plants **real** defects into a copy of
+  the **real** install and runs the **real** gate, with an untouched control. Independently
+  reproduced here.
