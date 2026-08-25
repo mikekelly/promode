@@ -198,3 +198,60 @@ what a reader must do for the `…-dirty` majority.
 is private, rule 3 resolves to a 404 for everyone outside the org — a disposition-level question
 (does the banner want a URL at all, or a repo name plus a path?) rather than a defect in this diff,
 and one only the owner can settle. Flagged, not decided.
+
+## Review verdict — round 2: APPROVED (2026-08-25, code-reviewer)
+
+`f929e12` · `b5e7011` · `6e56bee`. B1 closed and N1–N5 all landed as meant. Re-measured and
+re-verified rather than read.
+
+### B1 — closed, and the root cause verified independently
+
+The corrected **104 / 11 / class 1 = 56** is what both my instruments give. The stated root cause is
+not merely plausible — I reproduced it: re-running my extractor with the four install-created paths
+un-exempted yields **exactly 7 `.claude/settings.json` hits** (`opinionate-main-context.sh` ×4,
+`auditor.md` ×2, `context-monitor.sh` ×2 — one of the auditor pair being a second hit on the same
+line), and the twelfth file is `context-monitor.sh`, whose **only** hits are those two. That is the
+node's account, line for line. Recording the *shape* (arithmetic instead of re-measurement, in the
+commit after a P1(i) correction) is the right call — the recurrence is the finding.
+
+Withdrawing the classes-7+8 "60 combined" rather than re-deriving it is the correct application of
+the same clause: the guard reports findings only, nothing turns on the split, and building a second
+instrument to count it would be work bought to retire a sentence.
+
+### N1–N5
+
+- **N1 · landed, and better than asked.** Superseded in place with the reason the old note was
+  wrong in a *second* way (the question "which home does `../` resolve from" had no right answer —
+  the destination exists in neither). Re-inlined; delivered copy body-identical; `ALIGNMENT.md`
+  hash `8b3ef8b6…` matches the file.
+- **N2 · landed.** The ground now states the verified scope (clause added where absent, never
+  rewritten → only bodies-changed copies take a fork's origin) and says why rewriting every run was
+  not chosen. Accurate to what I measured in the scratch clone.
+- **N3 · landed.** Named as a trade at 1/104 scale, including the part I did not ask for — that the
+  guard structurally cannot police it, "is this the right repo" being a judgement.
+- **N4 · landed in both homes.** The F11 argument (silent: byte-perfect copies, hash guards green;
+  unobservable upstream: the failing tree does not exist here) sits in the node and the guard
+  header, and the two judgement-encoding rules are labelled at their point of use with the
+  not-gated set named alongside. This is the half that was missing, not a restatement.
+- **N5 · landed.** The `-dirty` limit is recorded honestly, including that stripping the suffix
+  lands near but not on the state described.
+
+### Re-verified this round
+
+`check-hooks.sh` **rc=0**, 662 `ok`. Chunk sizes unchanged (6743–9412) and under cap, markers
+unmoved. Guard green on the real tree; guard's guard 6/6. Discrimination re-confirmed *after* the
+header edits by planting into the live tree: a fenced citation is ignored, the real
+`../../../docs/decisions/…` link two lines below it reds. Re-inline body-identical, manifest
+rewritten, working tree clean. Consumer tree untouched (reads only).
+
+### Residual nits — no action required, recorded so they are not re-found
+
+- `~110` in two header comments (`scripts/check-consumer-resolvable-citations.sh:20`,
+  `scripts/inline-methodology.sh:114`) rounds a now-exact 104 *upward*, and is the only number a
+  reader of those headers sees.
+- The task doc's "45 / 15" at HEAD (`:21`) reproduces the audit's own narrower pattern one ref low
+  against a plain fence-aware backtick sweep — I measure 46 / 15 pre-fix. Same single anchored
+  duplicate (`…context-monitor.md#Per-model windows…`) behind the consumer tree's 37-vs-38. This is
+  the sentence faithfully doing what it says (reproducing *that* pattern), not a measurement error.
+- Three guard header comment lines now run past 110 chars where the judgement labels were spliced
+  in mid-sentence.
