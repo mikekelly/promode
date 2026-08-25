@@ -15,7 +15,7 @@
 **Done 2026-08-25.** All four deliverables staged in the overlay-mono worktree. **Nothing
 committed, pushed or stashed there** — `HEAD` is still `b2ecbd61`, 0 commits, 0 stashes, no
 unstaged or untracked residue. **109 files staged, +6688/−1028**: task 74's 51 and task 97's 18
-untouched, plus this task's 40 (26 added, 19 deleted — 3 of which git renders as renames — and
+untouched, plus this task's 40 (**24** added, 19 deleted — 3 of which git renders as renames — and
 `CLAUDE.md` modified; the 46 re-inlined `.claude/` copies were already staged as adds).
 
 ### 1. Reconcile — `0a8a6736` → `5d27a970` (249 commits, 45 touching `methodology/`)
@@ -64,7 +64,7 @@ upstream's `0.148.0`. Written: 19 `.codex/agents/opinionate_*.toml` **generated*
 `tools/gen-codex-roles.sh` from the copied defs (so the roster reproduces, which is the only drift
 check a derived carrier can have); `.codex/hooks/opinionate-main-context.sh` + `.codex/hooks.json`
 delivering the whole brief with `additionalContextLimit: 0` (chunking does not port — the failure
-here is middle-elision); a four-fact preamble on every role and a four-gap header on the brief, so
+here is middle-elision); a four-fact preamble on every role and a **five**-gap header on the brief, so
 Claude-Code-compiled prose does not hand a Codex orchestrator a borrowed default; `.codex/README.md`
 for the two grants. **Not written:** `.codex/config.toml` (the project's own, argent-managed), any
 `AGENTS.md` content (all 30 `CLAUDE.md` files already carry an `AGENTS.md` symlink — G4 needed no
@@ -106,7 +106,7 @@ roster, editable in one rung table at the top of `tools/gen-codex-roles.sh`.
   K-2/K-3/K-8/K-9 in root `CLAUDE.md`, which nobody else holds and which the node's own
   certifications repeat. Done, and named here rather than left half-finished.
 - **Flagged, not fixed** (`P10`): finding I-10 — the `enabledPlugins` check reads only
-  `.claude/settings.json`, while `.claude/settings.local.json:10` carries `"enabledPlugins": {}`.
+  `.claude/settings.json`, while `.claude/settings.local.json:11` carries `"enabledPlugins": {}`.
   Harmless today, invisible to the guard if repopulated. Outside Now item 2's I-1/I-8/I-9.
 - No overlay-mono suite was run (no installed deps, and read-only-ish scope); the only executions
   were the two opinionate gates, the upstream node guard, the inliner, and the generator.
@@ -219,3 +219,61 @@ One-word fix, then re-run the generator.
 - **`T2` subject-of-red:** satisfied properly — the probe plants **real** defects into a copy of
   the **real** install and runs the **real** gate, with an untouched control. Independently
   reproduced here.
+
+## Rework — done 2026-08-25 (round 2)
+
+All three blockers closed, all five non-blocking notes taken. **Still 109 files staged** — every
+fix edits a path already in the staged set, so nothing new was added. `HEAD` `b2ecbd61`, 0 commits,
+0 stashes, no unstaged residue. Node guard **150 claims**, project gate GREEN, probe now **12/12**.
+
+**B1 — the fifth gap.** `.codex/hooks/opinionate-main-context.sh` header now names **five**, not
+four: `/opinionate:handoff` and `/opinionate:audit` have no Codex carrier (G6), and the brief
+instructs the handoff *proactively* and again as the prepare step under context pressure — the one
+place `G8`'s absent occupancy instrument makes it the whole safety net. The honest alternative is
+in the same bullet and invents nothing: **both commands are prompts, not mechanisms, and are on
+disk** (`.claude/commands/opinionate/handoff.md`, `audit.md`) — read the file and follow it; for the
+audit, dispatch `opinionate_auditor` as the brief already says. Verified in the *delivered* text: 5
+bullets between the header line and the `---`, and the carrier's isolation cases still emit 0 bytes.
+
+**B2 — the trust procedure was a user-level measurement.** `.codex/README.md`'s trust section now
+carries upstream's caveat rather than presenting the steps as this project's procedure: the
+project-scoped composition is **UNPROBED**, probe 13 measured a **user-level** `hooks.json`, this
+one sits behind **both** gates, nobody has run the pair, and the risk is **ordering** — if
+`hooks/list` will not resolve an untrusted project's hooks, the read-back cannot precede the
+project-trust write and the sequence **deadlocks**. Upstream's "do not generalise the user-level
+procedure to repo-shipped hooks" is quoted, the prescribed outcome on hitting it is stated (report
+the ordering question as the blocker; `installed-unverified` with a note), and
+`--dangerously-bypass-hook-trust` is ruled out as a non-persisting per-invocation lever. The
+"Verifying" section is qualified the same way, and G9's node row carries it too. One inference is
+offered and labelled as one: granting *project* trust first costs nothing and removes the variable.
+
+**B3 — three/four.** Generator string fixed and regenerated: **19/19** carriers now read "four
+facts", **0** read "three".
+
+**Non-blocking, all taken.** (1) The skills numbers were the Claude Code set cited for a Codex
+claim — re-measured against the paths Codex reads (`$CODEX_HOME/skills`, `.codex/skills`,
+`.agents/skills`): **no `.codex/skills`**, **65** under `.agents/skills` with all 47
+`marketingskills` entries among them, **38,739 bytes** of `description:` (40,095 with `name:`).
+Both harnesses' figures are now stated separately in G6's row, the flagged item and the closing
+paragraph, with the correction named as the same `P1`(i) defect. (2) G8's departure from the
+playbook's *derive* instruction is now recorded **as a deviation**, not only argued for. (3) G11's
+inherit seats shipping past "only once the omit-key behaviour is checked on your binary" is named
+as a deviation in **G11's own** row, not left implicit in G3's. (4) Gate check 8 now `unique`s
+before comparing, so duplicate registrations cannot false-RED — with probe case **(l)** as the
+GREEN control proving it, since a fix without a case is the shape this task exists to remove.
+(5) `26 added` → **24**; `settings.local.json:10` → **`:11`**.
+
+**Also taken from "considered, not blocking":** the carrier's stdout-injection citation moved off
+`cx#04` (the *SubagentStart* probe) to `cx#09` + `cx#03`, with `cx#04` kept as corroboration.
+
+### Not verified / assumptions (round 2)
+
+- **Still no `codex` binary** — every Codex claim remains static and local. B2's fix makes the
+  README *honest about* the unprobed composition; it does not probe it, and the deadlock question
+  is still open upstream.
+- **The delivered brief grew 51,687 → 52,828 bytes** with the fifth bullet. Re-measured, not
+  inferred, and updated in G1's row. It is well inside `additionalContextLimit: 0`, which is
+  precisely no limit — but no one has watched a real Codex session ingest it.
+- The honest alternative in B1 assumes a Codex orchestrator can read
+  `.claude/commands/opinionate/*.md` on request. That is an ordinary file read, not a harness
+  feature, but it is an assumption about behaviour rather than a measurement.
