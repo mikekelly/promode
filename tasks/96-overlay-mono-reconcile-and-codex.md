@@ -354,3 +354,7 @@ with nothing unexplained. Round 1's verified facts are unaffected and were re-ru
   not a mechanism". The command files keep their Claude Code frontmatter; deriving Codex copies
   would fork hash-checked artifacts for no gain. Noted, not a finding.
 - The staged 109-file diff still awaits the owner's review, which is the actual gate.
+
+## Main-agent ratification (2026-08-25)
+
+Ratified after the round-2 APPROVED (`aebc93d`). The reconcile half verified byte-exact against upstream; the Codex half claims nothing past its grades — G8 absent by design, the trust procedure carries the deadlock warning in the document governing the owner's one reserved act, and the reviewer independently planted the one case no probe covered. The honest residual stands: nothing Codex-side has external evidence until a `codex` binary runs against this tree. The 109-file staged diff in the overlay-mono worktree is now the complete deliverable of tasks 74+95+96+97 and awaits the owner's review — that review is the gate. Closed to DONE.
