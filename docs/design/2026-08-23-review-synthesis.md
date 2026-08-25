@@ -48,3 +48,5 @@ Five unprimed inherit-tier reviews, run in parallel, none shown another (O14), s
 
 ## 5. Not verified
 The synthesis rests on the five reports' own measurements (each names what it did not verify); no report was cross-checked against another's source except where two measured the same fact (2.1.240 vs 2.1.237; the register size; the unpushed commits — all agree). Task 94 was in flight during all five; none read its edits.
+
+*See also (added 2026-08-25):* an external architecture the owner shared lands on the same gaps and two of our deliberate differences — [`docs/research/2026-08-25-repo-centric-agent-stack-comparison.md`](../research/2026-08-25-repo-centric-agent-stack-comparison.md).
