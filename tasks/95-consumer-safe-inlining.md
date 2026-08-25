@@ -22,25 +22,37 @@ distinct nodes. The same pattern at upstream HEAD gives 45 / 15 (the pin is 249 
 
 Widening to the real class — fence-aware extraction of markdown-link targets *and* backticked
 path tokens across the whole delivered set, resolved against the delivered set and the whole
-upstream file list rather than one `docs/` prefix — gives **106 unresolvable citations in 12 of
-the 46 delivered files**, 71 of them in the copied opinion register alone, plus the audit's 3
-hard-broken relative links. The audit's narrower pattern was a floor, not the class.
+upstream file list rather than one `docs/` prefix — gives **104 unresolvable citations in 11 of
+the 46 delivered files**, 71 of them in the copied opinion register alone, and the audit's 3
+hard-broken relative links are 3 of those 104. The audit's narrower pattern was a floor, not the
+class.
 
-Classes 1–5 below sum to exactly those 106 (58 + 12 + 23 + 10 + 3); class 6 is one citation drawn
+Classes 1–5 below sum to exactly those 104 (56 + 12 + 23 + 10 + 3); class 6 is one citation drawn
 from class 3, dispositioned differently, not an additional one. Counted at HEAD before the fix;
 re-counted after, the guard reports 0 across all 46 delivered files.
+
+*(**Corrected 2026-08-25 — review blocker B1.** This section first said **106 across 12 files**,
+class 1 = 58. Re-measured with the shipped guard against the pre-fix tree (`8fb8897^`) under both
+the pre-fix and the HEAD upstream file lists: **104 / 11 either way**, class 1 = 56, classes 2–5
+unchanged. The wrong number came from the ad-hoc classifier used while the class was still being
+scoped — it counted seven `.claude/settings.json` hits as upstream-only, and the file count
+inherited a twelfth file whose only hits were those — and the total was then reached by arithmetic
+rather than re-measured once the guard existed to settle it. That is `P1` clause (i) exactly, in a
+task doc whose previous commit `f690f9e` was itself a `P1`(i) correction; the shape is recorded in
+the decision node, not just the number, because the recurrence is the more useful finding. The
+landing commit `8fb8897` carries 106 and is immutable — the node is the correction's home.)*
 
 ### Per-class disposition
 
 | # | Class | Count | Disposition | Why |
 |---|---|---|---|---|
-| 1 | Backtick citations to upstream rationale nodes (`docs/decisions|design|audits|research/`, `docs/model-performance-sources.md`, `docs/opinionate/alignment-node.md`) | 58 | **Annotate at the banner** — the C8 stamp names the upstream origin; the bare path resolves as `<origin>/blob/<sha>/<path>` | Provenance, not a read-directive. One machine-written line per file beats ~7KB of URL boilerplate through the corpus's densest prose (F9, M8), and it is *loaded* with the file rather than linked from it (K6) |
+| 1 | Backtick citations to upstream rationale nodes (`docs/decisions|design|audits|research/`, `docs/model-performance-sources.md`, `docs/opinionate/alignment-node.md`) | 56 | **Annotate at the banner** — the C8 stamp names the upstream origin; the bare path resolves as `<origin>/blob/<sha>/<path>` | Provenance, not a read-directive. One machine-written line per file beats ~7KB of URL boilerplate through the corpus's densest prose (F9, M8), and it is *loaded* with the file rather than linked from it (K6) |
 | 2 | `goals/GOALS.md` | 12 | same as 1 | same |
 | 3 | Upstream dev-loop machinery + task docs (`scripts/`, `scripts/probes/`, `runbooks/`, `tasks/`) | 23 | same as 1 | A consumer must *not* run these; naming them as upstream is the correct outcome |
 | 4 | `methodology/…` — the fork surface | 10 | same as 1 | The cited node has a delivered counterpart, but the *fork surface* genuinely is upstream's `methodology/` tree; the banner points at the fork, a baked URL would not |
 | 5 | Hard-broken relative links `../../../docs/…` (`main-agent-delivery.md:5,7,54`) | 3 | **Rewrite to backticked node names**, covered by class 1 | A rendered link that 404s is the actively-misleading form the banner cannot rescue; the other ~100 provenance refs are already written this way |
 | 6 | The **brief's** citations | 1 (already counted in class 3) | **Rewrite to an absolute upstream URL** | The delivery hook strips HTML comments, so the brief is the one delivered file whose banner never reaches its reader — no rule-3 rescue |
-| 7+8 | **Not flagged, by design**: consumer-owned prescriptive paths (`docs/product/…`, `docs/marketing/…`, `.claude/settings.json`, `.claude/opinionate/…`, `CLAUDE.md`, `.opinionate/memory`) and illustrative non-paths (`src/checkout.ts`, `.../abm-playbook.md`, fenced examples) | 60 combined | **Leave** | The consumer-owned ones name the tree the install creates; the illustrative ones name no file in the upstream repo, so the guard's membership test excludes them by construction — no hand-kept allowlist to go stale. The split between the two is eyeballed, not measured: the guard never has to make it, so nothing turns on it |
+| 7+8 | **Not flagged, by design**: consumer-owned prescriptive paths (`docs/product/…`, `docs/marketing/…`, `.claude/settings.json`, `.claude/opinionate/…`, `CLAUDE.md`, `.opinionate/memory`) and illustrative non-paths (`src/checkout.ts`, `.../abm-playbook.md`, fenced examples) | **not counted** | **Leave** | The consumer-owned ones name the tree the install creates; the illustrative ones name no file in the upstream repo, so the guard's membership test excludes them by construction — no hand-kept allowlist to go stale. Previously given as "60 combined", carried over from the same ad-hoc classifier that produced B1's wrong headline. The guard reports only findings, so it cannot settle this number, and it never has to make the distinction — rather than build a second instrument to count something nothing turns on, it is left uncounted (`P1`(i): do not state what you have not measured) |
 
 **"Carry the cited node into the delivered set" was not needed for any class:** every upstream-only
 citation was checked and none is an actionable read-directive. The def-directed reads all point at
@@ -62,8 +74,11 @@ citation was checked and none is an actionable read-directive. The def-directed 
 ### Decision node
 
 `docs/decisions/2026-08-25-consumer-resolvable-citations.md` — carries the two rejected
-alternatives, including the audit's own suggested disposition (rewrite all 106 to inline URLs) and
-why it lost on cost, fork-incorrectness and a standing authoring tax.
+alternatives, including the audit's own suggested disposition (rewrite all 104 to inline URLs) and
+why it lost on cost, fork-incorrectness and a standing authoring tax — plus, since the review, the
+corrected count with its root cause, the narrowed fork-correctness claim (N2), the fork-incorrectness
+rule 2 itself carries at 1/104 scale (N3), the `F11` admission argument for shipping a 20th guard
+(N4), and the `-dirty` limit of the `<origin>/blob/<sha>/<path>` recipe (N5).
 
 ## Review verdict — REWORK (2026-08-25, code-reviewer)
 
@@ -143,3 +158,43 @@ consumer agent was not network-checked — if the repo is private, rule 3 resolv
 everyone outside the org, which would be a disposition-level issue rather than a defect in this
 diff. Guard fence toggling is line-anchored (a ``` inside an inline code span would flip state); no
 such case exists in the corpus today.
+
+## Rework — 2026-08-25 (answers the REWORK verdict above)
+
+**B1 — fixed, by re-measurement.** Re-ran the shipped guard against the pre-fix tree (`8fb8897^`)
+under both the pre-fix and the HEAD upstream file lists: **104 findings across 11 files, class 1 =
+56**, classes 2–5 exact — the reviewer's number, arrived at independently before reading theirs.
+Corrected in this doc (§count re-derivation + the class table) and in
+`docs/decisions/2026-08-25-consumer-resolvable-citations.md:16`. The root cause is recorded in the
+node as well as the number: an ad-hoc classifier from the scoping phase, plus arithmetic instead of
+re-measurement once the real instrument existed. A third self-count (`class 7+8`, "60 combined")
+came from the same source and is now withdrawn rather than re-derived.
+
+**N1 — taken.** `methodology/docs/main-agent-delivery.md:56` rewritten as a superseded note (M3):
+it kept the old reasoning, which was right about the two homes and wrong only in assuming the
+destination existed — the consumer's repo root has no `docs/decisions/` from *any* number of `../`.
+Re-inlined; manifest rewritten.
+
+**N2 — taken, claim narrowed.** The node's rejection ground 2 now says the fork's origin reaches
+only copies whose bodies change on a given reconcile, because the upgrade path adds the clause and
+never rewrites one. It also says why rewriting on every run was not chosen (it re-opens the churn
+the keep-the-stamp rule exists to prevent) and that a bulk re-point is a deliberate one-off.
+
+**N3 — taken, named as a trade.** The node now states that the brief's hardcoded
+`blob/main` URL and the standing rule-2 prescription carry the same fork-incorrectness the
+104-rewrite was rejected for, at 1/104 the scale, accepted rather than resolved — and that the
+guard cannot police it, because "is this the right repo" is a judgement.
+
+**N4 — taken, in both homes.** The `F11` admission argument (the class is silent *and* unobservable
+upstream, because the failing tree does not exist here) is now a section of the node and a header
+block in the guard. The two judgement-encoding rules are labelled as judgements at the point each
+appears in the guard, with what is deliberately *not* gated named alongside.
+
+**N5 — taken.** The node records that `<origin>/blob/<sha>/<path>` is exact only for clean shas, and
+what a reader must do for the `…-dirty` majority.
+
+**Reviewer's own not-verified, carried forward, not closed:** the reachability of
+`https://github.com/mikekelly/promode` for a consumer agent is still un-network-checked. If the repo
+is private, rule 3 resolves to a 404 for everyone outside the org — a disposition-level question
+(does the banner want a URL at all, or a repo name plus a path?) rather than a defect in this diff,
+and one only the owner can settle. Flagged, not decided.
