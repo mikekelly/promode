@@ -116,3 +116,7 @@ tools/lib/conformance-run.test.mjs` (`R2` — the implementer owns the suite). T
 the Elixir suite were not run. Whether a subtree `CLAUDE.md` at `design-reference/` is actually
 loaded when an agent writes *below* it rests on the harness fact `cc-subtree-claude-md-transclusion`,
 not on anything measured here.
+
+## Main-agent ratification (2026-08-25)
+
+Ratified after the round-1 APPROVED (`35e555a`). The reviewer re-derived every load-bearing claim (deck strip replayed with the tool's own selector; K6 placement proven stronger than claimed; the O-1 skip confirmed genuine — the audit overstated the trace rail's readiness). The four non-blocking notes stay as known residuals for the owner's staged-diff review rather than another staged round: ci.yml's "required checks" header framing, the ungated list omitting the two gate probes, M-1's crystallisation half not listed as open, and the audit doc citing README figures that no longer re-verify (noted in the audit record). Closed to DONE; the staged 18-file delta awaits the owner's diff review alongside the install.

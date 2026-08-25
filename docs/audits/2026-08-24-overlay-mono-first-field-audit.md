@@ -496,3 +496,6 @@ Recorded because M8's field-findings instrument exists to feed the register, not
   assessor (the repo's commit practice is uniform enough that a separate pass would have re-read the same
   log); nothing else was skipped, and the marketing dimension's conditional applicability was settled
   affirmatively on evidence before it was assessed.
+
+---
+*Dated note (2026-08-25, task 97's reviewer):* two citations of `overlay-mono:README.md` for "0.5% vs 2.5%" figures do not re-verify — the README no longer carries them (path resolves, claim doesn't). Pre-existing at audit time; kept readable rather than silently edited (M3). Also: this audit's O-1 claim that the trace codec was "already threaded" at the adapters was disproved in execution — `beginConnection` carries no trace parameter; see tasks/97 Outcome.
