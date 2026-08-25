@@ -53,7 +53,7 @@ rather than a widening of `check-inlined-copies.sh`.
    and pointing the guard at a project would also judge that project's *derived* files, which are
    not opinionate's to judge (owner ruling 4).
 
-## Rejected: rewrite all 106 citations to inline upstream URLs
+## Rejected: rewrite all 104 citations to inline upstream URLs
 
 This was the field audit's own suggested disposition, and it is the obvious reading of "make the
 copy resolvable". Rejected on three counts:
