@@ -277,3 +277,80 @@ GREEN control proving it, since a fix without a case is the shape this task exis
 - The honest alternative in B1 assumes a Codex orchestrator can read
   `.claude/commands/opinionate/*.md` on request. That is an ordinary file read, not a harness
   feature, but it is an assumption about behaviour rather than a measurement.
+
+## Review verdict, round 2 — APPROVED (2026-08-25, `code-reviewer`, read-only in overlay-mono)
+
+**APPROVED.** All three blockers close, and each closes at the level the finding was made rather
+than by patching the symptom. All five non-blocking notes are taken, including the labelling nit
+inside note 1. Nothing was fixed by this review.
+
+**Isolation still holds.** `HEAD` `b2ecbd61`, `rev-list --count b2ecbd61..HEAD` = 0, 0 stashes, 0
+unstaged/untracked residue. Same **109 staged paths** as round 1 (+6764/−1028, up from +6688):
+every fix is an edit inside the already-staged set, no new path, none removed.
+
+### Blockers — re-derived, not read
+
+**B1 closed.** The delivered payload now opens "**Five** things … not established here" and
+carries the G6 bullet. Checked what the bullet *asserts*, since an alternative that invents a
+mechanism would be the same defect again: both files exist on disk
+(`.claude/commands/opinionate/handoff.md` 3,248 B, `audit.md` 1,796 B); `handoff.md` genuinely
+carries the what-to-capture/where content the bullet promises; `opinionate_auditor` is the real
+`name =` in the role TOML. The bullet also names the two exact places the body instructs the
+handoff and ties it to G8's absent instrument — more than the finding asked for. Payload
+**52,828 bytes**, matching G1's re-measured row, which states the delta and says it was not
+carried across (`P1`(i) applied to the fix's own number). **The copied brief was not touched to
+do it** — `check-inlined-copies.sh` against the consumer tree still reports **46/46 byte-identical**
+below the banner, so the header lives in the derived carrier where it belongs.
+
+**B2 closed.** `.codex/README.md` now carries UNPROBED ×2, user-level ×5, ordering ×4, deadlock ×3,
+and quotes *"do not generalise the user-level procedure to repo-shipped hooks"* verbatim. Better
+than the finding asked: the numbered steps are explicitly reframed as "the **user-level** procedure
+reproduced for orientation, not a sequence anyone has shown terminates here"; the prescribed
+blocker outcome is stated; the §Verifying section (the other half of the finding, at round 1's
+`:38-39`) is qualified the same way; and the one inference offered is labelled as an inference,
+not a claim about `hooks/list`. The `--dangerously-bypass-hook-trust` rule-out is **not invented** —
+`playbooks/codex.md:99` says exactly that, per-invocation. G9's node row carries the qualifier too.
+
+**B3 closed.** `tools/gen-codex-roles.sh:75` reads "four facts"; **19/19** carriers regenerated,
+**0** still read "three".
+
+### Notes — all five taken, and the byte figures reconcile exactly
+
+1. **Skills figures.** Re-measured against the paths Codex actually reads: no `.codex/skills`,
+   **65** under `.agents/skills`. The byte numbers reproduce **to the byte** here — 38,739 =
+   `description:` lines incl. key and newline; 40,095 = `name:` + `description:` lines likewise.
+   Round 1's imprecise label ("description text" for a name+description figure) is gone: the node
+   now says "`description:` **lines**" and states the `name:` variant separately, and both
+   harnesses' figures are kept apart with the correction named as the same `P1`(i) defect.
+2. **G8** departure from the playbook's *derive* instruction now recorded **as a deviation**.
+3. **G11** inherit seats named as a deviation in **G11's own** row, not left in G3's.
+4. **Gate check 8** `unique`s before joining. I planted the case **no probe covers** — a genuine
+   mix, one carrier at `0` and a second at `4000` — and the gate goes **RED** with the exact
+   message the inline comment claims, so the false-RED fix opened no detection hole. Probe case
+   **(l)** is a real control (it appends a true duplicate registration), not a no-op. Probe
+   **12/12**, gate GREEN on the real tree.
+5. `26 added` → **24** in the Outcome header; `settings.local.json:11`.
+
+**Also taken:** the stdout-injection citation moved off `cx#04` to `cx#09` + `cx#03`, with `cx#04`
+kept as corroboration for the shape — re-scoped rather than deleted, which is the right move.
+
+### Consensus-audit (`R4`) — attacked before approving
+
+Approving a second-harness realisation with no blocker deserves the friction the absence of
+friction hides, so the assumptions were tested rather than accepted: the copied brief survived the
+B1 edit (46/46); B1's alternative asserts nothing false (files, content and role name all checked);
+the `unique` change was probed on the one case the probe misses; case (l) is a real control; the
+bypass rule-out traces to upstream; the manifest is **current for all 73 artifacts** (46 copied +
+27 derived, no stale hash after the edits); and the +76-line growth matches the described edits
+with nothing unexplained. Round 1's verified facts are unaffected and were re-run, not assumed.
+
+### Residual, for the owner's diff review — not blocking, not to be fixed now
+
+- **Nothing Codex-side has external evidence.** No `codex` binary in this environment: no
+  `hooks/list`, no rollout, no sentinel. Every Codex grade is static and local, the node says so,
+  and B2's fix makes the README honest *about* the unprobed composition without probing it. The
+  two-gate ordering probe remains open upstream.
+- **B1's alternative rests on an ordinary file read**, correctly framed by the bullet as "a prompt,
+  not a mechanism". The command files keep their Claude Code frontmatter; deriving Codex copies
+  would fork hash-checked artifacts for no gain. Noted, not a finding.
+- The staged 109-file diff still awaits the owner's review, which is the actual gate.
