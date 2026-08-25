@@ -64,3 +64,82 @@ citation was checked and none is an actionable read-directive. The def-directed 
 `docs/decisions/2026-08-25-consumer-resolvable-citations.md` — carries the two rejected
 alternatives, including the audit's own suggested disposition (rewrite all 106 to inline URLs) and
 why it lost on cost, fork-incorrectness and a standing authoring tax.
+
+## Review verdict — REWORK (2026-08-25, code-reviewer)
+
+Machinery, dispositions and decision node are sound and independently verified. **One blocker: the
+Outcome's own count does not reproduce** — the `P1(i)` class this task's own second commit
+(`f690f9e`) set out to close.
+
+### Blocker
+
+**B1 · `P1`(i), `F8` — the headline count is wrong: 104 across 11 files, not 106 across 12.**
+Two independent instruments agree. (a) A separately-written Python extractor implementing the
+guard's stated rules; (b) **the shipped guard itself**, run against the pre-fix delivered tree
+(`CLAUDE_DIR=<8fb8897^ .claude>`), with the pre-fix *and* the HEAD upstream file list — both give
+**104 findings across 11 of the 46 delivered files**:
+
+```
+71 opinion-register.md · 9 model-register.md · 7 main-agent-delivery.md (3 links + 4 citations)
+ 6 harness-register.md · 3 agent-knowledge-wiki.md · 2 managing-promode-retirement.md
+ 2 reference-conformance.md · 1 auditor.md · 1 OPINIONATE_MAIN_AGENT.md · 1 gherkin-style.md
+ 1 opinionate-main-context.sh
+```
+
+Classes 2–5 reproduce exactly (12 / 23 / 10 / 3); **class 1 is 56, not 58**, so the table sums
+`56 + 12 + 23 + 10 + 3 = 104`. Fix `tasks/95:25-26,29-31,37` and
+`docs/decisions/2026-08-25-consumer-resolvable-citations.md:16`. The commit message carries the
+same number and is immutable — the decision node is the place to record the correction. (Context,
+not a finding: the audit's consumer-tree "37" counts 38 fence-aware refs / 12 distinct nodes under
+a plain pattern; the gap is one anchored duplicate, i.e. pattern choice, so "reproduces exactly"
+is defensible there.)
+
+### Non-blocking
+
+- **N1 · `M3`, `P1` — stale self-description.** `methodology/docs/main-agent-delivery.md:56` (and
+  its delivered copy) still carries *"Relative links in this file resolve from its inlined home…
+  This one said `../../`… corrected 2026-08-21"*. This commit removed all three relative links from
+  that file; the note now explains a rule the file no longer exercises. Rewrite as a superseded
+  note or drop it.
+- **N2 · `F8`, `M0` — the fork-correctness claim is narrower than stated.** Verified in a scratch
+  clone with `origin` repointed at a fork: only copies whose **bodies** change take the fork's
+  origin; the other 45 keep `https://github.com/mikekelly/promode`, because the upgrade-in-place
+  path adds the clause only when absent and never rewrites an existing one. So the node's rejection
+  ground 2 (`:52-54`, "the banner's remote-derived origin follows the fork") holds for changed
+  files only. The decision still stands on grounds 1 and 3 — narrow the claim.
+- **N3 · `M0` — the accepted rule-2 repairs bake in the origin repo.** The brief's
+  `https://github.com/mikekelly/promode/blob/main/…` (`methodology/OPINIONATE_MAIN_AGENT.md:161`)
+  and the guard's standing prescription that any *future* markdown link to an upstream node be an
+  absolute URL are the same fork-incorrectness the 106-rewrite option was rejected for, at 1/106
+  the scale. Fine as a trade; worth naming in the node rather than leaving the reader to notice.
+- **N4 · `F11` — the new gate does not argue its own admission.** This is the repo's 20th
+  `check-*.sh`, landing days after ruling 14 and task 94's retirement of judged rules from
+  `check-register-derivations.sh`. The F11 argument is available and I judge it passes — the
+  destination tree does not exist upstream, so no upstream agent can observe the class, and the
+  audit that did observe it ran downstream after shipping — but neither the node nor the guard
+  header states it, and the guard also encodes two *judgements* (a link earns no rule-3 rescue; the
+  brief gets none) a reader would otherwise take as mechanical. One paragraph in the node.
+- **N5 · minor** — the node's `<origin>/blob/<sha>/<path>` recipe is not literally usable for the
+  copies whose recorded sha is `…-dirty` (most of them); a reader must strip the suffix or browse
+  the default branch. Pre-existing `-dirty` behaviour, but the recipe as written overstates.
+
+### Verified by this review (not taken on narration)
+
+- Guard reds on the **real** tree, not just a fixture: 104 findings pre-fix; a real citation planted
+  into the live `.claude` brief reds (`OPINIONATE_MAIN_AGENT.md:242`), and the **same citation inside
+  a code fence does not** — fence-awareness confirmed by control pair, `T2` subject-of-red satisfied.
+- No-remote path is honest, not silent: the stamp reads `upstream (no git remote configured)` and
+  the guard would fail rather than invent an address.
+- Banner upgrade preserves provenance on real files: `verifier.md` `62d3e64-dirty, 2026-08-21`,
+  `opinion-register.md` `0f78a29-dirty, 2026-08-23`, `context-monitor.sh`, `audit.md` — tag/SHA/date
+  intact, 3 of 46 bodies actually changed as claimed.
+- Brief chunks 6743–9615 chars, all under cap; 5 `<!-- CHUNK -->` markers → chunks 1..6 registered,
+  unmoved. `check-hooks.sh` **rc=0** end to end; `ALIGNMENT.md` manifest hash spot-checked against
+  the file. Dates match `date '+%F'` = 2026-08-25. Register content untouched; working tree clean.
+- Consumer tree read-only honoured: reads only, no write, no git operation.
+
+**Not verified / assumptions:** the reachability of `https://github.com/mikekelly/promode` for a
+consumer agent was not network-checked — if the repo is private, rule 3 resolves to a 404 for
+everyone outside the org, which would be a disposition-level issue rather than a defect in this
+diff. Guard fence toggling is line-anchored (a ``` inside an inline code span would flip state); no
+such case exists in the corpus today.
