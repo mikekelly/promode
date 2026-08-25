@@ -255,3 +255,7 @@ rewritten, working tree clean. Consumer tree untouched (reads only).
   the sentence faithfully doing what it says (reproducing *that* pattern), not a measurement error.
 - Three guard header comment lines now run past 110 chars where the judgement labels were spliced
   in mid-sentence.
+
+## Main-agent ratification (2026-08-25)
+
+Ratified after the round-2 APPROVED (`c743b95`). The delivered copies are consumer-resolvable via the banner-origin clause, the guard is planted red on the real defect class with its F11 admission stated, and the rejected inline-URL rewrite is recorded with its fork-correctness ground. The B1 recurrence (arithmetic instead of re-measurement, one commit after a P1(i) fix) is recorded in the node as the shape to watch. Carried to the owner: whether the banner carries a URL at all if the upstream repo stays private (rule 3 404s outside the org) — folds into Decision 1. Closed to DONE; task 96 dispatches now.
