@@ -26,6 +26,10 @@ upstream file list rather than one `docs/` prefix — gives **106 unresolvable c
 the 46 delivered files**, 71 of them in the copied opinion register alone, plus the audit's 3
 hard-broken relative links. The audit's narrower pattern was a floor, not the class.
 
+Classes 1–5 below sum to exactly those 106 (58 + 12 + 23 + 10 + 3); class 6 is one citation drawn
+from class 3, dispositioned differently, not an additional one. Counted at HEAD before the fix;
+re-counted after, the guard reports 0 across all 46 delivered files.
+
 ### Per-class disposition
 
 | # | Class | Count | Disposition | Why |
@@ -35,9 +39,8 @@ hard-broken relative links. The audit's narrower pattern was a floor, not the cl
 | 3 | Upstream dev-loop machinery + task docs (`scripts/`, `scripts/probes/`, `runbooks/`, `tasks/`) | 23 | same as 1 | A consumer must *not* run these; naming them as upstream is the correct outcome |
 | 4 | `methodology/…` — the fork surface | 10 | same as 1 | The cited node has a delivered counterpart, but the *fork surface* genuinely is upstream's `methodology/` tree; the banner points at the fork, a baked URL would not |
 | 5 | Hard-broken relative links `../../../docs/…` (`main-agent-delivery.md:5,7,54`) | 3 | **Rewrite to backticked node names**, covered by class 1 | A rendered link that 404s is the actively-misleading form the banner cannot rescue; the other ~100 provenance refs are already written this way |
-| 6 | The **brief's** citations | 1 | **Rewrite to an absolute upstream URL** | The delivery hook strips HTML comments, so the brief is the one delivered file whose banner never reaches its reader — no rule-3 rescue |
-| 7 | Consumer-owned prescriptive paths (`docs/product/…`, `docs/marketing/…`, `.claude/settings.json`, `.claude/opinionate/…`, `CLAUDE.md`, `.opinionate/memory`) | ~30 | **Leave** | Correct as written — these name the consumer's own tree, which the install creates |
-| 8 | Illustrative / non-paths (`src/checkout.ts`, `.../abm-playbook.md`, fenced examples) | ~20 | **Leave** | Name no file in the upstream repo, so the guard's membership test excludes them by construction — no hand-kept allowlist to go stale |
+| 6 | The **brief's** citations | 1 (already counted in class 3) | **Rewrite to an absolute upstream URL** | The delivery hook strips HTML comments, so the brief is the one delivered file whose banner never reaches its reader — no rule-3 rescue |
+| 7+8 | **Not flagged, by design**: consumer-owned prescriptive paths (`docs/product/…`, `docs/marketing/…`, `.claude/settings.json`, `.claude/opinionate/…`, `CLAUDE.md`, `.opinionate/memory`) and illustrative non-paths (`src/checkout.ts`, `.../abm-playbook.md`, fenced examples) | 60 combined | **Leave** | The consumer-owned ones name the tree the install creates; the illustrative ones name no file in the upstream repo, so the guard's membership test excludes them by construction — no hand-kept allowlist to go stale. The split between the two is eyeballed, not measured: the guard never has to make it, so nothing turns on it |
 
 **"Carry the cited node into the delivered set" was not needed for any class:** every upstream-only
 citation was checked and none is an actionable read-directive. The def-directed reads all point at
