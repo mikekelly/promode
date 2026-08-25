@@ -22,7 +22,18 @@
 #      pasted through the corpus's densest prose (F9, M8) — and because it is *loaded* with the
 #      file rather than linked from it (K6: a link is not a load, but line 1 is).
 #
-# A MARKDOWN LINK GETS NO RULE-3 RESCUE. A link renders as clickable and promises to go
+# WHY A DETERMINISTIC CHECK IS ADMISSIBLE AT ALL (F11). The rule admits one only for a mechanical
+# fact with a silent failure mode an agent cannot observe, and this is both: every affected copy
+# was byte-perfect and passed the hash guards, and no agent working upstream can observe the class
+# because THE TREE IT FAILS IN DOES NOT EXIST HERE — `docs/decisions/` and `goals/GOALS.md` are
+# present, so every citation resolves for every reader in this repo. It took a field audit,
+# downstream and after shipping, to see it. What the check itself does is set membership over two
+# lists, which is a fact. TWO RULES BELOW ARE JUDGEMENTS, NOT MECHANISM, and are labelled where
+# they appear: a markdown link earns no rule-3 rescue, and the brief gets none either. A fork that
+# disagrees changes them in the decision node and this follows. Full argument, and what is
+# deliberately NOT gated: docs/decisions/2026-08-25-consumer-resolvable-citations.md.
+#
+# A MARKDOWN LINK GETS NO RULE-3 RESCUE — a JUDGEMENT, not a fact this check measured. A link renders as clickable and promises to go
 # somewhere; a backticked path is a name. The banner can tell you a name lives upstream, but it
 # cannot stop a link from 404ing — so link targets must satisfy rule 1 or rule 2, full stop.
 #
@@ -62,7 +73,7 @@ while IFS= read -r rel; do
   case "$rel" in *.md|*.sh) ;; *) continue ;; esac
   # Does this file's provenance banner name an upstream origin? That is what makes rule 3 apply.
   # THE BRIEF IS THE ONE FILE WHOSE BANNER NEVER REACHES ITS READER, so rule 3 cannot apply to
-  # it. Every other copy is read as a file — line 1 included. The brief is read as hook output:
+  # it. A JUDGEMENT (see the F11 note in the header), resting on an observed fact about the hook. Every other copy is read as a file — line 1 included. The brief is read as hook output:
   # opinionate-main-context.sh strips HTML comments from the chunk it emits and re-emits the
   # stamp as a short `source:` line, so the clause naming the upstream origin is gone by the time
   # the main agent sees the text. Its citations must therefore stand on their own (rule 1 or 2).

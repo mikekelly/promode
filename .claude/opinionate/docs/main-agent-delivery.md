@@ -1,4 +1,4 @@
-<!-- opinionate-source: untagged (01be978-dirty, 2026-08-25) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
+<!-- opinionate-source: untagged (38da7a3-dirty, 2026-08-25) — upstream https://github.com/mikekelly/promode ; repo-relative paths cited here are upstream's, not this project's -->
 # Why the main-agent brief is delivered by a hook
 
 **Supersession notes (2026-08-20, owner rulings, M3):**
@@ -53,4 +53,4 @@ The shared principles live in `OPINIONATE_MAIN_AGENT.md` (for the main agent) an
 
 A user-typed activation-command opt-in was considered as a replacement for this hook and rejected — see the decision node: `docs/decisions/2026-07-activate-command-rejection.md`.
 
-*(Relative links in this file resolve from its **inlined** home, `.claude/opinionate/docs/` — three levels up to the repo root — which is the copy agents actually read, since the def-directed reads point there. This one said `../../` and so resolved only from `methodology/docs/`, unlike the supersession notes above it; corrected 2026-08-21. A single relative path cannot satisfy both homes, and the consumed home is the one that matters.)*
+*(**Superseded 2026-08-25, task 95 (M3).** This note used to explain how the three `../../../` links above resolved — from the **inlined** home, `.claude/opinionate/docs/`, three levels up to the repo root — and recorded a 2026-08-21 correction of one that said `../../`. The rule it describes is gone with the links: a repo-root-relative path resolves upstream and nowhere else, because the consumer's repo root has no `docs/decisions/` at all, so "which home does it resolve from" was the wrong question — the answer was neither. All three are now backticked node names, resolved against the upstream origin the file's own `opinionate-source:` banner carries. Kept rather than deleted because the earlier reasoning was correct about the homes and wrong only about the destination existing: `docs/decisions/2026-08-25-consumer-resolvable-citations.md`.)*
