@@ -1,10 +1,6 @@
 {
-  "description": "promode (knan824 fork): SessionStart auto-injection is DISABLED. promode does not fire in every session; it is activated on demand via the /promode command, which reads PROMODE_MAIN_AGENT.md and adopts the orchestration brief for that session only. The upstream Stop context-pressure advisory is kept.",
+  "description": "promode (knan824 fork): ALL automatic hooks are disabled. Upstream fires the orchestration brief on SessionStart (startup/resume/clear/compact) and runs a context-pressure advisory on Stop; this fork registers neither. promode is activated on demand via the /promode command, which reads PROMODE_MAIN_AGENT.md and adopts the brief for that session only. The Stop advisory is omitted because it shells out to a bare `bash`, which resolves to the WSL relay on Windows and errors on every turn.",
   "hooks": {
-    "Stop": [
-      { "matcher": "", "hooks": [
-        { "type": "command", "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/context-monitor.sh"] }
-      ] }
-    ]
+    "SessionStart": []
   }
 }
