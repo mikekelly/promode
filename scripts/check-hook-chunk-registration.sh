@@ -5,7 +5,8 @@
 # matcher that delivers the brief. If a marker is added but the new chunk isn't
 # registered, the tail is silently dropped on delivery — and the size guardrail still
 # passes, because each individually-registered chunk is under-cap. This check closes that
-# blind spot. Requires jq. Exit 1 on violation.
+# blind spot. A fork that disables brief hook-delivery outright (empty SessionStart) is
+# exempt — see the guard below. Requires jq. Exit 1 on violation.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLUGIN_ROOT="$REPO/plugins/promode"
@@ -15,6 +16,14 @@ fail=0
 
 [ -f "$HOOKS" ] || { echo "no hooks.json — nothing to check ($HOOKS)"; exit 0; }
 [ -f "$BRIEF" ] || { echo "no brief — nothing to check ($BRIEF)"; exit 0; }
+
+# A fork may deliberately disable hook-delivery of the brief entirely (promode is then
+# activated on demand via the /promode command). An absent or empty SessionStart is that
+# explicit configuration, not a silently dropped tail: there is no delivery to
+# under-register. A NON-empty SessionStart that delivers no brief chunks is still a
+# violation and is caught below.
+[ "$(jq -r "(.hooks.SessionStart // []) | length" "$HOOKS")" != "0" ] || {
+  echo "brief hook-delivery disabled (SessionStart empty) — nothing to check"; exit 0; }
 
 markers=$(grep -c '^[[:space:]]*<!-- CHUNK -->[[:space:]]*$' "$BRIEF")
 expected=$((markers + 1))
