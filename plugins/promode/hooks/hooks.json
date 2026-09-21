@@ -1,6 +1,10 @@
 {
-  "description": "promode: SessionStart auto-injection is DISABLED in this fork. promode no longer fires in every session; it is activated on demand via the /promode command, which reads PROMODE_MAIN_AGENT.md and adopts the orchestration brief for that session only.",
+  "description": "promode (knan824 fork): SessionStart auto-injection is DISABLED. promode does not fire in every session; it is activated on demand via the /promode command, which reads PROMODE_MAIN_AGENT.md and adopts the orchestration brief for that session only. The upstream Stop context-pressure advisory is kept.",
   "hooks": {
-    "SessionStart": []
+    "Stop": [
+      { "matcher": "", "hooks": [
+        { "type": "command", "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/context-monitor.sh"] }
+      ] }
+    ]
   }
 }
